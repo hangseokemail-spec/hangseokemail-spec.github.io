@@ -102,7 +102,11 @@ def once(a, d):
     run('git', '-c', 'user.name=hangseokemail-spec', '-c', 'user.email=hangseokemail-spec@users.noreply.github.com', 'commit', '-qam', msg, cwd=d)
     run('git', 'push', '-q', 'origin', 'HEAD:refs/heads/' + br, cwd=d)
     n = run('gh', 'api', f'repos/{REPO}/pulls', '-f', 'title=' + msg, '-f', 'head=' + br, '-f', 'base=main', '-f', 'body=core/workroom/todo.py가 올림', '-q', '.number').strip()
-    run('gh', 'api', '-X', 'PUT', f'repos/{REPO}/pulls/{n}/merge', '-f', 'merge_method=squash')
+    try:
+        run('gh', 'api', '-X', 'PUT', f'repos/{REPO}/pulls/{n}/merge', '-f', 'merge_method=squash')
+    except RuntimeError:   # 다른 스레드와 겹쳐 못 합치면 새로 읽고 다시 한다. 못 쓰게 된 PR은 남기지 않는다
+        run('gh', 'api', '-X', 'PATCH', f'repos/{REPO}/pulls/{n}', '-f', 'state=closed')
+        raise
     return f'적음: {len(new)}줄'
 
 

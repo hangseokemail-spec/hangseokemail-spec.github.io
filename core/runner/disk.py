@@ -133,6 +133,24 @@ def sweep(budget=1e9, fresh=False):
     return True
 
 
+def peek(out):
+    """재다 만 것까지 그대로 적는다(디스크를 더 읽지 않음, 몇 초). 저장소 사본은 마지막으로 쓴 지 몇 시간인지도."""
+    j = load_tree()
+    w = j.get('work') or {}
+    got = {p: r for p, r in (w.get('got') or {}).items()}
+    rows = [x for r in got.values() for x in r] if got else (j.get('all') or [])
+    rep = {'at': now().strftime('%Y-%m-%d %H:%M'), 'df': df('/'), 'day': w.get('day') or j.get('day'), 'done': len(got), 'bad': w.get('bad'),
+           'left': [mask(p) for p in pieces()[0] if got and p not in got],
+           'top': [{'gb': round(k / 1024 / 1024, 2), 'path': mask(p)} for k, p in sorted(rows, key=lambda x: -x[0])[:150] if k > 100 * 1024]}
+    base = os.path.join(ROOT, 'repos', 'all')
+    rep['clones'] = {}
+    for n in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+        g = os.path.join(base, n, '.git')
+        t = max((os.path.getmtime(q) for q in (os.path.join(g, x) for x in ('index', 'HEAD', 'FETCH_HEAD', 'logs/HEAD')) if os.path.exists(q)), default=0)
+        rep['clones'][n] = {'쉰 시간': round((time.time() - t) / 3600, 1) if t else None, '비움': os.listdir(os.path.join(base, n)) == ['.git']}
+    write(out, rep)
+
+
 def tree():
     """마지막으로 다 잰 [(KB, 경로)]. 한 번도 못 쟀으면 빈 목록."""
     return [(k, p) for k, p in load_tree().get('all') or []]
@@ -581,6 +599,8 @@ def share_objects(min_mb=60, dry=False, budget=None):
             if '@' in n and not n.endswith('.new')]
     freed = 0 if dry else trim_control()
     t0 = time.time()
+    if budget:   # 이름 차례로 하면 시간이 다해 뒤쪽(장부) 사본은 늘 못 줄인다(1/1 86%). 가장 많이 겹친 것부터
+        todo.sort(key=lambda x: -sum(k for k, _ in du_k(os.path.join(x[0], '.git', 'objects'), 0)[-1:]))
     for d, repo, lock in todo:
         if budget and time.time() - t0 > budget:   # 매시간 도는 watch는 이만큼만 — 나머지는 다음 시각에
             break
@@ -919,11 +939,14 @@ def watch(a):
     linked, shared, rested = {'gb': 0}, {'gb': 0, 'bad': []}, {'n': 0}
     if busy and not 5 <= t.hour < 9 and df('/')['pct'] >= conf['start_pct']:
         rested = rest_clones(conf)
+        if df('/')['pct'] >= 80:   # 1/1: 막혔다고 건너뛰는 동안 사본마다 새로 받은 객체가 쌓여 두 시간에 82%에서 89%로 오름
+            refresh_mirrors(conf['mirror_hourly'])
+            shared = share_objects(budget=300)
     elif not busy and (not 5 <= t.hour < 9 or df('/')['pct'] >= 85):   # 아침 발행 때는 작은 자리를 오래 쥐지 않는다(급할 때만)
         refresh_mirrors(conf['mirror_hourly'])
         if t.hour in (10, 16, 22) or df('/')['pct'] >= 85:   # 모든 사본의 객체를 다 읽는데 한 번에 0.01~0.1GB뿐(12/30 기록) — 하루 세 번만
             linked = dedupe_clones()
-        shared = share_objects(budget=300)
+        shared = share_objects(budget=900 if df('/')['pct'] >= 75 else 300)
         rested = rest_clones(conf)
     if t.hour in (1, 2) and cpu_steal() < 20:   # 03시 백업 바로 앞. 갈아 끼우면 옛 팩이 다음 백업까지 날짜 스냅숏에 남아 두 벌이 된다(12/29 18:13에 해서 밤새 2.4GB가 겹침)
         for r in conf['mirror_hourly']:
@@ -1042,6 +1065,7 @@ def main():
     c = sp.add_parser('clean'); c.add_argument('--hours', type=float, default=48); c.add_argument('--dry', action='store_true'); c.add_argument('--prefix', action='append', help='이 이름으로 시작하는 항목만(여러 번)')
     w = sp.add_parser('watch'); w.add_argument('--out', required=True)
     sp.add_parser('dedupe')
+    k = sp.add_parser('peek'); k.add_argument('--out', required=True)
     o = sp.add_parser('offload'); o.add_argument('--dry', action='store_true'); o.add_argument('--urgent', action='store_true')
     r = sp.add_parser('rest'); r.add_argument('--dry', action='store_true')
     sp.add_parser('growth')
@@ -1053,6 +1077,8 @@ def main():
         survey(a)
     elif a.cmd == 'clean':
         clean(a.hours, a.dry, a.prefix)
+    elif a.cmd == 'peek':
+        peek(a.out)
     elif a.cmd == 'dedupe':
         dedupe_clones()
     elif a.cmd == 'offload':

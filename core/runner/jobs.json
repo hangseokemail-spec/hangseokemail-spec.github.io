@@ -851,7 +851,8 @@
    "commit": [
     {
      "paths": [
-      "daily/ask"
+      "daily/ask",
+      "daily/견줌.jsonl"
      ],
      "message": "Seoks Daily 대조와 교열 {kst_date} {kst_hm}(서버 daily-ask)",
      "always": true
@@ -2553,6 +2554,12 @@
   },
   {
    "name": "tech-watch",
+   "light_if": {
+    "big_busy_min": 10,
+    "stale_min": 180,
+    "free_mb": 550
+   },
+   "light_if_why": "1/1: 큰 자리를 Daily 물음이 이어 써 100분 넘게 기다림. 실측 250~280MB라 남은 메모리가 550MB 이상이면 작은 자리에서",
    "lane": "signal",
    "repo": "seoks-ledger",
    "own_clone": "long",
@@ -2715,6 +2722,13 @@
    "nice": 15,
    "priority": 8,
    "own_clone": "yf",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger",
+     "own": "long"
+    }
+   ],
    "not_during": [
     [
      "04:20",
@@ -2732,16 +2746,31 @@
    ],
    "late_ok_min": 600,
    "cmd": [
-    "python3 core/data/earn_days.py --hub ."
+    "python3 core/data/earn_days.py --hub .",
+    "python3 core/data/fin.py --hub .",
+    "python3 core/data/fin_quick.py --hub .",
+    "python3 core/data/fin_next.py --hub . --ledger \"$RUNNER_TMP/ledger\"",
+    "python3 core/data/short_int.py --hub . || true",
+    "python3 tech/screen.py"
    ],
-   "timeout_min": 12,
-   "mem_mb": 60,
-   "mem_src": "추정(표준 라이브러리, 회사 540곳을 차례로 받음, 클라우드 128초)",
+   "timeout_min": 25,
+   "mem_mb": 160,
+   "light_if": {
+     "big_busy_min": 10,
+     "stale_min": 180,
+     "free_mb": 400
+   },
+   "mem_src": "잼(클라우드 106MB, 회사 셋 2.5초. 새 보고서가 없으면 목록만 봐 1분 안팎)",
    "commit": {
     "paths": [
-     "core/data/earn_days.json"
+     "core/data/earn_days.json",
+     "core/data/fin.json",
+     "core/data/fin_quick.json",
+     "core/data/fin_next.json",
+     "core/data/short_int.json",
+     "tech/data/screen.json"
     ],
-    "message": "지난 실적 발표일 {kst_date}(서버 earn-days, SEC 접수 시각)",
+    "message": "지난 실적 발표일과 재무 {kst_date}(서버 earn-days, SEC 접수 시각)",
     "theirs": true
    },
    "where_why": "SEC 티커표가 서버에서만 열림. 키와 AI를 쓰지 않음",
@@ -9946,19 +9975,19 @@
   },
   {
    "name": "disk-survey-1203",
-   "once": "2026-12-24T20:40",
-   "once_until": "2026-12-24T23:00",
+   "once": "2027-01-01T14:55",
+   "once_until": "2027-01-01T17:30",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/disk.py dedupe > core/ops/disk_dedupe.txt; df -h / | tail -1 >> core/ops/disk_dedupe.txt",
-    "python3 core/runner/disk.py survey --out core/ops/disk_survey.json"
+    "python3 core/runner/disk.py peek --out core/ops/disk_now.json"
    ],
    "timeout_min": 20,
    "nice": 15,
    "commit": {
     "paths": [
      "core/ops/disk_dedupe.txt",
+     "core/ops/disk_now.json",
      "core/ops/disk_survey_before.json",
      "core/ops/disk_survey.json",
      "core/ops/disk.json"
@@ -10005,6 +10034,7 @@
   },
   {
    "name": "disk-watch",
+   "watch": [{"repo": "hangseokemail-spec.github.io", "paths": ["core/runner/kick/disk-watch.txt"]}],
    "cron": [
     "13 * * * *"
    ],

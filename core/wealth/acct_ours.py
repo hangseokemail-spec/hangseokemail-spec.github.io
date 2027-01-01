@@ -120,10 +120,13 @@ def timing(t, now, web=_web):
         return None, '지금 사?에 없는 회사'
     if _days(x.get('date'), now) > OLD_D:
         return None, f"지금 사?의 셈이 {x.get('date')}에 멈춰 뺌"
+    # 그 회사 자신의 과거로 확인된 조건만 쓴다(1/1 14:49 석스님). 확인된 것이 없는 회사는 사인이 켜져 있어도 값과 상태를 받지 않는다
+    if not x.get('passed') and not x.get('more'):
+        return None, '지금 사?에 이 회사의 과거로 확인된 조건이 없음(사지도 팔지도 않음)'
     on = [{k: o.get(k) for k in ('side', 'easy', 'age', 'h', 'n', 'k', 'any')} for o in x.get('outer') or [] if 0 < (o.get('age') or 0) <= min(3, o.get('h') or 3)]      # 시험한 자리는 켜진 첫날. 오래 켜져 있는 것은 이미 지난 신호
-    dip = {n: {'state': r.get('state'), 'line': r.get('line'), 'out': r.get('out'), '지난 1년 [횟수, 오른 횟수, 평균, 아무 날 평균]': (r.get('y') or [None])[0]} for n, r in (x.get('rules') or {}).items() if r.get('state') == 'buy' or r.get('open')}
+    dip = {n: {'state': r.get('state'), 'line': r.get('line'), 'out': r.get('out'), '지난 1년 [횟수, 오른 횟수, 평균, 아무 날 평균]': (r.get('y') or [None])[0]} for n, r in (x.get('rules') or {}).items() if r and r.get('ok') and (r.get('state') == 'buy' or r.get('open'))}
     return {'app': '지금 사?', 'at': x['date'], 'root': '주가', '쓰는 곳': '사는 날과 파는 날만. 비중의 근거로 쓰지 않음', '믿을 정도(0 우연과 비슷, 1 약함, 2 보통)': x.get('grade'),
-            '켜진 눌림 매수': dip or '없음', '켜진 바깥 신호': on or '없음'}, None
+            '켜진 눌림 매수(이 회사의 과거로 확인된 것만)': dip or '없음', '켜진 바깥 신호': on or '없음'}, None
 
 
 def chart(hub, t, now):
@@ -264,6 +267,7 @@ MOVED = ('늘리는 쪽', '줄이는 쪽', '그대로 두는 쪽', '바꾸지 �
 TRADED = ('추천이 낫다', '실제가 낫다', '가릴 수 없다')
 
 
+CARD = {'radar': '실적 레이더', 'est': '이익 전망(실적 레이더)', 'top100': '기업 TOP100', 'timing': '지금 사?'}      # 그 회사 하나를 본 카드. 1/1 14:49 석스님 "매수 매도는 각 기업별 카드 만들어서 진행하는거야"
 HAS = ('radar', 'est', 'top100', '안에 든 회사', 'timing', 'chart', 'hints', 'reports', 'claims')
 NUM = re.compile(r'(?<![\w.])([+\-−]?)(\d[\d,]*(?:\.\d+)?)\s*(%|퍼센트)?')
 DOWN = re.compile('내리|내림|내려|줄|낮|감소|떨어|아래|밑|적자|하향|깎|느려|빠|손실|마이너스')
@@ -285,6 +289,9 @@ def flat(o, k=''):
     return f"{k} {o}{'%' if k.endswith('%') and isinstance(o, (int, float)) else ''}"
 
 
+INSIDE = {'radar': '실적 레이더', 'est': '이익 전망(실적 레이더)'}      # ETF 안에 든 회사의 값은 앱 이름 없이 이 칸에 있다
+
+
 def part(o, app):
     """자료 안에서 그 앱의 값 [한 건씩]. 리포트처럼 여러 건이면 한 건마다 나눈다."""
     if isinstance(o, list):
@@ -293,7 +300,7 @@ def part(o, app):
         return []
     if o.get('app') == app:
         return o['rows'] if isinstance(o.get('rows'), list) else [o]
-    return [y for k, v in o.items() for y in ((list(v.values()) if isinstance(v, dict) else [v]) if k == app else part(v, app))]
+    return [y for k, v in o.items() for y in ((list(v.values()) if isinstance(v, dict) else [v]) if k == app else [v] if INSIDE.get(k) == app and isinstance(v, dict) and 'app' not in v else part(v, app))]
 
 
 def mismatch(r, src):
@@ -336,6 +343,10 @@ def answer_errors(x, card, traded):
     want = {t for t in {y.get('ticker') for y in x.get('target') or []} | set(traded) if any(k in card['stocks'].get(t, {}) for k in HAS)}
     if want - {r.get('ticker') for r in rows}:
         bad.append(f"{a}: 우리 앱 값으로 답하지 않은 종목 {', '.join(sorted(want - {r.get('ticker') for r in rows}))}")
+    # 사고팔 까닭은 그 회사의 카드에서 나와야 한다. 시장 지표, 리포트, 추린 명단만으로는 받지 않는다
+    bare = sorted(t for t in want if any(k in card['stocks'].get(t, {}) for k in CARD) and not any(r.get('ticker') == t and r.get('app') in CARD.values() for r in rows))
+    if bare:
+        bad.append(f"{a}: 그 회사의 카드({', '.join(CARD.values())})에서 나온 값 없이 답한 종목 {', '.join(bare)}")
     done = {r.get('ticker'): r for r in x.get('trades') or [] if isinstance(r, dict)}
     miss = [t for t in traded if done.get(t, {}).get('better') not in TRADED or not str(done.get(t, {}).get('why') or '').strip()]
     if miss:
@@ -361,5 +372,5 @@ def lacking(L, m, rows):
     by = {}
     for a, x in d['accounts'].items():
         by[a] = {r['t'] if 't' in r else r.get('ticker') for r in (x.get('rec') or {}).get('rows') or []}
-    # 그대로 두는 계좌는 목표를 적지 않으므로 지금 추천의 종목으로 견준다
-    return [e for x in rows if x.get('account') in d['accounts'] for e in answer_errors({**x, 'target': x.get('target') or [{'ticker': t} for t in by[x['account']]]}, d['ours'], traded(d['accounts'][x['account']]['now']))]
+    # 그대로 두는 계좌는 목표를 적지 않고, 추천에서 빼는 종목은 새 목표에 없으므로 지금 추천의 종목도 함께 본다
+    return [e for x in rows if x.get('account') in d['accounts'] for e in answer_errors({**x, 'target': (x.get('target') or []) + [{'ticker': t} for t in by[x['account']]]}, d['ours'], traded(d['accounts'][x['account']]['now']))]

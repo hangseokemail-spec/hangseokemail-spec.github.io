@@ -2,7 +2,10 @@
 """Seoks Daily의 대조와 교열을 서버의 아스트라에게 묻는다. 물음과 답은 비공개 장부 daily/ask/에만 있다.
   python3 ask.py <장부 폴더> [todo]    물음 daily/ask/<이름>.md, 답 <이름>.답.md. 답이 있으면 다시 묻지 않는다.
 실패는 두 번까지 다시 해 보고 <이름>.못함.txt에 까닭을 남긴다. todo는 할 일이 있으면 1, 없으면 0으로 끝난다(실행기 skip_if)."""
-import glob, json, os, re, sys, tempfile, time
+import glob, json, os, re, subprocess, sys, tempfile, time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import settle
 
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -17,7 +20,12 @@ def waiting(led):
         if os.path.exists(no) and len(open(no, encoding='utf-8').read().splitlines()) >= 2:
             continue
         out.append(b)
-    return out
+    return sorted(out, key=lambda b: asked(led, b))     # 먼저 올린 물음부터(이름 차례로 하면 한글 이름이 늘 맨 뒤)
+
+
+def asked(led, b):
+    r = subprocess.run(['git', '-C', led, 'log', '-1', '--diff-filter=A', '--format=%ct', '--', os.path.relpath(b + '.md', led)], capture_output=True, text=True)
+    return int(r.stdout.strip() or 9e9)
 
 
 def ask(b, minutes=25):
@@ -39,13 +47,13 @@ def ask(b, minutes=25):
         return t
 
 
-def first(b, ask=ask):
+def first(b, ask=ask, flip=False):
     """둘째 계정부터, 안 되면 바로 첫째 계정으로(12/31 18:42 석스님 "아스트라2는 한달만 쓰는 계정이라 일단 갸부터 써야해")."""
     if os.path.basename(b).startswith('크레딧-'):      # 이 길이 사는지 시험할 때
         return '<!-- 답한 계정: 아스트라(오픈AI 크레딧) -->\n' + credit(b)
     two = os.path.expanduser('~/.codex-b')
     # 만든 쪽이 심사하지 않게, 이름이 'A-'로 시작하는 물음은 첫째 계정만 답한다
-    if os.path.isfile(os.path.join(two, 'auth.json')) and not os.path.basename(b).startswith('A-'):
+    if os.path.isfile(os.path.join(two, 'auth.json')) and not flip and not os.path.basename(b).startswith('A-'):
         old = os.environ.get('CODEX_HOME')
         os.environ['CODEX_HOME'] = two
         try:
@@ -89,25 +97,64 @@ def tell(b=''):
         pass
 
 
-def main(led, todo=False):
-    w = waiting(led)
+def settled(f, led):
+    """세운 방향을 견주는 일(settle.py). 여기가 틀려도 그날의 물음은 그대로 묻는다."""
+    try:
+        return f(led)
+    except Exception as e:
+        print('견주기 못함:', re.sub(r'\s+', ' ', f'{type(e).__name__}: {e}')[:200], flush=True)
+        return None
+
+
+LAST_START = 12 * 60   # 이 뒤에는 새 물음을 시작하지 않고 받은 답부터 올린다. 남은 물음은 다음 회차가 바로 잇는다
+
+
+def one(b, flip=False):
+    try:
+        t = first(b, flip=flip)
+    except Exception as e:  # 하나가 막혀도 다음 물음은 묻는다
+        with open(b + '.못함.txt', 'a', encoding='utf-8') as f:
+            f.write(re.sub(r'\s+', ' ', f'{type(e).__name__}: {e}') + '\n')
+        print(os.path.basename(b), '못함', flush=True)
+        return
+    with open(b + '.답.md', 'w', encoding='utf-8') as f:
+        f.write(t.strip() + '\n')
+    print(os.path.basename(b), '답 받음', flush=True)
+
+
+def main(led, todo=False, run=None, now=time.monotonic, nap=time.sleep):
+    """계정마다 한 물음씩 둘을 나란히 묻는다(1/1: 차례로만 물어 짧은 물음이 긴 물음 뒤에서 한 시간 넘게 기다림).
+    한 계정을 두 프로세스가 함께 쓰면 로그인 갱신이 부딪히므로 둘째 자리는 첫째 계정만 쓴다."""
     if todo:
-        return 1 if w else 0
-    for b in w:
-        tell(b)
-        try:
-            t = first(b)
-        except Exception as e:  # 하나가 막혀도 다음 물음은 묻는다
-            with open(b + '.못함.txt', 'a', encoding='utf-8') as f:
-                f.write(re.sub(r'\s+', ' ', f'{type(e).__name__}: {e}') + '\n')
-            print(os.path.basename(b), '못함')
-            continue
-        with open(b + '.답.md', 'w', encoding='utf-8') as f:
-            f.write(t.strip() + '\n')
-        print(os.path.basename(b), '답 받음')
+        return 1 if waiting(led) or settled(settle.due, led) else 0
+    settled(settle.take, led)      # 앞 회차가 답만 받고 끝났을 때
+    settled(settle.ask, led)
+    w = waiting(led)
+    run = run or (lambda b, flip: subprocess.Popen([sys.executable, os.path.abspath(__file__), led, 'one', b] + (['flip'] if flip else [])))
+    t0, seats = now(), {False: None, True: None}
+    while True:
+        for flip in seats:
+            if seats[flip] and seats[flip].poll() is not None:
+                seats[flip] = None
+            if seats[flip] is None and w and now() - t0 < LAST_START:
+                # 'A-' 물음은 첫째 계정 자리에서만
+                b = next((x for x in w if flip or not os.path.basename(x).startswith('A-')), None)
+                if b:
+                    w.remove(b)
+                    tell(b)
+                    seats[flip] = run(b, flip)
+        if not any(seats.values()) and (not w or now() - t0 >= LAST_START):
+            break
+        nap(3)
     tell()
+    settled(settle.take, led)
+    if w:
+        print('다음 회차로', len(w), '개')
     return 0
 
 
 if __name__ == '__main__':
+    if sys.argv[2:3] == ['one']:
+        one(sys.argv[3], 'flip' in sys.argv[4:])
+        sys.exit(0)
     sys.exit(main(sys.argv[1], 'todo' in sys.argv[2:]))
