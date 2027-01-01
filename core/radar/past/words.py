@@ -11,6 +11,8 @@ import urllib.request
 WHY = re.compile(r'\b(due to|driven by|primarily|attributable|resulted from|as a result of|because|reflect\w*|offset)\b', re.I)
 MOVE = re.compile(r'\b(increas\w+|decreas\w+|declin\w+|grew|growth|lower|higher|weak\w*|strong\w*|reduc\w+|digest\w*|inventory)\b', re.I)
 WHAT = re.compile(r'\b(net revenues?|total revenues?|revenues?|net sales|sales|product revenue|operating income|gross margin|operating profit|demand|shipments?)\b', re.I)
+ONCE = re.compile(r'\b(restructuring|settlement|litigation|impairment|acquisition-related|amortization|divest\w*|acquired|acquisition of|one-time|recall|53rd|14-week|extra week)\b', re.I)
+CASH = re.compile(r'(?i)net of cash|tax withholding|repurchases? |cash paid|cash payment')
 SKIP = re.compile(r'\b(may|could|might|would|believe|risk|forward-looking|tax rate|fair value|currency hedg)\b', re.I)
 
 
@@ -56,15 +58,36 @@ def pick(text, n=24):
     return out
 
 
-def read(cik, accn, ua, keep):
-    """→ {url, lines}. keep 폴더에 있으면 그대로"""
+def release(cik, accn, ua):
+    """실적을 알린 8-K에 붙은 발표문(99번 첨부). 발표문이 둘이면 먼저 붙은 것"""
+    root = f'https://www.sec.gov/Archives/edgar/data/{int(cik)}/{accn.replace("-", "")}'
+    it = json.loads(get(root + '/index.json', ua))['directory']['item']
+    c = [x['name'] for x in it if x['name'].lower().endswith(('.htm', '.html')) and 'index' not in x['name'] and not re.match(r'R\d+\.', x['name'])]
+    e = sorted(n for n in c if re.search(r'(?i)ex[-_x]*(hibit)?[-_x]*99', n))
+    return f'{root}/{e[0]}' if e else None
+
+
+def once(text, n=8):
+    """한 번뿐인 비용이나 이익을 적은 문장. 발표문에서만 꺼낸다"""
+    out = []
+    for line in text.split('\n'):
+        for s in re.split(r'(?<=[a-z\)%])\. (?=[A-Z])', line.strip()):
+            s = s.strip()
+            if 50 <= len(s) <= 420 and ONCE.search(s) and re.search(r'\d', s) and not SKIP.search(s) and not CASH.search(s) and s not in out:
+                out.append(s)
+    return out[:n]
+
+
+def read(cik, accn, ua, keep, rel=False):
+    """→ {url, lines}. keep 폴더에 있으면 그대로. rel이면 8-K에 붙은 발표문"""
     p = os.path.join(keep, accn + '.json')
     if os.path.exists(p):
         return json.load(open(p, encoding='utf-8'))
-    u = main_doc(cik, accn, ua)
+    u = (release if rel else main_doc)(cik, accn, ua)
     if not u:
         return {'url': None, 'lines': []}
-    d = {'url': u, 'lines': pick(plain(get(u, ua)))}
+    t = plain(get(u, ua))
+    d = {'url': u, 'lines': list(dict.fromkeys(pick(t, 16) + once(t))) if rel else pick(t)}
     os.makedirs(keep, exist_ok=True)
     with open(p, 'w', encoding='utf-8') as f:
         json.dump(d, f, ensure_ascii=False, indent=1)
