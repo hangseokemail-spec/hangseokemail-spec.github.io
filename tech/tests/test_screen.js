@@ -53,7 +53,7 @@ function render(t, keys, period='1년', bars=false, explain, width=1000, height=
 }
 if (require.main === module) {
   const {api} = render('NVDA',['a','b']);
-  assert.equal(api.keys.length,25);
+  assert.equal(api.keys.length,26);
   let n = 0;
   for (const t of ['NVDA','BRK-A','SPY','AUR','VYLR']) for (const key of api.keys) {
     if (t==='SPY' && key==='x') continue;
@@ -64,10 +64,10 @@ if (require.main === module) {
   const state = render('NVDA',['a','b','r','adx']);
   state.api.flip('cmf'); assert.equal(state.api.low().join(','),'adx,cmf');
   state.api.side(); assert.match(get('#list').innerHTML,/NVDA/);
-  state.api.pick(); assert.equal(get('#help').innerHTML.match(/data-guide=/g).length,25);
+  state.api.pick(); assert.equal(get('#help').innerHTML.match(/data-guide=/g).length,26);
   const picker = get('#help').innerHTML;
   const items = Array.from(picker.matchAll(/data-guide="(\w+)"/g), m => m[1]);
-  assert.deepEqual(items.slice(0,5), ['a','b','w','r','x']);
+  assert.deepEqual(items.slice(0,6), ['tl','a','b','w','r','x']);
   assert.deepEqual(new Set(items), new Set(api.keys));
   assert.match(picker,/먼저 볼 다섯.*data-guide="x"[\s\S]*role="tablist".*추세.*움직이는 폭.*힘과 거래량/);
   const click = button => events.click({target:{closest:s => s === 'button' ? button : null}});
