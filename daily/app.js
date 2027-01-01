@@ -9,7 +9,7 @@ let REF = null; const rich = t => e(t).replace(/\*\*(.+?)\*\*/g, '<b class="hl">
   .replace(/\[(\d+)\]/g, (m, n) => { const s = REF?.src?.[n - 1]; if (!s?.u) return ''; if (!REF.no[n]) REF.no[n] = Object.keys(REF.no).length + 1; return `<a class="ref" href="${e(s.u)}" target="_blank" rel="noopener" title="${e(s.t)}" aria-label="출처 ${REF.no[n]}. ${e(s.t)}">${REF.no[n]}</a>`; });
 const ps = a => (a || []).map(t => `<p>${rich(t)}</p>`).join('');
 const big = n => `<span class="big">${e(n.v)}${n.u ? `<small>${e(n.u)}</small>` : ''}</span>`;
-let D = null, SAY = null, OPEN = false;
+let D = null, SAY = null, OPEN = null;   // OPEN이 null이면 서버가 공개 여부를 가르지 않는 때라 단추를 보이지 않는다
 /* 글자와 간격의 배율. 넓은 화면은 창에 맞춰 함께 커지고, 내려 읽는 좁은 화면은 1이다(daily.css의 갈림과 같은 조건) */
 const fit = () => { const w = innerWidth, h = innerHeight; document.documentElement.style.setProperty('--u', w <= 800 ? 1 : Math.max(.84, Math.min(1.7, w / 1366, h / 905)).toFixed(3)); };
 /* 앱이 글자를 키운 아이패드에서 지표가 한 화면을 조금 넘치면 배율을 8%까지만 낮춘다 */
@@ -116,7 +116,7 @@ async function tell(box, op, text) {
 }
 
 /* 새 호는 석스님께 먼저(1/1 "비공개 판으로 내게 먼저 보여줘"). 이 칸은 잠금이 풀린 기기에만 나온다 */
-function pub(msg) { const b = $('#pub'); b.hidden = !SAY && !was(); if (b.hidden) return;
+function pub(msg) { const b = $('#pub'); b.hidden = OPEN === null; if (b.hidden) return;
   b.innerHTML = !SAY ? '<a href="#login">새 호 먼저 보기</a>' : `<button type="button" class="${OPEN ? '' : 'go'}">${msg || (OPEN ? '공개 되돌리기' : '공개하기')}</button>`; }
 $('#pub').addEventListener('click', async v => { const b = v.target.closest('button'); if (!b || b.disabled) return; b.disabled = true; const op = OPEN ? 'shut' : 'open'; let r, j;
   if (window.DAILY) { r = { ok: true }; j = { open: !OPEN }; }   // 시안에서는 보내지 않고 모양만
@@ -211,12 +211,12 @@ async function load() {
   const j = await r.json().catch(() => null);
   if (j?.soon) return door.at('soon');
   if (!r.ok || !j?.daily) return door.at('busy');
-  $('#pw').value = ''; SAY = j.say || (j.mine ? {} : null); OPEN = !!j.open; mine(); show(j.daily);
+  $('#pw').value = ''; SAY = j.say || (j.mine ? {} : null); OPEN = j.open ?? null; mine(); show(j.daily);
   if (location.hash === '#login' && !SAY) door.at('lock');
 }
 $('#gate').addEventListener('submit', async x => { x.preventDefault(); const b = $('#gate button'); b.disabled = true; await door.push($('#pw').value); b.disabled = false; });
 addEventListener('hashchange', () => location.hash === '#login' && !SAY && D ? door.at('lock') : ($('#app').hidden && D && ($('#gate').hidden = true, $('#app').hidden = false), go()));
 load();
 /* 열어 둔 채 다음 날이 되면 새 판을 저절로 받는다 */
-document.addEventListener('visibilitychange', async () => { if (document.hidden || !D || window.DAILY || $('.say textarea')?.value) return; try { const r = await fetch('/api/radar/daily', { cache: 'no-store' }); if (r.status === 401 || !$('#gate').hidden) return; const j = r.ok && await r.json(); if (j?.daily && JSON.stringify([j.daily, j.say || (j.mine ? {} : null), !!j.open]) !== JSON.stringify([D, SAY, OPEN])) { SAY = j.say || (j.mine ? {} : null); OPEN = !!j.open; show(j.daily); } } catch { /* 다음에 볼 때 다시 */ } });
+document.addEventListener('visibilitychange', async () => { if (document.hidden || !D || window.DAILY || $('.say textarea')?.value) return; try { const r = await fetch('/api/radar/daily', { cache: 'no-store' }); if (r.status === 401 || !$('#gate').hidden) return; const j = r.ok && await r.json(); if (j?.daily && JSON.stringify([j.daily, j.say || (j.mine ? {} : null), j.open ?? null]) !== JSON.stringify([D, SAY, OPEN])) { SAY = j.say || (j.mine ? {} : null); OPEN = j.open ?? null; show(j.daily); } } catch { /* 다음에 볼 때 다시 */ } });
 })();
