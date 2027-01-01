@@ -1,20 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-02T03:53:09+09:00",
+ "updated": "2027-01-02T04:05:12+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261231-1937-안끝남-nova-plan.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2027-01-01T00:14:39+09:00",
-   "again": "2027-01-01T00:44:56+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261231-2220-A한도-twin.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2027-01-01T00:14:39+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
   "core/signal/hq/inbox/20261231-2314-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -511,6 +498,19 @@
    "status": "fired",
    "at": "2027-01-02T03:53:09+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk8xCyaEnw52bRSTzJL"
+  },
+  "core/signal/hq/inbox/20270101-2138-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2027-01-02T04:05:12+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk8hJnFUXN74iCbQTsR"
+  },
+  "core/signal/hq/inbox/20270101-2358-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2027-01-02T04:05:12+09:00",
+   "not_before": "2027-01-02T04:10:12+09:00",
+   "note": "5분 간격"
   }
  }
 }
