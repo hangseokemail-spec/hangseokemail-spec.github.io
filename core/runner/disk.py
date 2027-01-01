@@ -1,5 +1,5 @@
 """서버 디스크 살피기·임시 파일 정리·감시 (O-hq-서버공간, 2026-12-03 선생님 "급하게 쓸거 아니면 구글 드라이브에 넣어서 보관해.
-룰을 바꾸고 이 공간을 효율적으로 쓰자"). 서버 실행기 작업 disk-survey-1203(한 번)·disk-watch(매시)가 부른다. 클로드 토큰 0.
+룰을 바꾸고 이 공간을 효율적으로 쓰자"). 서버 실행기 작업 disk-survey-1203(한 번)·disk-watch(하루 여섯 번)가 부른다. 클로드 토큰 0.
 
   disk.py survey --out core/ops/disk_survey.json        df + /tmp·/srv/seoks 큰 것 목록(이름·크기·주인·이름 갈래별 개수)
   disk.py clean  --hours 48 [--dry]                      실행기 사용자 몫 /tmp·<뿌리>/tmp 항목 중 그 시간 넘게 안 바뀐 것 지움
