@@ -18,7 +18,7 @@
 .fdl footer{padding:0 20px 14px}.fdl footer a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:#1b2733;color:#fff;text-decoration:none;font-weight:600}`;
   const src = f => { const u = arr(f.src).map(s => web(s?.u)).find(Boolean); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">출처</a>` : '' };
   const one = (x, t) => {
-    const mine = f => !arr(f.firms).length || f.firms.includes(t), F = x.facts.filter(mine), N = arr(x.next).filter(n => n?.t && arr(n.firms).includes(t));
+    const mine = f => f.firms == null || Array.isArray(f.firms) && (!f.firms.length || f.firms.includes(t)), F = x.facts.filter(mine), N = arr(x.next).filter(n => n?.t && arr(n.firms).includes(t));
     const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
     return `<article><small>${esc(day(x.day))} ${esc(x.kind || '기사')}</small><h3>${/^[ar][1-9]$/.test(x.at) ? `<a href="/daily/#${x.at}">${esc(x.h)}</a>` : esc(x.h)}</h3><dl>${row('사실', F.map(f => `<p>${esc(f.t)}${f.when ? ` <small>${esc(f.when)}</small>` : ''}${src(f)}</p>`).join(''))}${row('Daily 의견', x.view ? esc(x.view) : '')}${row('볼 날', N.map(n => `<p><b>${esc(day(n.d))}</b> ${esc(n.t)}</p>`).join(''))}</dl></article>`;
   };
@@ -28,7 +28,8 @@
       box = document.createElement('dialog'); box.className = 'fdl'; box.setAttribute('aria-labelledby', 'fdl-h'); document.body.append(box);
       box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-x]')) box.close() });
     }
-    box.innerHTML = `<header><h2 id="fdl-h">Seoks Daily가 본 ${esc(name || t)}</h2><button type="button" data-x>닫기</button></header><div tabindex="0">${L.map(x => one(x, t)).join('')}</div><footer><a href="/daily/${L.length === 1 && /^[ar][1-9]$/.test(L[0].at) ? '#' + L[0].at : ''}">${L.length === 1 && L[0].at ? '이 글 읽기' : 'Seoks Daily 열기'}</a></footer>`;
+    const to = L.length === 1 && /^[ar][1-9]$/.test(L[0].at) ? L[0].at : '';
+    box.innerHTML = `<header><h2 id="fdl-h">Seoks Daily가 본 ${esc(name || t)}</h2><button type="button" data-x>닫기</button></header><div tabindex="0">${L.map(x => one(x, t)).join('')}</div><footer><a href="/daily/${to ? '#' + to : ''}">${to ? '이 글 읽기' : 'Seoks Daily 열기'}</a></footer>`;
     box.showModal(); box.querySelector('div').scrollTop = 0;
   }
   window.fromDaily = (t, el, name, then) => { if (!el || !t) return; el.hidden = true; of(t).then(L => { if (!L.length || !el.isConnected) return; el.textContent = `Daily 소식 ${L.length}`; el.hidden = false; el.onclick = () => open(t, name, L); then?.() }) };

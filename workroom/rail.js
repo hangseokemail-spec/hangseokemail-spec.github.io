@@ -54,7 +54,7 @@ window.WRRail = (() => {
     const pad = ph ? 8 : 20, far = ph ? 25 : 84 * u, l1 = wide(S) + (ph ? 8 : (tight ? 110 : 64) * u), l2 = wide(A) + (ph ? 8 : (tight ? 110 : 64) * u), pw = ph ? Math.max(56, W - pad - d * 4 - l1 - l2 - far) : Math.min(176 * u, W - pad * 2 - d * 4 - l1 - l2 - far), x0 = Math.max(pad, (W - d * 4 - l1 - l2 - pw - far) / 2), row = (i, n) => lerp(y0, y1, (i + .5) / n), sx = x0 + d, xl = sx + d + l1, xr = xl + pw, ax = xr + l2 + d;
     G = { W, H, D, u, ph, tight: tight && !ph, d, w, xl, xr, top, bot: y1 + (ph ? 4 : 6), bus: ax + d + far * .56, N: {}, jobs: [], A: A.map(a => a.id), R: null, rkey: '' };
     for (const id of ['cell', 'bead', 'live']) { const c = $('#r-' + id); c.width = W * D; c.height = H * D; c.getContext('2d').setTransform(D, 0, 0, D, 0, 0); }
-    const to = id => M.edges.filter(e => e[0] === id && A.some(a => a.id === e[1])).map(e => e[1]);
+    const to = id => [...new Set(M.edges.filter(e => e[0] === id && A.some(a => a.id === e[1])).map(e => e[1]))];
     S.forEach((s, i) => G.N[s.id] = { ...s, x: sx, y: row(i, nS), at: 'at-und', c: HUE.src[M.src.findIndex(x => x.id === s.id) % HUE.src.length], to: to(s.id), pool: true });
     A.forEach((s, i) => G.N[s.id] = { ...s, x: ax, y: row(i, nA), i, at: 'at-und at-end', c: HUE.app[M.app.findIndex(x => x.id === s.id) % HUE.app.length], to: to(s.id).filter(x => x !== s.id), pool: !!M.back?.includes(s.id) });   // pool: 만든 것을 풀에 내놓는 앱. 그 전에는 다른 앱이 그 앱의 결과를 바로 읽는다
     for (const n of Object.values(G.N)) for (const j of mine(n.id)) G.jobs.push({ job: j.n, id: n.id });
@@ -71,8 +71,8 @@ window.WRRail = (() => {
     for (const i of L) if (!G.N[i].pool && goal(i).length) for (const t of [i, ...goal(i)]) (side[t] ??= []).push(i);
     const ey = (t, i) => { const m = side[t]; return G.N[t].y + (m.indexOf(i) - (m.length - 1) / 2) * Math.min(v * 1.8, d * 1.5 / m.length); };
     for (const i of L) { const a = G.N[i], T = goal(i), r = { id: i, hot: ids.includes(i), P: null, len: 0, arms: [] }; R.set(i, r);
-      if (!a.pool) { const x = BX(lanes.get(i)); r.arms = T.map(t => ({ id: t, P: road([[a.x, ey(i, i)], [x, ey(i, i)], [x, ey(t, i)], [G.N[t].x, ey(t, i)]], v * 2), w: v })); }
-      else { const x = X(slots.get(i)), y = a.side === 'app' ? a.y + w * 1.2 : a.y; const z = a.side === 'app' ? xr : xl; r.P = road([[a.x, y], [z, y]], 0); r.len = (r.P.length - 1) * 3; r.arms = T.map(t => { const b = G.N[t], m = came[t].length, h = m > 1 ? Math.min(w * .9, w * 3 / m) : w, e = b.y + (came[t].indexOf(i) - (m - 1) / 2) * h * 1.25; return { id: t, P: road([[z, y], [x, y], [x, e], [b.x, e]], w * 1.8), w: h }; }); }
+      if (!a.pool) { const x = BX(lanes.get(i)); r.arms = T.map(t => ({ id: t, P: road([[a.x, ey(i, i)], [x, ey(i, i)], [x, ey(t, i)], [G.N[t].x, ey(t, i)]], v * 2), w: v, g: side[t].length > 1 ? Math.min(v * 1.8, d * 1.5 / side[t].length) : 0 })); }
+      else { const x = X(slots.get(i)), y = a.side === 'app' ? a.y + w * 1.2 : a.y; const z = a.side === 'app' ? xr : xl; r.P = road([[a.x, y], [z, y]], 0); r.len = (r.P.length - 1) * 3; r.arms = T.map(t => { const b = G.N[t], m = came[t].length, h = m > 1 ? Math.min(w * .9, w * 3 / m) : w, e = b.y + (came[t].indexOf(i) - (m - 1) / 2) * h * 1.25; return { id: t, P: road([[z, y], [x, y], [x, e], [b.x, e]], w * 1.8), w: h, g: m > 1 ? h * 1.25 : 0 }; }); }
       for (const m of r.arms) m.len = (m.P.length - 1) * 3; }
     return R;
   }
@@ -95,7 +95,7 @@ window.WRRail = (() => {
     box(w * .3, '#f8f9fa'); box(0, off ? '#7b8494' : INK); box(-w * .42, '#eef3f8');
     for (const n of L) { const x = n.side === 'src' ? xl + w * .2 : xr - w * .2; X.fillStyle = '#fff'; X.beginPath(); X.arc(x, n.y, w * .78, 0, 7); X.fill(); X.fillStyle = n.side === 'src' ? mix(n.c, .25) : LINK; X.beginPath(); X.arc(x, n.y, w * .42, 0, 7); X.fill(); }
     for (const r of [...R.values()].sort((a, b) => a.hot - b.hot)) { const n = G.N[r.id], c = r.hot ? n.c : mix(n.c, .3), only = r.hot && !peek.length || !r.hot || peek.some(p => p[0] === r.id); for (const [P, k] of [...(r.P ? [[r.P, w]] : []), ...r.arms.map(m => [m.P, m.w])]) { if (r.hot) line(X, P, k + w * .5, '#fff'); line(X, P, r.hot ? k : k * .6, only ? c : mix(n.c, .6)); } }   // 지금 가는 길만 짙게
-    for (const r of R.values()) if (r.hot) for (const P of [r.P, ...r.arms.map(m => m.P)]) if (P) { const k = r.arms.find(m => m.P === P)?.w || w; line(X, P, k, G.N[r.id].c); }   // 같은 줄기를 나눠 쓰는 곳에서 흰 테두리가 제 색을 덮지 않게 한 번 더
+    for (const r of R.values()) if (r.hot) for (const P of [r.P, ...r.arms.map(m => m.P)]) if (P) { const k = r.arms.find(m => m.P === P)?.w || w; line(X, P, k, !peek.length || peek.some(p => p[0] === r.id) ? G.N[r.id].c : mix(G.N[r.id].c, .6)); }   // 같은 줄기를 나눠 쓰는 곳에서 흰 테두리가 제 색을 덮지 않게 한 번 더
     for (const n of L) if (['bad', 'late'].includes(st(n))) mark(X, spot(n), n.y, w * .95, st(n));
   }
   const tip = (X, P, s, r, c) => { const [x, y, a] = at(P, s); X.save(); X.translate(x, y); X.rotate(a); X.fillStyle = c; X.strokeStyle = '#f8f9fa'; X.lineWidth = r * .3; X.beginPath(); X.moveTo(r * .7, 0); X.lineTo(-r * .5, -r * .62); X.lineTo(-r * .5, r * .62); X.closePath(); X.stroke(); X.fill(); X.restore(); };
@@ -106,7 +106,7 @@ window.WRRail = (() => {
     const cj = mine('core'), cs = { bad: cj.filter(j => j.s === 'bad').length, late: cj.filter(j => j.s === 'late').length }, ids = off ? [] : rows.filter(n => mine(n.id).some(j => j.s === 'run')).map(n => n.id);
     L.innerHTML = rows.map(n => `<div class="hit" data-stop="${esc(n.id)}" style="left:${n.side === 'src' ? n.x : xr}px;width:${n.side === 'src' ? xl - n.x : n.x - xr}px;top:${n.y - 22}px"></div>`).join('') + rows.map(n => { const J = mine(n.id), st = off ? 'rest' : stateOf(J), got = n.side === 'src' ? [] : ids.filter(i => G.N[i].to.includes(n.id)).map(i => G.N[i].c);   // got: 지금 이 앱으로 오는 것의 색
       return `<button type="button" class="stn ${n.at}${got.length ? ' get' : ''} s-${st}${pick ? pick === n.id ? ' on' : ' dim' : ''}" data-stop="${esc(n.id)}" style="--c:${n.c};${got.length ? `--got:conic-gradient(${got.map((c, i) => `${c} ${i / got.length * 360}deg ${(i + 1) / got.length * 360}deg`).join()});` : ''}left:${n.x}px;top:${n.y}px;--d:${d * 2}px;--g:${w * (got.length > 1 ? 3 : 1.5) + 3}px"><span class="disc">${ICON[n.id] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n.id]}"/></svg>` : `<b>${esc([...n.name][0])}</b>`}</span><span class="tx"><span class="nm">${esc(n.name).replace(/·/g, '·<wbr>')}</span><span class="ln">${esc(say(n, J))}</span></span></button>`; }).join('')
-      + `<button type="button" class="core" data-stop="core" style="left:${xl + w}px;top:${top + w * .7}px;width:${xr - xl - w * 2}px;height:${ph ? 60 : 70}px"><span class="cin"><strong>공동 데이터 풀</strong>${off ? '<em>끊김</em>' : cs.bad || cs.late ? `<em class="${cs.bad ? 'cb' : 'cl'}">살피는 일 ${cs.bad ? cs.bad + '개 실패' : cs.late + '개 늦음'}</em>` : live.length ? `<em class="rs">${ph ? '' : '지금 '}${ids.length}곳 움직임</em>` : '<em>지금은 쉼</em>'}</span></button>`;
+      + `<button type="button" class="core" data-stop="core" style="left:${xl + w}px;top:${top + w * .7}px;width:${xr - xl - w * 2}px;height:${ph ? 60 : 70}px"><span class="cin"><strong>공동 데이터 풀</strong>${off ? '<em>끊김</em>' : cs.bad || cs.late ? `<em class="${cs.bad ? 'cb' : 'cl'}">살피는 일 ${cs.bad ? cs.bad + '개 실패' : cs.late + '개 늦음'}</em>` : live.length ? `<em class="rs">${ph ? '' : '지금 '}${ids.length}곳 움직임</em>` : cj.some(j => j.s === 'run') ? '<em class="rs">자료 살피는 중</em>' : '<em>지금은 쉼</em>'}</span></button>`;
     // 지금 어디서 어디로 가는지 글 한 줄
     const go = '<svg viewBox="0 0 20 12" aria-label="에서"><path d="M1 6h16M12 1l5 5-5 5"/></svg>', names = T => T.map(t => esc(G.N[t].name)).join(', '), nx = next([...jobs.values()].filter(j => j.at.some(i => G.N[i]))), nj = nx && [...jobs.values()].find(j => j.next === nx && j.at.some(i => G.N[i]));
     const trip = n => `<b style="--c:${n.c}">${esc(n.name)}</b>${n.to.length ? `${n.pool ? `${go}<i>풀</i>` : ''}<span class="to">${go}${names(G.A.filter(t => n.to.includes(t)))}</span>` : `<span>${n.side === 'app' ? '만드는 중' : '받아서 풀에 둠'}</span>`}`, was = rows.map(n => [n, last(mine(n.id))]).filter(x => x[1]).sort((a, b) => Date.parse(b[1]) - Date.parse(a[1]))[0], most = ph ? 2 : 3;
@@ -125,19 +125,21 @@ window.WRRail = (() => {
   }
   // 자료의 열차는 풀까지 온 뒤, 그것을 쓰는 앱의 수만큼 같은 색 열차가 함께 떠난다(1/1 석스님 "동일한 색의 열차가 서버 들렀다가 동시에"). 가는 곳은 코드에서 확인한 이음(edges)뿐
   const full = r => r.len + Math.max(0, ...r.arms.map(m => m.len)), pace = () => G.w * 9, trip = r => full(r) + G.w * 7, span = r => trip(r) / pace() * 1e3;
+  const cab = m => m.g ? Math.min(Math.max(m.w, G.w * .72), m.g / 1.3) : Math.max(m.w, G.w * .72);   // 여러 길이 나란히 닿는 곳에서는 열차를 길 사이에 맞춘다
   function ride(Y, r, s) {
     const { w, d } = G, c = G.N[r.id].c; if (r.P && s < r.len + (r.arms.length ? 0 : w * 7)) train(Y, r.P, r.len, s, c, w);
-    if (s >= r.len - w * .1) { for (const m of r.arms) train(Y, m.P, m.len - d, s - r.len, c, Math.max(m.w, w * .72)); if (r.P && s < r.len + w * 7) train(Y, r.P, r.len, s, c, w); }
+    if (s >= r.len - w * .1) { for (const m of r.arms) train(Y, m.P, m.len - d, s - r.len, c, cab(m)); if (r.P && s < r.len + w * 7) train(Y, r.P, r.len, s, c, w); }
   }
   function live(ms) {
     raf = 0; if (!on || !G) return; const { W, H } = G, Y = $('#r-live').getContext('2d'); Y.clearRect(0, 0, W, H); const off = dead() || document.hidden, still = reduce.matches, had = flash.length;
-    flash = flash.filter(f => { const b = G.jobs.find(b => b.job === f.job), r = b && G.R?.get(b.id); return b && ms - f.t < (r ? span(r) : 4e3); });
-    if (had && !flash.length && !off) { beads(); words(); }   // 짧은 일이 지나가고 나면 길을 다시 옅게
+    flash = flash.filter(f => { const L = G.jobs.filter(b => b.job === f.job); return L.length && ms - f.t < Math.max(...L.map(b => G.R?.get(b.id)).map(r => r ? span(r) : 4e3)); });
+    if (had > flash.length && !off) { beads(); words(); }   // 짧은 일이 지나가고 나면 길을 다시 옅게
     const ids = off ? [] : hotIds(), R = routes(ids, peeks()); if (off) return;
+    for (const n of Object.values(G.N)) if (!ids.includes(n.id)) n.ms = null;
     for (const id of ids) { const r = R.get(id); if (!r) continue; const f = jobs && !G.jobs.some(b => b.id === id && jobs.get(b.job)?.s === 'run') ? flash.find(f => G.jobs.some(b => b.job === f.job && b.id === id)) : null, T = trip(r); if (!full(r)) continue;
-      if (still) { ride(Y, r, r.len + Math.max(0, ...r.arms.map(m => m.len)) * .6); continue; }
-      const n = G.N[id]; n.t0 ??= ms; ride(Y, r, f ? (ms - f.t) / 1e3 * pace() : (ms - n.t0) / 1e3 * pace() % T); }
-    if ((ids.some(i => full(R.get(i))) && !still) || flash.length) raf = requestAnimationFrame(live);   // 도는 것이 없으면 그리기도 멈춘다
+      if (still) { const c = G.N[id].c; if (r.P) train(Y, r.P, r.len, r.len * .8, c, G.w); for (const m of r.arms) train(Y, m.P, m.len - G.d, (m.len - G.d) * .6, c, cab(m)); continue; }
+      const n = G.N[id]; if (f) { ride(Y, r, (ms - f.t) / 1e3 * pace()); continue; } n.p = n.ms == null ? 0 : (n.p + (ms - n.ms) / 1e3 * pace()) % T; n.ms = ms; ride(Y, r, n.p); }   // 지나온 거리를 쌓는다. 길 길이가 바뀌어도 열차가 건너뛰지 않는다
+    if (!still && (ids.some(i => full(R.get(i))) || flash.length)) raf = requestAnimationFrame(live); else if (still && flash.length) { clearTimeout(G.ft); G.ft = setTimeout(kick, 1e3); }   // 도는 것이 없으면 그리기도 멈춘다
   }
   const kick = () => { if (!raf && on) raf = requestAnimationFrame(live); };
 
@@ -150,7 +152,7 @@ window.WRRail = (() => {
   }
 
   /* ---------- 받는 자료 ---------- */
-  function set(m) { if (!m?.jobs || !m.src) return; M = m; const old = jobs; jobs = new Map(Object.entries(m.jobs)); for (const [n, o] of old) { const j = jobs.get(n); if (j && o.seen && (!j.end || Date.parse(o.seen) > Date.parse(j.end))) jobs.set(n, { ...j, s: o.s, start: o.start, end: o.end, skip: o.skip, seen: o.seen }); } if (pick && !all().some(n => n.id === pick)) shut(); if (on) { draw(true); if (opened) open(opened, true); } }   // 3초 소식이 지도 자료보다 새것이면 소식을 지킨다
+  function set(m) { if (!m?.jobs || !m.src) return; M = { ...m, want: Array.isArray(m.want) ? m.want.filter(Array.isArray) : [] }; const old = jobs; jobs = new Map(Object.entries(m.jobs)); for (const [n, o] of old) { const j = jobs.get(n); if (j && o.seen && (!j.end || Date.parse(o.seen) > Date.parse(j.end))) jobs.set(n, { ...j, s: o.s, start: o.start, end: o.end, skip: o.skip, seen: o.seen }); } if (pick && !all().some(n => n.id === pick)) shut(); if (on) { draw(true); if (opened) open(opened, true); } }   // 3초 소식이 지도 자료보다 새것이면 소식을 지킨다
   function beat(list) {   // [{job, phase: run|ok|skip|fail|oom, start, end}] 지금 도는 것과 방금 끝난 것. 목록에서 빠진 것은 끝난 지 오래된 것
     let hit = false;
     for (const x of list || []) { const j = jobs.get(x.job); if (!j) continue; const s = x.phase === 'run' ? 'run' : ['fail', 'oom'].includes(x.phase) ? 'bad' : 'rest', at = s === 'run' ? x.start : x.end;
