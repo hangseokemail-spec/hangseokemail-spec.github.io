@@ -29,6 +29,14 @@ if ind:
     for c in ind['cards']:
         c.pop('stat', None)
 d = json.dumps(ed, ensure_ascii=False).replace('</', '<\\/')
+if '--past' in sys.argv:   # 이미 공개한 호의 파일이나 폴더. 지난 호 단추를 시안에서도 눌러 보게
+    import glob
+    w = sys.argv[sys.argv.index('--past') + 1]
+    L = []
+    for q in sorted(glob.glob(os.path.join(w, '*.json')) if os.path.isdir(w) else [w], reverse=True):
+        with open(q, encoding='utf-8') as f:
+            L.append(json.load(f))
+    d += ';window.DAILY_PAST=' + json.dumps([x for x in L if x['date'] < ed['date']], ensure_ascii=False).replace('</', '<\\/')
 with open(os.path.join(HUB, 'daily/index.html'), encoding='utf-8') as f:
     h = f.read()
 with open(os.path.join(out, 'index.html'), 'w', encoding='utf-8') as f:
@@ -54,7 +62,7 @@ if '--one' in sys.argv:   # 석스님께만 보내는 한 장짜리(아티팩트
     h = re.sub(r'<script(?= [^>]*src="([^"]+)")([^>]*)></script>', lambda m: own(m, 'js'), h)
     h = h.replace('<script>window.DAILY=', '<script>window.DAILY_READ=1;window.DAILY=', 1)
     h = h.replace('class="in" href="$2"', 'class="in" target="_blank" rel="noopener" href="https://seoks.app$2"')   # 우리 앱으로 가는 길은 온전한 주소로
-    h = re.sub(r'<title>[^<]*</title>', f'<title>Seoks Daily {ed["date"]}</title>\n<meta name="claude:search" content="하루치 미국 주식 읽을거리. 심층 기사, 경제 지표, 유동성과 심리, 리서치 분석 네 탭이 있는 일간지 화면.">', h, count=1)
+    h = re.sub(r'<title>[^<]*</title>', f'<title>Seoks Daily &amp; Weekly {ed["date"]}</title>\n<meta name="claude:search" content="{"장이 쉰 날의 미국 주식 읽을거리. 깊은 글 두세 편." if ed.get("week") else "하루치 미국 주식 읽을거리. 심층 기사, 경제 지표, 유동성과 심리, 리서치 분석 네 탭이 있는 일간지 화면."}">', h, count=1)
     one = os.path.join(out, 'one', 'index.html')
     os.makedirs(os.path.dirname(one), exist_ok=True)
     with open(one, 'w', encoding='utf-8') as f:
