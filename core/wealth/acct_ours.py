@@ -264,6 +264,7 @@ MOVED = ('늘리는 쪽', '줄이는 쪽', '그대로 두는 쪽', '바꾸지 �
 TRADED = ('추천이 낫다', '실제가 낫다', '가릴 수 없다')
 
 
+CARD = {'radar': '실적 레이더', 'est': '이익 전망(실적 레이더)', 'top100': '기업 TOP100', 'timing': '지금 사?'}      # 그 회사 하나를 본 카드. 1/1 14:49 석스님 "매수 매도는 각 기업별 카드 만들어서 진행하는거야"
 HAS = ('radar', 'est', 'top100', '안에 든 회사', 'timing', 'chart', 'hints', 'reports', 'claims')
 NUM = re.compile(r'(?<![\w.])([+\-−]?)(\d[\d,]*(?:\.\d+)?)\s*(%|퍼센트)?')
 DOWN = re.compile('내리|내림|내려|줄|낮|감소|떨어|아래|밑|적자|하향|깎|느려|빠|손실|마이너스')
@@ -339,6 +340,10 @@ def answer_errors(x, card, traded):
     want = {t for t in {y.get('ticker') for y in x.get('target') or []} | set(traded) if any(k in card['stocks'].get(t, {}) for k in HAS)}
     if want - {r.get('ticker') for r in rows}:
         bad.append(f"{a}: 우리 앱 값으로 답하지 않은 종목 {', '.join(sorted(want - {r.get('ticker') for r in rows}))}")
+    # 사고팔 까닭은 그 회사의 카드에서 나와야 한다. 시장 지표, 리포트, 추린 명단만으로는 받지 않는다
+    bare = sorted(t for t in want if any(k in card['stocks'].get(t, {}) for k in CARD) and not any(r.get('ticker') == t and r.get('app') in CARD.values() for r in rows))
+    if bare:
+        bad.append(f"{a}: 그 회사의 카드({', '.join(CARD.values())})에서 나온 값 없이 답한 종목 {', '.join(bare)}")
     done = {r.get('ticker'): r for r in x.get('trades') or [] if isinstance(r, dict)}
     miss = [t for t in traded if done.get(t, {}).get('better') not in TRADED or not str(done.get(t, {}).get('why') or '').strip()]
     if miss:
@@ -364,5 +369,5 @@ def lacking(L, m, rows):
     by = {}
     for a, x in d['accounts'].items():
         by[a] = {r['t'] if 't' in r else r.get('ticker') for r in (x.get('rec') or {}).get('rows') or []}
-    # 그대로 두는 계좌는 목표를 적지 않으므로 지금 추천의 종목으로 견준다
-    return [e for x in rows if x.get('account') in d['accounts'] for e in answer_errors({**x, 'target': x.get('target') or [{'ticker': t} for t in by[x['account']]]}, d['ours'], traded(d['accounts'][x['account']]['now']))]
+    # 그대로 두는 계좌는 목표를 적지 않고, 추천에서 빼는 종목은 새 목표에 없으므로 지금 추천의 종목도 함께 본다
+    return [e for x in rows if x.get('account') in d['accounts'] for e in answer_errors({**x, 'target': (x.get('target') or []) + [{'ticker': t} for t in by[x['account']]]}, d['ours'], traded(d['accounts'][x['account']]['now']))]
