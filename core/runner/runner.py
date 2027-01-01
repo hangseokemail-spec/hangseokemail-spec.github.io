@@ -1784,6 +1784,9 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
             ok = rc == 0
             note = '' if ok else (tail[-1] if tail else f'끝 상태 {rc}')[:160]
             logf.write(f'----- 끝: {"성공" if ok else "실패"} rc={rc} {cnote} 메모리 {mem}\n')
+            if ok and job.get('tidy') and all(os.path.isabs(fill(k, {'tmp': tmp})) for k in links):   # 1/1: 읽기만 하거나 올리는 파일만 쓰는 작업(작업표 tidy) — 다음 회차가 폴더 수천 개를 다시 훑지 않게
+                for x in [d] + [v[0] for v in links.values()]:
+                    mark_still(x)
             return {'ok': ok, 'status': 'ok' if ok else ('oom' if oom else 'fail'), 'rc': rc, 'note': note,
                     'pushed': pushed, 'mem': mem, 'oom': oom, 'capped': capped, **({'defer_to': cut[1]} if cut and rc == 124 and tail and tail[-1].startswith('시간 초과') else {})}
         except Exception as e:  # 저장소 받기·올리기 실패 등
