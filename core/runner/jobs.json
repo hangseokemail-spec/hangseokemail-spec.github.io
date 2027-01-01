@@ -8327,7 +8327,7 @@
    "cmd": [
     "rc=0; python3 \"$RUNNER_HUB/core/reports/inst.py\" . run --max 8 --minutes 12 || rc=$?; python3 \"$RUNNER_HUB/core/reports/inst.py\" . pool --hub \"$RUNNER_TMP/hub\" || echo 공동 풀은 다음 차례에; exit $rc"
    ],
-   "timeout_min": 55,
+   "timeout_min": 58,
    "est_min": 20,
    "nice": 10,
    "mem_mb": 310,

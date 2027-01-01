@@ -75,7 +75,7 @@ class T(unittest.TestCase):
         hay = I.plain_nums('2025    1,200    3.5%   12.5%  (7.1)  2026-2030 +5%')
         f = lambda raw, v: I.found({'raw': raw, 'value': v}, hay)
         self.assertEqual([f('1,200', 1200), f('3.5%', '3.5'), f('-7.1%', -7.1), f('+5%', 5)], [True] * 4)
-        self.assertEqual([f('20251200', 20251200), f('12%', 12), f('-5%', -5), f('2025년 9,999', 9999), f('1,200', 9999), f('없음', None)], [False] * 6)
+        self.assertEqual([f('20251200', 20251200), f('12%', 12), f('-5%', -5), f('2025년 9,999', 9999), f('1,200', 9999), f('없음', None), I.found({'raw': '3%', 'value': 3}, '이익 -3%')], [False] * 7)
         two = [{'key': 'a', 'period': '1', 'value': x} for x in (100, 200)]
         for i in '12':
             I.put(I.box(self.led, 'cards', i + '.json'), {'id': i, 'org': '가', 'date': i, 'at': i, 'url': '', 'state': '읽음', 'card': {'nums': two}})
@@ -188,6 +188,21 @@ class T(unittest.TestCase):
         self.go(I.pool, hub)
         self.assertIn('새로 낼 것 없음', self.out)
         self.go(I.show)
+
+    def test_page_and_restart(self):
+        c = I.fit(dict(json.loads(json.dumps(CARD)), nums=[{'key': 'a', 'value': 5, 'raw': '5%', 'p': 1}, {'key': 'b', 'value': 5, 'raw': '5%', 'p': 4}]), '가 5%\f나\f다\f라')
+        self.assertEqual([n['ok'] for n in c['nums']], [True, False])
+        self.go(I.collect)
+        self.go(I.read, 5, 5)
+        ip = I.box(self.led, 'index.json')
+        x = I.load(ip, {})
+        for v in x['items'].values():
+            if v['src'] == 'a':
+                v['state'] = '읽을 것'
+        I.put(ip, x)
+        self.neon.read = None                     # 다시 부르면 틀린 것
+        self.go(I.read, 5, 5)
+        self.assertEqual([v['state'] for v in self.items() if v['src'] == 'a'], ['읽음'])
 
     def test_bots(self):
         body = json.dumps({'items': [{'org': '골드만', 'title': '전력', 'published': '2027-01-01', 'link': 'https://g.com/x', 'summary': '수요가 는다. 많이.', 'numbers': [{'what': '수요', 'value': '5%', 'period': '2027'}]}, {'org': '빈 것'}]}, ensure_ascii=False)
