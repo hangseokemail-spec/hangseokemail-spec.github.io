@@ -1,6 +1,6 @@
 {
  "v": 1,
- "made": "2027-01-01T22:09+09:00",
+ "made": "2027-01-02T05:21+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
   {
@@ -46,20 +46,6 @@
    "tickers": [],
    "rerun_of": "ix:160176ada371",
    "pub_seen": "2026-12-31T15:50+09:00"
-  },
-  {
-   "id": "ix:bd3d9196a105",
-   "index": "S&P MidCap 400",
-   "indexes": [
-    "S&P MidCap 400"
-   ],
-   "tier": "minor",
-   "kind": "편입",
-   "title": "IonQ Joins the S&P MidCap 400 on January 4: What It Means for IONQ Stock",
-   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPZzdrVEhBYmo1YXA4LXowTEVxMnJtRFVlVTh2OFNabTN2Z1YwbFFwMVZ2NVJKTVNDY0xTVE00NFdmN3liZHBrTU9sYm1mUFpad3FDVWRIc1M1MTlsZU5HcllpbS1EcXV1c3pPVmNDbUU3WEI2cXpFTENCT3FRZHJ0a1htNXdPamtxTUVGTWxPc2JNd2NhQ1E?oc=5",
-   "src": "MEXC",
-   "pub": "2026-12-31T13:17+09:00",
-   "tickers": []
   },
   {
    "id": "ix:364e5b0528c2",
@@ -2013,26 +1999,26 @@
   }
  ],
  "status": {
-  "at": "2027-01-01T22:09+09:00",
+  "at": "2027-01-02T05:21+09:00",
   "ok": true,
-  "raw": 296,
+  "raw": 289,
   "calls": {
-   "google": 12,
+   "google": 11,
    "PR Newswire": 1,
    "GlobeNewswire": 1
   },
   "src": {
    "gn:\"set to join S&P 500\"": 16,
    "gn:\"S&P 500\" index changes": 48,
-   "gn:\"join the S&P 500\"": 21,
-   "gn:\"Nasdaq-100\" annual reconstitution": 5,
+   "gn:\"join the S&P 500\"": 22,
+   "gn:\"Nasdaq-100\" annual reconstitution": 6,
    "gn:\"added to the Nasdaq-100\"": 9,
    "gn:\"join the Nasdaq-100\"": 10,
-   "gn:\"Dow Jones Industrial Average\" change join replace": 7,
+   "gn:\"Dow Jones Industrial Average\" change join replace": 8,
    "gn:Russell reconstitution": 9,
-   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 27,
-   "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 4,
-   "gn:Nasdaq-100 site:globenewswire.com": 100,
+   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 25,
+   "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 5,
+   "gn:Nasdaq-100 site:globenewswire.com": 91,
    "PR Newswire": 20,
    "GlobeNewswire": 20
   }
