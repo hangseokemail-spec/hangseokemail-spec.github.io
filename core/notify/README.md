@@ -14,7 +14,7 @@
 - 받는 곳은 석스님 1:1 대화뿐이다. 여럿이 보는 방 번호면 보내지 않는다.
 
 ## 새 작업에서 보낼 때
-- 석스님이 하실 일이 생기면 `python3 core/workroom/todo.py add <번호> "할 일" --why … --then … --rec … --where …`. 텔레그램에는 저절로 간다. 고르실 것이면 승인실(`core/workroom/ask_in.py put … --why … --then …`).
+- 석스님이 하실 일이 생기면 `python3 core/workroom/todo.py add <번호> "할 일" --why … --then … --rec … --where …`. 텔레그램에는 저절로 간다. 그날만 보여야 하는 일(올리기 전에 확인하실 글)은 `--day 2027-01-03`을 붙여 미리 걸어 둔다. 그날 09:00에 상황실과 텔레그램에 함께 오르고, 13:00까지 답이 없으면 한 번 더 간다. 고르실 것이면 승인실(`core/workroom/ask_in.py put … --why … --then …`).
 - 날마다 나와야 하거나 놓치면 안 되는 것을 새로 만들면 `outages.json`에 한 줄. 앱은 `projects.json`에 오르면 저절로 지켜본다.
 - 그 밖에는 `gate.post` 또는 `gate.outage`(파이썬), 서버에 못 닿으면 `out/<이름>.md`에 `종류:`로 시작하는 글(꼴은 `gate.py` 머리. 공개 저장소이니 종목과 비밀은 쓰지 않음).
 - 문을 비켜 텔레그램을 직접 부르면 `test_gate.py`(깃허브 작업 notify-gate)가 막는다. 받으실 글의 보기는 `python3 core/notify/gate.py sample`.

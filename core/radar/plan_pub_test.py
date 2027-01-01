@@ -10,6 +10,15 @@ with tempfile.TemporaryDirectory() as d:
     s = P.get(d).decode() + P.get(d, 'brk.a').decode()
     assert not [w for w in ('live', 'fear', 'qty', 'cond', 'EWT', '8%', '"d"', '"z"', 'weight', 'secret', 'last', 'what', 'RSI 10') if f'{w}' in s], s
     assert '빠졌다' not in s and '대만 증시가 크게 내림' in s and 'outer' not in P.get(d).decode() and json.loads(P.get(d, 'zz'))['firm'] is None
+r = dict(state='buy', line=7.77, gap=-.1, out=8.88, outgap=.1, open=dict(d='2026-12-01', p=6.66), y=[], cases=[])
+assert P.hide(dict(r, show=True)) == dict(r, show=True)
+assert P.hide(dict(r, show=False)) == dict(state='wait', open=dict(d='2026-12-01'), y=[], cases=[], show=False)
+with tempfile.TemporaryDirectory() as d:
+    json.dump(dict(list=[dict(t='A', show=False, passed=1, trust=1, **r), dict(t='B', show=True, **r), dict(t='C', **r)]), open(d + '/plan-list.json', 'w'))
+    json.dump(dict(co={'B': dict(t='B', note='까닭', rules={'R': dict(r, show=True), 'B': dict(r, ok=True, show=False)}), 'N': dict(t='N', rule=None, rules={})}), open(d + '/plan-firm.json', 'w'))
+    a, b, c = json.loads(P.get(d))['list']; f = json.loads(P.get(d, 'B'))['firm']
+    assert b['line'] == 7.77 and f['rules']['R']['state'] == 'buy' and f['note'] == '까닭' and json.loads(P.get(d, 'N'))['firm']['rules'] == {}
+    for x in (a, c, f['rules']['B']): assert x['state'] == 'wait' and not [v for v in ('7.77', '8.88', '6.66', 'gap') if v in json.dumps(x)], x
 if len(sys.argv) > 1:
     L = json.loads(P.get(sys.argv[1])); print(len(L['list']), '곳', len(P.get(sys.argv[1])), '바이트'); print(sorted(L['list'][0])); print(sorted(json.loads(P.get(sys.argv[1], 'MSFT'))['firm']))
 print('통과')

@@ -194,7 +194,7 @@ def settle(root, Q):
 
 # ── 글 ──
 UNIT = {'g': '매출 증가율(1년 전 같은 분기보다)', 'om': '영업이익률', 'og': '영업이익 증가율'}
-SHAPE = '''{"head":"지금 흐름과 과거 사례에서 나온 결론 한 문장. 44자 안쪽","cases":[{"end":"사례의 분기 끝 그대로","why":"1년 뒤 왜 그렇게 됐나. 회사 보고서에 적힌 까닭만. 58자 안쪽","src":"원문 이름","find":"그 까닭이 적힌 원문 글귀를 글자 그대로 20~160자"}](사례마다 하나씩, 까닭이 원문에 없으면 why와 find를 ""로),
+SHAPE = '''{"head":"지금 흐름과 과거 사례에서 나온 결론 한 문장. 44자 안쪽","cases":[{"end":"사례의 분기 끝 그대로","why":"1년 뒤 왜 그렇게 됐나. 회사 보고서나 발표에 적힌 까닭만. 58자 안쪽","src":"원문 이름","find":"그 까닭이 적힌 원문 글귀를 글자 그대로 20~160자"}](사례마다 하나씩, 까닭이 원문에 없으면 why와 find를 ""로),
 "diff":[{"kind":"닮음|다름","t":"무엇이. 14자 안쪽","x":"지금과 그때를 숫자로 견준 한 문장. 64자 안쪽","src":"지금 쪽 근거가 있는 원문 이름. 아래 표의 숫자만 견줬으면 표","find":"그 원문 글귀 그대로. 표면 빈칸"}](세 개. 닮음과 다름이 적어도 하나씩),
 "so":"그래서 이번 실적을 어떻게 보는 것이 좋다고 생각하는지. 80자 안쪽","watch":"다음 발표에서 볼 숫자와 기준선, 그보다 높거나 낮으면 생각을 어떻게 바꿀지. 80자 안쪽","lean":"same|other|open"}'''
 WV = 2      # 글 쓰는 규칙의 판. 올리면 글만 다시 쓴다(세기는 그대로)
@@ -215,9 +215,38 @@ RULES = '''- 숫자는 아래 자료에 있는 것만 쓴다. 셈해서 새 숫�
 BAN = re.compile(r'주가|목표가|매수|매도|사야|팔아야|시장 예상|컨센서스|저평가|고평가|→|—|거둔다|새 고리')
 
 
+def letters(d):
+    """실적 발표(8-K 2.02) 목록 → [(접수 날, 접수번호, 회사 번호)]"""
+    out = []
+    for n in d['cik']:
+        sub = sec(f'submissions/CIK{n:010d}.json')
+        for r in [sub['filings']['recent']] + [sec('submissions/' + x['name']) for x in sub['filings']['files']]:
+            out += [(a[:10], no, n) for form, it, a, no in zip(r['form'], r['items'], r['acceptanceDateTime'], r['accessionNumber']) if form == '8-K' and '2.02' in (it or '')]
+    return sorted(out)
+
+
+def spoke(L, end):
+    """그 분기를 알린 발표. 분기가 끝난 뒤 12일에서 75일 사이의 첫 것(그보다 이르면 예고일 수 있다)"""
+    day = D.date.fromisoformat(end)
+    return next((x for x in L if 12 <= (D.date.fromisoformat(x[0]) - day).days <= 75), None)
+
+
 def materials(d, f, led):
     """→ {원문 이름: 글}"""
     keep, out = os.path.join(home(led), 'words'), {}
+    try:        # 보고서에는 까닭이 없고 발표문에만 있는 때가 있다(1/1: 사례 넷 가운데 하나). 1년 뒤 분기의 발표문도 읽는다
+        L = letters(d)
+    except (OSError, ValueError, KeyError) as e:
+        L = []
+        print(f"  {d['t']} 발표 목록 못 받음: {str(e)[:60]}")
+    for c in f['cases']:
+        x = spoke(L, c['then']['end'])
+        try:
+            r = x and W.read(x[2], x[1], UA, keep, rel=True)
+            if r and r['lines']:
+                out['발표 ' + c['then']['end']], c['then']['rel'] = '\n'.join(r['lines']), x[1]
+        except (OSError, ValueError, KeyError) as e:
+            print(f"  {d['t']} 발표 {c['then']['end']}: {str(e)[:60]}")
     for c in f['cases']:
         for o in (c, c['then']):
             for n in d['cik']:
@@ -243,6 +272,13 @@ def materials(d, f, led):
     if b:
         out['판단을 바꿀 조건'] = '\n'.join(f"{x.get('metric')}: 지금 {x.get('now')}, 선 {x.get('line')}, 볼 때 {x.get('when')}" for x in b)
     return out
+
+
+def hint(d, f, led):
+    """뮤즈와 피클이 회사 발표에서 찾아 둔 이유(future/firm/past/조사.json). 자료가 아니라 어디를 볼지 알려 주는 말이라 숫자와 글귀 검사에는 넣지 않는다"""
+    h = ((jl(os.path.join(home(led), '조사.json')) or {}).get('글') or {}).get(d['t'], {})
+    L = [f"사례 {c['end']}의 1년 뒤: {h[c['end'][:7]]}" for c in f['cases'] if c['end'][:7] in h]
+    return '\n\n[다른 AI가 찾은 이유. 아직 확인되지 않은 귀띔이다. 위 원문에서 같은 말을 찾으면 쓰고, 못 찾으면 그 숫자나 사실을 쓰지 않는다. 한 번뿐인 비용이나 이익이 적혀 있으면 원문에서 꼭 찾아본다]\n' + '\n'.join(L) if L else ''
 
 
 def table(d, f):
@@ -314,7 +350,9 @@ def pending(led, only=None):
         if not d or not d.get('flows') or only and d['t'] not in only:
             continue
         f, s = d['flows'][0], (d.get('said') or [{}])[-1]
-        if (s.get('now'), s.get('rule'), s.get('v')) != (d['now']['end'], f['rule'], WV) and not (d.get('held') == [d['now']['end'], WV] and '답 없음' not in d.get('held_why', '') and not only):
+        # 발표문까지 읽기 전에 써서 까닭이 빈 글은 한 번 더
+        gap = s.get('v') == WV and not s.get('rel') and any(not c.get('why') for c in s.get('cases', []))
+        if (gap or (s.get('now'), s.get('rule'), s.get('v')) != (d['now']['end'], f['rule'], WV)) and not (d.get('held') == [d['now']['end'], WV] and '답 없음' not in d.get('held_why', '') and not only):
             out.append((d['now']['end'], d))
     return [d for _, d in sorted(out, key=lambda x: x[0], reverse=True)]
 
@@ -368,6 +406,8 @@ def write(a):
         f, t = d['flows'][0], d['t']
         src, tab = materials(d, f, a.ledger), table(d, f)
         text = f"일감: 이 회사의 이번 실적과 닮은 과거를 견주어 짧은 분석을 쓴다. 미국 주식에 투자하는 사람이 읽는다.\n{RULES}\n\n답은 JSON 하나:\n{SHAPE}\n\n{tab}\n\n" + '\n\n'.join(f'[{k}]\n{v}' for k, v in src.items())
+        tip = hint(d, f, a.ledger)
+        text += tip
         off = False
         try:
             r, bad, by = None, None, None
@@ -376,14 +416,14 @@ def write(a):
                 r, by = ask('gpt', f"past-{t.lower()}-{d['now']['end'].replace('-', '')}-{turn}", text + more)
                 bad = faults(r, d, f, src, tab)
                 if not bad:
-                    c, by2 = confirm(CHECK + f"\n\n[쓴 글]\n{json.dumps(r, ensure_ascii=False)}\n\n{tab}\n\n" + '\n\n'.join(f'[{k}]\n{v}' for k, v in src.items()), ask, f"past-{t.lower()}-{d['now']['end'].replace('-', '')}-{turn}-n")
+                    c, by2 = confirm(CHECK + f"\n\n[쓴 글]\n{json.dumps(r, ensure_ascii=False)}\n\n{tab}\n\n" + '\n\n'.join(f'[{k}]\n{v}' for k, v in src.items()) + tip, ask, f"past-{t.lower()}-{d['now']['end'].replace('-', '')}-{turn}-n")
                     bad = [] if c.get('ok') is True else ['확인한 AI: ' + str(c.get('problem'))]
                 if not bad:
                     break
             if bad:
                 raise RuntimeError('막힘: ' + '; '.join(bad[:4]))
             d['said'] = [x for x in d['said'] if x['now'] != d['now']['end']]      # 같은 분기를 고쳐 쓰면 새 글만 남겨 한 번만 채점한다
-            d['said'].append({'now': d['now']['end'], 'rule': f['rule'], 'start': f['from'], 'for': f['for'], 'v': WV, 'on': D.date.today().isoformat(), **{k: r[k] for k in ('head', 'cases', 'diff', 'so', 'watch', 'lean')}, 'by': by, 'ok': by2})
+            d['said'].append({'now': d['now']['end'], 'rule': f['rule'], 'start': f['from'], 'for': f['for'], 'v': WV, 'rel': 1, 'on': D.date.today().isoformat(), **{k: r[k] for k in ('head', 'cases', 'diff', 'so', 'watch', 'lean')}, 'by': by, 'ok': by2})
             d.pop('held', None), d.pop('held_why', None)
             print(t, r['head'], flush=True)
         except (RuntimeError, KeyError, AttributeError, TypeError) as e:
@@ -405,6 +445,11 @@ CHECK = '''일감: 다른 AI가 쓴 짧은 분석을 아래 자료와 견준다.
 틀린 사실이나 뒤집히는 결론이 있을 때만 ok를 false로 한다. 답은 JSON 하나: {"ok":true|false,"problem":"틀린 곳과 맞는 값, 없으면 null"}'''
 
 
+def bare(s):
+    """표의 칸 이름이 「1년 뒤」라서 글 머리의 「그 1년 뒤인 2021년 7월에는」은 뺀다. 칸이 좁다"""
+    return re.sub(r'^(그 )?1년 뒤(인 \d{4}년( \d+월)?)?(에는|엔),? ', '', s)
+
+
 def pub(a):
     """확인된 글이 있는 회사만. 원문 글귀는 싣지 않고 주소만 단다"""
     out = {}
@@ -414,12 +459,13 @@ def pub(a):
         f = s and next((f for f in d['flows'] if f['rule'] == s['rule']), None)
         if not f or s['now'] != d['now']['end'] or s.get('v') != WV:
             continue
-        name, why = K.RULES[f['rule']], {c['end']: c['why'] for c in s['cases']}
+        name, why = K.RULES[f['rule']], {c['end']: bare(c['why']) for c in s['cases']}
+        rel = {c['end'] for c in s['cases'] if str(c.get('src')).startswith('발표')}      # 까닭을 발표문에서 찾았으면 그 주소를 단다
         url = lambda o: next((w['url'] for w in [jl(os.path.join(home(a.ledger), 'words', o['accn'] + '.json'), {})] if w.get('url')), None)      # noqa: E731
         slim = lambda o: {k: o[k] for k in ('end', 'g', 'om', 'ig')} | {'url': url(o)}      # noqa: E731
         out[d['t']] = {'n': d['n'], 'now': slim(d['now'] | {'accn': d['last']}), 'rule': f['rule'], 'what': name[3], 'yes': name[4], 'no': name[5], 'for': f['for'], 'key': f['key'], 'path': f['path'],
                        'same': f['same'], 'of': len(f['cases']), 'base': f['base'], 'px_base': f['px_base'], 'etf': ENAME.get(d['etf']),
-                       'cases': [{**slim(c), 'say': c['say'], 'then': slim(c['then']), 'same': c['same'], 'path': c['path'], 'px': c['px'], 'why': why.get(c['end'], '')} for c in f['cases']],
+                       'cases': [{**slim(c), 'say': c['say'], 'then': slim(c['then'] | ({'accn': c['then']['rel']} if c['end'] in rel and c['then'].get('rel') else {})), 'same': c['same'], 'path': c['path'], 'px': c['px'], 'why': why.get(c['end'], '')} for c in f['cases']],
                        'head': s['head'], 'diff': [{k: x[k] for k in ('kind', 't', 'x')} for x in s['diff']], 'so': s['so'], 'watch': s['watch'], 'on': s['on']}
     score = [json.loads(x) for x in open(os.path.join(home(a.ledger), 'score.jsonl'), encoding='utf-8')] if os.path.exists(os.path.join(home(a.ledger), 'score.jsonl')) else []
     score = [x for x in score if x['lean'] != 'open']

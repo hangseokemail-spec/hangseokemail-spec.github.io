@@ -32,9 +32,10 @@ def http(path, body=None, timeout=320):
         raise RuntimeError(f'통로에 닿지 못함({type(e).__name__})')
 
 
-def ask(engine, text):
+def ask(engine, text, web=False):
     if engine == 'openai':
-        d = http('/openai/v1/responses', {'model': ASTRA, 'input': text, 'reasoning': {'effort': 'medium'}, 'max_output_tokens': 24000})
+        more = {'tools': [{'type': 'web_search'}], 'max_tool_calls': 10} if web else {}      # 검색 한 번 0.01달러는 통로가 안 세어 횟수로 막는다
+        d = http('/openai/v1/responses', {'model': ASTRA, 'input': text, 'reasoning': {'effort': 'medium'}, 'max_output_tokens': 24000, **more})
         out = ''.join(p.get('text', '') for o in d.get('output') or [] if o.get('type') == 'message' for p in o.get('content') or [] if p.get('type') == 'output_text')
         whole = d.get('status') == 'completed'
     else:
@@ -180,7 +181,7 @@ def one(led, it, b, engine):
     def go(q):
         for i in range(2):
             try:
-                t = ask(engine, q[1])
+                t = ask(engine, q[1], True) if it.get('web') is True and engine == 'openai' else ask(engine, q[1])      # web은 원문을 찾아야 하는 물음, 오픈AI만
                 if q[0]:
                     rules(t)
                 return q[0], t
