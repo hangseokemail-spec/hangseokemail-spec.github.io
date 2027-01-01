@@ -5,7 +5,7 @@
   const usd = v => v == null ? '' : '$' + v.toLocaleString('en-US', v >= 10000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%', cl = v => v > 0 ? 'up' : v < 0 ? 'down' : '', ar = v => (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '') + sg(v);
   const SPAN = { '3개월': ['d', 63], '1년': ['d', 252], '5년': ['w', 260] };
-  let host = null, IX, rows, cur, span = '1년', candle = false, flt = null, word = '', at = null, seq = 0, more = new Set(), week = null, cards = null;
+  let host = null, IX, rows, cur, span = '1년', candle = false, now = null, nowOn = false, flt = null, word = '', at = null, seq = 0, more = new Set(), week = null, cards = null;
   window.PLAN0?.then(p => { if (p?.list?.length) { cards = new Set(p.list.map(x => x.t)); if (cur && !host) page() } });
   const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem('tech.' + k); localStorage.setItem('tech.' + k, v) } catch { return null } };
 
@@ -81,7 +81,9 @@
     let o;
     try { o = await load(t) }
     catch { if (me === seq) (host ? host.el : $('#main')).innerHTML = '<p class="load">이 회사의 자료를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.</p>'; return }
+    let nw = null; if (NOW.has(t)) try { const r = await fetch(`data/now/${encodeURIComponent(t)}.json?v=${encodeURIComponent(IX.made)}`); if (r.ok) nw = await r.json() } catch { }
     if (me !== seq) return;
+    now = NOW.live(nw) && nw.asof === o.asof ? nw : null; if (now) NOW.set(now);
     cur = o; at = null; keep('last', t); choose(false);
     if (!host) document.title = o.n + ' ' + title;
     page(); side();
@@ -110,7 +112,7 @@
 
   const gap = (v, u) => '<span class="nb">' + (v > 0 ? '+' : v < 0 ? '−' : '') + Math.round(Math.abs(v)) + u + '</span>';   // 이익 예상은 90일, 주가는 석 달 동안 S&P 500과 견준 차이(core/radar/gap.py)
   // 회사 화면 왼쪽에 늘 나와 있는 보조지표 이름(1/1 석스님). 작게 볼 때 누르면 크게 열리며 켜진다
-  const lit = k => k === 'tl' ? auto : shown().has(k);
+  const lit = k => showing() ? false : k === 'tl' ? auto : shown().has(k);
   function rail() {
     const el = host?.el.parentNode.querySelector('.rail'); if (!el) return;
     const big = !!host.wide, top = el.scrollTop, left = el.scrollLeft, has = k => k !== 'x' || cur.t !== 'SPY';
@@ -120,13 +122,27 @@
   }
   const mark = () => document.querySelectorAll('.rail [data-r]').forEach(b => b.setAttribute('aria-pressed', lit(b.dataset.r)));
   function tap(k) {
+    if (showing()) { nowOn = false; page(); if (lit(k)) return }   // 「1년 들고 있으면」에서 누르면 주가 차트로 돌아와 그 지표를 보인다
     if (host.wide || k === 'tl' || k === 'a' || k === 'b') return flip(k);
     enable(ind, k); keep('ind', [...ind].join(',')); host.wide = true; page();
   }
 
+  const showing = () => now && nowOn;   // 「1년 들고 있으면」 탭(now.js)
   function page() {
-    const o = cur; G = null;
-const bar = `<div class="bar"><div class="seg" id="span">${Object.keys(SPAN).map(k => `<button type="button" aria-pressed="${k === span}">${k}</button>`).join('')}</div><div class="seg" id="kind"><button type="button" aria-pressed="${!candle}">선</button><button type="button" aria-pressed="${candle}">봉</button></div>${host ? '' : '<button type="button" id="ind">보조지표</button>'}<div class="read" aria-live="off"></div></div>`;
+    const o = cur; G = null; $('#main').className = !host && showing() ? 'isnow' : '';
+    const spans = `<div class="seg" id="span">${Object.keys(SPAN).map(k => `<button type="button" aria-pressed="${!showing() && k === span}">${k}</button>`).join('')}${now ? `<button type="button" id="year" aria-pressed="${!!showing()}">1년 들고 있으면</button>` : ''}</div>`;
+    const wide = () => { host.el.querySelector('.read').insertAdjacentHTML('afterend', `<button type="button" id="wide" aria-pressed="${!!host.wide}">${host.wide ? '작게' : '크게'}</button>`); host.el.parentNode.classList.toggle('wide', !!host.wide) };
+    if (showing()) {
+      const read = `<div class="read" aria-live="off">${NOW.read()}</div>`;
+      if (host) { $('#main').innerHTML = ''; host.el.innerHTML = `<div class="bar">${spans}${read}</div><div id="chart"></div><div class="nowlinks">${NOW.links()}</div>`; wide(); rail() }
+      else $('#main').innerHTML = `<div class="top"><div><div class="who">${esc(o.n)}<small>${esc(o.t)}</small><span class="ok">${NOW.ok()}</span></div></div><div class="px"><b>${usd(o.px)}</b><span class="${cl(o.chg)}">${ar(o.chg)}</span></div></div>
+<p class="turn">${NOW.turn()}</p><p class="say">${NOW.say()}</p>
+<div class="bar">${spans}<div class="seg" id="sum" aria-label="산 돈">${[100, 500, 1000].map(v => `<button type="button" data-sum="${v}" aria-pressed="${v === NOW.sum}">${v.toLocaleString()}만 원</button>`).join('')}</div>${read}</div>
+<div id="chart"></div><div class="tiles">${NOW.tiles()}</div>
+<div class="foot">${o.rel && IX.radar?.includes(o.t) ? `<a href="/radar/#${esc(o.t)}">이번 실적 보기</a>` : ''}${more.has(o.t) ? `<a href="/top100/c/${esc(o.t)}.html">쌓인 기록 보기</a>` : ''}<p>미국 ${day(o.asof)} 종가 기준. 사고파는 결정은 스스로 하셔야 합니다</p></div>`;
+      NOW.draw($('#chart')); watch.disconnect(); watch.observe($('#chart')); return;
+    }
+const bar = `<div class="bar">${spans}<div class="seg" id="kind"><button type="button" aria-pressed="${!candle}">선</button><button type="button" aria-pressed="${candle}">봉</button></div>${host ? '' : '<button type="button" id="ind">보조지표</button>'}<div class="read" aria-live="off"></div></div>`;
     if (host) { $('#main').innerHTML = ''; host.el.innerHTML = bar + '<ul id="notes" hidden></ul><button type="button" id="more-notes" hidden></button><div id="chart"></div>'; host.el.querySelector('.read').insertAdjacentHTML('afterend', `<button type="button" id="wide" aria-pressed="${!!host.wide}">${host.wide ? '작게' : '크게'}</button>`); host.el.parentNode.classList.toggle('wide', !!host.wide); rail() }
     else     $('#main').innerHTML = `<div class="top"><div><div class="who">${esc(o.n)}${o.n === o.t ? '' : `<small>${esc(o.t)}</small>`}</div><h2 class="now">${esc(o.say)}</h2></div><div class="px"><b>${usd(o.px)}</b><span class="${cl(o.chg)}">${ar(o.chg)}</span></div></div>
 <p class="say">${cards && !cards.has(o.t) ? '매매 카드가 아직 없는 회사라 차트만 봅니다 <a class="wk" href="screen.html">조건으로 고르기로 돌아가기</a>' : '차트만 보는 화면입니다. 사고팔 값은 「지금 사?」 첫 화면에서 봅니다'}${week ? week.t === o.t ? `<a class="wk" href="/radar/v3/#f5-gap">이익 예상 ${gap(week.eps, '%')}인데 주가 ${gap(week.rel, '%p')}</a>` : `<a class="wk" href="#${esc(week.t)}">이번 주 살필 회사 ${esc(week.n)}, 예상 ${gap(week.eps, '%')}인데 주가 ${gap(week.rel, '%p')}</a>` : ''}</p>${bar}
@@ -135,7 +151,7 @@ const bar = `<div class="bar"><div class="seg" id="span">${Object.keys(SPAN).map
 <div class="foot">${o.rel && o.t !== 'QQQ' && IX.radar?.includes(o.t) ? `<a href="/radar/#${esc(o.t)}">이번 실적 보기</a>` : ''}${more.has(o.t) ? `<a href="/top100/c/${esc(o.t)}.html">쌓인 기록 보기</a>` : ''}${o.er?.p.length >= 4 && o.tt ? `<button type="button" id="cond">미너비니 조건 ${o.tt.length}개 중 ${o.tt.filter(x => x[1]).length}개</button>` : ''}<button type="button" id="how">차트 읽는 법</button><p>미국 ${day(o.asof)} 종가 기준${o.partial ? ' · 일부 지표는 최근 일봉만 반영' : ''}</p></div>`;
     host?.m?.on?.(o); draw(); read(); watch.disconnect(); watch.observe($('#chart'));
   }
-  const watch = new ResizeObserver(() => { const b = $('#chart'); if (G && b && (b.clientWidth !== G.W || b.clientHeight !== G.H)) { draw(); read() } });
+  const watch = new ResizeObserver(() => { const b = $('#chart'); if (b && showing()) return NOW.draw(b); if (G && b && (b.clientWidth !== G.W || b.clientHeight !== G.H)) { draw(); read() } });
 
   function how() {
     const d = $('#help');
@@ -422,12 +438,15 @@ const bar = `<div class="bar"><div class="seg" id="span">${Object.keys(SPAN).map
     if (e.target.closest('.band')) return how();
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'how') return how();
+    if (b.dataset.now) { const d = $('#help'); d.className = ''; d.innerHTML = NOW.more(b.dataset.now); d.showModal(); d.scrollTop = 0; return }
+    if (b.dataset.sum) { NOW.sum = +b.dataset.sum; return page() }
     if (b.id === 'cond') return cond();
     if (b.id === 'earn') return earn();
     if (b.id === 'wide') { host.wide = !host.wide; return page() }
     if (b.id === 'ind') return pick();
     if (b.id === 'more-notes') return expandNotes(b.getAttribute('aria-expanded') !== 'true');
     if (b.dataset.tab != null) return selectTab(+b.dataset.tab);
+    if (b.dataset.guide && showing()) { nowOn = false; page() }
     if (b.dataset.guide) return guide(b.dataset.guide, b.closest('.opt'));
     if (b.dataset.back) return pick(b.dataset.back);
     if (b.dataset.r) return tap(b.dataset.r);
@@ -436,11 +455,11 @@ const bar = `<div class="bar"><div class="seg" id="span">${Object.keys(SPAN).map
     if (b.id === 'open') return choose()
     if (b.dataset.k) { const k = b.dataset.k; flt = flt === k ? null : k; word = $('#q').value = ''; side(); $('#list').scrollTop = 0 }
     else if (b.dataset.t) { if (location.hash.slice(1) === b.dataset.t) choose(false); else location.hash = b.dataset.t }
-    else if (b.closest('#span')) { span = b.textContent; at = null; seg(b); draw(); read() }
+    else if (b.closest('#span')) { const was = showing(); nowOn = b.id === 'year'; at = null; if (!nowOn) span = b.textContent; if (was || nowOn) page(); else { seg(b); draw(); read() } }
     else if (b.closest('#kind')) { candle = b.textContent === '봉'; seg(b); draw(); read() }
   });
   const seg = b => [...b.parentNode.children].forEach(x => x.setAttribute('aria-pressed', x === b));
-  const move = e => { const c = e.target.closest && e.target.closest('#chart'); if (!c || !G) { if (e.type === 'pointermove' && e.pointerType === 'mouse' && at != null) { at = null; read() } return } const x = e.clientX - c.getBoundingClientRect().left; at = Math.max(0, Math.min(G.N - 1, Math.floor(x / G.w))); read() };
+  const move = e => { const c = e.target.closest && e.target.closest('#chart'); if (showing()) { const q = c?.getBoundingClientRect(), ch = c ? NOW.pick(e.clientX - q.left, e.clientY - q.top) : e.pointerType === 'mouse' && NOW.clear(); if (ch) { NOW.draw($('#chart')); $('.read').innerHTML = NOW.read() } return } if (!c || !G) { if (e.type === 'pointermove' && e.pointerType === 'mouse' && at != null) { at = null; read() } return } const x = e.clientX - c.getBoundingClientRect().left; at = Math.max(0, Math.min(G.N - 1, Math.floor(x / G.w))); read() };
   document.addEventListener('pointermove', move); document.addEventListener('pointerdown', move);
   $('#q').addEventListener('input', e => { word = e.target.value; side(); $('#list').scrollTop = 0 });
   $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('#list button'); if (b) b.click() } });
@@ -451,10 +470,10 @@ const bar = `<div class="bar"><div class="seg" id="span">${Object.keys(SPAN).map
   window.TECH = {
     mount(el, t, m) { host = { el, t, m, wide: host?.wide }; if (IX) show(code(t)) },
     warm(t) { return IX ? load(code(t)).catch(() => {}) : Promise.resolve() },
-    focus(d) { if (!host?.m || !cur) return; const m = host.m; m.focus = m.focus === d ? null : d; if (m.focus) span = d >= cur.d.t[Math.max(0, cur.d.t.length - 252)] ? '1년' : '5년'; page() },
+    focus(d) { if (!host?.m || !cur) return; const m = host.m; m.focus = m.focus === d ? null : d; if (m.focus) nowOn = false; if (m.focus) span = d >= cur.d.t[Math.max(0, cur.d.t.length - 252)] ? '1년' : '5년'; page() },
     off() { const was = host; host = null; if (was) was.el.innerHTML = ''; if (IX && (was || !cur)) go() }
   };
-  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (cur) { draw(); if (G) read() } }, 80) });
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (cur && showing()) { if ($('#chart')) NOW.draw($('#chart')) } else if (cur) { draw(); if (G) read() } }, 80) });
   function go() { let t = ''; try { t = decodeURIComponent(location.hash.slice(1)).toUpperCase() } catch { } t = IX.aliases?.[t] || t; if (!rows.some(r => r.t === t)) { t = keep('last'); t = IX.aliases?.[t] || t; if (!rows.some(r => r.t === t)) t = rows.some(r => r.t === 'NVDA') ? 'NVDA' : rows[0].t } show(t) }
   fetch('data/index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json() }).then(d => {
     IX = d; rows = d.rows.map(r => { const o = Object.fromEntries(d.cols.map((c, i) => [c, r[i]])); o.idx = +(o.t === 'SPY' || o.t === 'QQQ'); o.alias = Object.entries(d.aliases || {}).filter(([,to]) => to === o.t).map(([from]) => (from + ' ' + (d.rows.find(r => r[0] === from)?.[1] || '')).toLowerCase()).join(' '); return o }).filter(o => !d.aliases?.[o.t]);
