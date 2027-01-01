@@ -4,7 +4,7 @@
 석스님 12/10 10:46 "실적 자료는 너든 b든 다운 받아서 바로 저장소에 넣어.. 그럼 그거 보고 바로바로 하면 되잖아..
 뭐 b가 안되니 a가 안되니 하지 말고" → 어느 계정·세션도 SEC에 직접 닿지 않아도 되게, 서버가 새 공시를 받아 둔다.
 
-대상: 실적 레이더 명부(core/radar/universe.json entries, 시총 100위 + 실 핵심 — 137곳 안팎) 중 SEC에 공시하는 회사.
+대상: 실적 레이더 명부(core/radar/universe.json entries, 시총 100위 + 실 핵심)와 기업 TOP150 목록(core/radar/top_list.py) 중 SEC에 공시하는 회사.
 받는 것(새 접수번호만, 이미 있으면 건너뜀):
   - 8-K 중 Item 2.02(실적 발표) — 본문 + EX-99.x(보도자료·CFO 설명 자료) 전부
   - 10-Q · 10-K · 20-F · 6-K · NT 10-Q/10-K — 본문(primary document)
@@ -30,6 +30,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
 import once  # noqa: E402
+sys.path.insert(0, os.path.join(HUB, 'core', 'radar'))
+import top_list  # noqa: E402
 UNIVERSE = os.path.join(HUB, 'core', 'radar', 'universe.json')
 UA = os.environ.get('SEC_UA') or 'SeoksResearch filings-pull hangseokemail-spec@users.noreply.github.com'
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -74,8 +76,7 @@ def tickers():
     except (OSError, ValueError):
         return []
     out = []
-    for e in d.get('entries') or []:
-        t = (e or {}).get('ticker')
+    for t in [(e or {}).get('ticker') for e in d.get('entries') or []] + top_list.tickers():   # 기업 TOP150도 함께(2027-01-02)
         if t and re.fullmatch(r'[A-Z][A-Z0-9.\-]{0,6}', t) and t not in out:
             out.append(t)
     return out
