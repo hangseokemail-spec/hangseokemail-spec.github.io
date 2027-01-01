@@ -235,9 +235,11 @@ def grok_rows(r):
 
 
 # ── 클로드 ───────────────────────────────────────────────
-def claude():
+def claude(conf=None):
     """`claude -p "/usage"` 는 모델을 부르지 않고 화면의 사용량 글을 준다. Git Bash에서는 /usage가 경로로 바뀌므로 셸을 거치지 않는다."""
     env = {k: v for k, v in os.environ.items() if not k.startswith('ANTHROPIC_')}   # 키가 있으면 구독이 아닌 쪽을 재게 된다
+    if conf:
+        env['CLAUDE_CONFIG_DIR'] = os.path.expanduser(conf)   # 한 컴퓨터에 다른 계정을 나란히 로그인해 두는 공식 자리
     try:
         r = subprocess.run([exe('claude', '~/.local/bin/claude'), '-p', '/usage'], stdin=subprocess.DEVNULL, capture_output=True, text=True,
                            encoding='utf-8', timeout=60, env=env, cwd=tempfile.gettempdir(), creationflags=NOWIN)
@@ -288,6 +290,9 @@ def claude_line(d):
     if not rows:
         raise Miss('상태줄 입력에 한도 칸이 없음')
     return {'windows': rows}
+
+
+CLAUDE_B = '~/.claude-b'
 
 
 def claude_b():
@@ -432,8 +437,11 @@ def home(p):
     """집 PC 일꾼이 뒤에서 부른다. 재서 PC 폴더에 두고, 값이 바뀌었거나 한 시간이 지났으면 허브에 올린다."""
     sent = load(p + '.sent')
     old = {r['id']: r for r in load(p).get('ais') or []}
-    d = save(p, [take(old.get(w), w, READ[w]) for w in ('astra', 'neon', 'claude-a')])
-    d = {**d, 'ais': by_lane(d['ais'])[0]}   # 이 컴퓨터에 어느 계정이 로그인돼 있는지는 바뀔 수 있다
+    rows = [take(old.get(w), w, READ[w]) for w in ('astra', 'neon', 'claude-a')]
+    if os.path.isdir(os.path.expanduser(CLAUDE_B)):   # 석스님이 그 자리에 클로드 B로 한 번 로그인해 두시면 둘 다 잰다. 어느 쪽이 어느 계정인지는 by_lane이 가른다
+        rows.append(take(old.get('claude-b'), 'claude-b', lambda: claude(CLAUDE_B)))
+    d = save(p, rows)
+    d = {**d, 'ais': one_each(by_lane(d['ais'])[0])}   # 이 컴퓨터에 어느 계정이 로그인돼 있는지는 바뀔 수 있다
     if value(d) == value(sent) and dt.datetime.fromisoformat(sent['at']) > now() - dt.timedelta(minutes=55):
         return
     sys.path.insert(0, os.path.join(HUB, 'core/home'))
@@ -443,6 +451,15 @@ def home(p):
     if why == 'ok':
         open(p + '.sent', 'wb').write(body)
     print(why)
+
+
+def one_each(rows):
+    """두 자리가 같은 계정이면 한 줄만. 잰 줄이 못 잰 줄을 이긴다."""
+    best = {}
+    for r in rows:
+        if r['id'] not in best or r.get('windows') and not best[r['id']].get('windows'):
+            best[r['id']] = r
+    return list(best.values())
 
 
 def value(d):
