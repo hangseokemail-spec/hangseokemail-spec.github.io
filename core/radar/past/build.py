@@ -245,6 +245,13 @@ def materials(d, f, led):
     return out
 
 
+def hint(d, f, led):
+    """뮤즈와 피클이 회사 발표에서 찾아 둔 이유(future/firm/past/조사.json). 자료가 아니라 어디를 볼지 알려 주는 말이라 숫자와 글귀 검사에는 넣지 않는다"""
+    h = ((jl(os.path.join(home(led), '조사.json')) or {}).get('글') or {}).get(d['t'], {})
+    L = [f"사례 {c['end']}의 1년 뒤: {h[c['end'][:7]]}" for c in f['cases'] if c['end'][:7] in h]
+    return '\n\n[다른 AI가 찾은 이유. 아직 확인되지 않은 귀띔이다. 위 원문에서 같은 말을 찾으면 쓰고, 못 찾으면 그 숫자나 사실을 쓰지 않는다. 한 번뿐인 비용이나 이익이 적혀 있으면 원문에서 꼭 찾아본다]\n' + '\n'.join(L) if L else ''
+
+
 def table(d, f):
     name, u = K.RULES[f['rule']], UNIT[K.RULES[f['rule']][1]]
     row = lambda o: f"매출 {o['rev']}백만 달러, 매출 증가율 {o['g']}%, 영업이익률 {o['om']}%, 재고 증가율 {o['ig']}%, 영업이익 증가율 {o['og']}%"      # noqa: E731
@@ -368,6 +375,8 @@ def write(a):
         f, t = d['flows'][0], d['t']
         src, tab = materials(d, f, a.ledger), table(d, f)
         text = f"일감: 이 회사의 이번 실적과 닮은 과거를 견주어 짧은 분석을 쓴다. 미국 주식에 투자하는 사람이 읽는다.\n{RULES}\n\n답은 JSON 하나:\n{SHAPE}\n\n{tab}\n\n" + '\n\n'.join(f'[{k}]\n{v}' for k, v in src.items())
+        tip = hint(d, f, a.ledger)
+        text += tip
         off = False
         try:
             r, bad, by = None, None, None
@@ -376,7 +385,7 @@ def write(a):
                 r, by = ask('gpt', f"past-{t.lower()}-{d['now']['end'].replace('-', '')}-{turn}", text + more)
                 bad = faults(r, d, f, src, tab)
                 if not bad:
-                    c, by2 = confirm(CHECK + f"\n\n[쓴 글]\n{json.dumps(r, ensure_ascii=False)}\n\n{tab}\n\n" + '\n\n'.join(f'[{k}]\n{v}' for k, v in src.items()), ask, f"past-{t.lower()}-{d['now']['end'].replace('-', '')}-{turn}-n")
+                    c, by2 = confirm(CHECK + f"\n\n[쓴 글]\n{json.dumps(r, ensure_ascii=False)}\n\n{tab}\n\n" + '\n\n'.join(f'[{k}]\n{v}' for k, v in src.items()) + tip, ask, f"past-{t.lower()}-{d['now']['end'].replace('-', '')}-{turn}-n")
                     bad = [] if c.get('ok') is True else ['확인한 AI: ' + str(c.get('problem'))]
                 if not bad:
                     break
