@@ -2523,6 +2523,65 @@
    "note": "기술적 분석(tech/) 매일 갱신. 석스님 12/29 09:04 \"기술적 분석도 만들어줘\". 실적 레이더와 TOP100 명단 137곳과 지수 둘만 셈함. prices-daily가 꺼져 있어도 돈다. 이미 셈한 날의 예비 회차는 바로 끝남. 마지막 종가를 알파카와 견주어 0.3% 넘게 다른 회사는 앞 값을 두고 tech/data/index.json의 check에 까닭을 적음(12/29). 손 실행 core/runner/kick/tech-build.txt"
   },
   {
+   "name": "fact-neon",
+   "label": "올린 글 사실 다시 찾기",
+   "lane": "seoks",
+   "repo": "seoks-ledger",
+   "own_clone": "sask",
+   "own_why": "credit-work와 같은 폴더를 써서 함께 돌지 않음",
+   "where": "server",
+   "where_why": "서버 AI 통로(127.0.0.1:8860)가 서버에만",
+   "mem_mb": 60,
+   "mem_src": "credit-work와 같은 모양(답만 기다림)",
+   "timeout_min": 35,
+   "est_min": 20,
+   "nice": 15,
+   "priority": 9,
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "command/credit/사실"
+     ]
+    }
+   ],
+   "cron": [
+    "37 10-20,22-23,0-4 * * *"
+   ],
+   "late_ok_min": 30,
+   "not_during": [
+    [
+     "05:10",
+     "08:45"
+    ],
+    [
+     "20:35",
+     "21:45"
+    ]
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/agents/fact_neon.py\" . todo",
+   "skip_on": [
+    "cron",
+    "watch"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/agents/fact_neon.py\" ."
+   ],
+   "commit": [
+    {
+     "paths": [
+      "command/credit"
+     ],
+     "message": "올린 글 사실 다시 찾기 {kst_date} {kst_hm}(서버 fact-neon)",
+     "always": true
+    }
+   ],
+   "settle": {
+    "skip": "AI에게 묻는 작업, 굳는 시각 점검 밖"
+   },
+   "note": "1/1 18:35 구글 크레딧으로 까보니에 올린 글의 숫자와 날짜를 원문에서 한 번 더. 물음이 없으면 아무것도 쓰지 않음. 끄기는 core/ai_gate/apps.json의 fact"
+  },
+  {
    "name": "credit-work",
    "lane": "seoks",
    "repo": "seoks-ledger",
