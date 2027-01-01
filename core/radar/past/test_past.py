@@ -25,6 +25,18 @@ assert [(Q[i]['end'], z['g'], ok) for i, z, ok in C] == [('2012-12-31', 15, True
 assert 'faster' in K.now(Q), '지금 시작된 것을 잡아야 함'
 assert all(Q.index(z) - i == 4 for i, z, _ in C), '1년 뒤는 네 분기 뒤'
 
+# 1년 뒤 보고서가 옛 매출을 크게 고쳐 실었으면 이익률을 견주지 않는다
+a = {'end': '2018-12-31', 'rev': 100, 'om': 30}
+pair = lambda r: [a] + [{'end': e, 'rev': 100, 'rev0': r, 'om': 20} for e in ('2019-03-31', '2019-06-30', '2019-09-30', '2019-12-31')]      # noqa: E731
+assert K.outcome(pair(97), 0, 'peak') and K.outcome(pair(270), 0, 'peak') is None
+
+# 세금까지 넣은 매출은 다른 매출이 있으면 쓰지 않는다(필립 모리스)
+import quarters as QS      # noqa: E402
+U = lambda v, s, e, a: {'start': s, 'end': e, 'val': v, 'accn': a, 'form': '10-Q', 'filed': '2021-04-28'}      # noqa: E731
+two = lambda x, y: {'units': {'USD': [U(x, '2021-01-01', '2021-03-31', 'z'), U(y, '2020-01-01', '2020-03-31', 'z')]}}      # noqa: E731
+pm = QS.series([{'facts': {'us-gaap': {'RevenueFromContractWithCustomerExcludingAssessedTax': two(76, 72), 'RevenueFromContractWithCustomerIncludingAssessedTax': two(197, 186)}}}])
+assert (pm[0]['rev'], pm[0]['rev0']) == (76, 72), pm
+
 # 글: 지어낸 숫자, 원문에 없는 글귀, 주가 이야기를 막는다
 L = tempfile.mkdtemp()
 os.makedirs(B.home(L) + '/words')
