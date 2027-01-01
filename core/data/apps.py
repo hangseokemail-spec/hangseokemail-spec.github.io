@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """앱이 새로 알게 된 것을 공동 데이터 풀의 한 자리(core/data/apps/<앱>.json)에 내놓는다. AI를 부르지 않는다.
-  python3 core/data/apps.py daily [--hub .] [--page <파일>]     apps.py drop <번호 ...>     python3 core/data/apps.py test
+  python3 core/data/apps.py daily|radar|tech [--hub .]     apps.py top100 --site <top100 저장소>     apps.py drop <번호 ...>     python3 core/data/apps.py test
 까닭과 꼴: core/data/apps/README.md (1/1 석스님 "각 앱이 각자의 로직으로 정보를 만들고 그걸 공동 데이터 풀로 보내서 같이 이용하고")"""
 import argparse, datetime as dt, hashlib, json, os, re, subprocess, sys
 
@@ -89,6 +89,82 @@ def daily(page, know, old, now):
     return {'v': 1, 'app': 'daily', 'name': 'Seoks Daily', 'at': now, 'url': '/daily/', 'use': '새 소식으로만 쓴다. facts는 출처가 달린 사실, view는 글쓴이의 의견. 숫자 계산과 매매 근거로 바로 쓰지 않는다. off에 든 번호는 거둬들인 것이니 이미 옮겨 적었으면 지운다', 'off': off, 'items': items}
 
 
+def num(k, v, u, kind='실제'):   # 셈할 때 쓰는 값. kind가 실제가 아니면 사실로 쓰지 않는다
+    return {'k': k, 'v': v, 'u': u, 'kind': kind}
+
+
+def shelf(app, name, url, use, items, old, now):
+    """회사마다 한 칸인 앱. 그 회사의 가장 새것만 둔다(지난 것은 그 앱의 기록에 있다)"""
+    off = (old or {}).get('off', [])
+    for x in items:
+        x['facts'] = [f for f in x['facts'] if f['id'] not in off]
+    items = sorted((x for x in items if x['id'] not in off and x['facts']), key=lambda x: x['firms'])
+    if not items:
+        raise SystemExit(name + ': 내놓을 것이 없음')
+    if old and len(items) < len(old['items']) * .7:
+        raise SystemExit(f"{name}: {len(old['items'])}곳에서 {len(items)}곳으로 크게 줄어 앞 것을 그대로 둠")
+    if old and old['items'] == items:
+        return old
+    return {'v': 1, 'app': app, 'name': name, 'at': now, 'url': url, 'use': use, 'off': off, 'items': items}
+
+
+def radar(d, cover, old, now):
+    """실적 레이더: 회사마다 가장 새 발표의 숫자와 판정 한 줄. 어닝콜 요지와 회사 전망은 원래 자리(radar/latest.json)에 있다"""
+    bad = {x['t'] for x in cover.get('sanity') or []}   # 레이더가 스스로 이상하다고 적은 회사의 숫자는 내놓지 않는다
+    out = {}
+    for c in d['items']:
+        t, n, end = c['t'], c.get('numbers') or {}, (c.get('numbers') or {}).get('period_end')
+        if t in bad or not c.get('call_date') or not end or end > c['call_date'] or (t in out and out[t]['day'] >= c['call_date']):
+            continue   # 언제까지의 숫자인지 모르면 사실로 내놓지 않는다
+        key, when, src = f"radar-{t}-{c['fq']}", f"{c['period']}({end}까지)", [{'t': f"{c['ko']} 실적 카드", 'u': c['url']}]
+        y, L = n.get('rev_yoy'), []
+        if y is not None:
+            L.append(('rev_yoy', f"{c['ko']}의 매출은 1년 전 같은 분기보다 " + ('거의 그대로다.' if abs(y) < .05 else f"{abs(y):g}% {'늘었다' if y > 0 else '줄었다'}."), y))
+        for k, w in (('gm', '매출총이익률'), ('op_margin', '영업이익률')):
+            if n.get(k) is not None:
+                L.append((k, f"{c['ko']}의 {w}은 {n[k]:g}%다.", n[k]))
+        out[t] = {'id': key, 'day': c['call_date'], 'kind': '실적', 'h': f"{c['ko']} {c['period']}", 'firms': [t],
+                  'facts': [{'id': f'{key}-{k}', 't': s, 'firms': [t], 'when': when, 'src': src, 'num': num(k, v, '%')} for k, s, v in L],
+                  'view': (c.get('verdict') or {}).get('line') or '', 'next': [{'d': c['next_date'], 't': '다음 실적 발표', 'firms': [t]}] if c.get('next_date') else []}
+    return shelf('radar', '실적 레이더', '/radar/', 'facts는 발표된 숫자, view는 레이더가 코드로 내린 판정이다. 회사가 낸 전망과 어닝콜 요지는 radar/latest.json에서 읽는다', out.values(), old, now)
+
+
+def tech(ix, one, old, now):
+    """지금 사?: 주가가 평균선과 1년 범위의 어디에 있는지. 사고파는 판단과 조건은 내놓지 않는다"""
+    late, out = set(ix.get('late') or []) | set((ix.get('check') or {}).get('hold') or {}), []
+    for t in ix['radar']:
+        o = one(t)
+        if t in late or not o or o.get('asof') != ix['asof'] or not o.get('px'):
+            continue   # 마지막 거래일의 값이 아니면 내놓지 않는다
+        key, n, L = f"tech-{t}-{o['asof']}", o['n'], []   # 번호에 날이 들어가, 하루 것을 거둬도 다음 날 것은 나온다
+       
+        for k, w in (('ma50', '50일 평균선'), ('ma200', '200일 평균선')):
+            if o.get(k):
+                g = round((o['px'] / o[k] - 1) * 100, 1)
+                L.append((k + '_gap', f"{n} 주가는 {w}{'과 같다' if not g else f'보다 {abs(g):g}% ' + ('높다' if g > 0 else '낮다')}.", g))
+        if o.get('hip') is not None and (o.get('ydays') or 0) >= 240:   # 상장한 지 1년이 안 되면 1년 최고가가 아니다
+            L.append(('from_high', f"{n} 주가는 1년 최고가" + (f"보다 {abs(o['hip']):g}% 낮다." if o['hip'] else '와 같다.'), o['hip']))
+        src = [{'t': f'{n} 주가 그림', 'u': f'https://seoks.app/tech/#{t}'}]
+        out.append({'id': key, 'day': o['asof'], 'kind': '주가 자리', 'h': f'{n} 주가의 자리', 'firms': [t], 'facts': [{'id': f'{key}-{k}', 't': s, 'firms': [t], 'when': f"{o['asof']} 종가", 'src': src, 'num': num(k, v, '%')} for k, s, v in L], 'view': '', 'next': []})
+    return shelf('tech', '지금 사?', '/tech/', '주가가 어디에 있는지만 담는다. 사거나 팔 근거는 회사별 카드에서만 본다', out, old, now)
+
+
+def top100(d, reps, old, now):
+    """기업 TOP100: 시가총액 순위와, 회사 기록이 어느 분기까지 반영했는지"""
+    day, out = d['snap'][:10], []
+    for r in d['rows']:
+        t, n = r['t'], (reps.get(r['t']) or {}).get('ko') or r['n']
+        if not isinstance(r.get('rank'), int):
+            continue
+        key, u = f'top100-{t}-{day}', f'https://seoks.app/top100/#co-{t.lower()}'
+        src, L = [{'t': f'{n} 회사 기록', 'u': u}], [('rank', f"{n}의 시가총액 순위는 TOP100에서 {r['rank']}위다.", num('rank', r['rank'], '위'))]
+        if t in reps:
+            L.append(('rec', f"{n}의 회사 기록은 {reps[t]['fq']}까지 반영했고 {reps[t]['rv'][:10]}에 고쳤다.", None))
+        out.append({'id': key, 'day': day, 'kind': '회사 기록', 'h': f"{n} 회사 기록" + (f", {reps[t]['fq']}까지" if t in reps else ''), 'firms': [t],
+                    'facts': [{'id': f'{key}-{k}', 't': s, 'firms': [t], 'when': day, 'src': src, **({'num': v} if v else {})} for k, s, v in L], 'view': '', 'next': []})
+    return shelf('top100', '기업 TOP100', '/top100/', '순위와 회사 기록이 어디까지 왔는지만 담는다. 기록의 본문은 src의 주소에서 본다', out, old, now)
+
+
 def put(hub, app, obj):
     p = os.path.join(hub, 'core/data/apps', app + '.json')
     with open(p + '.tmp', 'w', encoding='utf-8') as f:
@@ -120,34 +196,60 @@ def test():
         raise AssertionError
     except SystemExit:
         pass
+    c = {'t': 'MU', 'ko': '마이크론', 'call_date': '2026-12-17', 'fq': 'FY2027Q1', 'period': 'FY2027 1분기', 'url': 'u', 'verdict': {'line': '판정'}, 'numbers': {'rev_yoy': -3.0, 'gm': 50.0, 'period_end': '2026-12-03'}}
+    r = radar({'items': [c, {**c, 'call_date': '2026-09-20', 'fq': 'FY2026Q4'}, {**c, 't': 'AUR'}, {**c, 't': 'NBIS', 'numbers': {'rev_yoy': 571.0}}]}, {'sanity': [{'t': 'AUR'}]}, None, 'T1')
+    assert [x['id'] for x in r['items']] == ['radar-MU-FY2027Q1'] and '3% 줄었다' in r['items'][0]['facts'][0]['t'] and r['items'][0]['facts'][0]['num']['v'] == -3   # 새 분기만, 이상한 숫자와 때를 모르는 숫자는 뺀다
+    assert radar({'items': [c]}, {}, r, 'T2') is r
+    o = {'n': '엔비디아', 'asof': '2026-12-31', 'px': 90.0, 'ma50': 100.0, 'ma200': 90.0, 'hip': -40.0, 'ydays': 100, 'action': '홀딩'}
+    k = tech({'radar': ['NVDA', 'OLD', 'NO'], 'asof': '2026-12-31', 'check': {'hold': {}}}, {'NVDA': o, 'OLD': {**o, 'asof': '2026-12-30'}}.get, None, 'T')
+    assert [f['num']['v'] for x in k['items'] for f in x['facts']] == [-10.0, 0.0] and '홀딩' not in json.dumps(k, ensure_ascii=False)   # 묵은 값, 1년이 안 된 최고가, 사고파는 판단은 내놓지 않는다
+    w = top100({'snap': '2026-12-31T16:00', 'rows': [{'t': 'NVDA', 'n': 'NVIDIA', 'rank': 5}]}, {'NVDA': {'ko': '엔비디아', 'fq': 'FY27 3분기', 'rv': '2026-12-19.1'}}, None, 'T')
+    assert '2026-12-19에' in w['items'][0]['facts'][1]['t'] and 'num' not in w['items'][0]['facts'][1]
+    try:
+        shelf('x', 'x', '', '', k['items'], {'items': k['items'] * 3}, 'T')   # 갑자기 크게 줄면 앞 것을 그대로 둔다
+        raise AssertionError
+    except SystemExit:
+        pass
     print('통과')
 
 
 if __name__ == '__main__':
     q = argparse.ArgumentParser()
-    q.add_argument('what', choices=('daily', 'drop', 'test')); q.add_argument('id', nargs='*'); q.add_argument('--hub', default=HUB); q.add_argument('--page')
+    q.add_argument('what', choices=('daily', 'radar', 'tech', 'top100', 'drop', 'test')); q.add_argument('id', nargs='*'); q.add_argument('--hub', default=HUB); q.add_argument('--page'); q.add_argument('--site', default='.')
     o = q.parse_args()
     if o.what == 'test':
         sys.exit(test())
-    path = os.path.join(o.hub, 'core/data/apps/daily.json')
-    old = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None
-    if o.what == 'drop':   # 틀린 글이나 사실을 거둔다. 읽는 앱은 off를 보고 지운다
+    def load(*p):
+        p = os.path.join(*p)
+        return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else None
+    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='minutes')
+    app = o.id[0].split('-')[0] if o.what == 'drop' and o.id and not o.id[0][0].isdigit() else 'daily' if o.what == 'drop' else o.what
+    if app not in ('daily', 'radar', 'tech', 'top100'):
+        sys.exit('없는 번호: ' + o.id[0])
+    old = load(o.hub, 'core/data/apps', app + '.json')
+    if o.what == 'drop':   # 틀린 글이나 사실을 거둔다. 읽는 앱은 off를 보고 지운다. 한 번에 한 앱 것만
         ids = {x['id'] for x in old['items']} | {f['id'] for x in old['items'] for f in x['facts']}
         if not o.id or set(o.id) - ids:
             sys.exit('없는 번호: ' + ' '.join(set(o.id) - ids))
         old['off'] = sorted({*old.get('off', []), *o.id})
         old['items'] = [{**x, 'facts': [f for f in x['facts'] if f['id'] not in old['off']]} for x in old['items'] if x['id'] not in old['off']]
-        old['at'] = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='minutes')
-        put(o.hub, 'daily', old)
+        put(o.hub, app, {**old, 'at': now})
         sys.exit(print('거둠', *o.id))
-    if o.page:
-        with open(o.page, encoding='utf-8') as f:
-            raw = f.read()
+    if app == 'radar':
+        new = radar(load(o.hub, 'radar/latest.json'), load(o.hub, 'radar/coverage.json') or {}, old, now)
+    elif app == 'tech':
+        new = tech(load(o.hub, 'tech/data/index.json'), lambda t: load(o.hub, 'tech/data/t', t + '.json'), old, now)
+    elif app == 'top100':
+        new = top100(load(o.site, 'data/top100.json'), load(o.site, 'data/reports.json') or {}, old, now)
     else:
-        raw = subprocess.run(['curl', '-fsS', '-m', '10', '-A', 'Mozilla/5.0 seoks-apps', PAGE], check=True, capture_output=True, text=True).stdout
-    new = daily(json.loads(raw), names(o.hub), old, dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='minutes'))
+        if o.page:
+            with open(o.page, encoding='utf-8') as f:
+                raw = f.read()
+        else:
+            raw = subprocess.run(['curl', '-fsS', '-m', '10', '-A', 'Mozilla/5.0 seoks-apps', PAGE], check=True, capture_output=True, text=True).stdout
+        new = daily(json.loads(raw), names(o.hub), old, now)
     if new is old:
-        print('새 판 없음')
+        print(app, '새것 없음')
     else:
-        put(o.hub, 'daily', new)
-        print('내놓음', new['items'][0]['day'] if new['items'] else '빈 판', f"글 {len(new['items'])}, 사실 {sum(len(i['facts']) for i in new['items'])}, 회사 {len({t for i in new['items'] for t in i['firms']})}")
+        put(o.hub, app, new)
+        print('내놓음', app, f"{len(new['items'])}칸, 사실 {sum(len(i['facts']) for i in new['items'])}, 회사 {len({t for i in new['items'] for t in i['firms']})}")
