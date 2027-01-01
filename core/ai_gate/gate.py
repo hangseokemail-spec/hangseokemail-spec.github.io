@@ -14,6 +14,7 @@
 """
 import calendar, datetime as dt, json, os, pwd, re, sys, threading, time, urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'tools'))
@@ -168,15 +169,16 @@ def next_key(code, body):
     return code in (401, 402, 403) or CA._credit_error(code, body) or (code == 429 and 'quota' in (body or '').lower())
 
 
-def refused(code, body):
+def refused(code, body, engine=''):
     """회사가 거절한 까닭(사람 말)과 그 말을 믿을 끝 시각. 달 한도는 다음 달 1일, 그 밖은 하루."""
     t, low = CA.now(), (body or '').lower()
     if code == 401:
         why = '키가 무효라고 함'
     elif 'spending cap' in low or 'usage limit' in low:   # 클로드는 세계 표준시 1일 0시(한국 9시)에 풀림. 답 글에 날짜가 있으면 그날
         m = re.search(r'regain access on (\d{4}-\d\d-\d\d)', low)
-        nxt = dt.datetime.fromisoformat(m[1]) if m else (t.astimezone(dt.timezone.utc).replace(day=1) + dt.timedelta(days=32)).replace(day=1)
-        nxt = nxt.replace(hour=0, minute=0, second=0, microsecond=0, tzinfo=dt.timezone.utc)
+        z = ZoneInfo('America/Los_Angeles') if engine == 'google' else dt.timezone.utc   # 구글의 달 한도는 미국 서부 1일 0시(한국 17시, 여름 16시)에 풀림
+        nxt = dt.datetime.fromisoformat(m[1]) if m else (t.astimezone(z).replace(day=1) + dt.timedelta(days=32)).replace(day=1)
+        nxt = nxt.replace(hour=0, minute=0, second=0, microsecond=0, tzinfo=z)
         return '회사에 걸어 둔 이달 한도를 다 썼다고 함', nxt.timestamp()
     elif 'credit' in low or 'quota' in low or code == 402:
         why = '크레딧이나 할당량이 모자란다고 함'
@@ -232,7 +234,7 @@ def open_up(engine, path, body, headers, c):
             if not next_key(e.code, msg):
                 raise Stop(e.code, 'api_error', re.sub(r'(sk-|AIza)[\w-]+', '키', msg)[:400])
             DEAD[(name, hash(val))] = time.time() + DEAD_SEC
-            NO[(name, hash(val))] = refused(e.code, msg)
+            NO[(name, hash(val))] = refused(e.code, msg, engine)
             print(f'{engine} 키 {name} 거절 {e.code}', file=sys.stderr, flush=True)
         except OSError as e:
             raise Stop(504, 'api_error', f'{engine}에 닿지 못함({type(e).__name__})')
@@ -267,7 +269,7 @@ def from_openai(r):
 def health(env):
     """열쇠 확인(core/ops/keyhealth.json)이 막혔다고 한 (까닭, 풀리는 날 또는 None). 괜찮거나 기록이 없으면 ('', None)."""
     try:
-        with open(os.path.join(CA.HUB, 'core', 'ops', 'keyhealth.json'), encoding='utf-8') as f:
+        with open(os.environ.get('GATE_HEALTH') or os.path.join(CA.HUB, 'core', 'ops', 'keyhealth.json'), encoding='utf-8') as f:
             r = json.load(f)['keys'].get(env) or {}
     except (OSError, ValueError, KeyError):
         return '', None
