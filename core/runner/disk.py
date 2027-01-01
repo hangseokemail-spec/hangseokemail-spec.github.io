@@ -817,7 +817,7 @@ SECRET_NAME = re.compile(r'(^|[._-])(env|secret|secrets|token|tokens|credential|
                          r'(^auth\.json|^rclone\.conf|^id_(rsa|ed25519|ecdsa)|\.(key|pem|p12|pfx))$', re.I)
 # 기사 주소의 risk-of-death-by-…, musk-hints-at-…가 오픈AI 키로 잡혀 잡지 글 18개가 빠졌다(1/2). 앞 글자로 가리면 \n이나 %3D 뒤의 진짜 키를 놓치므로,
 # sk- 뒤 서른두 글자에 대문자가 있거나 줄표 없이 스무 글자가 이어질 때만 키로 본다(주소는 짧은 소문자 낱말의 이음).
-SECRET_BODY = re.compile(rb'-----BEGIN [A-Z ]*PRIVATE KEY|sk-ant-[A-Za-z0-9_-]{20}|'
+SECRET_BODY = re.compile(rb'-----BEGIN [A-Z ]*PRIVATE KEY|sk-ant-[A-Za-z0-9_-]{20}|sk-(?:proj|svcacct|admin)-[A-Za-z0-9_-]{32}|'
                          rb'sk-(proj-)?(?=[A-Za-z0-9_-]{32})([A-Za-z0-9_-]{0,31}[A-Z]|[A-Za-z0-9_-]{0,31}[A-Za-z0-9]{20})|gh[pousr]_[A-Za-z0-9]{30}|github_pat_[A-Za-z0-9_]{30}|'
                          rb'AIza[A-Za-z0-9_-]{30}|xox[abp]-[A-Za-z0-9-]{20}|"refresh_token"|\d{8,10}:AA[A-Za-z0-9_-]{30}')
 DB_NAME = re.compile(r'\.(db|sqlite|sqlite3)(-wal|-shm|-journal)?$', re.I)

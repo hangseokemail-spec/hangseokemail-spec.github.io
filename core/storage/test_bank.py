@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory() as t:
     for body in ('https://a.com/reduced-the-ri' + 'sk-of-death-by-half-in-patients-with-cancer', 'https://a.com/mu' + 'sk-hints-at-future-of-the-starship-program'):
         open(t + '/글.txt', 'w').write(body)
         assert not bank.secret(t + '/글.txt'), body
-    for k in ('sk-ant-' + low, 'sk-' + mix, 'sk-' + low, 'sk-proj-' + mix, 'sk-or-v1-' + low, 'AIza' + mix, 'ghp_' + mix, 'github_pat_' + mix, 'xoxb-' + low, '123456789:AA' + mix):
+    for k in ('sk-ant-' + low, 'sk-' + mix, 'sk-' + low, 'sk-proj-' + mix, 'sk-or-v1-' + low, *(f'sk-{x}-' + ('a' * 15 + y) * 2 + mix for x in ('proj', 'svcacct', 'admin') for y in '_-'), 'AIza' + mix, 'ghp_' + mix, 'github_pat_' + mix, 'xoxb-' + low, '123456789:AA' + mix):
         for w in ('{}', 'KEY={}', 'a_{}', '키{}', '\\n{}', 'k%3D{}', 'token{}', '"{}"'):
             open(t + '/글.txt', 'w').write(w.format(k))
             assert bank.secret(t + '/글.txt'), w + k[:8]
