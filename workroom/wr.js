@@ -1526,7 +1526,7 @@ async function start() {
   if (LOCAL) window.WRT = { get board() { return BOARD; }, sky: () => NOWX, loadSky, chars, HE, LAMP, seatUse, RM, apply, courierBring, toF, toS, get courier() { return courier; }, PAPERS, FILED, get occ() { return OCC; }, get pool() { return POOL; }, SSET, sitExtra, emote };   // 검수(check.js)용 — 내 컴퓨터에서 열 때만
   try { const r = await getJSON('roster.json'); spares = r.spares || []; r.members.forEach(m => { roster.push(m); makeChar(m); }); } catch (e) { toast('명부를 못 읽었어요'); }
   for (const j of savedJoins()) addMember(j, false);
-  fit(); paintSky(); new ResizeObserver(fit).observe($('#mapbox'));
+  fit(); paintSky(); new ResizeObserver(() => requestAnimationFrame(fit)).observe($('#mapbox'));
   addEventListener('resize', () => { renderTabs(); fit(); });
   clock(); setInterval(clock, 20000);
   renderTabs(); renderSrc(); fillTo(); renderLast(); 

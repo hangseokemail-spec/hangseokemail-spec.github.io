@@ -541,10 +541,9 @@ ok('굳힌 초안을 나중에 고치면 통과시키지 않음', not W.approved
 r0 = W.last_recs(A.read_log(L)[0])
 stay = {**dec(result='그대로')}
 ok('담을 수 있는 것이면 그대로 둘 수 있음', W.rule_errors(L, H, m, stay, T0) == [])
-acc_, was_ = {'items': [{'k': 'hold', 't': ['AAA', 'ZZZ']}]}, A.own_qty
-A.own_qty = lambda *_: {'AAA': 3.0}
-ok('계속 가져가기로 하신 종목은 가지고 계실 때만 빠졌다고 봄', W.dropped(L, 'a1', acc_, {'BBB'}) == ['AAA'] and W.dropped(L, 'a1', acc_, {'AAA'}) == [] and W.dropped(L, 'a1', {}, set()) == [])
-A.own_qty = was_
+hold_ = {'items': [{'k': 'hold', 't': ['AAA', 'ZZZ']}]}
+ok('계속 가져가기로 하신 종목은 가지고 계실 때만 빠졌다고 봄', 'AAA' in A.hold_errors(hold_, {'AAA': 3.0}, {'BBB'})[0] and not A.hold_errors(hold_, {'AAA': 3.0}, {'AAA'}) and not A.hold_errors({}, None, set()))
+ok('가진 수량을 못 읽으면 빠졌는지 모른다고 하고 막음', '읽지 못' in A.hold_errors(hold_, None, {'AAA', 'ZZZ'})[0])
 W.PC.sp500_now = lambda: SP - {'AAA'}
 ok('S&P 500에서 빠진 종목을 둔 채 그대로라고 할 수 없음', 'S&P 500 밖' in W.rule_errors(L, H, m, stay, T0)[0])
 W.PC.sp500_now = lambda: SP
@@ -582,6 +581,16 @@ sig3(at(12, 12), PI('40%', True), rr)
 ok('옛 기준을 조용히 바꾸고, 짐작을 확인만 하신 것은 신호가 아님', qq['a1|purpose']['state'] == '끝')
 sig3(at(12, 13), PI('50%', True), rr)
 ok('답이 달라지면 신호', qq['a1|purpose']['state'] == '대기')
+PH = lambda t: {'accounts': {'a1': {'kind': 'x', 'line': 'ㄱ', 'items': [{'k': 'hold', 'v': '가져감', 't': t}]}}}   # noqa: E731
+qq['a1|purpose'] = {'val': A.digest(['x', 'ㄱ', [['hold', '가져감']]]), 'state': '끝', 'when': 'now', 'found': 'x'}
+sig3(at(12, 13), PH(['AAA']), rr)
+ok('가져갈 종목을 셈에 넣지 않던 기준은 조용히 바꿈', qq['a1|purpose']['state'] == '끝' and qq['a1|purpose']['keep'])
+sig3(at(12, 14), PH(['BBB', 'AAA']), rr)
+ok('가져갈 종목의 목록만 바뀌어도 신호', qq['a1|purpose']['state'] == '대기' and qq['a1|purpose']['keep'])
+qq.pop('a1|purpose')
+sig3(at(12, 13), PH([]), rr)
+sig3(at(12, 14), PH(['AAA']), rr)
+ok('빈 목록에 첫 종목을 더한 것도 신호', qq['a1|purpose']['state'] == '대기')
 qq['a1|purpose'] = {'val': 'x', 'state': '끝', 'when': 'now', 'found': 'x'}
 t0 = rr['a1']['rows'][0]['t']
 sig3(at(12, 12), PU('또'), rr, {'ZZZ'})

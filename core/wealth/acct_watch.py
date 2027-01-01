@@ -201,10 +201,16 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None, busy=()
                 put(q, a, 'app:' + n['app'], 'now' if n['app'] == 'stance' else 'week', n['k'], tell(say('시장 국면', f'{who}의 답이 바뀌었습니다: {n["k"]}')), now, True)
         w = (purpose.get('accounts') or {}).get(a) or {}
         items, (cap, more) = w.get('items') or [], A.also(w)      # 예외는 뜻이 같으면 같은 것으로(순서·빈 목록)
-        new, e = digest([w.get('kind'), w.get('line'), [[i.get('k'), i.get('v')] for i in items], *([[cap, sorted(more)]] if cap or more else []), *([sorted(t for t in purpose.get('irp_safe') or {} if A.safe_why(purpose['irp_safe'], t))] if w.get('kind') == 'irp' else [])]), q.get(f'{a}|purpose')      # 짐작을 '그대로 맞다'고 확인만 하신 것은 바뀐 것이 아님
+        keep = sorted({A.norm(t) for i in items if i.get('k') == 'hold' for t in i.get('t') or []})
+        val = lambda *more_: digest([w.get('kind'), w.get('line'), [[i.get('k'), i.get('v')] for i in items], *more_, *([[cap, sorted(more)]] if cap or more else []), *([sorted(t for t in purpose.get('irp_safe') or {} if A.safe_why(purpose['irp_safe'], t))] if w.get('kind') == 'irp' else [])])      # noqa: E731
+        new, e = val(*([['hold', keep]] if keep else [])), q.get(f'{a}|purpose')      # 짐작을 '그대로 맞다'고 확인만 하신 것은 바뀐 것이 아님
         if e and e['val'] == digest([w.get('kind'), w.get('line'), [[i.get('k'), i.get('v'), i.get('asked')] for i in items]]):      # 확인 여부까지 넣어 셈하던 옛 기준은 조용히 바꿔 적음
             e['val'] = new
+        if e and keep and not e.get('keep') and e['val'] == val():      # 가져갈 종목의 목록을 아직 셈에 넣지 않던 기준은 한 번만 조용히 바꿔 적음. 그 뒤로는 목록만 바뀌어도 신호
+            e['val'] = new
         put(q, a, 'purpose', 'now', new, tell(say('석스님 말씀', '이 계좌의 목적이 바뀌었습니다.')), now, True)
+        if f'{a}|purpose' in q:      # 목록이 비어 있어도 새 기준으로 적었다는 표시를 남겨, 첫 종목을 더한 것도 신호가 됨
+            q[f'{a}|purpose']['keep'] = True
 
 
 def signs(L, q, recs, names, ctx, board, box, now, moves=None):
@@ -426,7 +432,7 @@ RULES = """먼저 볼 것: 우리 자료(ours)로 판단한다. 바깥 의견(�
 - 사고팔 까닭은 그 회사 하나를 본 카드(radar, est, top100, timing)에서만 나온다. 후보 명단, 조건으로 추린 묶음, 여러 회사를 모아 잰 결과, 시장 전체의 신호는 읽어 볼 회사를 추리거나 배경을 아는 데만 쓰고, 그것만으로 사거나 팔지 않는다. 종목마다 ours 칸에 카드의 어떤 조건을 따랐는지 적고, 사는 날이나 파는 날을 정했으면 timing의 켜진 조건을 적는다(카드가 없는 회사는 없다고 적는다).
 - accounts의 risk는 지난 주가로 셈한, 종목마다 주식 부분을 흔든 몫이다. now는 지금 담긴 주식끼리, rec는 추천. weight는 잰 종목끼리 100으로 맞춘 비중이고 risk(흔들림의 몫)와 견준다. real은 now에서는 주식 안의 비중, rec에서는 추천한 비중 그대로다. stock_vol_year는 현금을 뺀 주식 부분이 한 해에 흔들리는 폭, closest는 가장 함께 움직인 둘, short는 시세가 모자라 뺀 종목이다. 손실이 날 확률이나 손실의 크기가 아니다.
 - 살지 팔지를 회사의 카드로 먼저 정한 뒤, 몇 %로 할지 정할 때만 risk를 본다. risk가 weight보다 훨씬 크거나 closest의 둘이 큰 몫을 차지하면 계좌 목적에 비춰 그 크기를 감당할 만한지 적는다. short가 있으면 그 종목의 흔들림이 빠진 값이라 계좌 전체의 위험으로 읽지 않는다. 사고팔 까닭, 때, 비중을 바꾸는 근거의 수에 넣지 않고, 계속 가져갈 것(hold)에는 그 약속이 앞선다. 0보다 작은 몫은 지난날 다른 종목의 움직임을 덜어 주었다는 뜻일 뿐 앞으로도 막아 준다는 뜻이 아니다.
-- root가 같은 값은 여러 개여도 근거 하나로 센다. 비중을 바꾸려면 서로 다른 root의 근거가 둘 넘게 같은 쪽이어야 한다. 주가 하나로는 바꾸지 않는다. timing은 며칠에서 몇 주짜리라 사는 날과 파는 날에만 쓰고 비중의 까닭으로 적지 않는다. chart의 이동평균과 상대강도도 비중의 까닭이 아니다.
+- root가 같은 값은 여러 개여도 근거 하나로 센다. 비중을 바꾸려면 서로 다른 root의 근거가 둘 이상(둘이면 됨) 같은 쪽이어야 한다. 주가 하나로는 바꾸지 않는다. timing은 며칠에서 몇 주짜리라 사는 날과 파는 날에만 쓰고 비중의 까닭으로 적지 않는다. chart의 이동평균과 상대강도도 비중의 까닭이 아니다.
 - 답의 ours 칸에 목표에 넣는 종목과 추천과 다르게 담긴 종목마다 판단을 가장 크게 움직인 값을 하나에서 셋 적는다. 자료에 있는 값과 날을 그대로 옮기고, 움직이지 못했으면 「바꾸지 못함」이라고 적는다. 우리 자료가 서로 어긋나면 둘 다 적는다.
 - 답의 trades 칸에 추천과 다르게 담긴 종목마다(accounts의 now.rows에서 한쪽이 0이거나 차이가 5 넘는 것 모두) 추천과 실제 가운데 무엇이 나은지 꼭 답한다. "자료가 모자라다"로 미루려면 무엇이 언제 나오면 가릴 수 있는지 적는다. 이미 가진 것이라는 까닭으로 실제가 낫다고 하지 않고, 이미 낸 추천이라는 까닭으로 추천이 낫다고 하지 않는다.
 - 새로 돈이 들어왔다고 치고 처음부터 다시 짠다면 어떤 비중일지 먼저 정한 뒤에 추천과 견준다.
@@ -757,7 +763,7 @@ def ask_review(L, hub, m, dec, now):
     sha, rid = digest(ch), f"acct-{m['key'].lower()}-review{n}"
     B.write(p(L, 'meet', m['key'], f'draft-r{n}.json'), dec, mode=0o644)
     request(L, rid, 'gpt', f'아래는 네가 의견을 낸 회의의 최종안 초안이다. 바뀌는 계좌마다 이 비중과 이유에 구멍이 있는지 반박하라. 숫자가 틀렸거나 규칙을 어기거나 더 나은 답이 분명하면 반대, 아니면 찬성. 초안의 계좌마다 하나씩 빠짐없이 답한다.\n{RULES}\n답은 JSON 하나로만: '
-            f'{json.dumps({"sha": sha, **REVIEW}, ensure_ascii=False)}\nsha는 그대로 돌려준다.\n\n# 초안\n{json.dumps([x for x in dec["accounts"] if x["account"] in ch], ensure_ascii=False)}\n\n# 자료\n{json.dumps(B.load(p(L, "meet", m["key"], "dossier.json")), ensure_ascii=False)}\n\n# 밖에서 확인한 것(회사 공시와 발표)\n{(B.load(p(L, "meet", m["key"], "web.json"), {}) or {}).get("text") or "없음"}')
+            f'{json.dumps({"sha": sha, **REVIEW}, ensure_ascii=False)}\nsha는 그대로 돌려준다.\n\n# 초안\n{json.dumps([x for x in dec["accounts"] if x["account"] in ch], ensure_ascii=False)}\n\n# 자료\n{json.dumps(B.load(p(L, "meet", m["key"], "dossier.json")), ensure_ascii=False)}\n\n# 밖에서 확인한 것(회사 공시와 발표)\n{(B.load(p(L, "meet", m["key"], "web.json"), {}) or {}).get("text") or "확인하지 못함"}')
     step(L, m, '검토', now, ids={**m['ids'], 'gpt': rid}, old={}, again={}, asked={'gpt': B.stamp(now)}, round=n, review_sha=sha, used=digest(dec))
     return m['step']
 
@@ -884,19 +890,10 @@ def skeleton(L, m, x, now, heard=None):
             'heard': [{'who': v['name'], 'state': v['state'], **{k: h.get(k) for k in ('say', 'took', 'why') if h.get(k)}} for v in (B.load(p(L, 'meet', m['key'], 'outside.json'), {}) or {}).values() for h in [next((h for h in heard or [] if h.get('who') == v['name']), {})]]}
 
 
-def dropped(L, a, acc, rows):
-    """석스님이 계속 가져가기로 하신 종목(목적의 hold, t)인데 가지고 계신 것을 뺀 추천인가 → 빠진 종목들."""
-    own = A.own_qty(L, a) or {}
-    return [t for i in (acc or {}).get('items') or [] if i.get('k') == 'hold' for t in map(A.norm, i.get('t') or []) if own.get(t) and t not in rows]
-
-
 def rule_errors(L, hub, m, dec, now):
     """바꾸는 계좌가 반영 때 걸릴 규칙을 미리 본다 — 결정이 끝난 뒤에 막히지 않게."""
     (log, _), P, bad, sp = A.read_log(L), B.load(p(L, 'purpose.json')) or {}, U.lacking(L, m, dec['accounts']), None
     for x in dec['accounts']:
-        rows = {A.norm(y['ticker']) for y in x.get('target') or []} if x['result'] in CHANGE else {y['t'] for y in (last_recs(log).get(x['account']) or {}).get('rows') or []}
-        if x['result'] != '보류' and (gone := dropped(L, x['account'], P['accounts'].get(x['account']), rows)):
-            bad.append(f"{x['account']}: 석스님이 계속 가져가기로 하신 종목이 빠짐({', '.join(gone)})")
         if x['result'] in CHANGE:
             kind = P['accounts'][x['account']]['kind']
             sp, day = A.sp500() if kind == 'us' and sp is None else sp, A.buy_day(kind, now)
@@ -906,6 +903,8 @@ def rule_errors(L, hub, m, dec, now):
         if x['result'] == '그대로':      # 담을 수 없게 된 종목이 있으면 그대로 둘 수 없음
             r = last_recs(log).get(x['account'])
             us = r and r['market'] == 'US'
+            if r:
+                bad += [f"{x['account']}: 그대로 둘 수 없음 — {e}" for e in A.hold_errors(P['accounts'][x['account']], A.own_qty(L, x['account']), {y['t'] for y in r['rows'] or []})]
             if r and r['market'] != A.market_of(P['accounts'][x['account']]['kind']):
                 bad.append(f"{x['account']}: 그대로 둘 수 없음 — 계좌 종류가 바뀌어 새 추천이 필요함")
                 continue

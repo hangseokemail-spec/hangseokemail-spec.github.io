@@ -13,6 +13,9 @@ HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 LATER = '한눈에'   # 급하지 않은 물음. 늘 맨 뒤에서 묻고, Seoks Daily를 만드는 20~23시와 05~07시에는 아예 안 묻는다(1/1)
 
 
+LONG = '안티-'      # 하나에 20분까지 걸린다. 답은 회차 끝에 한꺼번에 올라가니, 짧은 물음이 있으면 다음 회차로 미뤄 그 답을 붙잡지 않는다(1/2)
+
+
 def waiting(led, hour=None):
     out, hour = [], int(time.time() // 3600 + 9) % 24 if hour is None else hour
     for q in sorted(glob.glob(os.path.join(led, 'daily/ask/*.md'))):
@@ -24,7 +27,7 @@ def waiting(led, hour=None):
             continue
         out.append(b)
     # 돈으로 묻는 빠른 것, 날짜로 시작하는 Seoks Daily 호의 물음(0103-), 그 밖의 차례. 같은 무리에서는 먼저 올린 물음부터
-    rank = lambda n: 3 if LATER in n else 0 if n.startswith(('크레딧-', '네온-', '안티-')) else 1 if re.match(r'\d{4}-', n) else 2
+    rank = lambda n: 3 if LATER in n else 2.5 if n.startswith(LONG) else 0 if n.startswith(('크레딧-', '네온-')) else 1 if re.match(r'\d{4}-', n) else 2
     return sorted(out, key=lambda b: (rank(os.path.basename(b)), asked(led, b)))
 
 
@@ -128,7 +131,7 @@ def anti(b, run=None, minutes=20):
         sys.path.insert(0, os.path.join(HUB, 'core/agents/tasks'))
         import run
     web = '안티-네온-' in b and re.search('문장|판단', os.path.basename(b))   # 네온의 대조는 웹을 열어 본다(서버가 허락한 웹 도구만)
-    q = open(b + '.md', encoding='utf-8').read() + ('' if web else '\n\n(도구를 쓰지 말고 위에 붙은 자료만으로 마지막 답을 바로 낸다. 자료에 없는 사실과 숫자는 쓰지 않는다.)')
+    q = open(b + '.md', encoding='utf-8').read() + ('\n\n(셸 명령, 파일 쓰기, 브라우저 조작은 쓰지 않는다. 막혀 있어 쓰는 순간 답이 사라진다. 웹 검색과 웹 주소 읽기만 쓰고, 그것도 안 되면 위에 붙은 자료와 아는 것으로 판정하되 원문을 못 연 것은 「못 봄」으로 적는다.)' if web else '\n\n(도구를 쓰지 말고 위에 붙은 자료만으로 마지막 답을 바로 낸다. 자료에 없는 사실과 숫자는 쓰지 않는다.)')
     if len(q.encode()) > 120000:
         raise RuntimeError('물음이 너무 긺(12만 바이트까지)')
     r = run.run_gemini_cli(q, 'md', minutes * 60, 'gemini-4-neon-high' if '안티-네온-' in b else 'claude-opus-5-5-high', clean_env=True)
@@ -198,6 +201,7 @@ def main(led, todo=False, run=None, now=time.monotonic, nap=time.sleep, tight=ti
     settled(settle.take, led)      # 앞 회차가 답만 받고 끝났을 때
     settled(settle.ask, led)
     w = waiting(led)
+    w = [b for b in w if not os.path.basename(b).startswith(LONG)] or w[:2]
     run = run or (lambda b, flip: subprocess.Popen([sys.executable, os.path.abspath(__file__), led, 'one', b] + (['flip'] if flip else [])))
     t0, seats = now(), {False: None, True: None}
     while True:
