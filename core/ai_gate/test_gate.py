@@ -170,7 +170,7 @@ class T(unittest.TestCase):
         code = """import sys;sys.path[:0]=sys.argv[1:3]
 import datetime as dt, gate
 k=dt.timezone(dt.timedelta(hours=9));gate.CA.now=lambda:dt.datetime(2027,1,1,9,12,tzinfo=k)
-print(*[dt.datetime.fromtimestamp(gate.refused(c,b)[1],k).isoformat()[:13] for c,b in ((429,'monthly spending cap'),(400,'usage limits'))])"""
+print(*[dt.datetime.fromtimestamp(gate.refused(429,'monthly spending cap',e)[1],k).isoformat()[:13] for e in ('google','claude')])"""
         out = subprocess.run([sys.executable, '-c', code, HERE, os.path.join(HERE, '..', 'tools')], capture_output=True, text=True, env={**os.environ, 'GATE_STATE': self.d})
         self.assertEqual(out.stdout.split(), ['2027-01-01T17', '2027-02-01T09'], out.stderr)
 
