@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T03:00+09:00",
+ "at": "2027-01-02T05:10+09:00",
  "state": "정상",
  "warn_min": 30,
  "alarm_min": 45,
@@ -8,13 +8,18 @@
  "queue": [],
  "running": [
   {
-   "job": "pair-review",
-   "since": "2027-01-02T03:00+09:00",
+   "job": "daily-say",
+   "since": "2027-01-02T05:10+09:00",
    "min": 0
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T03:00+09:00",
+   "since": "2027-01-02T05:10+09:00",
+   "min": 0
+  },
+  {
+   "job": "union-listen",
+   "since": "2027-01-02T05:10+09:00",
    "min": 0
   }
  ],
@@ -22,9 +27,10 @@
   "light",
   "light2",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-seoks-ledger@main+spair",
-  "server",
-  "state"
+  "repo-news-data@main",
+  "repo-seoks-ledger@main+map",
+  "repo-seoks-ledger@main+relay",
+  "server"
  ],
- "letter_at": "2027-01-02T00:00+09:00"
+ "letter_at": "2027-01-02T04:50+09:00"
 }
