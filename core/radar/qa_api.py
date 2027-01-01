@@ -1770,6 +1770,14 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                     return self._send(200, {'ok': True, 'soon': True})
                 except (OSError, ValueError):
                     return self._send(503, {'ok': False, 'error': '오늘 판을 읽지 못함'})
+            if path.endswith('/radar/screen'):   # 조건으로 고르기(/tech/screen.html). 1/1 17:01 석스님 "어느정도 완성될때까지는 나만 보게". 표는 허브 사본에서 읽고, 공개 주소로는 배포기가 싣지 않는다(deploy_cf.py NOT_SERVED)
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                try:
+                    with open(os.path.join(HUB, 'tech', 'data', 'screen.json'), 'rb') as f, open(os.path.join(HUB, 'tech', 'screen_sets.json'), 'rb') as g:
+                        return self._raw(200, b'{"ok":true,"d":' + f.read() + b',"s":' + g.read() + b'}', 'application/json; charset=utf-8')
+                except OSError:
+                    return self._send(503, {'ok': False, 'error': '고르기 표가 아직 없음'})
             if path.endswith('/radar/plan'):   # 「지금 사?」(/tech/)의 회사별 계획. 잠금 없음(12/31 22:56 석스님), 내보낼 칸은 plan_pub.py가 고른다. ?t=가 없으면 목록
                 try:
                     return self._raw(200, plan_pub.get(os.path.join(store.L, 'tech'), (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get('t') or [''])[0]), 'application/json; charset=utf-8')

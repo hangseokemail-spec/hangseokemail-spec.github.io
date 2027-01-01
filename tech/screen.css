@@ -57,3 +57,7 @@ dialog{border:0;border-radius:14px;padding:24px;width:min(560px,calc(100vw - 32p
 @media(max-width:600px){header a:not(.home){margin-left:auto}#asof{display:none}main{padding:8px 0 0}#out{border-radius:14px 14px 0 0}.do button{padding:0 11px}
  thead th,tbody td{padding:0 6px}thead th:first-child,tbody th{padding-left:14px}thead th:last-child,tbody td:last-child{padding-right:14px}thead button{font-size:13px}tbody a{max-width:118px}tbody td{font-size:15px}tbody a b{font-size:15px}tbody a small{font-size:12px}
  .on{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.on>*{flex:none}.on span{flex:1}.foot{padding:8px 14px;font-size:13px}}
+
+/* 잠금(1/1). 연 기기에서만 아래가 나온다 */
+#gate{width:min(400px,calc(100% - 32px));margin:12vh auto 0;display:grid;gap:14px}#gate[hidden]{display:none}body:has(#gate:not([hidden])) :is(#sets,main){display:none}
+#gate h2{margin:0;font-size:24px}#gate p{margin:0;white-space:pre-line}#gate #msg{color:#b3261e}#gate #msg:empty{display:none}#gate input,#gate button{height:48px;border-radius:9px;font:inherit;font-size:16px;padding:0 12px;border:1px solid #7d8d95;background:#fff;color:#14232e}#gate button{background:#14232e;color:#fff;font-weight:700;border:0;cursor:pointer}#gate.busy #pw{display:none}
