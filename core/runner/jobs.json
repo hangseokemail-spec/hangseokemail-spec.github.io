@@ -20597,7 +20597,9 @@
   },
   {
    "lane": "quick",
-   "priority": 6,
+   "priority": 9,
+   "starve_min": 30,
+   "starve_why": "1/1 석스님이 바로 켜라고 하신 계좌별 추천 회의가 이 작업 뒤에 열림. 줄이 밀린 날에도 먼저",
    "repo": "hangseokemail-spec.github.io",
    "own_clone": "wealth",
    "timeout_min": 20,
