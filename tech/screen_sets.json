@@ -5,7 +5,7 @@
   {"id": "margin", "name": "이익률이 좋아지는", "f": [["omd", 2, null], ["sq", 5, null], ["omq", 5, null]]},
   {"id": "fallgrow", "name": "많이 빠졌는데 매출은 느는", "f": [["hip", null, -30], ["sq", 10, null], ["loss", null, 0]]},
   {"id": "estup", "name": "이익 예상은 오르는데 주가는 빠진", "f": [["e90", 3, null], ["m3", null, -10]], "nocount": 1},
-  {"id": "guide", "name": "다음 분기 이익률이 오를", "f": [["ngd", 0.1, null]], "nocount": 1},
+  {"id": "guide", "name": "다음 분기 이익률이 오른다고 말한", "f": [["ngd", 0.1, null]], "nocount": 1},
   {"id": "soon", "name": "열흘 안에 실적", "f": [["left", 0, 10]], "nocount": 1},
   {"id": "rich", "name": "현금 많고 잘 버는", "f": [["netc", 1, null], ["roic", 15, null], ["fcfy", 3, null]]},
   {"id": "strong", "name": "고점 가까이에서 이익도 느는", "f": [["hip", -5, null], ["sq", 10, null], ["eq1", 10, null]]},
