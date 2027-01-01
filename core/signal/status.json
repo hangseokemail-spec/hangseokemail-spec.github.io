@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-01T16:04:47+09:00",
+ "updated": "2027-01-01T16:12:16+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261231-1320-안끝남-twin.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-31T15:51:23+09:00",
-   "again": "2026-12-31T16:55:21+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5BFgZrWnXXDHqqzJa"
-  },
   "core/signal/hq/inbox/20261231-1337-안끝남-command-pickup.md": {
    "app": "hq",
    "status": "fired",
@@ -527,6 +520,12 @@
    "status": "fired",
    "at": "2027-01-01T16:04:47+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk8cdW15hc8ezebmtDa"
+  },
+  "core/signal/hq/inbox/20270101-1320-안끝남-twin.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2027-01-01T16:12:16+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk6oTZ8FaF2SXsGo63q"
   }
  }
 }
