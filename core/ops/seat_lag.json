@@ -1,105 +1,64 @@
 {
- "at": "2027-01-01T22:00+09:00",
+ "at": "2027-01-01T23:30+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 12,
+ "waiting": 7,
  "late": [
-  {
-   "job": "agent-tasks",
-   "why": "queue",
-   "since": "2027-01-01T21:20+09:00",
-   "min": 40
-  },
-  {
-   "job": "hq-letter-api",
-   "why": "watch",
-   "since": "2027-01-01T21:20+09:00",
-   "min": 40
-  },
-  {
-   "job": "api-exec",
-   "why": "cron",
-   "since": "2027-01-01T21:20+09:00",
-   "min": 40
-  },
-  {
-   "job": "firm-promises",
-   "why": "cron",
-   "since": "2027-01-01T21:20+09:00",
-   "min": 40
-  },
-  {
-   "job": "firm-think",
-   "why": "cron",
-   "since": "2027-01-01T21:20+09:00",
-   "min": 40
-  },
-  {
-   "job": "firm-fill",
-   "why": "cron",
-   "since": "2027-01-01T21:20+09:00",
-   "min": 40
-  },
   {
    "job": "analyst-score",
    "why": "cron",
    "since": "2027-01-01T21:20+09:00",
-   "min": 40
+   "min": 130
   },
   {
    "job": "report-global",
    "why": "cron",
    "since": "2027-01-01T21:20+09:00",
-   "min": 40
+   "min": 130
   },
   {
    "job": "radar-yf",
    "why": "cron",
    "since": "2027-01-01T21:20+09:00",
-   "min": 40
+   "min": 130
   },
   {
    "job": "etf-us-changes",
    "why": "cron",
    "since": "2027-01-01T21:20+09:00",
-   "min": 40
+   "min": 130
   },
   {
-   "job": "radar-ko",
-   "why": "cron",
-   "since": "2027-01-01T21:20+09:00",
-   "min": 40
+   "job": "top100-call-key",
+   "why": "after",
+   "since": "2027-01-01T22:23+09:00",
+   "min": 66
   }
  ],
  "queue": [
-  "agent-tasks",
-  "hq-letter-api",
-  "api-exec",
-  "firm-promises",
-  "firm-think",
-  "firm-fill",
   "analyst-score",
   "report-global",
   "radar-yf",
   "etf-us-changes",
-  "radar-ko",
-  "finance-map"
+  "top100-call-key",
+  "agent-tasks",
+  "wealth-acct"
  ],
  "running": [
   {
    "job": "daily-ask",
-   "since": "2027-01-01T21:57+09:00",
-   "min": 2
+   "since": "2027-01-01T23:25+09:00",
+   "min": 4
   },
   {
-   "job": "feed-industry",
-   "since": "2027-01-01T21:59+09:00",
+   "job": "pair-review",
+   "since": "2027-01-01T23:30+09:00",
    "min": 0
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-01T22:00+09:00",
+   "since": "2027-01-01T23:30+09:00",
    "min": 0
   }
  ],
@@ -107,9 +66,9 @@
   "light",
   "light2",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-hangseokemail-spec.github.io@main",
   "repo-news-data@main",
   "repo-seoks-ledger@main+dask",
+  "repo-seoks-ledger@main+spair",
   "server"
  ],
  "letter_at": "2027-01-01T21:51+09:00"
