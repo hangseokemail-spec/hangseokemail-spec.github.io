@@ -1046,9 +1046,9 @@ def watch(a):
             linked = dedupe_clones()
         shared = share_objects(budget=900 if df('/')['pct'] >= 75 else 300)
         rested = rest_clones(conf)
+    fitted = []
     if t.hour in (1, 2) and cpu_steal() < 20:   # 03시 백업 바로 앞. 갈아 끼우면 옛 팩이 다음 백업까지 날짜 스냅숏에 남아 두 벌이 된다(12/29 18:13에 해서 밤새 2.4GB가 겹침)
-        for r in conf['mirror_hourly']:
-            fit_mirror(r)
+        fitted = [r for r in conf['mirror_hourly'] if fit_mirror(r)]
         link_control()
     state_p = os.path.join(ROOT, 'state', 'disk_watch.json')
     try:
@@ -1076,7 +1076,7 @@ def watch(a):
         rec['rest'] = rested
     if moved:
         rec['offload'] = moved
-        if (moved['urgent'] and d['pct'] >= 50 or d['pct'] >= 70) and state.get('offload_stuck') != today:
+        if (moved['urgent'] and d['pct'] >= 50 or d['pct'] >= 70) and state.get('offload_stuck') != today and not fitted:   # 방금 거울을 갈아 끼웠으면 03시 백업까지 두 벌이라 부푼 값(1/2 89.4% 가운데 4GB). 편지는 백업 뒤 회차가 씀
             # 목록만으로 못 내려감 — 억지로 지우지 않고 무엇이 큰지 알린다(하루 한 번)
             state['offload_stuck'] = today
             write(state_p, state)

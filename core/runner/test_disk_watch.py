@@ -83,6 +83,14 @@ try:
     D.io_full = lambda *a: 10.0; D.watch(out); assert did == ['합침', '조사'], did
     D.sweep = sw
 
+    # 새벽에 거울을 갈아 끼운 회차는 부푼 값으로 '더 비울 곳' 편지를 쓰지 않고, 백업 뒤 회차가 쓴다(1/2)
+    sent, conf['mirror_hourly'] = [], ['m']
+    D.stuck_letter, D.cpu_steal = lambda t, *a: sent.append(t.hour), lambda *a: 0
+    at = lambda h: setattr(D, 'now', lambda: __import__('datetime').datetime(2027, 1, 2, h, 13, tzinfo=D.KST))
+    D.fit_mirror = lambda r: 'pack-x'; at(1); D.watch(out); assert sent == [], sent
+    at(4); D.watch(out); assert sent == [4], sent
+    D.fit_mirror = lambda r: None; at(1); os.remove(os.path.join(S, 'state', 'disk_watch.json')); D.watch(out); assert sent == [4, 1], sent
+
     # 시간이 다 되면 재지 않는다
     D.DEADLINE[0] = time.time() - 1
     assert D.du_k(S) == [] and D.sweep(fresh=True) is False and D.tree()

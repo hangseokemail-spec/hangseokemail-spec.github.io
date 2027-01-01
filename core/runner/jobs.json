@@ -22907,6 +22907,9 @@
     "own_only": {
      "ops": [
       "/core/"
+     ],
+     "evo": [
+      "/core/"
      ]
     },
     "own_full": [
@@ -22927,6 +22930,15 @@
      "/mail/design/**/*.zip"
     ],
     "own_only": {
+     "evo": [
+      "/assets/",
+      "/wealth/evo/",
+      "/mail/finance/"
+     ],
+     "duel": [
+      "/command/grok/",
+      "/wealth/"
+     ],
      "sask": [
       "/future/signal/ask/",
       "/command/credit/",
@@ -22953,7 +22965,7 @@
       "/daily/ask/"
      ]
     },
-    "own_only_about": "1/1 수신기 판정(PR #1012 뒤): signal-ask와 credit-work가 함께 쓰는 sask 사본은 두 작업이 읽고 쓰는 폴더(물음·답 future/signal/ask, 크레딧 일감·쓴 것 command/credit)와 맨 위 파일만 펼침. 두 작업이 올리는 폴더도 이 둘뿐. 크레딧 일감의 folder를 다른 곳에 두려면 여기에 더함. 1/1 12:30: 자주 도는 spair, spair2(올리기 전 검토), relay(중계, 할 일, 승인 물음), dask(Daily 물음)도 그 작업들이 읽고 쓰는 폴더만. 새 작업이 이 사본을 쓰면 폴더를 여기에 더함",
+    "own_only_about": "1/1 수신기 판정(PR #1012 뒤): signal-ask와 credit-work가 함께 쓰는 sask 사본은 두 작업이 읽고 쓰는 폴더(물음·답 future/signal/ask, 크레딧 일감·쓴 것 command/credit)와 맨 위 파일만 펼침. 두 작업이 올리는 폴더도 이 둘뿐. 크레딧 일감의 folder를 다른 곳에 두려면 여기에 더함. 1/1 12:30: 자주 도는 spair, spair2(올리기 전 검토), relay(중계, 할 일, 승인 물음), dask(Daily 물음)도 그 작업들이 읽고 쓰는 폴더만. 새 작업이 이 사본을 쓰면 폴더를 여기에 더함. 1/2: evo(자료실 줍기. 꺼 둔 evo-find가 쓰는 wealth/evo, mail/finance도 둠)와 duel(그록 긴 물음, 포트와 계좌 비교)도 같은 까닭. 거의 늘 도는 사본이라 쉬는 사본(rest)으로는 안 비워짐",
     "about": "작업용 따로 장부 사본에는 리포트 PDF(12/24, 약 0.6GB씩)와 여행 사진·앨범 음원·디자인 편지 그림(12/30, 약 0.2GB씩)을 안 펼침. 원본은 저장소와 seoks-ledger@main 사본에 있음. 이 파일을 읽는 작업에 own_clone을 주려면 own_full에 적음"
    },
    "news-data": {
