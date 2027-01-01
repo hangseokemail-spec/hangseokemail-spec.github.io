@@ -72,6 +72,23 @@ try:
     sh('fsck', '--connectivity-only', cwd=mirror)
     D.now, D.PACKS = real_now, real_packs
     sh('checkout', '-q', 'main', cwd=dev)
+    # 석스뱅크로 넘기는 짐 가지: 이미 들어온 tar는 빼고, 옆의 안 가리키는 객체는 남기고, 새 짐은 받지 않는다(1/1 하루 1.5GB)
+    def bank(name):
+        sh('checkout', '-q', '-b', name, cwd=dev); commit(dev, 'note.bin', 30_000)
+        side_ = sh('rev-parse', 'HEAD:note.bin', cwd=dev).strip()
+        with open(os.path.join(T, 'x.bin'), 'wb') as f: f.write(os.urandom(6_000_000))
+        subprocess.run(['tar', 'cf', os.path.join(dev, '000.tar'), '-C', T, 'x.bin'], check=True)
+        sh('add', '-A', cwd=dev); sh('commit', '-qm', 'bank', cwd=dev); sh('push', '-q', 'origin', name, cwd=dev)
+        h = sh('rev-parse', 'HEAD:000.tar', cwd=dev).strip()
+        sh('checkout', '-q', 'main', cwd=dev); return side_, h
+    has = lambda h: subprocess.run(['git', '-C', mirror, 'cat-file', '-e', h], capture_output=True).returncode == 0
+    note, tar = bank('claude/bank-a'); sh('config', 'fetch.unpackLimit', '1', cwd=mirror); sh('config', '--unset-all', 'remote.origin.fetch', '^\\^', cwd=mirror); sh('fetch', '-q', 'origin', cwd=mirror); assert has(tar)
+    D.now = lambda: real_now().replace(hour=14)
+    assert D.refresh_mirrors(['seoks-ledger']) == [] and not has(tar) and has(note)
+    assert D.refresh_mirrors(['seoks-ledger']) == [] and 'bank-a' not in sh('for-each-ref', cwd=mirror)
+    _, tar = bank('claude/bank-b'); assert D.refresh_mirrors(['seoks-ledger']) == [] and not has(tar)
+    sh('fsck', '--connectivity-only', cwd=mirror); assert sh('config', '--get-all', 'remote.origin.fetch', cwd=mirror).count('^') == 2
+    D.now = real_now
     # 쉬는 사본: 목록에 있고 오래 쉰 것만 작업 파일을 치우고, 다음 회차에 그대로 돌아온다
     import json, time
     hub = os.path.join(T, 'hub'); os.makedirs(os.path.join(hub, 'core', 'runner'))
