@@ -278,6 +278,7 @@ def nums(s):
 def flat(o, k=''):
     """자료 한 건을 글로. 이름이 %로 끝나는 칸의 숫자에는 %를 붙인다."""
     if isinstance(o, dict):
+        o = {**o, **{k: f'{o[k]}{o["u"]}' for k in ('v', 'chg') if o.get(k) is not None}} if o.get('u') and 'v' in o else o      # Daily 지표는 값과 단위를 따로 둔다
         return ' | '.join(flat(v, n) for n, v in o.items())
     if isinstance(o, list):
         return ' | '.join(flat(v, k) for v in o)
