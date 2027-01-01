@@ -50,7 +50,7 @@ for c, up, G in itertools.product(F.SPOT, (True, False), itertools.product((1, 0
     q = F.act(c, {**{k: dict(C[k], gap=g, rest=3.1) for k, g in zip(F.SPOT, G)}, 'all': C['all']}, up)
     g, t = dict(zip(F.SPOT, G))[c], q['mean'] + ' ' + q['do']
     assert '  ' not in t and 'None' not in t and '-' not in t and t.endswith('.') and ('뚜렷한 차이는 없었다' in t) == (g == 0) and '생각한다' in q['do'] and '파는 것이 좋' not in t, t
-    assert ('빨리 늘' in q['mean'] or '빨리 느' in q['mean']) == (up and c[0] == 'm'), t
+    assert ('느는 쪽' in q['mean']) == (up and c[0] == 'm') and ('줄어드는' in q['mean']) != up, t
 # 차이를 가르는 셈: 섞은 자료에서는 없다고 하고, 정말 다르면 찾는다
 mix = [('ab'[i // 7 % 2], (i * 37 % 11) - 5) for i in range(700)]
 assert set(F.gap(mix).values()) == {0} and F.gap([(c, v + 6 * (c == 'a')) for c, v in mix]) == {'a': 1, 'b': -1}, F.gap(mix)
