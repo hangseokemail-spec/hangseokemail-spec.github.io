@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'tasks'))
 os.environ.setdefault('AGENT_TASKS_BUDGET_S', '7200')
 NEON = 'gemini-4-neon-high'
+SHUT = ('--settings', '{"permissions": {"allow": []}}')      # 웹 열기 허용 목록을 붙이지 않는다. 명령과 쓰기는 머리 없는 실행이라 저절로 거부된다
 RULE = '''
 
 [파일 읽기 규칙]
@@ -38,7 +39,7 @@ def read(files, prompt, want='json', timeout=600, model=NEON):
                 return {'error': f'같은 이름의 파일 {name}', 'why': 'input'}
             shutil.copyfile(path, os.path.join(d, name))
             names.append(name)
-        return R.run_gemini_cli(prompt + RULE + ', '.join(names), want, timeout, model=model, cwd=d, clean_env=True)
+        return R.run_gemini_cli(prompt + RULE + ', '.join(names), want, timeout, model=model, cwd=d, clean_env=True, extra_args=SHUT)
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
@@ -46,6 +47,6 @@ def read(files, prompt, want='json', timeout=600, model=NEON):
 def opus(prompt, want='json', timeout=600):
     R, d = _run(), tempfile.mkdtemp(prefix='opus-judge-')
     try:
-        return R.run_gemini_cli(prompt, want, timeout, model=R.AGY_CLAUDE, cwd=d, clean_env=True)
+        return R.run_gemini_cli(prompt, want, timeout, model=R.AGY_CLAUDE, cwd=d, clean_env=True, extra_args=SHUT)
     finally:
         shutil.rmtree(d, ignore_errors=True)

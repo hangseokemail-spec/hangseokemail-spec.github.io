@@ -18,12 +18,12 @@ class T(unittest.TestCase):
     def setUp(self):
         t = tempfile.TemporaryDirectory()
         self.addCleanup(t.cleanup)
+        self.keep = I.fetch, I.sources, I.STORE, I.GAP
         self.led, I.STORE, I.GAP = os.path.join(t.name, 'led'), os.path.join(t.name, 'store'), 0
         I.ROBOTS.clear()
         d = I.today(-1).replace('-', '.')
         self.web = {'https://a.kr/list': f'<a href="/1">하나</a> {d} <a href="/old">옛글</a> 2020.01.01', 'https://a.kr/1': '<main>' + '전력 수요는 2030년 1,200TWh로 늘어난다. ' * 5 + '</main>',
                     'https://b.kr/list': f'<a href="/k">삼성전자 (005930 KS)</a> {d} <a href="/u">엔비디아 분석</a> {d}'}
-        self.keep = I.fetch, I.sources
         I.sources = lambda: SRC
 
         def fetch(u, top=0):
@@ -36,7 +36,8 @@ class T(unittest.TestCase):
         sys.modules['neon_read'] = self.neon
 
     def tearDown(self):
-        I.fetch, I.sources = self.keep
+        I.fetch, I.sources, I.STORE, I.GAP = self.keep
+        sys.modules.pop('neon_read', None)
 
     def go(self, f, *a):
         with contextlib.redirect_stdout(io.StringIO()) as o:
@@ -70,9 +71,38 @@ class T(unittest.TestCase):
             I.put(I.box(self.led, 'cards', f'{i}.json'), {'id': str(i), 'src': 'a', 'org': '가', 'title': 't', 'date': day, 'at': day, 'url': 'https://a.kr', 'state': '읽음', 'card': {'nums': [{'key': '수요', 'period': '2030', 'unit': 'TWh', 'value': str(x), 'ok': True}]}})
         self.assertEqual([(m['was'], m['now']) for m in I.moved(self.led)], [(1000, 1200)])
 
+    def test_numbers(self):
+        hay = I.plain_nums('2025    1,200    3.5%   12.5%  (7.1)  2026-2030 +5%')
+        f = lambda raw, v: I.found({'raw': raw, 'value': v}, hay)
+        self.assertEqual([f('1,200', 1200), f('3.5%', '3.5'), f('-7.1%', -7.1), f('+5%', 5)], [True] * 4)
+        self.assertEqual([f('20251200', 20251200), f('12%', 12), f('-5%', -5), f('2025년 9,999', 9999), f('1,200', 9999), f('없음', None)], [False] * 6)
+        two = [{'key': 'a', 'period': '1', 'value': x} for x in (100, 200)]
+        for i in '12':
+            I.put(I.box(self.led, 'cards', i + '.json'), {'id': i, 'org': '가', 'date': i, 'at': i, 'url': '', 'state': '읽음', 'card': {'nums': two}})
+        I.put(I.box(self.led, 'cards', '3.json'), '{깨짐')
+        self.assertEqual(self.go(I.moved), [])
+
+    def test_undated_and_same_file(self):
+        self.web['https://a.kr/list'] = ''.join(f'<a href="/{i}">글{i}</a> - ' for i in range(1, 6))
+        keep, SRC['sources'][0]['item'] = SRC['sources'][0]['item'], r'<a href="(?P<url>[^"]+)">(?P<title>[^<]+)</a>'
+        try:
+            for i in range(1, 7):
+                self.web[f'https://a.kr/{i}'] = self.web['https://a.kr/1']
+            self.go(I.collect, 'a')
+            self.assertEqual(sorted(v['state'] for v in self.items()), ['같은 글'] * 4 + ['읽을 것'])
+            self.web['https://a.kr/list'] = '<a href="/6">글6</a>' + self.web['https://a.kr/list']
+            self.go(I.collect, 'a')
+            self.assertEqual(len(self.items()), 6)
+        finally:
+            SRC['sources'][0]['item'] = keep
+
+    def test_all_down(self):
+        self.web.clear()
+        self.assertRaises(I.Shut, self.go, I.collect)
+
     def test_robots(self):
         self.web['https://a.kr/robots.txt'] = 'User-agent: *\nDisallow: /'
-        self.go(I.collect, 'a')
+        self.assertRaises(I.Shut, self.go, I.collect, 'a')
         self.assertFalse(self.items())
         self.assertIn('robots.txt가 막음', I.load(I.box(self.led, 'probe.json'), {})['a']['why'])
 
