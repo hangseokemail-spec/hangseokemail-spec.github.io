@@ -319,6 +319,27 @@ def confirm(text, ask, rid, minutes=15):
     return r['data'], r['model']
 
 
+KEEP = 30      # 아스트라2에 남겨 둘 %. 밤에는 Seoks Daily, 낮에는 게임 개발팀도 쓴다
+
+
+def room(now=None):
+    """아스트라2에 남은 몫이 모자라면 그 까닭. 주간 몫은 언제나, 다섯 시간 몫은 21:00~07:10에 걸치는 16:00부터 본다"""
+    now = now or D.datetime.now(D.timezone(D.timedelta(hours=9)))
+    sys.path[:0] = [os.path.join(HUB, x) for x in ('core/runner', 'core/tools')]
+    try:
+        import ai_usage
+        import seoks_codex as SC
+        rows = ai_usage.codex(dict(SC.accounts()).get('b'))['windows']
+    except Exception as e:      # 바로 못 재면 서버가 세 시간 안에 적은 값으로. 그것도 없으면 미룬다
+        x = next((x for x in (jl(os.path.join(HUB, 'core/ops/ai_usage.json')) or {}).get('ais', []) if x['id'] == 'astra-b'), None)
+        if not x or now - D.datetime.fromisoformat(x['at']) > D.timedelta(hours=4):
+            return f'아스트라2의 남은 몫을 재지 못함({str(e)[:80]})'
+        rows = x['windows']
+    night = now.hour >= 16 or (now.hour, now.minute) < (7, 10)
+    low = [f"{w['name']} {w['left_pct']}%" for w in rows if w['left_pct'] < KEEP and (w['name'] == '주간' or night)]
+    return '아스트라2에 남은 몫 ' + ', '.join(low) if low else ''
+
+
 def write(a):
     sys.path.insert(0, os.path.join(a.ledger, 'future', 'firm'))
     import promises as P
@@ -327,6 +348,10 @@ def write(a):
     for d in pending(a.ledger, set(a.only.split(',')) if a.only else None)[:a.max]:
         if time.time() > end:
             print('시간이 다 되어 나머지는 다음 회차에')
+            break
+        low = room()
+        if low:
+            print(low + ', 나머지는 다음 회차에')
             break
         f, t = d['flows'][0], d['t']
         src, tab = materials(d, f, a.ledger), table(d, f)
