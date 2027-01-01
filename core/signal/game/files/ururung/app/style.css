@@ -102,3 +102,21 @@ canvas{left:0;top:0;width:100%!important;height:100%!important}.h{font-family:'B
 .big #say.maru{top:calc(var(--t) + 132px);font-size:18px;padding:7px 12px}
 /* 웅이가 땅을 칠 때는 제목이 잠깐 비켜 준다 */
 #title h1{transition:opacity .16s}#title.slam h1{opacity:0;transition-duration:.05s}
+
+/* 가로 단추 자리를 남기고 긴 별명만 줄인다 */
+.canTurn .tops .sb{flex:none;white-space:nowrap;min-width:44px}
+.canTurn .tops #acct{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+.canTurn:not(.land) #sndtip{top:calc(100% + 8px);max-width:calc(var(--w)*.2 - 16px)}
+@media(max-width:540px){
+ .canTurn:not(.land) .tops .sb{padding-inline:7px}
+ .canTurn:not(.land) .tops:has(#acct:not([hidden])) #snd span{display:none}
+}
+@media(max-width:370px){
+ .canTurn:not(.land) #snd span{display:none}
+ .canTurn:not(.land) #sndtip{font-size:12px}
+ .canTurn:not(.land) .tops:has(#acct:not([hidden])) #snd u{display:none}
+}
+.canTurn #pause{overflow:auto;justify-content:flex-start;touch-action:pan-y}
+.canTurn #pause>div{flex:none;margin-block:auto}
+.canTurn #pause button{touch-action:pan-y}
+.turn #app *{touch-action:none!important}

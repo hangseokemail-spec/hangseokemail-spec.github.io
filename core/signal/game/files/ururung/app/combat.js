@@ -226,7 +226,7 @@ export function num(p,t,c,s=1){
 const praise=$('#praise'),cut=$('#cut'),range=document.createRange();
 for(const e of [praise,cut])e.addEventListener('animationend',()=>e.classList.remove('fly'));
 const playing=a=>a&&(a.playState=='running'||a.playState=='paused');
-function bounds(e,letters=false){
+export function bounds(e,letters=false){
  if(letters)range.selectNodeContents(e);
  const r=(letters?range:e).getBoundingClientRect();
  const [x,y]=X.pt(r.left,r.top),[u,v]=X.pt(r.right,r.bottom);

@@ -4,7 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDec
 import {$,V,dirTo as gdir,rnd,clamp,calm,fresh,G,X,DIFF,ENV,inp,later,runLater,clearLater,runHaz,cutHaz,fit} from './state.js';
 import {LS} from './net.js';
 import {FX,Trail,heroMask} from './fx.js';import {S} from './sound.js';import {Actor,skin,dress} from './actor.js';import {World,ST,useStage,cx,lim} from './level.js';
-import {HERO,WEAPON,GEAR} from './moves.js';import {ATK,bigHammer,ballsUpd,initSkills,skill,skillUpd,slotsUpd,dodge,endLan} from './heroes.js';import {shotsUpd,Mob} from './mobs.js';import {heal,say,shake,thud,dropCombo,resetCombat,resizeText,arrangeText,clearPraise} from './combat.js';
+import {HERO,WEAPON,GEAR} from './moves.js';import {ATK,bigHammer,ballsUpd,initSkills,skill,skillUpd,slotsUpd,dodge,endLan} from './heroes.js';import {shotsUpd,Mob} from './mobs.js';import {heal,say,shake,thud,dropCombo,resetCombat,bounds,resizeText,arrangeText,clearPraise} from './combat.js';
 import {ui,uiTick,buildHud,heroHud} from './ui.js';import {stageUpd,resetStage,pick,bossIn} from './stage.js';import {showEnd,showTitle,initMenu} from './menu.js';import {view} from './view.js';import './paths.js';import './skills2.js';import {ic} from './moves.js';import {growTick} from './grow.js';import {palsClear,palsUpd,palIn,yard} from './pals.js';import {cleared} from './grow.js';import {hazWarm} from './hazards.js';
 const rn=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true,stencil:true,powerPreference:'high-performance'});let PR=Math.min(devicePixelRatio||1,2);rn.setPixelRatio(PR);rn.shadowMap.enabled=true;rn.shadowMap.type=THREE.PCFShadowMap;rn.toneMapping=THREE.NoToneMapping;
 const scene=X.scene=new THREE.Scene(),cam=X.cam=new THREE.PerspectiveCamera(46,1,.1,140),fx=X.fx=new FX(scene);
@@ -230,8 +230,11 @@ let orb=0,introTime=0;function camera(dt,snap=false){G.shake=Math.max(0,G.shake-
     c.m.getWorldPosition(ta);pts.push([ta.y+c.tip*(.68+.35*c.hp/c.max),ta.z-p.z])
    }
    // 막대 아래로 조금 비운다. 때리는 순간 화면이 조여드는 만큼도 미리 뺀다
-   const size=X.W+'x'+X.H+document.body.className,q=barFor===size?null:$('#dod').getBoundingClientRect(),low=q&&$('#cr').getBoundingClientRect().bottom;
-   if(low&&q.width){barFor=size;barLow=low;padLeft=(q.left-X.H*.13)/X.W*2-1}
+   const size=X.viewKey+document.body.className;
+   if(barFor!==size){
+    const q=bounds($('#dod')),cr=bounds($('#cr'));
+    if(cr.b>cr.t&&q.r>q.l){barFor=size;barLow=cr.b;padLeft=(q.l-X.H*.13)/X.W*2-1}
+   }
    const open=1-2*(barLow+6)/X.H,roof=Math.atan(open*LENS/lens*.975);
    // 보스가 카메라 쪽으로 넘어오면 보스 발보다 영웅을 먼저 지킨다
    const front=clamp(dz+.8,.55,2.3),slope=.32,near=6*k,side=(Math.abs(dx)*.45+1.1)/(LENS*cam.aspect*.76);
