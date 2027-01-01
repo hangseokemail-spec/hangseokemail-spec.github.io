@@ -16,7 +16,7 @@
 .nr+.nr{border-top:1px solid var(--line)}.nr[data-id],.nr[data-ask]{cursor:pointer}
 .nr p{flex:1;min-width:0}.nr b{display:block;font-size:15px;font-weight:700;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
 .nr small{display:block;margin-top:1px;font-size:13px;line-height:1.35;color:#75685d;word-break:keep-all}
-.nt b{font-size:16px}.ntx{flex:1;min-width:0;display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none}.go{flex:none;font:700 22px/1 var(--F);color:#b8482c}
+.mdo .nt{min-height:54px;gap:6px;padding:4px 0}.ntx{flex:1;min-width:0;display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none}.go{flex:none;font:700 22px/1 var(--F);color:#b8482c}
 .st-work .mav{border-radius:50%;background-color:#fff1d8;box-shadow:0 0 0 2px var(--work)}
 .st-bad,.st-lost{margin-bottom:2px;padding:6px 8px;border-radius:12px;background:#fdece8}.st-bad small,.st-lost small{color:#8f2f1c}.st-bad+.st-bad,.st-lost+.st-lost,.st-bad+.st-lost{border-top:0}
 .st-quiet,.st-done,.st-unk{min-height:46px}.st-quiet b,.st-done b,.st-unk b{font-weight:500;color:#5e5851}.st-quiet .mav,.st-done .mav,.st-unk .mav{opacity:.5}
@@ -27,6 +27,8 @@
 .mok{flex:none;width:44px;height:44px;margin:0 -2px 0 -11px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}.mok::before{content:"";width:20px;height:20px;border:2px solid #b8482c;border-radius:50%;box-sizing:border-box;font:800 13px/16px var(--F);text-align:center;color:#fff}.mok:focus-visible::before{background:#b8482c22}.mok:active::before{content:"✓";background:#b8482c}
 .src.off{background:#8f2f1c;border-color:#8f2f1c;color:#fff;font-weight:700}
 body.cut .map,body.cut .mgoing .nl{filter:grayscale(.85);opacity:.6}
+/* 1/1 석스님 "5개 정도 할일이 보이는 공간이 확보되면 좋겠어": 하실 일이 있으면 두 줄짜리 다섯이 들어갈 자리를 늘 비워 둔다 */
+@media (min-width:641px){.mdo.on{min-height:min(364px,46vh)}}
 /* 짜임. 넓은 화면: 하실 일, 집, 하는 일. 아이패드 가로: 왼쪽에 두 판을 쌓고 나머지는 모두 집. 세로: 집 아래에 두 판. 어느 쪽도 쪽 전체를 밀지 않는다 */
 .main{display:grid;gap:10px;min-height:0}.col,.side{display:flex;flex-direction:column;min-height:0;min-width:0}.col>.mc{max-height:100%}.side>.mc{flex:1}
 .mapbox{width:100%;height:100%;max-width:none;aspect-ratio:auto}
@@ -34,12 +36,12 @@ body.cut .map,body.cut .mgoing .nl{filter:grayscale(.85);opacity:.6}
 @media (max-width:1499px){#connect{display:none}}
 @media (min-aspect-ratio:1/1){
   .main{grid-template:auto minmax(0,1fr)/clamp(292px,24.5vw,340px) minmax(0,1fr);grid-template-areas:"todo map" "work map"}
-  .col{grid-area:todo;max-height:44vh}.mapbox{grid-area:map}.side{grid-area:work}
+  .col{grid-area:todo;max-height:48vh}.mapbox{grid-area:map}.side{grid-area:work}
 }
 @media (min-width:1500px) and (min-aspect-ratio:3/2){
   /* 넓은 창: 남은 사용량을 왼쪽 아래 빈 곳으로 올려 집이 창 바닥까지 커진다(1/1 디자인팀) */
-  #app{grid-template:44px auto minmax(0,1fr)/300px minmax(0,1fr) 360px;grid-template-areas:"top top top" "todo map work" "fuel map work";gap:8px 10px}
-  .top{grid-area:top}.main{display:contents}.col{max-height:46vh}
+  #app{grid-template:44px auto minmax(0,1fr)/340px minmax(0,1fr) 360px;grid-template-areas:"top top top" "todo map work" "fuel map work";gap:8px 10px}
+  .top{grid-area:top}.main{display:contents}.col{max-height:50vh}
   .bar:has(#fuel){grid-area:fuel;display:block;height:auto;padding:12px 14px;border-radius:16px;overflow:auto;flex-wrap:wrap;scrollbar-width:thin}.bar:has(#fuel) .connect{display:none}.bar:has(#fuel) .bsky{display:block;margin-top:10px;white-space:normal}
   .bar:has(#fuel) .bteams{display:block;overflow:visible}#fuel{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;width:100%;padding:0}#fuel>b{font-size:16px;font-weight:800;margin-bottom:2px}
   #fuel .fu,#fuel .fu:is(.low,.soon,.duo,.none,.api){width:100%;min-height:42px;gap:8px;padding:5px 10px 5px 6px}#fuel .fu .slot{flex:1;min-width:0}#fuel .fu.duo,#fuel .fu.api{display:grid;grid-template-columns:auto minmax(0,1fr)}#fuel .fu.duo .mav{grid-row:span 2}#fuel .fu.api .apl{display:none}#fuel .fu.api .slot,#fuel .fu.duo .slot{grid-column:2;margin:0;border-left:0}
@@ -53,7 +55,7 @@ body.cut .map,body.cut .mgoing .nl{filter:grayscale(.85);opacity:.6}
 }
 @media (max-width:640px) and (max-aspect-ratio:1/1){
   .main{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"todo" "map" "work";gap:8px}.mapbox{aspect-ratio:1.17!important}
-  .mc{padding:9px 12px;gap:2px}.mdo h3{font-size:14px}.mdo h3 em{font-size:20px}.nr{min-height:48px}.nt b{font-size:15.5px}
+  .mc{padding:9px 12px;gap:2px}.mdo h3{font-size:14px}.mdo h3 em{font-size:20px}.nr{min-height:48px}
   .mdo:not(.open) .nr:nth-child(n+2){display:none}.mdo .nl{max-height:34vh}.mdo .no{padding:2px 0}
   .mgoing:not(.cutoff){display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr);gap:4px 10px}.mgoing .nl{grid-column:1/-1}.cnt{margin:0;gap:5px}.cnt p{display:flex;align-items:center;justify-content:center;gap:4px;padding:5px 2px;font-size:12.5px;white-space:nowrap}.cnt b{font-size:18px}
   .nmore{display:block;margin:-8px 10px -8px auto;padding:0 6px;min-height:44px;border:0;background:none;font:700 14px var(--F);color:#b8482c;cursor:pointer}

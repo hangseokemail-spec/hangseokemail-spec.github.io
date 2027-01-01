@@ -16,8 +16,8 @@ window.WRNow = (() => {
     const face = id => { const c = all.find(c => c.m.id === id); return c ? av(c.m, 'mav') : '<span class="mav" aria-hidden="true"></span>'; };
     const n = asks.length + todo.length;
     const ask = a => `<button type="button" class="nr nt" data-ask="${esc(a.id)}">${face(a.who)}<p><b>${esc(a.q)}</b><small>누르면 바로 고르기</small></p><i class="go" aria-hidden="true">›</i></button>`;
-    const td = x => { const t = x.url ? 'a' : 'div';
-      return `<div class="nr nt"><button type="button" class="mok" data-todone="${esc(x.id)}" aria-label="${esc(x.t)}, 했음으로 표시"></button><${t} class="ntx"${x.url ? ` href="${esc(x.url)}" target="_blank" rel="noopener"` : ''}><p><b>${esc(x.t)}</b>${x.where && !x.url ? `<small>${esc(x.where)}</small>` : ''}</p>${x.url ? '<i class="go" aria-hidden="true">›</i>' : ''}</${t}></div>`; };
+    const td = x => { const t = x.url ? 'a' : 'div', [, head, tail] = x.t.match(/^(.+?)\s*\(([^()]+)\)$/) || [0, x.t, ''], sub = tail || (x.url ? '' : x.where || '');   // 끝의 괄호(언제까지)는 작은 글씨로 내려 제목을 짧게
+      return `<div class="nr nt"><button type="button" class="mok" data-todone="${esc(x.id)}" aria-label="${esc(x.t)}, 했음으로 표시"></button><${t} class="ntx"${x.url ? ` href="${esc(x.url)}" target="_blank" rel="noopener"` : ''}><p><b>${esc(head)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</p>${x.url ? '<i class="go" aria-hidden="true">›</i>' : ''}</${t}></div>`; };
     put('#colL', `<section class="mc mdo${n ? ' on' : ''}${open ? ' open' : ''}"><h3>석스님이 하실 일${n > 1 ? `<button type="button" class="nmore" aria-expanded="${open}">${open ? '접기' : `${n - 1}가지 더 보기`}</button>` : ''}${n ? `<em>${n}</em>` : ''}</h3>${n ? `<div class="nl">${asks.map(ask).join('')}${todo.map(td).join('')}</div>` : '<p class="no">지금은 없습니다</p>'}</section>`);
     if (lost) return put('#work', '<section class="mc mgoing cutoff"><h3>하는 일</h3><p class="no">지금 도는 일을 받지 못하고 있습니다. 받는 대로 나옵니다</p></section>');
     const gone = work.filter(r => r.st === 'lost'), run = work.filter(r => r.st === 'work').length, rest = work.filter(r => r.st === 'quiet').length, B = bad.length + gone.length;
