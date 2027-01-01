@@ -37,6 +37,8 @@ with tempfile.TemporaryDirectory() as t:
     except SystemExit as e:
         assert '멈춤' in str(e)
     assert not subprocess.run(['git', '-C', pub, 'for-each-ref'], capture_output=True, text=True).stdout
+    os.makedirs(box + '/uploads'); open(box + '/uploads/안본것', 'w').write('화면'); open(box + '/uploads/계좌', 'w').write('화면')
+    assert bank.cmd_stay(ns(path=box + '/uploads/계좌', why='계좌 화면', box=box)) == 0 and 'uploads/계좌' not in bank.scan(box)
     assert bank.cmd_send(s) == 0 and bank.cmd_send(s) == 4, '서버가 가져가기 전에는 덮어쓰지 않음'
     show = lambda p: subprocess.run(['git', '-C', bare, 'show', 'claude/x-bank:' + p], capture_output=True, check=True).stdout
     assert show('').decode().split()[-1] == 'bank-in/'
@@ -47,6 +49,7 @@ with tempfile.TemporaryDirectory() as t:
     up = {k: dict(v, id='D1') for k, v in m['files'].items()}
     bank.save(led + '/bank/올림/시험.json', up)
     bank.merge_notes(led, '시험', m['notes'], up)
+    assert set(bank.changed(box, led, '시험')[0]) == {'uploads/안본것'}; os.remove(box + '/uploads/안본것')
     assert bank.changed(box, led, '시험')[0] == {}, '넣은 것은 다시 넘기지 않음'
     r = bank.rows(led)[0]
     assert r['개수'] == 1 and r['자리'].endswith('시험/tech')
@@ -59,6 +62,10 @@ with tempfile.TemporaryDirectory() as t:
     tree = bank.tree_sum([('리포트/a.pdf', 5, '2026-01-01 00:00'), ('모르는/b', 1, '2026-01-01 00:00')], 4)
     g = bank.measure(led, tree, {'j': {'name': 'j', 'enabled': False}}, {}, {})
     assert [g[k]['상태'] for k in 'abc'] == ['늦음', '비었음', '멈춤'], g
+    os.makedirs(t + '/사건/안'); [open(t + '/사건/' + n, 'w').write('x') for n in ('1.jsonl', '2.jsonl', '안/3')]
+    assert bank.disk_sum(t + '/사건')['사건']['개수'] == 3, '폴더 바로 아래 파일도 셈'
+    its = [('공용 자료실/성/a.png', 1, ''), ('공용 자료실/성/b.png', 1, '')]
+    assert bank.peek(its, '공용 자료실/성') == {'개수': 2, '보기': ['a.png', 'b.png']}
     assert bank.unknown(led, tree) == ['드라이브 AI/모르는', '장부 새폴더']
     z = zipfile.ZipFile(io.BytesIO(bank.book(bank.sheets(led, {'갈래': g, '모름': ['가'], '잰때': '2026-12-31T21:00'}))))
     for n in z.namelist():

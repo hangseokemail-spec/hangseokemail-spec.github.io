@@ -1453,7 +1453,7 @@ function openAsk(a) {
   $('#askm').hidden = false;
 }
 async function sendAsk(k) {
-  const a = ASKNOW; if (!a) return;
+  const a = ASKNOW; let sure = true; if (!a) return;
   const note = $('#asknote').value.trim();
   if (!k && !note) return;
   document.querySelectorAll('#askops .askop').forEach(b => b.disabled = true); $('#askmsg').textContent = '보내는 중…';
@@ -1461,11 +1461,12 @@ async function sendAsk(k) {
     if (LOCAL || demo) { /* 시험 화면: 서버 없이 닫기만 */ } else {   // 보기 전용 화면에서 허락된 단 하나의 쓰기(석스님 12/21 "거기서 선택하면 반영") — api()의 쓰기 막음과 따로
       const r = await fetch('/api/workroom/answer', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: a.id, choice: k || '', note }) });
       const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+      sure = j.verified !== false;
     }
     ANSWERED.add(a.id); $('#askm').hidden = true; ASKNOW = null;
     askEmote(a, k);
     const o = (a.options || []).find(x => x.k === k);
-    toast(o ? `${k}. ${o.t} — 골랐어요. ${NM(a.who)}에게 전했어요` : '적은 말을 전했어요');
+    toast(!sure ? '확인 안 된 질문이라 AI에게 전하지 않고 적어만 두었어요' : o ? `${k}. ${o.t} — 골랐어요. ${NM(a.who)}에게 전했어요` : '적은 말을 전했어요');
     if (data) syncClones(false); renderCards();
   } catch (e) { $('#askmsg').textContent = '못 보냄: ' + e.message + ' — 다시 눌러 주세요'; document.querySelectorAll('#askops .askop').forEach(b => b.disabled = false); }
 }
@@ -1580,7 +1581,7 @@ async function deepAsk() {
     const r = await fetch('/api/workroom/answer', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, choice: k }) });
     const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || r.status);
     ANSWERED.add(id);
-    toast(j.again ? `이미 답한 질문이에요 — 그때 고른 ${j.choice || '답'} 그대로 둡니다` : `${k} — 골랐어요. 물은 친구에게 전했어요`);
+    toast(j.verified === false ? '확인 안 된 질문이라 AI에게 전하지 않고 적어만 두었어요' : j.again ? `이미 답한 질문이에요 — 그때 고른 ${j.choice || '답'} 그대로 둡니다` : `${k} — 골랐어요. 물은 친구에게 전했어요`);
   } catch (e) { toast('승인 답을 못 보냈어요: ' + e.message + ' — 승인실에서 다시 골라 주세요'); }
 }
 /* 12/21 승인실 앱 알림 — 석스님 "나한테 해야 할 연락은 이 앱의 알림기능으로도". 자산관리사와 같은 웹 푸시, 범위 /workroom/ */
