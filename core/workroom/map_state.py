@@ -87,5 +87,5 @@ def build(m, jl, rs, now_files, now, missed, times, fin=()):
     edges = [[e['f'], e['t'], e.get('w') or ''] for e in m['edges'] if e['f'] in ids and e['t'] in ids and not e.get('aside') and e.get('st', 'ok') == 'ok']
     J = {n: v for n, v in J.items() if set(v['at']) & (ids | {CORE})}
     return {'at': now.isoformat(timespec='seconds'), 'live': now - checked < D.timedelta(minutes=90), 'map_last': rs['checked_at'],
-            'back': False,   # 앱이 만든 것도 풀의 한 자리를 거쳐 다른 앱으로 가게 되면 참으로. 그 전에는 앱이 풀로 올려보내는 열차를 그리지 않는다(지금은 앱끼리 서로의 폴더를 바로 읽음)
+            'back': [],   # 만든 것을 풀의 한 자리(core/data/apps/)에 내놓고 다른 앱이 거기서 읽게 된 앱의 id를 넣는다. 그 전에는 앱이 풀로 올려보내는 열차를 그리지 않는다(지금은 앱끼리 서로의 폴더를 바로 읽음)
             'core': node(CORE, '공동 데이터 풀'), 'src': src, 'app': app, 'edges': edges, 'jobs': J}

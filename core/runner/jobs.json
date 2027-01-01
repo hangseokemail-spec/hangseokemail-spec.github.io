@@ -21528,6 +21528,7 @@
     "ANTHROPIC_API_KEY_B"
    ],
    "cmd": [
+    "python3 core/data/apps.py daily || echo \"Seoks Daily를 풀에 내놓지 못함, 다음 회차에\"",
     "python3 core/share/news.py run --ledger \"$RUNNER_TMP/ledger\""
    ],
    "commit": [
@@ -21542,9 +21543,10 @@
     },
     {
      "paths": [
-      "core/ops/ask/ledger"
+      "core/ops/ask/ledger",
+      "core/data/apps"
      ],
-     "message": "API 장부 — 회사별 큰 소식 {kst_date} {kst_hm}"
+     "message": "API 장부, 풀에 내놓은 것 — 회사별 큰 소식 {kst_date} {kst_hm}"
     }
    ],
    "watch": [
