@@ -102,7 +102,7 @@ def test_cash_not_said():
         e2 = log[0]['eid']
         ok('원화를 먼저 되돌리면 달러를 알려 주신 때가 남음', do(T[6], undo=e) == T[6] and 'cash_guess' not in h['accounts']['a1'])
         ok('달러까지 되돌리면 처음의 가정과 확인 시각이 돌아옴', do(T[6], undo=e2) == T[0] and h['accounts']['a1'].get('cash_guess') == g)
-        BK.apply_op(h, {'account': 'a1', 'kind': 'trades', 'source': 'message', 'trades': [], 'cash': {'USD': 3}}, T[6])
+        log.insert(0, BK.apply_op(h, {'account': 'a1', 'kind': 'trades', 'source': 'message', 'trades': [], 'cash': {'USD': 3}}, T[6])[0])
         do(T[6], cash={'cur': 'USD', 'was': 3, 'now': 9})
         e = log[0]['eid']
         do(T[7], **row, was={'qty': 3, 'avg': 7}, now={'qty': 4, 'avg': 7})
