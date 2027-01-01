@@ -84,11 +84,14 @@ def test_cloud():
     c = watch.Cloud()
     os.environ['CLAUDE_CODE_REMOTE_SESSION_ID'] = 'cse_01TESTabcdefgh'
     t = time.time()
-    a = c.run(t, 100)
+    a = c.run(t, 100, False)
     assert a and a[0]['key'] == 'abcdefgh'
-    assert c.run(t + 100, 103) and c.run(t + 170, 112) and c.run(t + 300, 120)
-    assert c.run(t + 400, 121)[0]['since'] == a[0]['since']
-    assert c.run(t + 800, 125) == [] and c.run(t + 900, 300)[0]['since'] != a[0]['since']
+    assert c.run(t + 100, 103, False) and c.run(t + 170, 112, False) and c.run(t + 300, 120, False)
+    assert c.run(t + 400, 121, False)[0]['since'] == a[0]['since']
+    assert c.run(t + 800, 125, False) == [] and c.run(t + 900, 300, False)[0]['since'] != a[0]['since']
+    assert c.run(t + 1000, 300, True) and c.run(t + 1400, 300, True) and c.run(t + 1700, 301, False) == []   # 긴 명령이 도는 동안은 일하는 중
+    ps = {1: {'pid': 1, 'ppid': 0, 'args': ['/opt/claude'], 'start': 0}, 2: {'pid': 2, 'ppid': 1, 'args': ['/bin/bash', '-c', 'source /root/.claude/shell-snapshots/a.sh'], 'start': t}, 3: {'pid': 3, 'ppid': 0, 'args': ['bash', 'shell-snapshots/b'], 'start': t}}
+    assert c.busy(ps, t + 1700) and not c.busy(ps, t + 1900) and not c.busy({k: ps[k] for k in (1, 3)}, t + 5)
 
 
 def box():
