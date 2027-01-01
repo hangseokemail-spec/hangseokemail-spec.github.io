@@ -429,7 +429,9 @@ def repos(led):
     """볼 저장소. 공개 저장소에 이름을 적지 않을 것은 비공개 장부 command/review/더볼곳.json에서 읽는다."""
     try:
         more = json.load(open(os.path.join(led, OUT, '더볼곳.json'), encoding='utf-8'))['repos']
-    except (OSError, ValueError, KeyError) as e:
+        if not (isinstance(more, list) and all(isinstance(x, str) for x in more)):
+            raise ValueError('목록이 아님')
+    except (OSError, ValueError, KeyError, TypeError) as e:
         print('더볼곳.json 못 읽음', type(e).__name__)
         more = []
     return list(dict.fromkeys(RULES['repos'] + more))

@@ -51,6 +51,9 @@ assert P.repos(L) == ['비공개', 'hub']      # 장부 목록이 없어도 나�
 os.makedirs(os.path.join(L, P.OUT), exist_ok=True)
 json.dump({'repos': ['더', 'hub']}, open(os.path.join(L, P.OUT, '더볼곳.json'), 'w', encoding='utf-8'))
 assert P.repos(L) == ['비공개', 'hub', '더']
+for bad_ in ('[]', '{"repos": null}', '{"repos": "x"}', '{"repos": [{}]}'):      # 모양이 틀려도 나머지는 본다
+    open(os.path.join(L, P.OUT, '더볼곳.json'), 'w').write(bad_)
+    assert P.repos(L) == ['비공개', 'hub']
 os.remove(os.path.join(L, P.OUT, '더볼곳.json'))
 now = P.now().astimezone(P.dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 pr = {'number': 7, 'state': 'open', 'draft': False, 'node_id': 'N', 'title': '저장 고침', 'body': '', 'updated_at': now, 'merged_at': None, 'head': {'sha': 's1'}, 'base': {'repo': {'private': False}}}
