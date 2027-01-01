@@ -293,6 +293,7 @@
   },
   {
    "name": "finance-map",
+   "tidy": true,
    "lane": "quick",
    "priority": 8,
    "nice": 10,
@@ -629,6 +630,7 @@
   },
   {
    "name": "finance-map-put",
+   "tidy": true,
    "lane": "quick",
    "priority": 8,
    "repo": "seoks-ledger",
@@ -657,6 +659,7 @@
   },
   {
    "name": "visit-count",
+   "tidy": true,
    "label": "방문 세기",
    "lane": "quick",
    "priority": 6,
@@ -694,6 +697,7 @@
   },
   {
    "name": "org-put",
+   "tidy": true,
    "lane": "quick",
    "priority": 8,
    "repo": "seoks-ledger",
@@ -929,6 +933,7 @@
   },
   {
    "name": "daily-put",
+   "tidy": true,
    "lane": "quick",
    "priority": 10,
    "repo": "seoks-ledger",
@@ -986,6 +991,7 @@
   },
   {
    "name": "dangol-put",
+   "tidy": true,
    "lane": "quick",
    "priority": 8,
    "repo": "seoks-ledger",
@@ -8267,6 +8273,7 @@
   },
   {
    "name": "todo-tell",
+   "tidy": true,
    "lane": "quick",
    "priority": 9,
    "repo": "seoks-ledger",
@@ -8301,6 +8308,7 @@
   },
   {
    "name": "wealth-tell",
+   "tidy": true,
    "lane": "quick",
    "priority": 9,
    "repo": "seoks-ledger",
@@ -18323,6 +18331,7 @@
   },
   {
    "name": "workroom-todo",
+   "tidy": true,
    "lane": "quick",
    "priority": 3,
    "repo": "seoks-ledger",
@@ -18472,6 +18481,7 @@
   },
   {
    "name": "workroom-state",
+   "tidy": true,
    "lane": "quick",
    "priority": 0,
    "repo": "hangseokemail-spec.github.io",
@@ -21385,6 +21395,7 @@
   },
   {
    "name": "seat-lag",
+   "tidy": true,
    "lane": "quick",
    "priority": 10,
    "nice": 5,
@@ -21506,6 +21517,7 @@
   },
   {
    "name": "fresh-map",
+   "tidy": true,
    "lane": "quick",
    "priority": 10,
    "nice": 5,
