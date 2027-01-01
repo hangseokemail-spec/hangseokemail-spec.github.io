@@ -76,7 +76,7 @@
   const KEY = 'seoks.screen.saved', LAST = 'seoks.screen.last', MANY = ['sec', 'ind'], YES = ['card', 'us', 'turn', 'loss', 'netc'], DOCK = ['sec', 'cap', 'sq', 'om', 'pe', 'hip', 'dy', 'left', 'card'];
   const SIGNED = new Set(['chg', 'm1', 'm3', 'y1', 'rs3', 'd50', 'd200', 'sq', 's3', 'eq1', 'eg', 'e90', 'omd', 'ngd', 'ngr', 'nxd', 'tgt', 'er1']);
   let D, R = [], S = [], by = new Map, cards = null;
-  let on = {}, per = 'y1', open = null, cur = null, W = 0, H = 0, P = [], tags = [], fresh = new Set, hot = null, saved = [], t0 = 0, raf = 0, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let wideWas = 0, on = {}, per = 'y1', open = null, cur = null, W = 0, H = 0, P = [], tags = [], fresh = new Set, hot = null, saved = [], t0 = 0, raf = 0, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
   try { saved = JSON.parse(localStorage.getItem(KEY)) || [] } catch { }
 
@@ -127,15 +127,15 @@
     const top = ph ? 104 : 20, box = { x: pad, y: top, w: fw - pad * 2, h: H - top - pad - deep * grain * 2 - (free && ph ? 12 : 0) }, key = [free, fw, H, L.map(r => r.t)].join();
     if (!memo.has(key)) { if (memo.size > 40) memo.clear(); memo.set(key, free ? cluster(box, ph) : L.length ? gather(L, box, ph) : [new Map, []]) }
     const [at, T] = memo.get(key), pos = new Map(at), was = new Map(P.map(p => [p.r, p])); tags = T;
-    if (!free) { const h = new Array(cols).fill(0), ok = (c, d) => c >= 0 && c < cols && h[c] < deep - (d % 3 === 1); for (const r of out) { const q = was.get(r), c0 = Math.max(0, Math.min(cols - 1, Math.floor((q ? q.x : Math.random() * fw) / (grain * 2)))); let c = c0; for (let d = 0; d < cols; d++) { if (ok(c0 - d, d)) { c = c0 - d; break } if (ok(c0 + d, d)) { c = c0 + d; break } } pos.set(r, [(c + .5) * grain * 2, H - (h[c]++ + .5) * grain * 2, grain * .86, 1]) } }
-    P = R.filter(r => pos.has(r)).map(r => { const [x, y, s, sand] = pos.get(r), o = was.get(r) || { x: W / 2, y: H / 2, s: 0 }, p = { r, x: o.x, y: o.y, s: o.s, a: [o.x, o.y, o.s], b: [x, y, s], sand: !!sand, d: sand ? Math.random() * 160 : 0 }; return paintOf(p) }).sort((a, b) => b.sand - a.sand);
+    if (!free) { const h = new Array(cols).fill(0), ok = (c, d) => c >= 0 && c < cols && h[c] < deep - (d % 3 === 1); for (const r of out) { const q = was.get(r), c0 = Math.max(0, Math.min(cols - 1, Math.floor((q ? q.x * (wideWas ? fw / wideWas : 1) : Math.random() * fw) / (grain * 2)))); let c = c0; for (let d = 0; d < cols; d++) { if (ok(c0 - d, d)) { c = c0 - d; break } if (ok(c0 + d, d)) { c = c0 + d; break } } pos.set(r, [(c + .5) * grain * 2, H - (h[c]++ + .5) * grain * 2, grain * .86, 1]) } }
+    wideWas = fw; P = R.filter(r => pos.has(r)).map(r => { const [x, y, s, sand] = pos.get(r), o = was.get(r) || { x: W / 2, y: H / 2, s: 0 }, p = { r, x: o.x, y: o.y, s: o.s, a: [o.x, o.y, o.s], b: [x, y, s], sand: !!sand, d: sand ? Math.random() * 160 : 0 }; return paintOf(p) }).sort((a, b) => b.sand - a.sand);
     t0 = performance.now(); cancelAnimationFrame(raf); frame(t0);
   }
   const ease = t => 1 - Math.pow(1 - t, 3), drop = t => t < .72 ? (t / .72) ** 2 : 1 - .05 * Math.sin((t - .72) / .28 * Math.PI);
   function frame(now) {
-    let run = false; g.clearRect(0, 0, W, H);
+    cancelAnimationFrame(raf); let run = false; g.clearRect(0, 0, W, H);
     for (const p of P) { const t = still ? 1 : Math.max(0, Math.min(1, (now - t0 - p.d) / 620)); if (t < 1) run = true; const e = ease(t), f = p.sand ? drop(t) : e; p.x = p.a[0] + (p.b[0] - p.a[0]) * e; p.y = p.a[1] + (p.b[1] - p.a[1]) * f; p.s = p.a[2] + (p.b[2] - p.a[2]) * Math.min(1, e * (p.sand ? 1.5 : 1)); ball(p) }
-    if (!run) { g.fillStyle = '#0d0d10'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `750 ${phone() ? 13 : Math.max(15, W / 105)}px ${font}`; for (const t of tags) g.fillText(t.s, t.x, t.y) }
+    if (!run) { g.fillStyle = '#0d0d10'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `750 ${phone() ? 13 : Math.max(15, W / 105)}px ${font}`; g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#fff'; for (const t of tags) { g.strokeText(t.s, t.x, t.y); g.fillText(t.s, t.x, t.y) } }
     if (run) raf = requestAnimationFrame(frame);
   }
   // 공에 적을 글의 크기와 자리는 다 모인 뒤의 크기로 한 번만 재고, 움직이는 동안에는 늘이고 줄이기만 한다(휴대폰에서 끊기지 않게)
@@ -155,7 +155,7 @@
   }
   function ball(p) {
     const { r, x, y, s } = p; if (s < .4) return; g.beginPath(); g.arc(x, y, s, 0, 7); g.fillStyle = p.fill; g.fill(); if (p.sand) return;
-    if (fresh.has(r.t)) { g.lineWidth = Math.max(4, s * .09); g.strokeStyle = '#ffd60a'; g.stroke() } if (r === cur || p === hot) { g.lineWidth = Math.max(4, s * .07); g.strokeStyle = '#0d0d10'; g.stroke() } if (!p.T.length || s < 11) return;
+    if (fresh.has(r.t)) { g.lineWidth = Math.min(10, Math.max(4, s * .09)); g.strokeStyle = '#ffd60a'; g.stroke() } if (r === cur || p === hot) { g.lineWidth = Math.min(10, Math.max(4, s * .07)); g.strokeStyle = '#0d0d10'; g.stroke() } if (!p.T.length || s < 11) return;
     const k = s / p.b[2]; g.fillStyle = p.ink; g.textAlign = 'center'; g.textBaseline = 'middle'; for (const [q, w, z, dy] of p.T) { g.font = `${w} ${(z * k).toFixed(1)}px ${font}`; g.fillText(q, x, y + dy * k) }
     if (p.L) { const [a, h, y2] = p.L, n = r.yr.length - 1; g.beginPath(); for (let i = 0; i <= n; i++) { const X = x + (i / n - .5) * a * k, Y = y + (y2 + (1 - (r.yr.charCodeAt(i) - 48) / 40) * h) * k; i ? g.lineTo(X, Y) : g.moveTo(X, Y) } g.lineWidth = Math.max(1.6, s / 42); g.lineJoin = 'round'; g.strokeStyle = p.ink; g.stroke() }
   }
@@ -212,7 +212,8 @@
   // 「모든 조건」 맨 위: 지난 성적, 자료가 없어 못 따진 회사, 조건 저장
   function note() {
     const A = Object.keys(on), c = curSet(), q = A.filter(k => !MANY.includes(k) && k !== 'ix'), blank = q.length ? R.filter(r => q.some(k => r[k] == null) && A.every(k => r[k] == null && q.includes(k) || pass(r, k, on[k]))).length : 0;
-    return `<section class="note">${c ? `<p>${past(c)}</p>` : ''}${blank ? `<p>자료가 없어 못 따진 회사가 ${blank}곳 있습니다.</p>` : ''}<p>여기서는 후보만 추립니다. 사고파는 판단은 회사별 카드에서 합니다.</p><div class="o">${A.length && !c && !saved.some(s => same(s.on, on)) ? '<button type="button" data-save>이 조건 저장</button>' : ''}${saved.map((s, i) => `<button type="button" data-del="${i}">「${esc(s.name)}」 지우기</button>`).join('')}</div></section>`;
+    const keepable = A.length && !c && !saved.some(s => same(s.on, on)); if (!c && !blank && !keepable && !saved.length) return '';     // 적을 것이 없으면 줄만 남기지 않는다
+    return `<section class="note">${c || blank ? `<p>${c ? past(c) : ''}${blank ? ` 자료가 없어 못 따진 회사는 ${blank}곳입니다.` : ''}</p>` : ''}<div class="o">${keepable ? '<button type="button" data-save>이 조건 저장</button>' : ''}${saved.map((s, i) => `<button type="button" data-del="${i}">「${esc(s.name)}」 지우기</button>`).join('')}</div></section>`;
   }
   const flip = (k, o) => { if (isOn(k, o)) delete on[k]; else on[k] = val(k, o) };
   function pop(k, at) {
@@ -237,8 +238,8 @@
   }
   function draw() {
     const L = sift(on), c = curSet(), A = Object.keys(on); fresh = new Set(news(c)); if (cur && !L.includes(cur)) cur = null; write(); sets(); dock(); names(L); open1();
-    $('#say').innerHTML = `<b>${L.length}곳</b><span>${A.length ? esc(c ? fresh.size ? `노란 테는 새로 든 ${fresh.size}곳` : c.name + ' 회사' : A.map(k => label(k, on[k])).join(', ')) : `공이 클수록 큰 회사, 빨강은 오른 회사<br>미국 ${md(D.asof)} 종가`}</span>`;
-    $('#col').innerHTML = [['chg', '하루'], ['m3', '석 달'], ['y1', '1년']].map(([k, t]) => `<button type="button" data-p="${k}" aria-pressed="${per === k}">${t}</button>`).join(''); $$('#col button').forEach(b => b.onclick = () => { per = b.dataset.p; draw() });
+    $('#say').innerHTML = `<b>${L.length}곳</b><span>${A.length ? esc(c ? fresh.size ? `노란 테는 새로 든 ${fresh.size}곳` : c.name + ' 회사' : A.map(k => label(k, on[k])).join(', ')) : `공이 클수록 큰 회사, 빨강은 오른 회사${phone() ? '' : `<br>미국 ${md(D.asof)} 종가`}`}</span>`;
+    $('#col').innerHTML = [['chg', '하루'], ['m3', '석 달'], ['y1', '1년']].map(([k, t]) => `<button type="button" data-p="${k}" aria-pressed="${per === k}">${t}</button>`).join('') + (phone() && !A.length ? `<small>미국 ${md(D.asof)} 종가</small>` : ''); $$('#col button').forEach(b => b.onclick = () => { per = b.dataset.p; draw() });
     $('#list').innerHTML = L.map(r => `<li><a tabindex="-1" href="./#${encodeURIComponent(r.t)}">${esc(r.n)}</a></li>`).join('');
     const n = $('#none'); n.hidden = !!L.length; if (!L.length) { n.innerHTML = '<span>모두 걸러졌습니다</span>' + A.map(k => [k, sift(on, k).length]).filter(a => a[1]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `<button type="button" data-k="${k}">${esc(label(k, on[k]))} 빼면 ${v}곳</button>`).join(''); $$('button', n).forEach(b => b.onclick = () => { delete on[b.dataset.k]; draw() }) }
     place();
