@@ -587,3 +587,5 @@
 {"rel": "core/b/inbox/20270101-1717-A한도-command-pickup.md", "at": "2027-01-01T18:52:00+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20270101-1920-A한도-twin.md", "at": "2027-01-01T19:39:59+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20270101-1717-안끝남-command-pickup.md", "at": "2027-01-01T19:55:03+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20270101-1620-안끝남-twin.md", "at": "2027-01-01T20:08:53+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20270101-2003-a-takeover-안전망.md", "at": "2027-01-01T20:08:53+09:00", "app": "b", "status": "fired", "http": 200}
