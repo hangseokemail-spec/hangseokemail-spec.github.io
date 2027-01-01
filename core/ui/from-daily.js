@@ -32,5 +32,6 @@
     box.innerHTML = `<header><h2 id="fdl-h">Seoks Daily가 본 ${esc(name || t)}</h2><button type="button" data-x>닫기</button></header><div tabindex="0">${L.map(x => one(x, t)).join('')}</div><footer><a href="/daily/${to ? '#' + to : ''}">${to ? '이 글 읽기' : 'Seoks Daily 열기'}</a></footer>`;
     box.showModal(); box.querySelector('div').scrollTop = 0;
   }
-  window.fromDaily = (t, el, name, then) => { if (!el || !t) return; el.hidden = true; of(t).then(L => { if (!L.length || !el.isConnected) return; el.textContent = `Daily 소식 ${L.length}`; el.hidden = false; el.onclick = () => open(t, name, L); then?.() }) };
+  window.fromDaily = (t, el, name, then) => { if (!el || !t) return; el.hidden = true; el._daily = t; of(t).then(L => { if (!L.length || !el.isConnected || el._daily !== t) return;   // 그사이 다른 회사로 바뀌었으면 버린다
+    el.textContent = `Daily 소식 ${L.length}`; el.hidden = false; el.onclick = () => open(t, name, L); then?.() }) };
 })();
