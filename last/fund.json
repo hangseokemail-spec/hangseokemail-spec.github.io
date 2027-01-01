@@ -1,8 +1,8 @@
 {
- "at": "2027-01-02T04:10:03+09:00",
+ "at": "2027-01-02T08:00:41+09:00",
  "main": true,
- "commit": "4429ab3b2f62",
- "hash": "8ca2981536862e6a",
+ "commit": "d1250b8fc1c5",
+ "hash": "e7fd21848a5b2991",
  "ok": true,
  "parts": 6,
  "ended": true,
@@ -17,21 +17,21 @@
    "n": 131,
    "known": false,
    "sizes": {
-    "아이폰-390-높음": 2,
     "아이폰-375-낮음": 3,
+    "아이폰-390-높음": 2,
     "아이폰-320": 48,
     "아이폰-390": 48,
     "아이폰-430": 30
    },
    "ex": [
     {
-     "size": "아이폰-390-높음",
+     "size": "아이폰-375-낮음",
      "url": "/fund/",
      "trail": "9티로우 프라이스TROW · 자산운용$95.1$194더 확인고객이 남을 ",
      "live": false,
      "t": "티로우 프라이스",
      "t2": "",
-     "px": 3,
+     "px": 18,
      "box": [
       16,
       74,
@@ -42,7 +42,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-390-높음-0010.jpg",
+     "shot": "fund-chromium-아이폰-375-낮음-0010.jpg",
      "frame": ""
     }
    ]
@@ -56,19 +56,19 @@
    "n": 23,
    "known": false,
    "sizes": {
-    "아이폰-390-높음": 2,
     "아이폰-375-낮음": 3,
+    "아이폰-390-높음": 2,
     "아이폰-390": 18
    },
    "ex": [
     {
-     "size": "아이폰-390-높음",
+     "size": "아이폰-375-낮음",
      "url": "/fund/",
      "trail": "9티로우 프라이스TROW · 자산운용$95.1$194더 확인고객이 남을 ",
      "live": false,
      "t": "TROW",
      "t2": "",
-     "px": 3,
+     "px": 18,
      "box": [
       113,
       76,
@@ -79,7 +79,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-390-높음-0010.jpg",
+     "shot": "fund-chromium-아이폰-375-낮음-0010.jpg",
      "frame": ""
     }
    ]
@@ -121,7 +121,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이패드-클로드앱-0427.jpg",
+     "shot": "fund-chromium-아이패드-클로드앱-0432.jpg",
      "frame": ""
     }
    ]
@@ -156,7 +156,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-320-0476.jpg",
+     "shot": "fund-chromium-아이폰-320-0478.jpg",
      "frame": ""
     }
    ]
@@ -198,7 +198,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-375-낮음-0705.jpg",
+     "shot": "fund-chromium-아이폰-375-낮음-0702.jpg",
      "frame": ""
     }
    ]
@@ -825,7 +825,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-클로드앱-0011.jpg",
+     "shot": "fund-chromium-아이폰-클로드앱-0010.jpg",
      "frame": ""
     }
    ]
@@ -862,7 +862,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-클로드앱-0011.jpg",
+     "shot": "fund-chromium-아이폰-클로드앱-0010.jpg",
      "frame": ""
     }
    ]
@@ -897,7 +897,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이패드11-0046.jpg",
+     "shot": "fund-chromium-아이패드11-0047.jpg",
      "frame": ""
     }
    ]
@@ -939,7 +939,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이패드-클로드앱-낮음-0480.jpg",
+     "shot": "fund-chromium-아이패드-클로드앱-낮음-0479.jpg",
      "frame": ""
     }
    ]
@@ -980,7 +980,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-390-0745.jpg",
+     "shot": "fund-chromium-아이폰-390-0739.jpg",
      "frame": ""
     }
    ]
@@ -1015,7 +1015,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-320-0924.jpg",
+     "shot": "fund-chromium-아이폰-320-0920.jpg",
      "frame": ""
     }
    ]
@@ -1442,7 +1442,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이패드-사파리-0493.jpg",
+     "shot": "fund-chromium-아이패드-사파리-0498.jpg",
      "frame": ""
     }
    ]
@@ -1485,7 +1485,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-390-0780.jpg",
+     "shot": "fund-chromium-아이폰-390-0778.jpg",
      "frame": ""
     }
    ]
@@ -2090,7 +2090,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-320-0096.jpg",
+     "shot": "fund-chromium-아이폰-320-0097.jpg",
      "frame": ""
     }
    ]
@@ -2125,7 +2125,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이패드11-0814.jpg",
+     "shot": "fund-chromium-아이패드11-0815.jpg",
      "frame": ""
     }
    ]
@@ -2449,21 +2449,21 @@
    "n": 86,
    "known": false,
    "sizes": {
-    "아이폰-390-높음": 2,
     "아이폰-375-낮음": 3,
+    "아이폰-390-높음": 2,
     "아이폰-320": 33,
     "아이폰-390": 33,
     "아이폰-430": 15
    },
    "ex": [
     {
-     "size": "아이폰-390-높음",
+     "size": "아이폰-375-낮음",
      "url": "/fund/",
      "trail": "9티로우 프라이스TROW · 자산운용$95.1$194더 확인고객이 남을 ",
      "live": false,
      "t": "티로우 프라이스",
      "t2": "",
-     "px": 5,
+     "px": 20,
      "box": [
       16,
       75,
@@ -2474,7 +2474,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-높음-0010.jpg",
+     "shot": "fund-webkit-아이폰-375-낮음-0011.jpg",
      "frame": ""
     }
    ]
@@ -2488,19 +2488,19 @@
    "n": 23,
    "known": false,
    "sizes": {
-    "아이폰-390-높음": 2,
     "아이폰-375-낮음": 3,
+    "아이폰-390-높음": 2,
     "아이폰-390": 18
    },
    "ex": [
     {
-     "size": "아이폰-390-높음",
+     "size": "아이폰-375-낮음",
      "url": "/fund/",
      "trail": "9티로우 프라이스TROW · 자산운용$95.1$194더 확인고객이 남을 ",
      "live": false,
      "t": "TROW",
      "t2": "",
-     "px": 5,
+     "px": 20,
      "box": [
       114,
       76,
@@ -2511,7 +2511,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-높음-0010.jpg",
+     "shot": "fund-webkit-아이폰-375-낮음-0011.jpg",
      "frame": ""
     }
    ]
@@ -2553,7 +2553,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드-클로드앱-0427.jpg",
+     "shot": "fund-webkit-아이패드-클로드앱-0426.jpg",
      "frame": ""
     }
    ]
@@ -2594,7 +2594,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0480.jpg",
+     "shot": "fund-webkit-아이폰-390-0481.jpg",
      "frame": ""
     }
    ]
@@ -2674,7 +2674,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-375-낮음-0706.jpg",
+     "shot": "fund-webkit-아이폰-375-낮음-0708.jpg",
      "frame": ""
     }
    ]
@@ -2710,7 +2710,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-430-0483.jpg",
+     "shot": "fund-webkit-아이폰-430-0485.jpg",
      "frame": ""
     }
    ]
@@ -2810,7 +2810,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-높음-0010.jpg",
+     "shot": "fund-webkit-아이폰-390-높음-0013.jpg",
      "frame": ""
     }
    ]
@@ -2849,7 +2849,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드-클로드앱-0474.jpg",
+     "shot": "fund-webkit-아이패드-클로드앱-0475.jpg",
      "frame": ""
     }
    ]
@@ -2915,7 +2915,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0432.jpg",
+     "shot": "fund-webkit-아이폰-320-0431.jpg",
      "frame": ""
     }
    ]
@@ -2981,7 +2981,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-1313.jpg",
+     "shot": "fund-webkit-아이폰-320-1310.jpg",
      "frame": ""
     }
    ]
@@ -3047,7 +3047,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0488.jpg",
+     "shot": "fund-webkit-아이폰-320-0483.jpg",
      "frame": ""
     }
    ]
@@ -3554,7 +3554,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0010.jpg",
+     "shot": "fund-webkit-아이폰-390-0011.jpg",
      "frame": ""
     }
    ]
@@ -3589,7 +3589,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드11-0045.jpg",
+     "shot": "fund-webkit-아이패드11-0047.jpg",
      "frame": ""
     }
    ]
@@ -3626,7 +3626,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0010.jpg",
+     "shot": "fund-webkit-아이폰-390-0011.jpg",
      "frame": ""
     }
    ]
@@ -3668,7 +3668,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드-클로드앱-낮음-0474.jpg",
+     "shot": "fund-webkit-아이패드-클로드앱-낮음-0477.jpg",
      "frame": ""
     }
    ]
@@ -3707,7 +3707,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-375-낮음-0493.jpg",
+     "shot": "fund-webkit-아이폰-375-낮음-0496.jpg",
      "frame": ""
     }
    ]
@@ -3748,7 +3748,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0746.jpg",
+     "shot": "fund-webkit-아이폰-390-0735.jpg",
      "frame": ""
     }
    ]
@@ -3785,7 +3785,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0010.jpg",
+     "shot": "fund-webkit-아이폰-390-0011.jpg",
      "frame": ""
     }
    ]
@@ -3823,7 +3823,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-430-0644.jpg",
+     "shot": "fund-webkit-아이폰-430-0650.jpg",
      "frame": ""
     }
    ]
@@ -3858,7 +3858,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0926.jpg",
+     "shot": "fund-webkit-아이폰-320-0913.jpg",
      "frame": ""
     }
    ]
@@ -4018,7 +4018,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-430-0611.jpg",
+     "shot": "fund-webkit-아이폰-430-0617.jpg",
      "frame": ""
     }
    ]
@@ -4056,7 +4056,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드-클로드앱-낮음-0522.jpg",
+     "shot": "fund-webkit-아이패드-클로드앱-낮음-0523.jpg",
      "frame": ""
     }
    ]
@@ -4091,7 +4091,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0591.jpg",
+     "shot": "fund-webkit-아이폰-320-0589.jpg",
      "frame": ""
     }
    ]
@@ -4188,7 +4188,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0941.jpg",
+     "shot": "fund-webkit-아이폰-320-0930.jpg",
      "frame": ""
     }
    ]
@@ -4318,7 +4318,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0012.jpg",
+     "shot": "fund-webkit-아이폰-320-0011.jpg",
      "frame": ""
     }
    ]
@@ -4391,7 +4391,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0140.jpg",
+     "shot": "fund-webkit-아이폰-320-0139.jpg",
      "frame": ""
     }
    ]
@@ -4426,7 +4426,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0007.jpg",
+     "shot": "fund-webkit-아이폰-320-0004.jpg",
      "frame": ""
     }
    ]
@@ -4501,7 +4501,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0495.jpg",
+     "shot": "fund-webkit-아이폰-390-0498.jpg",
      "frame": ""
     }
    ]
@@ -4543,7 +4543,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드-사파리-0493.jpg",
+     "shot": "fund-webkit-아이패드-사파리-0487.jpg",
      "frame": ""
     }
    ]
@@ -4619,7 +4619,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0786.jpg",
+     "shot": "fund-webkit-아이폰-390-0785.jpg",
      "frame": ""
     }
    ]
@@ -4917,7 +4917,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드-사파리-0542.jpg",
+     "shot": "fund-webkit-아이패드-사파리-0539.jpg",
      "frame": ""
     }
    ]
@@ -4953,7 +4953,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-1042.jpg",
+     "shot": "fund-webkit-아이폰-390-1045.jpg",
      "frame": ""
     }
    ]
@@ -5399,7 +5399,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0091.jpg",
+     "shot": "fund-webkit-아이폰-320-0090.jpg",
      "frame": ""
     }
    ]
@@ -5434,7 +5434,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드11-0818.jpg",
+     "shot": "fund-webkit-아이패드11-0817.jpg",
      "frame": ""
     }
    ]
@@ -5469,7 +5469,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-1312.jpg",
+     "shot": "fund-webkit-아이폰-320-1309.jpg",
      "frame": ""
     }
    ]
