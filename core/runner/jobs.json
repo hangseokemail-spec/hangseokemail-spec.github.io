@@ -763,14 +763,14 @@
    "where": "server",
    "stay_server": "소재함이 읽는 폴더(/var/lib/soje-map)에 놓음",
    "after": [
-    "daily-soje",
     "daily-ask"
    ],
    "cron": [
-    "14,30,50 21 * * *",
-    "20 22,23 * * *",
+    "50 21 * * *",
+    "50 22,23 * * *",
     "20 0,1,5 * * *"
    ],
+   "cron_why": "21:03~21:12 소재 옮기기와 21:20 Seoks Daily가 먼저라 그 뒤에 물음을 둠. 답은 daily-ask가 00:20부터(core/daily/ask.py LATER)",
    "late_ok_min": 60,
    "log_skip": false,
    "skip_if": "[ ! -f daily/map/day.py ] || python3 -B daily/map/day.py todo",
