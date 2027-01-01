@@ -27,7 +27,7 @@ QUIET_DAYS = 3            # 선생님 11/29 18:03 "한 3일정도 연속으로 �
 # 키 이름 → (보여 줄 이름, 다시 넣는 명령, 어디서 다시 받나)
 INFO = {
     'GITHUB_TOKEN': ('깃허브 토큰(Seoks Server)', 'sudo seoks-set-token', '깃허브 Settings > Developer settings > Fine-grained tokens > Regenerate'),
-    'CLOUDFLARE_API_TOKEN': ('Cloudflare 배포 토큰', 'sudo seoks-secret CLOUDFLARE_API_TOKEN', 'Cloudflare 대시보드 > My Profile > API Tokens(seoks-ledger secrets/cloudflare.env도 같이)'),
+    'CLOUDFLARE_API_TOKEN': ('Cloudflare 배포 토큰', 'sudo seoks-secret CLOUDFLARE_API_TOKEN', 'Cloudflare 대시보드 > My Profile > API Tokens(집 컴퓨터 바탕 화면 「1 클라우드플레어 올리기 열쇠 바꾸기」로 넣음)'),
     'FINVIZ_API_KEY': ('Finviz Elite 토큰', 'sudo seoks-secret FINVIZ_API_KEY (FINVIZ_AUTH도 같은 값)', 'Finviz Elite > Settings > API'),
     'FINVIZ_AUTH': ('Finviz Elite 토큰(풍향계)', 'sudo seoks-secret FINVIZ_AUTH', 'Finviz Elite > Settings > API'),
     'FINVIZ_KEY': ('Finviz Elite 토큰(얼리기)', 'sudo seoks-secret FINVIZ_KEY', 'Finviz Elite > Settings > API'),
