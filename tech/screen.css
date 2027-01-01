@@ -37,9 +37,9 @@ tbody td small{display:block;font-size:12px;line-height:1.2;color:var(--sub)}
 .none button{display:flex;justify-content:space-between;gap:16px;width:min(340px,100%);height:44px;align-items:center;margin-top:8px;padding:0 14px;border-radius:9px;background:var(--pick);color:var(--ink);font-weight:600}
 .past{padding-top:10px}.yr{width:100px;text-align:center!important}thead .yr{font-size:14px;color:var(--sub)}.yr svg{display:block;margin:auto}.yr polyline{fill:none;stroke-width:1.8;stroke-linejoin:round}.yr .u{stroke:var(--up)}.yr .d{stroke:var(--dn)}
 /* 바로 앞 거래일보다 새로 든 회사 */
-#sets em{margin-left:8px;font-style:normal;font-size:13px;color:var(--up)}#sets [aria-pressed=true] em{color:#FFB3B5}
-.nu{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;padding:0 18px;border-top:1px solid var(--line)}.nu b{color:var(--up)}.nu a{color:inherit;font-weight:600;line-height:44px;text-underline-offset:4px;text-decoration-color:#8A99A3}.nu span{color:var(--sub)}.nu+.past{padding-top:0}
-tbody small em{margin-right:5px;font-style:normal;font-weight:700;color:var(--up)}
+#sets em{margin-left:8px;padding:3px 7px;border-radius:7px;background:var(--ink);font-style:normal;font-size:13px;color:#fff}#sets [aria-pressed=true] em{background:#fff;color:var(--ink)}
+.nu{flex:none;display:flex;min-height:44px;flex-wrap:wrap;align-items:center;gap:0 16px;padding:0 18px;border-top:1px solid var(--line)}.nu b{font-weight:800}.nu button{height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}.nu small{margin-left:6px;font-size:13px;font-weight:400;color:var(--sub)}.nu a{color:inherit;font-weight:600;line-height:44px;text-underline-offset:4px;text-decoration-color:#8A99A3}.nu span{color:var(--sub)}.nu+.past{padding-top:0}
+tbody small em{margin-right:5px;font-style:normal;font-weight:800;color:var(--ink)}
 .f em{margin-left:8px;font-style:normal;font-size:13px;color:var(--sub)}
 @media(hover:hover){tbody tr:hover{background:#F5F8FA}}
 .foot{flex:none;padding:9px 18px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}.foot button{text-decoration:underline;text-underline-offset:3px;font-weight:600;color:var(--ink);white-space:nowrap}.load,.none{padding:24px 18px;color:var(--sub)}
@@ -50,7 +50,7 @@ dialog{border:0;border-radius:14px;padding:24px;width:min(560px,calc(100vw - 32p
 @media(max-width:1000px){header{padding:0 14px;gap:12px}header h1{font-size:19px}
  #sets{flex-wrap:nowrap;overflow-x:auto;padding:10px 14px 0;scrollbar-width:none}#sets>*{flex:none}
  main{display:block;padding:10px 14px 14px}#out{height:100%}.sum{display:grid;grid-template-columns:auto 1fr;padding:10px 14px}.sum h2{font-size:23px}.do{justify-self:end}.on{grid-column:1/-1;grid-row:2}#edit{display:block;background:var(--ink);color:#fff;border-color:var(--ink)}#save{background:none;color:inherit;border-color:var(--line)}
- .past{padding:0 14px 8px;font-size:14px}.nu{padding:0 14px;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+ .past{padding:0 14px 8px;font-size:14px}.nu{padding:0 14px;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none}.nu>*{flex:none}
  #cond{position:fixed;z-index:5;inset:0;border-radius:0;display:none}.sheet #cond{display:flex}.sheet header,.sheet #sets,.sheet #out{visibility:hidden}.f button{height:44px;padding:0 12px;font-size:15px}.f select{height:44px;font-size:16px}
  #see{display:block;flex:none;height:52px;margin:10px 16px 14px;border-radius:12px;background:var(--ink);color:#fff;font-size:17px;font-weight:700}}
 @media(max-width:600px){header a:not(.home){margin-left:auto}#asof{display:none}main{padding:8px 0 0}#out{border-radius:14px 14px 0 0}.do button{padding:0 11px}

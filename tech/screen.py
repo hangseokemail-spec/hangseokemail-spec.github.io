@@ -193,8 +193,9 @@ def coming(x, f, e):
 
 def sets(rows):
     """묶음마다 오늘 걸린 곳(in)과, 값이 비어 걸리는지 알 수 없는 곳(un)"""
-    o = {'in': {}, 'un': {}}
+    o = {'in': {}, 'un': {}, 'f': {}}
     for b in jl('tech', 'screen_sets.json')['sets']:
+        o['f'][b['id']] = b['f']
         o['in'][b['id']] = []
         for x in rows:
             v = [(x.get(k), lo, hi) for k, lo, hi in b['f']]
@@ -213,7 +214,7 @@ def fresh(rows, asof, old):
     if was:
         was = {k: v for k, v in was.items() if k != 'was'}
         known = set(was['all'])
-        new = {b: [t for t in ts if t in known and t not in was['in'].get(b, []) and t not in was['un'].get(b, [])] for b, ts in day['in'].items() if b in was['in']}
+        new = {b: [t for t in ts if t in known and t not in was['in'].get(b, []) and t not in was['un'].get(b, [])] for b, ts in day['in'].items() if b in was['in'] and was.get('f', day['f']).get(b) == day['f'][b]}     # 묶음의 조건을 고친 날은 그 묶음을 쉰다
         day['was'] = was
         return day, {'from': was['asof'], 'by': {b: ts for b, ts in new.items() if ts}}
     return day, None
