@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T12:37+09:00",
+ "at": "2027-01-01T16:27+09:00",
  "ok": true,
  "path": "1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs",
  "fields": {
@@ -48,8 +48,7 @@
    "20": 237.3,
    "M": 256.7
   },
-  "semi_share": 52.8,
-  "new": true
+  "semi_share": 52.8
  },
  "calls": 1,
  "errors": [],
