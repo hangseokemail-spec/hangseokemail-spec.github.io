@@ -92,6 +92,14 @@ try:
 except Exception as _e:  # 없으면 답 칸만 503, 신문은 그대로 열린다
     print(f'[qa_api] Daily 답 모듈 못 읽음: {type(_e).__name__} {_e}', file=sys.stderr)
     SAY = None
+# Seoks Daily와 Weekly의 지난 호(1/2 06:50 석스님): GET /api/radar/daily/past, /api/radar/daily/past/<날짜>. 공개한 호만
+try:
+    _sp7 = _ilu.spec_from_file_location('daily_past', os.path.join(HUB, 'core', 'daily', 'past.py'))
+    PAST = _ilu.module_from_spec(_sp7)
+    _sp7.loader.exec_module(PAST)
+except Exception as _e:  # 없으면 지난 호만 503
+    print(f'[qa_api] Daily 지난 호 모듈 못 읽음: {type(_e).__name__} {_e}', file=sys.stderr)
+    PAST = None
 
 # AI 작업실 명령 받기(12/18 06:27 석스님 "거기 글로 치면 바로 연락이 닿아야지") — /api/workroom/*, 같은 잠금 쿠키
 try:
@@ -1753,6 +1761,17 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                         return self._send(200, {'ok': True, 'html': f.read()})
                 except OSError:
                     return self._send(503, {'ok': False, 'error': '방문 화면이 아직 없음'})
+            pm = re.search(r'/radar/daily/past(?:/(\d{4}-\d\d-\d\d))?$', path)
+            if pm:   # 읽기는 지금 호와 같이 잠금 없음
+                if PAST is None:
+                    return self._send(503, {'ok': False, 'error': '지난 호 코드가 아직 없음'})
+                try:
+                    if not pm[1]:
+                        return self._send(200, {'ok': True, 'issues': PAST.previous(os.path.join(store.L, 'daily'))})
+                    ed = PAST.previous(os.path.join(store.L, 'daily'), pm[1])
+                    return self._send(200, {'ok': True, 'daily': ed}) if ed else self._send(404, {'ok': False, 'error': '그 날짜의 호가 없음'})
+                except (OSError, ValueError, AttributeError):
+                    return self._send(503, {'ok': False, 'error': '지난 호를 읽지 못함'})
             if path.endswith('/radar/daily'):   # Seoks Daily(/daily/). 판은 비공개 장부 daily/latest.json, 서버 작업 daily-put이 놓는다. 읽기는 잠금 없음(1/1 07:16 석스님 "공개해"), 글마다의 답은 잠금이 풀린 기기에만
                 mine = gate is not None and self._authed()
                 try:
@@ -1959,6 +1978,7 @@ def main():
             os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', 'ask_api.py'),
             os.path.join(os.path.dirname(os.path.dirname(me)), 'desk', 'desk.py'),
             os.path.join(os.path.dirname(os.path.dirname(me)), 'daily', 'say.py'),   # 12/31 Seoks Daily 답
+            os.path.join(os.path.dirname(os.path.dirname(me)), 'daily', 'past.py'),   # 1/2 지난 호
             *(os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', f) for f in ('book.py', 'diary.py')),   # 12/22 장부 길과 매매 일기도
             os.path.join(os.path.dirname(os.path.dirname(me)), 'workroom', 'order_api.py'),   # 12/18 AI 작업실 길도
             *(os.path.join(os.path.dirname(os.path.dirname(me)), 'workroom', f) for f in ('live.py', 'watch.py')),   # 12/29 지금 도는 것

@@ -145,9 +145,9 @@
   "projects": [
     {
       "id": "daily",
-      "name": "Seoks Daily",
+      "name": "Seoks Daily & Weekly",
       "kind": "아침 신문 · 잠김",
-      "desc": "깊은 기사 세 편, 경제 지표, 글로벌 리서치",
+      "desc": "깊은 기사와 경제 지표, 장이 쉰 날은 Weekly",
       "group": "daily",
       "tab": "market",
       "shelf": "read",
@@ -159,7 +159,7 @@
         "type": "static",
         "label": "아침 07:00",
         "title": "비공개 · 잠김",
-        "summary": "깊은 기사 세 편과 경제 지표, 글로벌 리서치를 아침마다 읽는다."
+        "summary": "장이 열린 다음 날은 깊은 기사 세 편과 경제 지표, 쉰 다음 날은 더 깊은 글 두세 편. 지난 호도 본다."
       },
       "cover": {
         "style": "plain"
