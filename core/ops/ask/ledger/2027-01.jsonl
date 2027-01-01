@@ -92,3 +92,4 @@
 {"at": "2027-01-02T02:05:24+09:00", "app": "share", "job": "news", "label": "확인", "model": "claude-sonnet-5-6", "key": "A", "bucket": "misc", "batch": false, "in": 1989, "out": 711, "cw": 3033, "cr": 0, "usd": 0.01867}
 {"at": "2027-01-02T02:10:59+09:00", "app": "share", "job": "news", "label": "확인", "model": "claude-sonnet-5-6", "key": "A", "bucket": "misc", "batch": false, "in": 1989, "out": 758, "cw": 3033, "cr": 0, "usd": 0.019141}
 {"at": "2027-01-02T02:31:48+09:00", "app": "share", "job": "news", "label": "확인", "model": "claude-sonnet-5-6", "key": "A", "bucket": "misc", "batch": false, "in": 1989, "out": 704, "cw": 3033, "cr": 0, "usd": 0.0186}
+{"at": "2027-01-02T03:05:26+09:00", "app": "share", "job": "news", "label": "확인", "model": "claude-sonnet-5-6", "key": "A", "bucket": "misc", "batch": false, "in": 1989, "out": 763, "cw": 3033, "cr": 0, "usd": 0.01919}
