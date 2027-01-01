@@ -220,8 +220,9 @@ def main():
                 print(f"- {day} {src}/{ch}: {' '.join(text.split())[:500]}")
         return 0
     if len(d['new']) < 2 or len(d['days']) < 5 or sum(d['raw'].values()) < 1000:
-        print('글 자료: 읽은 날이 모자라 앞 결과를 그대로 둔다', d['days'][-3:], d['raw'])
-        return 0      # 실패로 끝내면 뒤의 scout.py가 돌지 않아 후보 명단까지 멈춘다(2027-01-01). 글이 묵은 것은 scout.py가 만든 때를 보고 '못 읽음'으로 적는다
+        # 실패로 끝내면 뒤의 scout.py까지 서서 숫자 명단도 끊긴다(1/1). 낡은 글은 scout.py가 48시간으로 거르고 '못 읽은 원천'에 적는다
+        print('글 자료: 읽은 날이 모자라 앞 결과를 그대로 둔다', d['days'], d['raw'])
+        return 0
     path = f'{a.ledger}/wealth/acct/words.json'
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path + '.tmp', 'w', encoding='utf-8') as f:
