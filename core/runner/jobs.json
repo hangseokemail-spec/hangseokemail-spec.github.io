@@ -2503,11 +2503,13 @@
    "late_ok_min": 300,
    "timeout_min": 10,
    "cmd": [
-    "python3 tech/engine.py build"
+    "python3 tech/engine.py build",
+    "timeout 20 python3 core/data/apps.py tech || echo \"Seoks Call을 풀에 내놓지 못함, 다음 회차에\""
    ],
    "commit": {
     "paths": [
-     "tech/data"
+     "tech/data",
+     "core/data/apps/tech.json"
     ],
     "message": "기술적 분석: 매일 갱신 {utc}"
    },
@@ -13854,7 +13856,9 @@
     }
    ],
    "cmd": [
-    "python3 core/radar/rebuild.py --hub . --ledger \"$RUNNER_TMP/ledger\" --site \"$RUNNER_TMP/t100\""
+    "python3 core/radar/rebuild.py --hub . --ledger \"$RUNNER_TMP/ledger\" --site \"$RUNNER_TMP/t100\"",
+    "timeout 20 python3 core/data/apps.py radar || echo \"실적 레이더를 풀에 내놓지 못함, 다음 회차에\"",
+    "timeout 20 python3 core/data/apps.py top100 --site \"$RUNNER_TMP/t100\" || echo \"기업 TOP100을 풀에 내놓지 못함, 다음 회차에\""
    ],
    "timeout_min": 20,
    "nice": 10,
@@ -13883,6 +13887,8 @@
       "radar/crosscheck.json",
       "core/signal/hq/inbox",
       "radar/coverage.json",
+      "core/data/apps/radar.json",
+      "core/data/apps/top100.json",
       "radar/v3",
       "core/publish/log.jsonl"
      ],
@@ -14966,6 +14972,12 @@
     }
    ],
    "late_ok_min": 90,
+   "light_if": {
+    "about": "1/2 큰 자리를 긴 물음(daily-ask, 80분까지)이 쥔 동안 표가 40분 넘게 묵어, 그때는 작은 자리에서 잰다",
+    "big_busy_min": 5,
+    "stale_min": 30,
+    "free_mb": 600
+   },
    "cmd": [
     "python3 core/runner/agy_usage.py",
     "python3 core/runner/ai_usage.py read"
@@ -14977,12 +14989,12 @@
      "core/ops/agy_usage.json",
      "core/ops/ai_usage.json"
     ],
-    "message": "제미나이 구독 남은 양 {kst_date} {kst_hm}(서버 agy usage)"
+    "message": "AI 남은 사용량 {kst_date} {kst_hm}(서버 agy-usage)"
    },
    "where": "server",
    "where_why": "agy 로그인이 줄 codex 사용자 키링에 있음",
-   "mem_mb": 120,
-   "mem_src": "추정",
+   "mem_mb": 190,
+   "mem_src": "1/2 실행 기록 used_mb 가운데쯤(150~290)",
    "need_1201": "아니오",
    "note": "석스님 12/8 \"뭐 하나만 다 써서 멈추지 않게\" — Antigravity 구독(제미나이 계정 C) 주간·5시간 남은 양을 3시간마다 core/ops/agy_usage.json에(토큰 0). compute.py가 C 줄 실측으로 읽음 · 12/28 23:22 석스님 \"각 ai들의 토큰 잔여량 계기판\": 이어서 ai_usage.py가 아스트라·그록·클로드 B·서버 API까지 core/ops/ai_usage.json에(토큰 0, 못 재면 앞의 값과 까닭)"
   },
@@ -21688,6 +21700,7 @@
     "ANTHROPIC_API_KEY_B"
    ],
    "cmd": [
+    "timeout 20 python3 core/data/apps.py daily || echo \"Seoks Daily를 풀에 내놓지 못함, 다음 회차에\"",
     "python3 core/share/news.py run --ledger \"$RUNNER_TMP/ledger\""
    ],
    "commit": [
@@ -21702,9 +21715,10 @@
     },
     {
      "paths": [
-      "core/ops/ask/ledger"
+      "core/ops/ask/ledger",
+      "core/data/apps/daily.json"
      ],
-     "message": "API 장부 — 회사별 큰 소식 {kst_date} {kst_hm}"
+     "message": "API 장부, 풀에 내놓은 것 — 회사별 큰 소식 {kst_date} {kst_hm}"
     }
    ],
    "watch": [

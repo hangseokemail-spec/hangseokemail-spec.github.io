@@ -9,7 +9,7 @@ window.WRNow = (() => {
   const same = {};
   const put = (id, html) => { if (same[id] === html) return; same[id] = html; const e = document.querySelector(id), y = e.querySelector('.nl')?.scrollTop || 0; e.innerHTML = html; const L = e.querySelector('.nl'); if (L) { L.scrollTop = y; size.observe(L); for (const r of L.children) size.observe(r); } edge(); };
   const edge = () => document.querySelectorAll('.nl').forEach(L => L.classList.toggle('more', L.scrollTop + L.clientHeight < L.scrollHeight - 6));   // 아래에 더 있으면 끝을 흐리게
-  const size = new ResizeObserver(edge);   // 글꼴이 늦게 오거나 펼칠 때도 다시 잰다
+  const size = new ResizeObserver(() => requestAnimationFrame(edge));   // 글꼴이 늦게 오거나 펼칠 때도 다시 잰다
   document.addEventListener('scroll', edge, true); addEventListener('resize', edge);
   function render(ctx) {
     last = ctx; let { todo, asks, work, bad, lost, name, all, av, esc, dur } = ctx;
