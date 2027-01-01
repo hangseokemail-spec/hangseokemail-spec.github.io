@@ -31,8 +31,15 @@ class T(unittest.TestCase):
                 raise I.Shut('HTTP 404')
             return self.web[u].encode(), 'utf-8', None
         I.fetch = fetch
-        self.neon = types.SimpleNamespace(read=lambda *a, **k: {'data': json.loads(json.dumps(CARD)), 'model': 'n'},
-                                          opus=lambda p, **k: {'model': 'o', 'data': {'v': [{'id': c['id'], 'v': '싣기', 'why': '새 흔적이다', 'ask': '누가 버나'} for c in json.loads(p.split('카드:\n', 1)[1])]}})
+        def neon(files, prompt, timeout=0, model=None):
+            if model is None:
+                return {'data': json.loads(json.dumps(CARD)), 'model': 'n'}
+            with open(files[0], encoding='utf-8') as f:
+                x = json.load(f)
+            return {'model': 'o', 'data': {'v': [{'id': c['id'], 'v': '싣기', 'why': '새 흔적이다', 'ask': '누가 버나'} for c in x]} if isinstance(x, list) else {}}
+        self.neon = types.SimpleNamespace(read=neon, OPUS=lambda: 'opus')
+        I.BLOCK.clear()
+        I.END[0] = None
         sys.modules['neon_read'] = self.neon
 
     def tearDown(self):
@@ -74,8 +81,9 @@ class T(unittest.TestCase):
     def test_numbers(self):
         hay = I.plain_nums('2025    1,200    3.5%   12.5%  (7.1)  2026-2030 +5%')
         f = lambda raw, v: I.found({'raw': raw, 'value': v}, hay)
-        self.assertEqual([f('1,200', 1200), f('3.5%', '3.5'), f('-7.1%', -7.1), f('+5%', 5)], [True] * 4)
-        self.assertEqual([f('20251200', 20251200), f('12%', 12), f('-5%', -5), f('2025년 9,999', 9999), f('1,200', 9999), f('없음', None), I.found({'raw': '3%', 'value': 3}, '이익 -3%')], [False] * 7)
+        self.assertEqual([f('1,200', 1200), f('3.5%', '3.5'), f('-7.1', -7.1), f('+5%', 5)], [True] * 4)
+        self.assertEqual([f('20251200', 20251200), f('12%', 12), f('-5%', -5), f('2025년 9,999', 9999), f('1,200', 9999), f('없음', None), I.found({'raw': '3%', 'value': 3}, '이익 -3%'), I.found({'raw': '77%', 'value': 77}, '77페이지'), I.found({'raw': '-2030', 'value': -2030}, '2026-2030'), I.found({'raw': '-5%', 'value': 5}, '5%')], [False] * 10)
+        self.assertEqual(I.split_num('1억 2천만원'), ('', ''))
         two = [{'key': 'a', 'period': '1', 'value': x} for x in (100, 200)]
         for i in '12':
             I.put(I.box(self.led, 'cards', i + '.json'), {'id': i, 'org': '가', 'date': i, 'at': i, 'url': '', 'state': '읽음', 'card': {'nums': two}})
@@ -112,6 +120,7 @@ class T(unittest.TestCase):
         self.go(I.read, 5, 5)
         v = [v for v in self.items() if v['src'] == 'a'][0]
         self.assertEqual((v['state'], v['tries']), ('읽을 것', 0))      # 한도에 걸린 것은 실패로 세지 않는다
+        I.BLOCK.clear()
         self.neon.read = lambda *a, **k: {'data': {}, 'model': 'n'}
         for _ in range(3):
             self.go(I.read, 5, 5)
@@ -173,7 +182,7 @@ class T(unittest.TestCase):
         for i, ok in (('c1', True), ('c2', None)):
             I.put(I.box(self.led, 'cards', i + '.json'), {'id': i, 'src': 'a' if ok else 'pickle', 'org': '가' + i, 'title': '글', 'date': I.today(), 'at': I.today() + ' 00:10', 'url': 'https://a.kr/' + i, 'state': '읽음', 'v': '싣기', 'judged': I.today() + ' 01:00', 'card': {'plain': '쉬운 말', 'nums': [{'key': '수요', 'period': '2030', 'value': '1200', 'unit': 'TWh', 'raw': '1,200TWh', 'kind': '전망', 'ok': ok}]}})
         idea = {'h': '둘이 같은 말을 한다', 'say': '수요가 는다.', 'chain': '추정: 누가 번다', 'firms': ['NVDA', 'ZZZZZ'], 'fields': ['전력'], 'cards': ['c1', 'c2', '없음'], 'wrong': [{'d': '2월 초', 't': '1,000 아래면'}],
-                'facts': [{'card': 'c1', 'n': 0, 't': '가는 2030년 수요를 1,200TWh로 본다', 'firms': ['NVDA']}, {'card': 'c2', 'n': 0, 't': '나도 1,200TWh로 본다'}, {'card': 'c1', 'n': 0, 't': '가는 1,300TWh로 본다'}]}
+                'facts': [{'card': 'c1', 'n': 0, 'firms': ['NVDA']}, {'card': 'c2', 'n': '0'}, {'card': 'c1', 'n': 9}, {'card': 'c1'}, {'card': '없음', 'n': 0}]}
         self.neon.read, self.neon.OPUS = (lambda files, p, **k: {'model': 'o', 'data': {'ideas': [idea, dict(idea, cards=['c1'])], 'open': []}}), lambda: 'opus'
         self.go(I.weave)
         self.assertEqual(len(I.woven(self.led)[0]['ideas']), 1)
@@ -184,7 +193,18 @@ class T(unittest.TestCase):
         with open(os.path.join(hub, 'core/data/apps/inst.json'), encoding='utf-8') as f:
             x = json.load(f)['items'][0]
         self.assertEqual((x['firms'], [[(f['num']['kind'], f['check']['how']) for f in x[k]] for k in ('facts', 'unchecked')]), (['NVDA'], [[('전망', '원문 대조')], [('확인 전', '봇이 읽음')]]))
-        self.assertIn('내다본 것이다', x['facts'][0]['t'])
+        self.assertRegex(x['facts'][0]['t'], r'가c1의 20\d\d년 \d+월 글: 2030 수요는 1,200TWh로 내다봤다\.')
+        p = I.box(self.led, 'cards', 'c1.json')
+        c = I.load(p, {})
+        c['card']['nums'][0]['raw'] = '900TWh'         # 나중에 고쳐진 숫자는 거둔다
+        I.put(p, c)
+        self.go(I.pool, hub)
+        y = I.load(os.path.join(hub, 'core/data/apps/inst.json'), {})
+        self.assertIn(x['facts'][0]['id'], y['off'])
+        self.assertEqual(y['items'][0]['facts'], [])
+        I.put(p, dict(c, url='https://drive.google.com/x'))
+        self.assertEqual(I.public_url(I.load(p, {})), '')
+        self.go(I.pool, hub)
         self.go(I.pool, hub)
         self.assertIn('새로 낼 것 없음', self.out)
         self.go(I.show)
