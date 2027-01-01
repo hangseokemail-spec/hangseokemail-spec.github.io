@@ -4,5 +4,9 @@
  "slot": "10:45",
  "slot_date": "2027-01-01",
  "changed": [],
- "at": "2027-01-01T10:51:16+09:00"
+ "at": "2027-01-01T10:51:16+09:00",
+ "home_failed": "RuntimeError: 비공개 장부를 받지 못해 멈춤(서버가 이어받음): git reset: an editor opened by 'git commit'. Please make sure all processes\nare terminated then try again. If it still fails, a git process\nmay have crashed in this repository earlier:\nremove the file manually to continue.",
+ "where": "home-desktop-knu9eat",
+ "start": "2027-01-01T10:51:43+09:00",
+ "sec": 9
 }
