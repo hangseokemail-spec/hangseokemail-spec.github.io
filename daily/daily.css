@@ -94,7 +94,7 @@ svg .bar{fill:var(--bar)}svg .bar.on{fill:var(--primary)}
 .checks li,.text .days li{font-size:calc(18px*var(--u));line-height:1.7}
 .checks li+li{margin-top:calc(6px*var(--u))}
 .days{list-style:none;padding:0}
-.days li{display:grid;grid-template-columns:calc(84px*var(--u)) 1fr;gap:calc(8px*var(--u))}
+.days li{display:grid;grid-template-columns:max(calc(84px*var(--u)),4.9em) minmax(0,1fr);gap:calc(8px*var(--u))}
 .days li b{white-space:nowrap}
 .hop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:calc(12px*var(--u))}
 .hop a{display:block;min-height:44px;border:0;white-space:normal;color:var(--ink)}
@@ -226,3 +226,17 @@ svg .rule{stroke:var(--soft);stroke-width:1;stroke-dasharray:4 4}
 /* 세로로 든 아이패드에서 「공개하기」가 보일 때 탭 넷이 잘리지 않게(앱이 글자를 1.12배로 키워도) */
 @media (min-width:801px) and (max-width:1000px){header:has(#pub:not([hidden])){gap:10px}header:has(#pub:not([hidden])) time{font-size:14px;letter-spacing:-.03em}#pub:not([hidden])~nav{gap:10px}#pub:not([hidden])~nav a{font-size:16px;letter-spacing:-.03em}#pub button,#pub a{padding:0 9px;font-size:14px}header:has(#pub:not([hidden])) .name{font-size:25px}}
 @media (max-width:800px){.card .g .cap{white-space:normal}}
+/* 이름 옆: Daily인지 Weekly인지와 날짜를 두 줄로, 그 옆에 지난 호 단추 둘(1/2 06:50 석스님) */
+#day{line-height:1.3;padding-top:calc(3px*var(--u))}#day b{display:block;font-size:calc(17px*var(--u));font-weight:700}#day #date{display:block;padding:0;font-size:calc(15px*var(--u))}
+#past{position:relative;display:flex;gap:calc(8px*var(--u))}
+#past button{min-height:44px;padding:0 calc(13px*var(--u));font:inherit;font-size:calc(15px*var(--u));font-weight:600;color:var(--ink);background:none;border:1px solid var(--line);border-radius:var(--radius-mini);cursor:pointer;white-space:nowrap}
+#past button[aria-expanded=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+#pane{position:absolute;z-index:5;top:calc(100% + 8px);left:0;width:min(440px,calc(100vw - 40px));max-height:min(62vh,560px);overflow:auto;padding:8px 20px;background:var(--paper);border:1px solid var(--ink);border-radius:var(--radius-mini)}
+#pane ul{list-style:none;margin:0;padding:0}#pane p{padding:12px 0;font-size:16px;color:var(--mute)}#pane li+li{border-top:1px solid var(--line)}#pane a{display:block;padding:12px 0;min-height:44px}#pane b{display:block;font-size:16px;margin-bottom:4px}#pane span{display:block;font-size:15px;line-height:1.5;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pane .now{font-size:16px;font-weight:700;border-bottom:1px solid var(--ink)}
+@media (min-width:801px) and (max-width:1300px){header{gap:calc(14px*var(--u))}header nav{gap:calc(18px*var(--u))}.name{font-size:calc(29px*var(--u))}}
+@media (min-width:801px) and (max-width:1000px){html:not([data-week]) header{flex-wrap:wrap;row-gap:0}html:not([data-week]) header nav{width:100%;margin:0;justify-content:space-between}}
+@media (max-width:800px){.name{font-size:min(30px,8.4vw)}#day{display:flex;gap:8px;width:100%;padding:0;align-items:baseline}#day b,#day #date{font-size:16px}#past{width:100%;padding:8px 0}#past button{flex:1;font-size:16px}#pane{width:100%}}
+@media (min-width:801px) and (max-width:1000px){.card{grid-template-columns:178px minmax(0,18fr) minmax(0,58fr)}.card .amt{flex-wrap:nowrap;gap:5px}.card .amt .big{font-size:26px;letter-spacing:-.03em}.card .amt span:not(.big){letter-spacing:-.04em}}
+#pane span{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;text-wrap:pretty;padding-left:.8em;text-indent:-.8em}
+#pane span:before{content:'·';display:inline-block;width:.8em;text-indent:0}
+#pane span+span{margin-top:4px}

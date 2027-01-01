@@ -433,6 +433,8 @@ def merge(a):
     """판에 끼운다. 판에 사람이나 AI가 쓴 글(flow.say)이 있고 같은 자료(key)를 보고 쓴 것이면 그 글을 쓴다."""
     with open(a.merge, encoding='utf-8') as f:
         d = json.load(f)
+    if d.get('week'):   # Weekly에는 유동성과 심리 탭이 없다
+        return d
     try:
         with open(a.flow, encoding='utf-8') as f:
             n = json.load(f)

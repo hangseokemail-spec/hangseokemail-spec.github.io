@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T06:10+09:00",
+ "at": "2027-01-02T07:10+09:00",
  "state": "정상",
  "warn_min": 30,
  "alarm_min": 45,
@@ -8,38 +8,28 @@
  "queue": [],
  "running": [
   {
-   "job": "deploy-site",
-   "since": "2027-01-02T06:10+09:00",
-   "min": 0
+   "job": "daily-ask",
+   "since": "2027-01-02T07:06+09:00",
+   "min": 3
+  },
+  {
+   "job": "grok-long",
+   "since": "2027-01-02T07:07+09:00",
+   "min": 3
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T06:10+09:00",
-   "min": 0
-  },
-  {
-   "job": "union-relay",
-   "since": "2027-01-02T06:10+09:00",
+   "since": "2027-01-02T07:10+09:00",
    "min": 0
   }
  ],
  "held": [
   "light",
   "light2",
-  "repo-ai-manual@main",
-  "repo-bioinfo-manual@main",
-  "repo-guru13f@main",
-  "repo-gyeol@main",
-  "repo-hangseokemail-spec.github.io@main+deploy",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-hangseokemail-spec.github.io@stock-kr",
-  "repo-news@main",
-  "repo-nova@main",
-  "repo-omok@main",
-  "repo-seoks-ledger@main+relay",
-  "repo-seoks@main",
-  "repo-top100@data",
-  "repo-top100@main",
+  "repo-news-data@main",
+  "repo-seoks-ledger@main+dask",
+  "repo-seoks-ledger@main+duel",
   "server"
  ],
  "letter_at": "2027-01-02T04:50+09:00"

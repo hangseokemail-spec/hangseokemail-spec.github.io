@@ -1,10 +1,14 @@
-# Seoks Daily (`/daily/`)
+# Seoks Daily & Weekly (`/daily/`)
 아침 신문이다. 놓는 순간 누구나 읽는다. 「새 호는 석스님께 먼저」(1/1 09:04)를 가르는 서버 코드는 다른 AI의 검토를 지나는 중이라, **들어오기 전에는 석스님이 보시기 전의 호를 `latest.json`에 넣지 않는다.** 공개될 글이니 보유 종목과 비중, 가족, 학생 정보를 넣지 않는다. 화면 코드만 여기 있고 글과 숫자는 비공개 장부 `seoks-ledger/daily/`에 있다. **석스님 원문, 소재 번호, 파일 이름은 판에도 이 저장소에도 넣지 않는다.**
 
 ## 나가는 길
 1. 판을 장부 `daily/<날짜>.json`에 쓰고 같은 내용을 `daily/latest.json`으로 둔다.
 2. 장부 main에 들어가면 서버 작업 `daily-put`이 자료 폴더에 놓고, `/api/radar/daily`가 준다. 답(`say`)은 로그인한 기기에만.
 3. 되돌리기: `latest.json`을 앞 날짜의 판으로 바꾼다.
+
+## Weekly와 지난 호(1/2 06:46~06:50 석스님)
+- 미국 장이 쉰 다음 날 호는 Weekly다. 심층 기사 탭 하나에 두세 편, Daily보다 깊게. `python3 core/daily/day.py <날짜> --fix <판.json>`이 `week: 1`을 넣고 `ind`, `flow`, `res`를 뺀다. 날짜와 어긋나면 `final.py`가 막는다. 화면 검사는 `gate.js dailyfull --dir <폴더> --solo`.
+- 「지난 Daily」와 「지난 Weekly」: `daily-put`이 호를 놓을 때 `past.py keep`이 자료 폴더 `past/<날짜>.json`에도 남긴다. 목록과 `/daily/?d=<날짜>`는 이 폴더만 읽으니 공개 전 호는 나오지 않는다. 냈던 호를 내리려면 그 파일을 지운다. 시안에서는 `preview.py --past <공개한 판>`.
 
 ## 판의 칸
 | 칸 | 담는 것 | 알맞은 길이 |
