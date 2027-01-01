@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-01T16:13:31+09:00",
+ "updated": "2027-01-01T16:23:11+09:00",
  "letters": {
   "core/b/inbox/20261231-1620-A한도-twin.md": {
    "app": "b",
@@ -522,10 +522,9 @@
   },
   "core/signal/hq/inbox/20270101-1337-안끝남-command-pickup.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2027-01-01T16:13:31+09:00",
-   "not_before": "2027-01-01T16:17:16+09:00",
-   "note": "5분 간격"
+   "status": "fired",
+   "at": "2027-01-01T16:23:11+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   }
  }
 }
