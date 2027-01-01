@@ -104,7 +104,7 @@ def neon(b):
     import urllib.error, urllib.request
     if agy():
         raise RuntimeError('agy의 네온 주간 연산이 돌아왔으니 agy로 물을 것')
-    q = {'contents': [{'role': 'user', 'parts': [{'text': open(b + '.md', encoding='utf-8').read()}]}], 'generationConfig': {'maxOutputTokens': 24000}}
+    q = {'contents': [{'role': 'user', 'parts': [{'text': open(b + '.md', encoding='utf-8').read()}]}], 'generationConfig': {'maxOutputTokens': 30000, 'thinkingConfig': {'thinkingLevel': 'low'}}}      # 생각도 이 몫에서 빠진다. 1/1 첫 세 물음은 생각만 하다 끝나 돈만 나갔다
     if len(q['contents'][0]['parts'][0]['text']) > 120000:
         raise RuntimeError('물음이 너무 긺(12만 자까지)')
     u = os.environ.get('SEOKS_AI_GATE', 'http://127.0.0.1:8860') + '/google/v1beta/models/gemini-4-neon:generateContent'

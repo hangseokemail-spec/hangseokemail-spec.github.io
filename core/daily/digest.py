@@ -166,7 +166,7 @@ def shown(g, folder):
 
 
 flat = lambda s: re.sub(r'\s+', '', str(s or ''))                                                                   # noqa: E731
-CUT = r'(?!\d|[.,]\d|[십백천만억조%배]|원|달러|엔|유로|위안|million|billion|trillion|bn|[MBKT](?![a-z]))'      # 숫자 뒤에 이것이 더 있으면 잘라 적은 것
+CUT = r'(?!\d|[.,]\d|\s*(?:[십백천만억조%배]|원|달러|엔|유로|위안|million|billion|trillion|bn|[MBKT](?![a-z])))'      # 숫자 뒤에 이것이 더 있으면 잘라 적은 것
 HEAD = r'(?<![\d.,$€£¥₩])(?<![^\d%][-−])'                                                                          # 앞자리, 돈 표시, 빼기 표시를 떼고 적은 것
 COLS = {'firms': ('name', 'ticker', 'how'), 'when': ('date', 'what'), 'who': ('name', 'kind', 'say'), 'nums': ('n', 'what', 'src', 'q'), 'unread': ('url', 'why'), 'wrong': ('at', 'now', 'fix', 'why')}
 word = lambda v: '' if v is None else str(v)                                                                        # noqa: E731
@@ -186,7 +186,8 @@ def fit(d, text, pics):
          'ask': txt('ask')[:2], 'go': [x for x in txt('go') if x in GO] or ['보관만'], 'why': word(d.get('why')), 'private': d.get('private') is not False, 'unread': lst('unread')}
     have, body, digits = {n.replace(',', '') for n in NUM.findall(text)}, flat(text), lambda s: [n.replace(',', '') for n in NUM.findall(re.sub(r'\d+월', '', word(s)))]
     for n in d['nums']:      # 옮겨 적은 구절이 원문에 있고, 숫자와 단위가 그 구절 안에 있어야 「원문」
-        q, v = flat(n.get('q')), flat(n.get('n')); ok = len(q) >= 4 and q in body and digits(v) and re.search(HEAD + re.escape(v) + CUT, ' ' + q)      # 단위까지 그대로(10억을 10조로 적으면 걸림)
+        q, v = n['q'], flat(n['n']); ok = len(flat(q)) >= 4 and flat(q) in body and v and re.search(HEAD + r'\s*'.join(map(re.escape, v)) + (CUT if v[-1] in '0123456789십백천만억조' else r'(?!\d)'), ' ' + q)      # 「65년 만에」의 만은 단위가 아니다
+        ok = bool(ok)      # 단위까지 그대로(10억을 10조로 적으면 걸림)
         n['seen'] = '원문' if ok else '그림이나 PDF에서 읽음' if pics else '원문에서 못 찾음'
     bad = sorted({n for s in [d['title'], d['what'], *[x.get('how') for x in d['firms']], *[x.get('say') for x in d['who']]] for n in digits(s) if n not in have})
     if bad: d['check'] = ('그림이나 PDF에서 읽은 숫자 ' if pics else '원문에서 못 찾은 숫자 ') + ', '.join(bad)
@@ -217,7 +218,7 @@ def one(g, folder):
     if d['private']: d['go'], d['eye'] = ['보관만'], None                      # 개인 이야기는 다른 회사로도, 다른 앱으로도 보내지 않는다
     elif pdf: d['eye'] = None                                                  # PDF 글은 코드가 못 가져 다른 눈에게 보일 것이 없다
     else:
-        try: d['eye'] = cols(parse(terra(LOOK, '소재\n' + text + ''.join(f'\n\n{u}\n{s[:30000]}' for u, s in seen.items()) + '\n\n---\n답\n' + json.dumps({k: d[k] for k in ('title', 'what', 'firms', 'when', 'who', 'nums', 'stage')}, ensure_ascii=False), pics), 'wrong')['wrong'], 'wrong')
+        try: d['eye'] = cols(parse(terra(LOOK, '소재\n' + text + ''.join(f'\n\n{u}\n{s[:30000]}' for u, s in seen.items()) + '\n\n---\n답\n' + json.dumps({k: [{c: v for c, v in n.items() if c != 'seen'} for n in d[k]] if k == 'nums' else d[k] for k in ('title', 'what', 'firms', 'when', 'who', 'nums', 'stage')}, ensure_ascii=False), pics), 'wrong')['wrong'], 'wrong')
         except (Shut, ValueError, TypeError) as e: d['eye'] = None; print(g['id'], '다른 눈은 못 봄:', str(e)[:80])
     return d
 
@@ -265,6 +266,13 @@ def apps(day, s):
     return {'day': day, 'done': s['done'], 'items': [{k: x[k] for k in keep if x.get(k)} for x in s['items'].values() if not x['private'] and x['source'] != '못 읽음']}
 
 
+def paid():
+    """통로가 센 이 달 쓴 돈(달러). 비공개 장부에만 적는다."""
+    try:
+        with urllib.request.urlopen(GATE + '/status', timeout=20) as f: return next(x['used_month'] for x in json.loads(f.read())['by_app'] if x['app'] == 'digest')
+    except (OSError, ValueError, KeyError, StopIteration): return None
+
+
 # ── 하루 ──
 def put(p, t):
     with open(p + '.tmp', 'w', encoding='utf-8') as f: f.write(t)
@@ -310,6 +318,7 @@ def run(led, day, s):
     if (not s['left'] or s['tries'] >= TRIES) and s['items'] and not STOP.is_set():
         try: s['all'] = weave(led, day, [x for x in s['items'].values() if not x['private'] and (x['source'] != '못 읽음' or x['thought'])]); s['done'] = True
         except (Shut, ValueError) as e: err.append(f'엮기: {e}')
+    s['month_usd'] = paid()
     s['at'] = dt.datetime.now(KST).isoformat(timespec='seconds')
     put(out + '.json', json.dumps(s, ensure_ascii=False, indent=1))
     put(out + '.md', page(day, s))

@@ -37,7 +37,7 @@ f = lambda n: D.fit({'title': 't', 'what': 'w', 'nums': [{'n': n, 'q': '매출�
 assert f('10억원') == '원문' and f('10조원') == f('0억원') == f('10') == f('10억') == '원문에서 못 찾음'      # 단위가 다르거나 숫자가 잘리면 걸린다
 x = json.load(open(box + '/items.json')); x['items'].append(it(7, 'f', '', [{'role': 'source', 'text': '늦게 온 글 하나'}])); json.dump(x, open(box + '/items.json', 'w')); assert D.main([led, 'todo', '--day', day]) == 1
 g = lambda n, q: D.fit({'title': 't', 'what': 'w', 'nums': [{'n': n, 'q': q}]}, q, [])['nums'][0]['seen'] == '원문'
-assert not g('10', '매출 100억원') and not g('5%', '주가는 -5% 내림') and g('15%', '성장률 10-15% 예상') and not g('1.2', '$1.2 billion in revenue') and g('$1.2 billion', '$1.2 billion in revenue') and g('3', '직원 3명이 나감')
+assert not g('10', '매출 100억원') and not g('5%', '주가는 -5% 내림') and g('15%', '성장률 10-15% 예상') and not g('1.2', '$1.2 billion in revenue') and g('$1.2 billion', '$1.2 billion in revenue') and g('3', '직원 3명이 나감') and g('10%', '각각 10%, 25~30% 상승') and g('7,265.61(-0.90%)', 'S&P 500 7,265.61(-0.90%)') and g('15%', '1/1부터 15%, 2028년') and g('두 대', '로봇 두 대가') and not g('10', '매출 10 억 달러') and not g('265', 'S&P 7,265') and g('65년', '65년 만에 처음') and not g('43억', '43억 달러만')
 s = D.load(led, day); s['tries'] = D.TRIES; s['done'] = True; D.put(os.path.join(led, D.OUT, day + '.json'), json.dumps(s)); assert [z['tries'] for _, z in D.days(led, day)] == [0]      # 네 번 다 쓴 날에 새 소재가 와도 읽는다
 x['items'].append(it(8, 'a', '메모', [{'role': 'source', 'text': '같은 때 더 붙인 글'}])); json.dump(x, open(box + '/items.json', 'w')); D.main([led, '--day', day]); s = D.load(led, day)
 assert s['done'] and s['items']['1']['ids'] == [1, 2, 8] and '7' in s['items'] and s['lost'] == 0      # 처리한 묶음에 더 들어온 글도 읽는다
