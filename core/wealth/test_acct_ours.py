@@ -24,6 +24,7 @@ with tempfile.TemporaryDirectory() as d:
     assert firm(passed=0)[0] is None and '확인된 조건이 없음' in firm(passed=0)[1] and firm()[0] is None, '확인되지 않은 회사의 값은 받지 않음'
     assert list(firm(passed=1)[0]['켜진 눌림 매수(이 회사의 과거로 확인된 것만)']) == ['B'], '확인된 회사라도 확인되지 않은 규칙은 뺌'
     assert firm(passed=1, grade=0)[0]['켜진 눌림 매수(이 회사의 과거로 확인된 것만)'] == '없음', '최근에 약해진 회사의 값은 받지 않음'
+    U.WAIT.add('AAA'); assert firm(passed=1)[0]['켜진 눌림 매수(이 회사의 과거로 확인된 것만)'] == '없음' and any('다시 재는 중' in e for e in U.answer_errors({'account': 'z', 'ours': [{'ticker': 'AAA', 'app': '지금 사?', 'value': '3', 'at': '2026-12-31', 'moved': '줄이는 쪽'}]}, o, [])); U.WAIT.discard('AAA')
     assert U.timing('AAA', now, lambda p: {'firm': {'date': '2026-12-31', 'passed': 1, 'rules': None}})[0], '값이 비어도 멈추지 않음'
     row = {'ticker': 'AAA', 'app': '이익 전망(실적 레이더)', 'value': '9', 'at': '2026-12-31', 'moved': '줄이는 쪽'}
     ok = {'account': 'z', 'target': [{'ticker': 'AAA'}], 'ours': [row], 'trades': [{'ticker': 'AAA', 'better': '추천이 낫다', 'why': '까닭'}]}
