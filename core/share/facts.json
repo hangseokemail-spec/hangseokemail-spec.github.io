@@ -1,14 +1,14 @@
 {
  "rules": "facts/1",
- "made": "2027-01-01T16:23:26+09:00",
+ "made": "2027-01-01T18:42:53+09:00",
  "about": "실적·매크로 발표·지수 종가. 모든 앱이 같은 자리에서 읽는 사실이며 의견은 없다",
  "seq": 224,
  "feeds": {
   "calendar": {
    "ok": true,
-   "at": "2027-01-01T07:45:00+09:00",
+   "at": "2027-01-01T18:40:00+09:00",
    "why": "",
-   "ok_at": "2027-01-01T07:45:00+09:00"
+   "ok_at": "2027-01-01T18:40:00+09:00"
   },
   "radar": {
    "ok": true,
@@ -18,27 +18,27 @@
   },
   "press": {
    "ok": true,
-   "at": "2027-01-01T16:23:26+09:00",
+   "at": "2027-01-01T18:42:53+09:00",
    "why": "",
-   "ok_at": "2027-01-01T16:23:26+09:00"
+   "ok_at": "2027-01-01T18:42:53+09:00"
   },
   "macro": {
    "ok": true,
-   "at": "2027-01-01T16:23:26+09:00",
+   "at": "2027-01-01T18:42:53+09:00",
    "why": "",
-   "ok_at": "2027-01-01T16:23:26+09:00"
+   "ok_at": "2027-01-01T18:42:53+09:00"
   },
   "fed": {
    "ok": true,
-   "at": "2027-01-01T16:23:26+09:00",
+   "at": "2027-01-01T18:42:53+09:00",
    "why": "",
-   "ok_at": "2027-01-01T16:23:26+09:00"
+   "ok_at": "2027-01-01T18:42:53+09:00"
   },
   "close": {
    "ok": true,
-   "at": "2027-01-01T16:23:26+09:00",
+   "at": "2027-01-01T18:42:53+09:00",
    "why": "",
-   "ok_at": "2027-01-01T16:23:26+09:00"
+   "ok_at": "2027-01-01T18:42:53+09:00"
   }
  },
  "facts": [
@@ -254,6 +254,9 @@
 {"id":"earn:MS:2026Q4","kind":"earn","on":"MS","day":"2027-01-14","state":"예정","v":null,"hour":"장 전","est":{"eps_adj":2.9263,"revenue":20692.3},"q":"2026Q4","q_src":"finnhub"},
 {"id":"earn:WFC:2026Q4","kind":"earn","on":"WFC","day":"2027-01-14","state":"예정","v":null,"hour":"장 뒤","est":{"eps_adj":1.8734,"revenue":22585.0},"q":"2026Q4","q_src":"finnhub"},
 {"id":"earn:BAC:2026Q4","kind":"earn","on":"BAC","day":"2027-01-15","state":"예정","v":null,"hour":"장 전","est":{"eps_adj":1.0998,"revenue":30647.8},"q":"2026Q4","q_src":"finnhub"},
+{"id":"earn:CFG:2026Q4","kind":"earn","on":"CFG","day":"2027-01-15","state":"예정","v":null,"q":"2026Q4","q_src":"finnhub","hour":"장 전","est":{"eps_adj":1.4956,"revenue":2420.3}},
+{"id":"earn:STT:2026Q4","kind":"earn","on":"STT","day":"2027-01-15","state":"예정","v":null,"q":"2026Q4","q_src":"finnhub","hour":"장 뒤","est":{"eps_adj":3.6508,"revenue":4105.6}},
+{"id":"earn:USB:2026Q4","kind":"earn","on":"USB","day":"2027-01-15","state":"예정","v":null,"q":"2026Q4","q_src":"finnhub","hour":"장 뒤","est":{"eps_adj":1.4205,"revenue":8144.5}},
 {"id":"earn:SCHW:2026Q4","kind":"earn","on":"SCHW","day":"2027-01-19","state":"예정","v":null,"hour":"장 전","est":{"eps_adj":1.7363,"revenue":7518.2},"q":"2026Q4","q_src":"finnhub"},
 {"id":"earn:ABT:2026Q4","kind":"earn","on":"ABT","day":"2027-01-20","state":"예정","v":null,"hour":"장 뒤","est":{"eps_adj":1.6551,"revenue":13350.8},"q":"2026Q4","q_src":"finnhub"},
 {"id":"earn:GE:2026Q4","kind":"earn","on":"GE","day":"2027-01-20","state":"예정","v":null,"hour":"장 뒤","est":{"eps_adj":2.0913,"revenue":13675.9},"q":"2026Q4","q_src":"finnhub"},
