@@ -22205,7 +22205,13 @@
      "/mail/design/**/*.mp4",
      "/mail/design/**/*.zip"
     ],
-    "about": "작업용 따로 장부 사본에는 리포트 PDF(12/24, 약 0.6GB씩)와 여행 사진·앨범 음원·디자인 편지 그림(12/30, 약 0.2GB씩)을 안 펼침. 원본은 저장소와 seoks-ledger@main 사본에 있음. 이 파일을 읽는 작업에 own_clone을 주려면 own_full에 적음"
+    "own_only": {
+     "sask": [
+      "/future/signal/ask/",
+      "/command/credit/"
+     ]
+    },
+    "about": "작업용 따로 장부 사본에는 리포트 PDF(12/24, 약 0.6GB씩)와 여행 사진·앨범 음원·디자인 편지 그림(12/30, 약 0.2GB씩)을 안 펼침. 원본은 저장소와 seoks-ledger@main 사본에 있음. 이 파일을 읽는 작업에 own_clone을 주려면 own_full에 적음. own_only에 적은 사본(1/1 sask: signal-ask와 credit-work)은 그 폴더만 펼침. 두 작업이 다른 폴더를 읽게 되면(장부 command/credit/일감.json의 folder 포함) 여기에도 더함"
    },
    "news-data": {
     "sparse_exclude": [

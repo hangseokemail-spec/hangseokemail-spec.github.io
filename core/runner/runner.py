@@ -760,12 +760,14 @@ def lost_alternate(d):
 
 
 def own_sparse(d, repo, own):
-    """작업용 따로 사본(own_clone)에는 큰 그림 파일을 펼치지 않는다(12/24 디스크 90%). own_full 에 적힌 사본(배포)은 전부 펼침."""
+    """작업용 따로 사본(own_clone)에는 큰 그림 파일을 펼치지 않는다(12/24 디스크 90%). own_full 에 적힌 사본(배포)은 전부 펼침.
+    own_only 에 적힌 사본은 거기 적은 폴더만 펼친다(1/1 sask: 0.48GB → 5MB). 그 사본을 쓰는 작업이 읽고 쓰는 폴더를 빠짐없이 적는다."""
     conf = (SERVER.get('repos') or {}).get(repo) or {}
     ex = conf.get('own_sparse_exclude')
-    if not ex or own in conf.get('own_full', []):
+    only = (conf.get('own_only') or {}).get(own)
+    if not only and (not ex or own in conf.get('own_full', [])):
         return
-    want = ['/*'] + ['!' + x for x in (conf.get('sparse_exclude') or []) + ex]
+    want = list(only) if only else ['/*'] + ['!' + x for x in (conf.get('sparse_exclude') or []) + ex]
     try:
         with open(os.path.join(d, '.git', 'info', 'sparse-checkout'), encoding='utf-8') as f:
             if f.read().split() == want:

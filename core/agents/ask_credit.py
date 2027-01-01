@@ -7,7 +7,7 @@
 일감 목록은 장부 command/credit/일감.json. 위에서부터 꺼내고 「남는 것」이 비면 하지 않는다. 일감이 없으면 아무것도 안 쓰고 끝난다.
 하루 몫 = 남은 크레딧 ÷ 사라지는 날까지 남은 날. 급한 일(urgent)은 그 몇 배까지 앞당긴다(남은 돈이 끝까지 가게 다음 날 몫이 저절로 줄어든다).
 오픈AI와 클로드는 나란히 돈다. 클로드는 통로가 고르는 키(A부터)의 크레딧이 남았을 때만. 크레딧은 만료일로 끊고, renew가 있으면 그날 새로 찬 것으로 본다. 서버 AI 통로(core/ai_gate)의 credit 앱으로만 묻고, 통로가 회사마다 한도를 지킨다. 쓴 돈과 나온 것은 장부 command/credit/쓴것.jsonl."""
-import concurrent.futures as cf, datetime as dt, glob, json, os, re, sys, threading, time, urllib.error, urllib.request
+import concurrent.futures as cf, datetime as dt, glob, json, os, re, subprocess, sys, threading, time, urllib.error, urllib.request
 
 GATE = os.environ.get('SEOKS_AI_GATE', 'http://127.0.0.1:8860')
 LEDGER = os.environ.get('GATE_LEDGER', '/srv/seoks/state/ai-gate/ledger')
@@ -209,9 +209,20 @@ def one(led, it, b, engine):
     return bool(good) or not stop
 
 
+def unopened(led, it):
+    """저장소에는 있는데 이 사본에는 안 펼친 폴더인가. 모르고 지나가면 '일감 없음'으로 조용히 쉰다(1/1 sask는 쓰는 폴더만 펼침)."""
+    f = it.get('folder')
+    if not f or os.path.isdir(os.path.join(led, f)):
+        return False
+    return bool(subprocess.run(['git', 'ls-tree', 'HEAD', '--', f.rstrip('/')], cwd=led, capture_output=True, text=True).stdout.strip())
+
+
 def work(led):
     with open(os.path.join(led, LIST), encoding='utf-8') as f:
         d = json.load(f)
+    shut = [x['folder'] for x in d['items'] if x.get('on') and unopened(led, x)]
+    if shut:
+        raise RuntimeError(f'사본에 안 펼친 폴더: {", ".join(shut)}. core/runner/jobs.json의 server.repos.seoks-ledger.own_only.sask에 더하세요')
     items = [x for x in d['items'] if x.get('on') and str(x.get('keep') or '').strip() and questions(led, x)]
     return d, sorted(items, key=lambda x: x.get('due') or '9999')
 

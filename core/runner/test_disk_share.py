@@ -84,6 +84,22 @@ try:
     R.SERVER['repos'] = {'seoks-ledger': {'own_sparse_exclude': ['/b.bin']}}   # 쉬는 사이 안 펼칠 목록이 바뀌어도
     R.ensure_repo('', 'seoks-ledger', own='y')
     assert sorted(os.listdir(y)) == ['.git', 'a.bin', 'c.bin', 'd.bin'] and not sh('status', '--porcelain', cwd=y)
+    # 쓰는 폴더만 펼치는 사본: 펼쳐 있던 것이 접히고, 그 폴더에 쓴 것은 그대로 올라가고, 남이 바꾼 다른 폴더를 건드리지 않는다(1/1 sask)
+    for p in ('use/in', 'other'):
+        os.makedirs(os.path.join(dev, p))
+    commit(dev, 'use/in/q.md', 10); commit(dev, 'other/big.bin', 10); sh('push', '-q', 'origin', 'main', cwd=dev)
+    R.SERVER['repos'] = {}
+    w = R.ensure_repo('', 'seoks-ledger', own='w'); assert os.path.exists(os.path.join(w, 'other', 'big.bin'))
+    R.SERVER['repos'] = {'seoks-ledger': {'own_sparse_exclude': ['/b.bin'], 'own_only': {'w': ['/use/in/']}}}
+    R.ensure_repo('', 'seoks-ledger', own='w'); assert sorted(os.listdir(w)) == ['.git', 'use'] and not sh('status', '--porcelain', cwd=w)
+    new = R.ensure_repo('', 'seoks-ledger', own='y'); assert os.path.exists(os.path.join(new, 'other', 'big.bin')), '다른 사본까지 접음'
+    with open(os.path.join(w, 'use', 'in', 'q.답.md'), 'w') as f:
+        f.write('답')
+    commit(dev, 'other/big2.bin', 10); sh('push', '-q', 'origin', 'main', cwd=dev)   # 그사이 남이 다른 폴더를 올림
+    ok, why = R.commit_push(w, {'paths': ['use/in'], 'message': '답'}, {'branch': 'main', 'name': 'w', 'kst_date': '', 'kst_hm': '', 'out': {}}, ('t', 't@t'), None, False, sys.stderr)
+    assert ok, why
+    sh('pull', '-q', '--rebase', 'origin', 'main', cwd=dev)
+    assert all(os.path.exists(os.path.join(dev, *p)) for p in (('use', 'in', 'q.답.md'), ('other', 'big.bin'), ('other', 'big2.bin'), ('a.bin',))), '안 펼친 파일이 지워져 올라감'
     R.SERVER['repos'] = {}
     commit(y, 'mine.bin'); age(y, 30); assert D.rest_clones(conf)['n'] == 0 and os.path.exists(os.path.join(y, 'mine.bin')), '못 올린 커밋'
     # 거울 갈아 끼우기: 깃허브 팩 하나로 바뀌고, 지운 갈래의 객체도 남고, 빌려 쓰는 사본은 그대로 읽힌다

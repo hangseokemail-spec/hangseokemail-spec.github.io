@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """python3 core/agents/test_ask_credit.py — 몫 나누기, 회사마다 나눠 묻기, 한 장으로 모으기, 남는 것 없는 일은 안 하기(가짜 통로, 돈 0)"""
-import datetime as dt, http.server, json, os, re, sys, tempfile, threading
+import datetime as dt, http.server, json, os, re, subprocess, sys, tempfile, threading
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 D = tempfile.mkdtemp()
 os.environ['GATE_LEDGER'] = os.environ['GATE_STATE'] = D
@@ -49,4 +49,12 @@ os.remove(q + '/A-1.답.md')
 S.do_POST = lambda self: (self.rfile.read(int(self.headers['content-length'])), self.out(402, {'error': 'usage limit'}))
 A.main(led); assert not os.path.exists(q + '/A-1.답.md') and not os.path.exists(q + '/A-1.크레딧못함.txt') and A.main(led, True) == 1   # 돈이 막히면 멈추고 다음에 이어서
 assert A.ordered(['x/B-2', 'x/B-1', 'x/A-2'], {'order': ['A-2', 'B-2'], 'only': {'openai': ['A-2', 'B-2']}}, 'openai') == ['x/A-2', 'x/B-2']
+g = lambda *a: subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', *a], cwd=led, check=True, capture_output=True)  # noqa: E731
+os.makedirs(led + '/far'); open(led + '/far/1.md', 'w').write('물음'); g('init', '-q'); g('add', '-A'); g('commit', '-qm', 'x')
+g('sparse-checkout', 'set', '--no-cone', '/q/', '/command/credit/'); put(folder='far')
+try:
+    A.main(led, True); raise SystemExit('안 펼친 폴더를 일감 없음으로 지나침')
+except RuntimeError as e:
+    assert 'far' in str(e)
+put(folder='none'); assert A.main(led, True) == 0      # 저장소에도 없는 폴더는 그냥 일감 없음
 print('통과')
