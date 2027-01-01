@@ -20,6 +20,7 @@ import re
 import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from zoneinfo import ZoneInfo
 
 N = 120   # 그림에 쓰는 날 수(약 여섯 달). 다달이 나오는 것은 36달
 MOVE = 10   # 3년 자리가 28일 새 이만큼 넘게 움직여야 달라졌다고 본다. 유동성과 심리 탭(flow.py)과 같은 값
@@ -75,21 +76,50 @@ def alfred(sid, _h):
 
 def yahoo(sym, _h):
     j = json.loads(get(f'https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=5y&interval=1d'))['chart']['result'][0]
-    off, d = j['meta'].get('gmtoffset', -18000), {}
+    z, d = ZoneInfo(j['meta'].get('exchangeTimezoneName') or 'America/New_York'), {}   # gmtoffset은 지금 것이라 여름의 선물 날짜가 하루씩 밀린다
     for t, c in zip(j['timestamp'], j['indicators']['quote'][0]['close']):
         if c is not None:
-            x = dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date()
+            x = dt.datetime.fromtimestamp(t, z).date()
             if x.weekday() < 5:
                 d[x.isoformat()] = round(c, 4)
-    return {'rows': sorted(d.items()), 'lag': 1}
+    return {'rows': sorted(d.items()), 'lag': 1, 'name': j['meta'].get('shortName') or ''}
+
+
+def rolled(a, b):
+    """이어 붙인 선물 a가 지금 달 b로 갈아탄 날과, 그 앞날 두 달의 값 차이. 그만큼은 오른 것이 아니다"""
+    b, out = dict(b), {}
+    for x, y in list(zip(a, a[1:]))[-25:]:
+        if x[0] in b and y[0] in b and abs(y[1] - b[y[0]]) < 1e-6 * y[1] < abs(x[1] - b[x[0]]):
+            out = {y[0]: round(b[x[0]] - x[1], 4)}
+    return out
 
 
 def future(pair, h):
-    """선물은 달이 바뀌는 날 값이 저절로 뛴다. 같은 것을 담은 펀드와 하루 오르내림이 5%p 넘게 다르면 그날은 움직임으로 세지 않는다"""
-    a, b = (yahoo(x, h)['rows'] for x in pair.split('|'))
-    pct = lambda s: {y[0]: 100 * (y[1] / x[1] - 1) for x, y in zip(s, s[1:])}
-    p, q = pct(a), pct(b)
-    return {'rows': a, 'lag': 1, 'jump': [d for d in p if d in q and abs(p[d] - q[d]) > 5]}
+    """선물은 달이 바뀌는 날 값이 저절로 뛴다. 지금 달의 값을 따로 받아 같은 달끼리 견준다. 같은 것을 담은 펀드와 하루 오르내림이 5%p 넘게 다르면 그날은 움직임으로 세지 않는다"""
+    sym, fund, mkt = pair.split('|')
+    a, b = yahoo(sym, h), yahoo(fund, h)['rows']
+    m = re.search(r'([A-Z][a-z]{2})[- ](\d\d)$', a['name'])
+    code = dict(zip('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(), 'FGHJKMNQUVXZ'))
+    if not m or m[1] not in code:
+        raise ValueError(f"몇 월 것인지 모름: {a['name']}")
+    a = a['rows']
+    gap = rolled(a, yahoo(f'{sym[:2]}{code[m[1]]}{m[2]}.{mkt}', h)['rows'])
+    pct = lambda s: {y[0]: 100 * (y[1] / (x[1] + gap.get(y[0], 0)) - 1) for x, y in zip(s, s[1:])}
+    p, q = pct(a), {y[0]: 100 * (y[1] / x[1] - 1) for x, y in zip(b, b[1:])}
+    return {'rows': a, 'lag': 1, 'gap': gap, 'jump': [d for d in p if d in q and abs(p[d] - q[d]) > 5]}
+
+
+def holes(R):
+    """야후가 하루를 빠뜨리면 이틀 치가 하루로 보인다. 다른 지표의 절반 넘게 나온 날이 비어 있으면 그다음 날은 움직임으로 세지 않는다"""
+    Y = [i for i, r in R.items() if 'bad' not in r and BY[i]['src'][0] in (yahoo, future)]
+    have = {i: {d for d, _ in R[i]['rows'][-60:]} for i in Y}
+    if len(Y) < 4:
+        return
+    first = max(min(x) for x in have.values())
+    every = {d for d in set().union(*have.values()) if d >= first and sum(d in x for x in have.values()) > len(Y) / 2}
+    for i in Y:
+        d = sorted(have[i])
+        R[i]['jump'] = (R[i].get('jump') or []) + [b for a, b in zip(d, d[1:]) if any(a < e < b for e in every)]
 
 
 def hub(path, name):
@@ -144,9 +174,9 @@ CARDS = [
     C('usd', '달러 지수', '환율', 1, '', '', 2, (yahoo, 'DX-Y.NYB'), 'hi', {100: '', 105: '', 110: ''}, '유로와 엔 등 여섯 통화와 견준 달러의 가치다.', '오르면 해외에서 버는 몫이 큰 빅테크의 매출이 달러로는 줄어든다.', by=', ICE'),
     C('krw', '원/달러 환율', '환율', .95, '원', '원', 0, (yahoo, 'KRW%3DX'), None, {1300: '', 1400: '', 1500: ''}, '1달러를 사는 데 드는 원화다.', '오르면 이미 산 미국 주식은 원화로 불어나고, 새로 살 때는 비싸진다.'),
     C('jpy', '엔/달러 환율', '환율', .9, '엔', '엔', 1, (yahoo, 'JPY%3DX'), None, {150: '', 160: ''}, '1달러를 사는 데 드는 엔화다.', '갑자기 내리면 엔을 빌려 산 미국 주식이 한꺼번에 팔릴 수 있다.'),
-    C('wti', '서부 텍사스 원유', '에너지', 1.05, '달러', '달러', 1, (future, 'CL%3DF|USO'), 'hi', {60: '', 80: '', 100: ''}, '미국에서 사고파는 원유 한 통의 값이다.', '오르면 물가와 금리가 따라 오르고 항공과 소비 회사의 비용이 늘어난다.'),
-    C('gold', '금', '금속', .85, '달러', '달러', 0, (future, 'GC%3DF|GLD'), None, {}, '금 1온스의 값이다.', '주식과 함께 떨어지면 현금을 마련하려고 파는 때일 수 있다.'),
-    C('cu', '구리', '금속', .85, '달러', '달러', 2, (future, 'HG%3DF|CPER'), None, {}, '구리 1파운드의 값이다.', '공장과 전력망이 늘 때 먼저 오르는 편이다.'),
+    C('wti', '서부 텍사스 원유', '에너지', 1.05, '달러', '달러', 1, (future, 'CL%3DF|USO|NYM'), 'hi', {60: '', 80: '', 100: ''}, '미국에서 사고파는 원유 한 통의 값이다.', '오르면 물가와 금리가 따라 오르고 항공과 소비 회사의 비용이 늘어난다.'),
+    C('gold', '금', '금속', .85, '달러', '달러', 0, (future, 'GC%3DF|GLD|CMX'), None, {}, '금 1온스의 값이다.', '주식과 함께 떨어지면 현금을 마련하려고 파는 때일 수 있다.'),
+    C('cu', '구리', '금속', .85, '달러', '달러', 2, (future, 'HG%3DF|CPER|CMX'), None, {}, '구리 1파운드의 값이다.', '공장과 전력망이 늘 때 먼저 오르는 편이다.'),
     C('btc', '비트코인', '위험 자산', .7, '달러', '달러', 0, (yahoo, 'BTC-USD'), None, {}, '위험을 지려는 돈이 먼저 드나드는 곳이다.', '크게 내리면 거래소와 비트코인을 가진 회사가 먼저 흔들린다.'),
     C('job', '새 일자리', '고용', 1.4, '만 명', '만 명', 1, (alfred, 'PAYEMS', jobs), 'lo', {0: '일자리가 줄기 시작하는 선'}, '농업을 뺀 미국 회사와 정부의 일자리가 한 달 새 늘어난 수다.', '줄면 소비가 식고, 연준이 금리를 올리기 어려워진다.', per='달', plus=1),
     C('un', '실업률', '고용', 1.3, '%', '%p', 1, (alfred, 'UNRATE'), 'hi', {4.5: '', 5: ''}, '일하려는 사람 가운데 일자리가 없는 사람의 몫이다.', '빠르게 오르면 경기가 꺾이는 신호로 본다.', per='달'),
@@ -178,6 +208,7 @@ def load(h, keep=None):
             return c['id'], {'bad': f'{type(e).__name__} {e}'[:120]}
     with ThreadPoolExecutor(6) as p:
         R = dict(p.map(one, CARDS))
+    holes(R)
     if keep:
         with open(keep, 'w', encoding='utf-8') as f:
             json.dump(R, f)
@@ -225,16 +256,18 @@ def md(d):
     return f'{d.month}월 {d.day}일'
 
 
-def judge(c, s, seen, day, jump=()):
+def judge(c, s, seen, day, jump=(), gap=None):
     """세 기준의 점수와 까닭. 점수는 견주려고만 쓰고 화면에는 내지 않는다"""
     slow = bool(c.get('per'))
-    v, p, last = s[-1][1], s[-2][1], D(s[-1][0])
+    gap = gap or {}
+    v, p, last = s[-1][1], s[-2][1] + gap.get(s[-1][0], 0), D(s[-1][0])
+    p5 = s[-6][1] + sum(gap.get(x[0], 0) for x in s[-5:]) if len(s) > 5 else v
     step = bool(c.get('step'))
     W = s[-37:] if slow else s[-251:]
     a1 = mean(abs(b[1] - a[1]) for a, b in zip(W, W[1:])) or 1e-9
     a5 = mean(abs(b[1] - a[1]) for a, b in zip(W, W[5:])) or 1e-9
     fresh = (day - seen).days if seen else 99   # 0이면 오늘 아침에 처음 보는 값
-    r1, r5 = abs(v - p) / a1, (abs(v - s[-6][1]) / a5 if len(s) > 5 else 0)
+    r1, r5 = abs(v - p) / a1, abs(v - p5) / a5
     skip = [x[0] in jump for x in s[-5:]]
     u, dp = c['cu'] or c['u'], c['dp']
     out = []
@@ -254,7 +287,7 @@ def judge(c, s, seen, day, jump=()):
         if fresh == 0 and r1 >= 1.5 and not skip[-1]:
             out.append((min(r1 - 1, 3), '크게 움직임', f"하루 {num(abs(v - p), dp)}{u} {'올라' if v > p else '내려'} 평소의 {r1:.2g}배"))
         if r5 >= 1.5 and len(s) > 5 and not any(skip):
-            out.append(((.75 if fresh == 0 else 1) * min(r5 - 1, 2.5), '크게 움직임', f"닷새 {num(abs(v - s[-6][1]), dp)}{u} {'올라' if v > s[-6][1] else '내려'} 평소의 {r5:.2g}배"))
+            out.append(((.75 if fresh == 0 else 1) * min(r5 - 1, 2.5), '크게 움직임', f"닷새 {num(abs(v - p5), dp)}{u} {'올라' if v > p5 else '내려'} 평소의 {r5:.2g}배"))
     # 3. 기준선 가까이: 평소 이틀 치 움직임 안이면 가깝다. 막 넘었으면 더 크다. 다달이 나오는 것은 나온 주에만
     if c['lines'] and (not slow or fresh < 7):
         k = .3 if slow else 1
@@ -295,7 +328,7 @@ def choose(R, day, past):
         s, seen = asof(c, r, day)
         if len(s) < 7 or not c.get('per') and not c.get('step') and (day - D(s[-1][0])).days > 5:   # 묵은 값은 오늘의 지표가 아니다
             continue
-        sc, k, why, hot = judge(c, s, seen, day, r.get('jump') or ())
+        sc, k, why, hot = judge(c, s, seen, day, r.get('jump') or (), r.get('gap'))
         if not k:
             continue
         G = [[BY[i]['g'] for i in P] for P in past[-5:]]   # 같은 묶음의 다른 이름으로 바꿔 나와도 되풀이로 센다
@@ -377,13 +410,15 @@ def label(c, s):
     return md(d)
 
 
-def card(x):
+def card(x, gap=None):
     _, c, s, seen, k, why, run = x
     slow, dp = bool(c.get('per')), c['dp']
     h = s[-36:] if slow else s[-N:]
     v, t = s[-1][1], stat(s, dp, slow)
+    if t['d5'] and gap:
+        t['d5'][1] = round(t['d5'][1] - sum(gap.get(r[0], 0) for r in s[-5:]), dp)
     near = [L for L in sorted(c['lines'], key=lambda L: abs(L - v)) if min(y for _, y in h) <= L <= max(y for _, y in h)][:1]
-    o = {'id': c['id'], 'n': c['n'], 'v': num(v, dp, c.get('plus')), 'u': c['u'], 'chg': round(v - s[-2][1], dp), 'cu': c['cu'], 'dp': dp, 'date': s[-1][0], 'dl': label(c, s),
+    o = {'id': c['id'], 'n': c['n'], 'v': num(v, dp, c.get('plus')), 'u': c['u'], 'chg': round(v - s[-2][1] - (gap or {}).get(s[-1][0], 0), dp), 'cu': c['cu'], 'dp': dp, 'date': s[-1][0], 'dl': label(c, s),
          'pick': k, 'now': why, 'hist': [[d, round(y, max(dp, 2))] for d, y in h], 'by': c.get('by', ''), 'per': c.get('per', '날'),
          'rule': [{'v': L, 't': num(L, 0 if L == int(L) else 1)} for L in ((25, 75) if c['id'] == 'fg' else near)], 'why': ' '.join(filter(None, [c['mean'], where(t), c['so']])), 'stat': {**t, 'run': run}}
     o['side'] = side(c['id'], v, t)
@@ -407,6 +442,13 @@ def selftest():
     assert judge(u, s, seen, seen)[1:] == ('새로 나옴', '12월 4일 발표, 앞선 값보다 0.1%p 내렸다', True)
     assert asof(u, v, dt.date(2026, 12, 4))[0][-1][0] == '2026-10-01', '나오기 전 값은 쓰지 않는다'
     assert side('job', -.6, {'rank3y': 5, 'was3y': 50}) == '부담' and side('t10', 5.2, {'rank3y': 98, 'was3y': 97}) == '부담' and side('krw', 1, {'rank3y': 98, 'was3y': 97}) == '가운데'
+    a = [('2026-12-29', 5.378), ('2026-12-30', 5.432), ('2026-12-31', 6.026)]
+    b = [('2026-12-29', 5.436), ('2026-12-30', 5.479), ('2026-12-31', 6.026)]
+    assert rolled(a, b) == {'2026-12-31': .047} and rolled(b, b) == {}, '1/1에 구리가 0.55 아닌 0.59 오른 것으로 나간 일'
+    G = {i: {'rows': [(d, v) for d, v in base]} for i in ('t10', 'vix', 'usd', 'move')}
+    G['move']['rows'] = base[:-2] + base[-1:]
+    holes(G)
+    assert G['move']['jump'] == [base[-1][0]] and not G['t10']['jump'], '하루 빠진 날'
     print('selftest 통과')
 
 
@@ -440,17 +482,20 @@ def main():
         if not a.out:
             ap.error('--out이 있어야 한다')
         P, L = choose(R, day, roll(R, day))
-        cards = [card(x) for x in P]
+        cards = [card(x, R[x[1]['id']].get('gap')) for x in P]
+        big = [f"{x[1]['n']} {x[2][-1][0]}: {x[5]}" for x in P if (m := re.search(r'평소의 ([\d.]+)배', x[5])) and float(m[1]) >= 3]   # 자료 오류도 먼저 뽑힌다
         if len(cards) < 5 and a.old and os.path.exists(a.old):   # 원천이 여럿 막힌 날에도 비우지 않는다
             with open(a.old, encoding='utf-8') as f:
                 cards += [c for c in json.load(f)['cards'] if c['id'] not in {x['id'] for x in cards}][:5 - len(cards)]
         os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
         with open(a.out, 'w', encoding='utf-8') as f:
-            json.dump({'day': day.isoformat(), 'cards': cards, 'next': [f'{x[1]["n"]}: {x[5]}' for x in L if x[1]['id'] not in {c['id'] for c in cards}][:6], 'bad': bad}, f, ensure_ascii=False, indent=1)
+            json.dump({'day': day.isoformat(), 'cards': cards, 'check': big, 'next': [f'{x[1]["n"]}: {x[5]}' for x in L if x[1]['id'] not in {c['id'] for c in cards}][:6], 'bad': bad}, f, ensure_ascii=False, indent=1)
         for c in cards:
             print(c['side'], c['n'], c['v'] + c['u'], c['chg'], c['dl'], '|', c['pick'], '|', c['now'], '|', json.dumps(c['stat'], ensure_ascii=False))
         if not cards:
             return 1
+    if not a.back:
+        print('\n'.join('다른 원천으로 볼 것 ' + b for b in big))
     print('\n'.join('못 받음 ' + b for b in bad))
     return 0
 
