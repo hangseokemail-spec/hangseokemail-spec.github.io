@@ -29,6 +29,8 @@
 body.cut .map,body.cut .mgoing .nl{filter:grayscale(.85);opacity:.6}
 /* 1/1 석스님 "5개 정도 할일이 보이는 공간이 확보되면 좋겠어": 하실 일이 있으면 두 줄짜리 다섯이 들어갈 자리를 늘 비워 둔다 */
 @media (min-width:641px){.mdo.on{min-height:min(364px,46vh)}}
+/* 세로에서는 칸 자리가 364보다 낮아 아래가 「남은 사용량」 밑에 깔린다. 옆 「하는 일」과 같은 높이로 채운다 */
+@media (min-width:641px) and (max-aspect-ratio:1/1){.mdo.on{flex:1;min-height:0}}
 /* 짜임. 넓은 화면: 하실 일, 집, 하는 일. 아이패드 가로: 왼쪽에 두 판을 쌓고 나머지는 모두 집. 세로: 집 아래에 두 판. 어느 쪽도 쪽 전체를 밀지 않는다 */
 .main{display:grid;gap:10px;min-height:0}.col,.side{display:flex;flex-direction:column;min-height:0;min-width:0}.col>.mc{max-height:100%}.side>.mc{flex:1}
 .mapbox{width:100%;height:100%;max-width:none;aspect-ratio:auto}
