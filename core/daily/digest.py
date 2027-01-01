@@ -266,11 +266,13 @@ def apps(day, s):
     return {'day': day, 'done': s['done'], 'items': [{k: x[k] for k in keep if x.get(k)} for x in s['items'].values() if not x['private'] and x['source'] != '못 읽음']}
 
 
-def paid():
-    """통로가 센 이 달 쓴 돈(달러). 비공개 장부에만 적는다."""
+def paid(led):
+    """통로가 센 이 달 쓴 돈(달러)을 앱마다 daily/소화/통로-쓴돈.json에. 비공개 장부에만 적는다."""
     try:
-        with urllib.request.urlopen(GATE + '/status', timeout=20) as f: return next(x['used_month'] for x in json.loads(f.read())['by_app'] if x['app'] == 'digest')
-    except (OSError, ValueError, KeyError, StopIteration): return None
+        with urllib.request.urlopen(GATE + '/status', timeout=20) as f: by = {x['app']: x['used_month'] for x in json.loads(f.read())['by_app'] if x['used_month']}
+    except (OSError, ValueError, KeyError): return None
+    put(os.path.join(led, OUT, '통로-쓴돈.json'), json.dumps({'at': dt.datetime.now(KST).isoformat(timespec='seconds'), 'month_usd': by}, ensure_ascii=False, indent=1))
+    return by.get('digest')
 
 
 # ── 하루 ──
@@ -318,7 +320,7 @@ def run(led, day, s):
     if (not s['left'] or s['tries'] >= TRIES) and s['items'] and not STOP.is_set():
         try: s['all'] = weave(led, day, [x for x in s['items'].values() if not x['private'] and (x['source'] != '못 읽음' or x['thought'])]); s['done'] = True
         except (Shut, ValueError) as e: err.append(f'엮기: {e}')
-    s['month_usd'] = paid()
+    s['month_usd'] = paid(led)
     s['at'] = dt.datetime.now(KST).isoformat(timespec='seconds')
     put(out + '.json', json.dumps(s, ensure_ascii=False, indent=1))
     put(out + '.md', page(day, s))
