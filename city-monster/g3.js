@@ -404,7 +404,7 @@ ENV.sky=S=>{const g=new T.Group(),far=230,P=[],sea=[];S.fog=null;uRim.value.setR
   const top=[];s.traverse(o=>{if(/^(isle_|puff_|sea)/.test(o.name)&&!/^(isle_|puff_|sea)/.test(o.parent?.name||''))top.push(o)});
   for(const o of top){s.attach(o);o.traverse(m=>{if(m.isMesh)m.material.fog=true});if(/^sea/.test(o.name)){const c=o.clone();c.position.z-=300;s.add(c);sea.push(o,c);o.userData.y=o.position.y;c.userData.y=o.position.y}else P.push({o,x:o.position.x,y:o.position.y,w:/Gate/.test(o.name)?1:0,p:/^puff/.test(o.name)})}});
  g.userData.fly=(q,dt)=>{const v=(q.calm?4:10)*dt,px=q.px*.16,py=q.py*.11;for(const o of sea){o.position.z+=v;if(o.position.z>300)o.position.z-=600;o.position.y=o.userData.y+py;o.position.x=0}
-  for(const k of P){const o=k.o;o.position.z+=v*(k.p?1.25:1);if(o.position.z>14){o.position.z-=far+10;k.x=px+(Math.random()<.5?-1:1)*(k.w?rnd(34,52):k.p?rnd(9,70):rnd(20,62));k.y=k.p?rnd(-9,17):rnd(-12,-3);if(!k.p)o.rotation.y=rnd(-.5,.5)}
+  for(const k of P){const o=k.o;o.position.z+=v*(k.p?1.25:1);if(o.position.z>14){o.position.z=Math.min(4-far,Math.min(...P.filter(c=>c.p===k.p&&c!==k).map(c=>c.o.position.z))-(k.w?40:k.p?30:25));if(k.p)o.scale.setScalar(rnd(1.3,2));k.x=px+(Math.random()<.5?-1:1)*(k.w?rnd(34,52):k.p?rnd(9,70):rnd(20,62));k.y=k.p?rnd(-9,17):rnd(-12,-3);if(!k.p)o.rotation.y=rnd(-.5,.5)}
    let x=k.x-px;if(x>95)k.x-=190;else if(x<-95)k.x+=190;o.position.x=k.x-px;o.position.y=k.y+py}};
  g.userData.tick=t=>g.userData.stage?.(t);return g};
 ENV.cave=S=>{const g=new T.Group();S.fog=null;uRim.value.setRGB(.6,.5,1);g.add(new T.HemisphereLight(0xcdb6ff,0x4a3a78,1.75));sun(g,0xffe2b8,2.5,-4,6,7);sun(g,0x4fe3ff,1.9,4,3,-8);
