@@ -54,6 +54,7 @@
 | 헌터 필드 | city-monster (가판대 id hunter) | https://hunter.seoks.app/ | 허브 `city-monster/` | B 「헌터」 | v4.7.2 |
 | 비트 팡팡 | beat | https://beat.seoks.app/ | beat(비공개) · 서버 /opt/beat/www | B 「리듬게임」 | v2.4.0 |
 | 구구단 미니게임(풍선 퐁당과 여덟 가지) | gugudan | https://gugudan.seoks.app/ | gugu81(비공개) `dist/nine/` | 계획과 디자인은 아이 앱 개발팀·디자인팀, 만들기는 계정 B | 0.5(커밋 76cfa4d, 12/26 06:24 올림) |
+| 우르릉 사냥단 | ururung | https://ururung.seoks.app/ | 허브 `core/signal/game/files/ururung/`(갈래 `claude/project-thread-iq5p9b`, PR 864) · 서버 /opt/game/ururung | B 「게임 개발팀 B」 | v0.9.3 (1/1 16:46 올림, 가로 화면, 석스님 16:35 결정) |
 
 ### 아직 공개 전
 | 게임 | id | 상태 | 맡은 곳 |
