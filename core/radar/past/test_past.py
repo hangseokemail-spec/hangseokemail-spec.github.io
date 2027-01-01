@@ -35,11 +35,13 @@ B.save(B.home(L) + '/TT.json', d)
 SAY = 'Revenue increased primarily due to higher demand for servers'
 for o in Q:
     B.save(f"{B.home(L)}/words/{o['accn']}.json", {'url': 'https://example.com/' + o['accn'], 'lines': [SAY]})
-good = {'head': '시험의 매출은 더 늘 가능성이 크다고 본다', 'so': '주문을 확인한 뒤 판단하는 것이 좋다고 생각한다.', 'watch': '매출 증가율이 12%보다 낮아지면 생각을 바꾸겠다.', 'lean': 'same',
+good = {'head': '시험의 매출은 더 늘 가능성이 크다고 본다', 'so': '주문을 확인한 뒤 판단하는 것이 좋다고 생각한다.', 'watch': '매출 증가율이 두 자릿수를 못 지키면 생각을 바꾸겠다.', 'lean': 'same',
         'cases': [{'end': c['end'], 'why': '서버 수요가 늘었다.', 'src': '보고서 ' + c['then']['end'], 'find': SAY} for c in cs],
         'diff': [{'kind': '닮음', 't': '매출', 'x': '매출이 12% 늘었다.', 'src': '표', 'find': ''}, {'kind': '다름', 't': '수요', 'x': '서버 수요가 늘었다.', 'src': '보고서 ' + Q[-1]['end'], 'find': SAY}, {'kind': '닮음', 't': '재고', 'x': '재고가 5% 늘었다.', 'src': '표', 'find': ''}]}
 src, tab = B.materials(d, d['flows'][0], L), B.table(d, d['flows'][0])
 assert B.faults(good, d, d['flows'][0], src, tab) == []
+for k, x in (('head', '과거 세 번과 닮았다'), ('watch', '매출 증가율이 12%보다 낮아지면 생각을 바꾸겠다.'), ('so', '인수 효과는 따로 보는 것이 좋다고 생각한다.')):
+    assert B.faults({**good, k: x}, d, d['flows'][0], src, tab), k
 for k, v, word in (('so', '매출이 777% 늘 것으로 본다.', '777'), ('so', '주가가 오를 것으로 본다.', '주가'), ('lean', 'up', 'lean')):
     assert any(word in b for b in B.faults({**good, k: v}, d, d['flows'][0], src, tab)), k
 bad = json.loads(json.dumps(good)); bad['cases'][0]['find'] = 'Revenue fell because of weak demand'
