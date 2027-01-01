@@ -148,6 +148,12 @@ def run(state, hub, warn, alarm):
         with open(letter, 'w', encoding='utf-8') as f:
             f.write('\n'.join(body) + '\n')
         res['letter_at'] = t.isoformat(timespec='minutes')
+    # 1/1: 하루 커밋 1,700개 가운데 261개가 이 파일 — 커밋 하나마다 서버의 사본 수십 벌이 다시 맞춰진다. 밀린 작업이 그대로면 20분에 한 번만 쓴다
+    oa = when(old.get('at'))
+    same = old.get('state') == level and [r.get('job') for r in old.get('late') or []] == [r['job'] for r in late[:20]] and 'running' in old
+    if same and not letter and oa and (t - oa).total_seconds() < (1140 if level != '정상' else 3540):
+        print(f'자리 밀림: {level} · 지난번과 같아 쓰지 않음')
+        return res
     with open(jp, 'w', encoding='utf-8') as f:
         json.dump(res, f, ensure_ascii=False, indent=1)
         f.write('\n')

@@ -2378,8 +2378,9 @@
    "own_why": "답을 기다리는 동안 공용 사본을 쥐지 않게",
    "where_why": "서버 AI 통로(127.0.0.1:8860)가 서버에만",
    "cron": [
-    "*/3 * * * *"
+    "*/6 * * * *"
    ],
+   "cron_slow_why": "1/1 서버 디스크가 1초 200번쯤에서 막혀(디스크 기다림 86%) 27개가 밀림. 사본을 여는 횟수를 줄임",
    "late_ok_min": 5,
    "priority": 12,
    "nice": 15,
@@ -5792,8 +5793,9 @@
     }
    ],
    "cron": [
-    "*/2 * * * *"
+    "1-59/5 * * * *"
    ],
+   "cron_slow_why": "1/1 서버 디스크가 1초 200번쯤에서 막혀(디스크 기다림 86%) 27개가 밀림. 사본을 여는 횟수를 줄임",
    "late_ok_min": 4,
    "skip_if": "python3 \"$RUNNER_TMP/hub/core/dispatch/drive_inbox.py\" idle --ledger . --hub \"$RUNNER_TMP/hub\" --state \"$RUNNER_ROOT/state\"",
    "skip_on": [
@@ -18190,8 +18192,9 @@
    "priority": 5,
    "repo": "seoks-ledger",
    "cron": [
-    "*/2 * * * *"
+    "3-59/5 * * * *"
    ],
+   "cron_slow_why": "1/1 서버 디스크가 1초 200번쯤에서 막혀(디스크 기다림 86%) 27개가 밀림. 사본을 여는 횟수를 줄임",
    "late_ok_min": 4,
    "not_during": [
     [
@@ -21352,8 +21355,9 @@
    "nice": 5,
    "repo": "hangseokemail-spec.github.io",
    "cron": [
-    "*/5 * * * *"
+    "*/10 * * * *"
    ],
+   "cron_slow_why": "1/1 서버 디스크가 1초 200번쯤에서 막혀(디스크 기다림 86%) 27개가 밀림. 사본을 여는 횟수를 줄임",
    "late_ok_min": 5,
    "cmd": [
     "python3 core/runner/seat_lag.py run --state \"$RUNNER_ROOT/state\" --hub ."
@@ -21472,8 +21476,9 @@
    "nice": 5,
    "repo": "hangseokemail-spec.github.io",
    "cron": [
-    "*/5 * * * *"
+    "2-59/10 * * * *"
    ],
+   "cron_slow_why": "1/1 서버 디스크가 1초 200번쯤에서 막혀(디스크 기다림 86%) 27개가 밀림. 사본을 여는 횟수를 줄임",
    "late_ok_min": 5,
    "starve_min": 10,
    "checkouts": [
@@ -22468,9 +22473,23 @@
      "sask": [
       "/future/signal/ask/",
       "/command/credit/"
+     ],
+     "spair": [
+      "/command/"
+     ],
+     "spair2": [
+      "/command/"
+     ],
+     "relay": [
+      "/command/",
+      "/dispatch/"
+     ],
+     "dask": [
+      "/daily/",
+      "/config/"
      ]
     },
-    "own_only_about": "1/1 수신기 판정(PR #1012 뒤): signal-ask와 credit-work가 함께 쓰는 sask 사본은 두 작업이 읽고 쓰는 폴더(물음·답 future/signal/ask, 크레딧 일감·쓴 것 command/credit)와 맨 위 파일만 펼침. 두 작업이 올리는 폴더도 이 둘뿐. 크레딧 일감의 folder를 다른 곳에 두려면 여기에 더함",
+    "own_only_about": "1/1 수신기 판정(PR #1012 뒤): signal-ask와 credit-work가 함께 쓰는 sask 사본은 두 작업이 읽고 쓰는 폴더(물음·답 future/signal/ask, 크레딧 일감·쓴 것 command/credit)와 맨 위 파일만 펼침. 두 작업이 올리는 폴더도 이 둘뿐. 크레딧 일감의 folder를 다른 곳에 두려면 여기에 더함. 1/1 12:30: 자주 도는 spair, spair2(올리기 전 검토), relay(중계, 할 일, 승인 물음), dask(Daily 물음)도 그 작업들이 읽고 쓰는 폴더만. 새 작업이 이 사본을 쓰면 폴더를 여기에 더함",
     "about": "작업용 따로 장부 사본에는 리포트 PDF(12/24, 약 0.6GB씩)와 여행 사진·앨범 음원·디자인 편지 그림(12/30, 약 0.2GB씩)을 안 펼침. 원본은 저장소와 seoks-ledger@main 사본에 있음. 이 파일을 읽는 작업에 own_clone을 주려면 own_full에 적음"
    },
    "news-data": {
