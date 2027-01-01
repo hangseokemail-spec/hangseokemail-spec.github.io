@@ -112,6 +112,7 @@ canvas{left:0;top:0;width:100%!important;height:100%!important}.h{font-family:'B
  .canTurn:not(.land) .tops:has(#acct:not([hidden])) #snd span{display:none}
 }
 @media(max-width:370px){
+ .canTurn:not(.land) #acct span{display:none}
  .canTurn:not(.land) #snd span{display:none}
  .canTurn:not(.land) #sndtip{font-size:12px}
  .canTurn:not(.land) .tops:has(#acct:not([hidden])) #snd u{display:none}
@@ -120,3 +121,4 @@ canvas{left:0;top:0;width:100%!important;height:100%!important}.h{font-family:'B
 .canTurn #pause>div{flex:none;margin-block:auto}
 .canTurn #pause button{touch-action:pan-y}
 .turn #app *{touch-action:none!important}
+@media(max-height:700px){.turn #acct span{display:none}}

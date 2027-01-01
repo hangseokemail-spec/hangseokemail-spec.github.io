@@ -18,9 +18,10 @@ export function view(cb){
   const width=innerWidth,height=innerHeight;
   if(!width||!height)return;
   // 글을 쓰다가 너비는 그대로인데 높이만 줄면 키보드가 올라온 것이다
+  // 아이디를 적는 동안에는 자판과 같은 세로로 잠깐 돌아간다
   const typing=!!X.turn&&width===X.H&&document.activeElement?.tagName==='INPUT';
   if(!typing)fullHeight=height;
-  const can=touch.matches&&(width<=height||typing&&height<fullHeight),turn=can&&prefer;
+  const can=touch.matches&&(width<=height||typing&&height<fullHeight),turn=can&&prefer&&!document.querySelector('#sheet:not([hidden]) #f');
   const w=turn?height:width,h=turn?width:height;
   // 바깥에서는 늘 창 그대로 재고, 게임 안에서만 오른쪽부터 읽는다
   const order=turn?['right','bottom','left','top']:sides;
@@ -51,6 +52,7 @@ export function view(cb){
   cb(changed)
  }
  lay();addEventListener('resize',lay);
+ new MutationObserver(lay).observe($('#sheet'),{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});
  app.addEventListener('focusout',e=>{if(X.turn&&e.target.tagName==='INPUT')setTimeout(lay,0)});
  touch.addEventListener('change',lay);
  const watch=new ResizeObserver(lay);
