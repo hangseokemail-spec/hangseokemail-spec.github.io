@@ -578,3 +578,4 @@
 {"rel": "core/b/inbox/20270101-1537-A한도-command-pickup.md", "at": "2027-01-01T15:50:39+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20270101-1217-안끝남-order-exec.md", "at": "2027-01-01T16:10:49+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20270101-1320-안끝남-twin.md", "at": "2027-01-01T16:10:49+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20270101-1337-안끝남-command-pickup.md", "at": "2027-01-01T16:17:27+09:00", "app": "hq", "status": "fired", "http": 200}

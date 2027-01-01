@@ -1,57 +1,105 @@
 {
- "at": "2027-01-01T16:07+09:00",
+ "at": "2027-01-01T16:17+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 21,
+ "waiting": 23,
  "late": [
   {
    "job": "finance-map-daily",
    "why": "watch",
    "since": "2027-01-01T13:15+09:00",
-   "min": 172
+   "min": 182
   },
   {
    "job": "tech-build",
    "why": "queue",
    "since": "2027-01-01T13:15+09:00",
-   "min": 172
+   "min": 182
   },
   {
    "job": "report-global",
    "why": "cron",
    "since": "2027-01-01T13:20+09:00",
-   "min": 167
+   "min": 177
   },
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2027-01-01T13:47+09:00",
-   "min": 140
+   "min": 150
   },
   {
    "job": "deploy-kick",
    "why": "watch",
    "since": "2027-01-01T14:57+09:00",
-   "min": 69
+   "min": 80
   },
   {
    "job": "cover-watch",
    "why": "cron",
    "since": "2027-01-01T15:00+09:00",
-   "min": 67
+   "min": 77
   },
   {
    "job": "finance-map-put",
    "why": "watch",
    "since": "2027-01-01T15:19+09:00",
-   "min": 47
+   "min": 58
   },
   {
    "job": "card-sync",
    "why": "watch",
    "since": "2027-01-01T15:19+09:00",
-   "min": 47
+   "min": 58
+  },
+  {
+   "job": "hq-letter-api",
+   "why": "watch",
+   "since": "2027-01-01T15:38+09:00",
+   "min": 39
+  },
+  {
+   "job": "radar-api-card",
+   "why": "after",
+   "since": "2027-01-01T15:38+09:00",
+   "min": 39
+  },
+  {
+   "job": "firm-think",
+   "why": "after",
+   "since": "2027-01-01T15:38+09:00",
+   "min": 39
+  },
+  {
+   "job": "kick-weave",
+   "why": "after",
+   "since": "2027-01-01T15:38+09:00",
+   "min": 39
+  },
+  {
+   "job": "firm-front",
+   "why": "after",
+   "since": "2027-01-01T15:38+09:00",
+   "min": 39
+  },
+  {
+   "job": "earn-days",
+   "why": "queue",
+   "since": "2027-01-01T15:44+09:00",
+   "min": 33
+  },
+  {
+   "job": "now",
+   "why": "cron",
+   "since": "2027-01-01T15:45+09:00",
+   "min": 32
+  },
+  {
+   "job": "filings-pull",
+   "why": "cron",
+   "since": "2027-01-01T15:47+09:00",
+   "min": 30
   }
  ],
  "queue": [
@@ -68,39 +116,40 @@
   "firm-think",
   "kick-weave",
   "firm-front",
-  "finance-map",
-  "now",
   "earn-days",
+  "now",
   "filings-pull",
   "share-facts",
   "tech-watch",
-  "signal-watch",
-  "mailbox-bridge"
+  "finance-map",
+  "mailbox-bridge",
+  "daily-ask",
+  "wealth-book",
+  "wealth-acct"
  ],
  "running": [
   {
-   "job": "daily-ask",
-   "since": "2027-01-01T15:38+09:00",
-   "min": 28
-  },
-  {
-   "job": "log-tail",
-   "since": "2027-01-01T16:06+09:00",
-   "min": 0
+   "job": "api-exec",
+   "since": "2027-01-01T16:14+09:00",
+   "min": 3
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-01T16:07+09:00",
+   "since": "2027-01-01T16:17+09:00",
+   "min": 0
+  },
+  {
+   "job": "wealth-acct-ai",
+   "since": "2027-01-01T16:17+09:00",
    "min": 0
   }
  ],
  "held": [
   "light",
   "light2",
-  "repo-hangseokemail-spec.github.io@main+ops",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-news-data@main",
-  "repo-seoks-ledger@main+dask",
+  "repo-hangseokemail-spec.github.io@main",
+  "repo-seoks-ledger@main+wai",
   "server"
  ],
  "letter_at": "2027-01-01T14:36+09:00"
