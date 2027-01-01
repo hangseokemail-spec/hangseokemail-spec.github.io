@@ -425,15 +425,32 @@ def memo():
         return {}
 
 
+def repos(led):
+    """볼 저장소. 공개 저장소에 이름을 적지 않을 것은 비공개 장부 command/review/더볼곳.json에서 읽는다."""
+    try:
+        more = json.load(open(os.path.join(led, OUT, '더볼곳.json'), encoding='utf-8'))['repos']
+        if not (isinstance(more, list) and all(isinstance(x, str) for x in more)):
+            raise ValueError('목록이 아님')
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print('더볼곳.json 못 읽음', type(e).__name__)
+        more = []
+    return list(dict.fromkeys(RULES['repos'] + more))
+
+
+def nick(repo):
+    """서버 기록은 공개 저장소(core/ops/logtail.txt)에 실리니, 장부 목록에만 있는 저장소는 이름을 찍지 않는다."""
+    return repo if repo in RULES['repos'] else '(비공개 목록)'
+
+
 def waiting(led, late=False):
     """아직 안 본 (저장소, PR, 파일들, 갈래, 열쇠, 기록). 본 것과 걸리지 않는 것은 서버 메모에 적어 다시 받지 않는다."""
     memo_ = memo()
     out, new = [], {}
-    for repo in RULES['repos'] if RULES['on'] else []:
+    for repo in repos(led) if RULES['on'] else []:
         try:
             ps = prs(repo)
         except (urllib.error.URLError, OSError) as e:
-            print(repo, '못 읽음', getattr(e, 'code', type(e).__name__))
+            print(nick(repo), '못 읽음', getattr(e, 'code', type(e).__name__))
             new.update({k: v for k, v in memo_.items() if repo + '#' in k})
             continue
         for p in ps:
@@ -459,7 +476,7 @@ def waiting(led, late=False):
                 elif not late or (now() - dt.datetime.fromisoformat(p['updated_at'].replace('Z', '+00:00'))).total_seconds() > LATE_MIN * 60:
                     out.append((repo, p, fs, kinds, k, rec))
             except (urllib.error.URLError, OSError) as e:      # 한 PR이 막혀도 나머지는 본다
-                print(m, '못 함', getattr(e, 'code', type(e).__name__))
+                print(m if nick(repo) == repo else nick(repo), '못 함', getattr(e, 'code', type(e).__name__))
     json.dump(new, open(MEMO, 'w', encoding='utf-8'))
     return out
 
@@ -479,10 +496,10 @@ def one(led, who, w, late=True):
     made = maker(repo, p['number'])
     r, bad = look([x for x in who if late or x[0] != made], made, t)      # 처음에는 다른 회사만. 늦어지면 같은 회사의 새 눈이라도
     if not r:
-        return print(repo, p['number'], '못 봄:', ' / '.join(bad) or '부를 AI 없음')
+        return print(nick(repo), p['number'], '못 봄:', ' / '.join(bad) or '부를 AI 없음')
     rec['rounds'].append(dict(r, at=now().isoformat(timespec='minutes'), key=k, sha=p['head']['sha'][:10], cut=cut, failed=bad, merged=bool(p.get('merged_at'))))
     save(led, rec)
-    print(repo, p['number'], r['ai'], f'{r["sec"]}초, 고칠 것 {len(blocks(r))}, 전체 {len(r["items"])}')
+    print(nick(repo), p['number'], r['ai'], f'{r["sec"]}초, 고칠 것 {len(blocks(r))}, 전체 {len(r["items"])}')
     if p['state'] == 'open':
         publish(rec)
     elif blocks(r):

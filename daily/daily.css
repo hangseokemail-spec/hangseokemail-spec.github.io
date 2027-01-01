@@ -14,6 +14,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 header{display:flex;align-items:center;gap:calc(20px*var(--u));padding:calc(16px*var(--u)) 0 calc(10px*var(--u));}
 .name{font-size:calc(32px*var(--u));font-weight:800;letter-spacing:-.03em;line-height:1.38;white-space:nowrap}
 #date{font-size:calc(17px*var(--u));color:var(--mute);white-space:nowrap;padding-top:calc(8px*var(--u))}
+#pub{display:flex;align-items:center;gap:calc(10px*var(--u));font-size:calc(15px*var(--u));color:var(--mute);white-space:nowrap;padding-top:calc(6px*var(--u))}#pub[hidden]{display:none}
+@media (min-width:801px) and (max-width:1000px){#pub:not([hidden])~nav{gap:8px}#pub button{padding-left:10px;padding-right:10px}}
+#pub button,#pub a{display:flex;align-items:center;min-height:44px;padding:0 calc(14px*var(--u));font:inherit;font-weight:700;color:var(--ink);background:none;border:1px solid var(--ink);border-radius:var(--radius-mini);cursor:pointer}#pub .go{border-color:var(--primary);background:var(--primary);color:var(--on-primary)}#pub button:disabled{opacity:.5}
 header nav{display:flex;gap:calc(28px*var(--u));margin-left:auto}
 header nav a{display:flex;align-items:center;min-height:44px;min-width:44px;font-size:calc(19px*var(--u));font-weight:500;color:var(--mute);white-space:nowrap;border-bottom:3px solid transparent}
 header nav a[aria-selected=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}
@@ -46,18 +49,23 @@ svg .bar{fill:var(--bar)}svg .bar.on{fill:var(--primary)}
 .lead:hover h2{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.16em;text-decoration-color:var(--primary)}
 
 /* 그림이 무엇을 재는지 그림 바로 위에 적는다 */
-.gf{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0;margin-top:calc(14px*var(--u))}.gf .pic{grid-row:2;margin-top:calc(6px*var(--u))}.ft{font-size:max(14px,calc(15px*var(--u)));line-height:1.4;color:var(--ink-2);text-wrap:balance}
+.gf{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0;margin-top:calc(14px*var(--u))}.gf .pic{grid-row:2;margin-top:calc(6px*var(--u))}.ft{font-size:max(14px,calc(15px*var(--u)));line-height:1.4;color:var(--ink-2)}
 
-/* 긴 글: 머리와 왼쪽 단은 제자리에 있고 글만 내려간다 */
-.long #app{height:auto;min-height:100dvh}
-.long header{position:sticky;top:0;z-index:2;background:var(--paper)}
-.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,calc(700px*var(--u)));gap:calc(56px*var(--u));align-items:start}
-.story .l{position:sticky;top:calc(var(--head,80px) + 24px*var(--u));display:flex;flex-direction:column}
-.story h1{font-size:calc(38px*var(--u));line-height:1.28;font-weight:800;margin-top:calc(6px*var(--u))}
-.ans{margin-top:calc(14px*var(--u));font-size:calc(19px*var(--u));font-weight:600;line-height:1.66}
-.lede{margin-bottom:calc(36px*var(--u))}.text .lede .pic{margin-top:0}
-.toc{list-style:none;padding:calc(10px*var(--u)) 0 0;margin-top:calc(16px*var(--u));border-top:1px solid var(--line)}
-.toc button{all:unset;box-sizing:border-box;display:flex;align-items:center;width:100%;min-height:44px;cursor:pointer;font-size:calc(17px*var(--u));line-height:1.35;color:var(--mute)}
+/* 긴 글: 넓은 화면에서는 왼쪽 색 판과 오른쪽 글 칸이 같은 높이로 서고 글만 안에서 내려간다. 1000px 아래는 쌓아 놓고 화면째 내려 읽는다 */
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,calc(700px*var(--u)));gap:calc(48px*var(--u));height:100%}
+.story .l{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.read{position:relative;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.read .text{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;outline-offset:6px}.read .text::-webkit-scrollbar{display:none}
+.foot{display:flex;justify-content:flex-end;align-items:flex-end;gap:calc(10px*var(--u));height:calc(56px*var(--u));position:relative}
+.pgdn,.pgup{width:calc(48px*var(--u));height:calc(48px*var(--u));min-width:44px;min-height:44px;border:0;border-radius:50%;background:var(--ink);color:#fff;font:700 calc(22px*var(--u))/1 var(--font-sans);cursor:pointer}
+.keyfig{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:calc(14px*var(--u));padding-top:calc(14px*var(--u));border-top:1px solid var(--line)}.keyfig .ft,.inset .ft{font-weight:700;color:var(--ink)}
+.keyfig .pic{flex:1;min-height:0;margin-top:calc(8px*var(--u))}.keyfig .cap{font-size:max(13px,calc(14px*var(--u)))}
+.by{display:flex;gap:16px;margin-top:calc(6px*var(--u));font-size:max(14px,calc(15px*var(--u)));line-height:1.4}.by span:before{content:'';display:inline-block;width:.8em;height:.8em;margin-right:.4em;background:var(--bar);vertical-align:-.05em}.by .on:before{background:var(--primary)}
+.gf .by{grid-row:2}.gf:has(.by){grid-template-rows:auto auto minmax(0,1fr)}.gf:has(.by) .pic{grid-row:3}
+.story h1{font-size:calc(34px*var(--u));line-height:1.3;font-weight:800;margin-top:calc(6px*var(--u))}
+.ans{margin-top:calc(10px*var(--u));font-size:calc(18px*var(--u));font-weight:600;line-height:1.6}
+.toc{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:calc(20px*var(--u));padding:calc(6px*var(--u)) 0 0;margin-top:calc(12px*var(--u));border-top:1px solid var(--line)}
+.toc button{all:unset;box-sizing:border-box;display:flex;align-items:center;width:100%;min-height:max(44px,calc(44px*var(--u)));cursor:pointer;font-size:calc(17px*var(--u));line-height:1.35;color:var(--mute)}
 .toc button:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 .toc button:after{content:'↓';margin-left:auto;padding-left:12px}
 .toc button[data-on]{color:var(--ink);font-weight:700}
@@ -65,7 +73,18 @@ svg .bar{fill:var(--bar)}svg .bar.on{fill:var(--primary)}
 .text p,.text li{font-size:calc(18px*var(--u));line-height:1.8}
 .text p+p{margin-top:calc(16px*var(--u))}
 .text h2{font-size:calc(26px*var(--u));line-height:1.4;font-weight:800;margin-bottom:calc(12px*var(--u))}
-.text section+section{margin-top:calc(44px*var(--u))}
+.hl{font-weight:700;color:var(--ink);background:linear-gradient(transparent 62%,color-mix(in srgb,var(--tint) 62%,transparent) 62%,color-mix(in srgb,var(--tint) 62%,transparent) 94%,transparent 94%)}
+.ref{position:relative;display:inline-block;margin:0 1px 0 2px;font-size:.66em;font-weight:600;line-height:1;vertical-align:.55em;color:var(--mute);text-decoration:underline;text-underline-offset:.2em;text-decoration-color:var(--line)}.ref:after{content:'';position:absolute;inset:-14px -16px}
+.in{text-decoration:underline;text-underline-offset:.2em}
+.inset{margin:calc(24px*var(--u)) 0}.inset:last-child{margin-bottom:0}.inset .ft{font-size:max(15px,calc(17px*var(--u)))}.inset .cap{margin-top:calc(10px*var(--u));font-size:max(14px,calc(15px*var(--u)))}
+.ft[data-u]::after{content:attr(data-u)}
+.tb{width:100%;border-collapse:collapse;margin-top:calc(10px*var(--u));font-size:max(14px,calc(16px*var(--u)));line-height:1.45}.tb th,.tb td{text-align:left;vertical-align:top;padding:calc(10px*var(--u)) calc(10px*var(--u));border-bottom:1px solid var(--line);font-weight:400}.tb td:first-child{overflow-wrap:anywhere}.tb th,.tb td:not(:first-child){overflow-wrap:normal}.tb tr>:first-child{padding-left:0!important}.tb thead th{color:var(--mute);border-bottom:2px solid var(--ink)}.tb tbody th{font-weight:700;color:var(--ink)}.tb .on>*{background:color-mix(in srgb,var(--tint) 40%,transparent)}
+.ring{margin-top:calc(8px*var(--u))}.ring svg{display:block;width:100%;height:auto;overflow:visible}.ring ul{display:none;list-style:none;padding:0}
+.ring .nd{fill:#fff;stroke:var(--ink);stroke-width:1.5}.ring .core{fill:var(--ink);stroke:none}.ring .risk{fill:var(--tint)}.ring .nm{font-weight:700;fill:var(--ink);font-size:18px}.ring .big2{font-size:28px;font-weight:800}.ring .core~text{fill:var(--ink-2)}.ring .big2,.ring .incore{fill:#fff!important}.ring .nb{fill:var(--ink);font-weight:700}
+.ring path:not(.h){fill:none;stroke:var(--ink);stroke-width:2.5}.ring path.vow{stroke-dasharray:6 5}.ring path.chip{stroke:#6a4fd0}.ring .h{fill:var(--ink)}.ring .h.chip{fill:#6a4fd0}
+.key2{display:flex;flex-wrap:wrap;gap:4px 20px;margin-bottom:calc(12px*var(--u));font-size:max(14px,calc(15px*var(--u)))!important}.key2 span:before{content:'';display:inline-block;width:26px;border-top:2.5px solid var(--ink);margin-right:8px;vertical-align:.28em}.key2 .vow:before{border-top-style:dashed}.key2 .chip:before{border-color:#6a4fd0}.key2 .risk:before{width:16px;height:16px;border:1px solid var(--ink);border-radius:4px;background:var(--tint);vertical-align:-.18em}
+.text section+section,.text .hop{margin-top:calc(44px*var(--u))}
+.read .text{scroll-snap-type:y proximity}[data-pg],.pb.at{scroll-snap-align:start}.read .text{position:relative}.pb.at{position:absolute;left:0;width:1px;height:1px}.text [data-pg]{margin-top:0}.text section[data-pg]{border-top:0;padding-top:0}.foot button:disabled{background:none;border:1px solid var(--line);color:var(--soft);cursor:default}.foot[data-one]{visibility:hidden}.pg{align-self:flex-end;line-height:calc(48px*var(--u));margin-right:calc(6px*var(--u));font-size:max(14px,calc(15px*var(--u)));color:var(--mute)}
 .text .pic{height:calc(300px*var(--u));margin-top:calc(24px*var(--u))}
 .text .cap{font-size:max(14px,calc(16px*var(--u)));line-height:1.5}
 .checks,.con{border-top:1px solid var(--line);padding-top:calc(24px*var(--u))}
@@ -77,9 +96,7 @@ svg .bar{fill:var(--bar)}svg .bar.on{fill:var(--primary)}
 .days{list-style:none;padding:0}
 .days li{display:grid;grid-template-columns:calc(84px*var(--u)) 1fr;gap:calc(8px*var(--u))}
 .days li b{white-space:nowrap}
-.srcs{font-size:max(14px,calc(15px*var(--u)));line-height:1.7;color:var(--mute);margin-top:calc(32px*var(--u))}
-.srcs a{text-decoration:underline;text-underline-offset:.2em;display:inline-block;padding:4px 0}
-.hop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:calc(12px*var(--u));margin-top:calc(56px*var(--u))}
+.hop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:calc(12px*var(--u))}
 .hop a{display:block;min-height:44px;border:0;white-space:normal;color:var(--ink)}
 .hop b{display:block;font-size:calc(22px*var(--u));font-weight:700;line-height:1.4}
 
@@ -91,18 +108,20 @@ svg .bar{fill:var(--bar)}svg .bar.on{fill:var(--primary)}
 /* 지금, 이어 보면, 그래서: 지표 다섯을 한 이야기로 잇는다 */
 .sum dl{display:grid;gap:calc(8px*var(--u))}.sum dl>div{display:grid}
 .sum dt,.sum dd,.sum dd p{margin:0;font-size:calc(18px*var(--u));line-height:1.6}.sum dt{font-weight:800}
-.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));min-height:0;border-bottom:1px solid var(--line)}
-.card{display:grid;grid-template-rows:auto auto auto minmax(calc(60px*var(--u)),1fr) auto auto auto;padding:calc(16px*var(--u)) calc(18px*var(--u));min-width:0;min-height:0}
-.card+.card{border-left:1px solid var(--line)}.card:first-child{padding-left:0}.card:last-child{padding-right:0}
-.card h2{font-size:calc(18px*var(--u));font-weight:700;line-height:1.4;white-space:nowrap}
-.card .big{font-size:calc(48px*var(--u));margin-top:calc(4px*var(--u))}
-.card .chg{font-size:max(14px,calc(16px*var(--u)));line-height:1.5;font-weight:600}
-.card .pic{margin:calc(12px*var(--u)) 0 0}
-.card .from{margin-bottom:calc(6px*var(--u));font-size:14px}
 .old{color:var(--accent-text)}
 svg .rule{stroke:var(--soft);stroke-width:1;stroke-dasharray:4 4}
-.card p{font-size:max(14px,calc(16px*var(--u)));line-height:1.55}
-.card h3{font-size:max(15px,calc(17px*var(--u)));font-weight:700;line-height:1.45;margin:0 0 calc(4px*var(--u))}
+/* 지표 하나에 한 줄: 이름과 숫자, 그림, 뽑힌 까닭과 뜻. 다섯 줄의 높이가 같고, 글은 줄 끝이 맞을 만큼 넓다(1/1 석스님 "가로폭 글자 정렬 이런건 좀 신경써서") */
+.cards{display:grid;grid-auto-rows:minmax(min-content,1fr);min-height:0;border-bottom:1px solid var(--line)}
+.card{display:grid;grid-template-columns:minmax(0,21fr) minmax(0,25fr) minmax(0,54fr);column-gap:calc(28px*var(--u));align-items:center;padding:calc(8px*var(--u)) 0;min-width:0}
+.card+.card{border-top:1px solid var(--line)}
+.card h2{font-size:calc(18px*var(--u));font-weight:700;line-height:1.35;white-space:nowrap}
+.card .amt{display:flex;align-items:baseline;gap:calc(10px*var(--u));white-space:nowrap}.card .amt span{font-weight:600;font-size:max(14px,calc(16px*var(--u)))}
+.card .amt .big{font-size:calc(38px*var(--u));font-weight:800;line-height:1.15}.card .amt .big small{font-size:calc(20px*var(--u))}
+.card .cap{font-size:14px;line-height:1.35}.card .val .cap{white-space:nowrap}.card .g i{font-style:normal}.card .g .cap{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+.card .g{min-width:0;display:grid;grid-template-rows:minmax(calc(48px*var(--u)),1fr) auto;align-self:stretch;min-height:0}.card .pic{height:0;min-height:100%;margin:0;overflow:hidden}
+.card h3{display:flex;align-items:center;flex-wrap:wrap;gap:calc(2px*var(--u)) calc(8px*var(--u));font-size:max(15px,calc(17px*var(--u)));font-weight:700;line-height:1.4;margin:0 0 calc(3px*var(--u))}
+.card h3 b{flex:none;padding:calc(3px*var(--u)) calc(7px*var(--u));background:#ffe066;font-size:max(13px,calc(14px*var(--u)));line-height:1.3}
+.card .mean p{font-size:max(15px,calc(17px*var(--u)));line-height:1.5}
 .rows{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}.rows>*{padding-right:calc(18px*var(--u))}.rows>*+*{padding:0 0 0 calc(18px*var(--u))}
 .rows h2{font-size:calc(20px*var(--u));font-weight:700;margin-bottom:calc(6px*var(--u))}
 .days li{font-size:calc(17px*var(--u))}
@@ -119,12 +138,13 @@ svg .rule{stroke:var(--soft);stroke-width:1;stroke-dasharray:4 4}
 
 /* 세로로 든 화면: 글은 한 단, 색 판은 위에 */
 @media (max-width:1000px){
-  .story{grid-template-columns:minmax(0,1fr);gap:36px}.story .l{position:static}.toc{display:none}.text{max-width:700px;width:100%;margin:0 auto}
+  .long #app{height:auto;min-height:100dvh}.long header{position:sticky;top:0;z-index:2;background:var(--paper)}
+  .story{grid-template-columns:minmax(0,1fr);gap:36px;height:auto}.story .l{overflow:visible}.toc,.foot{display:none}.read{display:block}.read .text{overflow:visible;max-width:700px;width:100%;margin:0 auto}.keyfig .pic{flex:none;height:280px}.text section{scroll-margin-top:calc(var(--head,80px) + 20px)}
 }
 /* 좁은 화면과 낮은 화면: 위에서 아래로 내려 읽는다 */
 @media (min-width:801px) and (max-width:1000px){
   .ans,.text p:not(.cap),.text li,.text .days li,.checks li{font-size:18px}.text h2{font-size:24px}
-  :root{--pad:28px;--gap:22px}.card{padding-left:12px;padding-right:12px}.card .big{font-size:36px}
+  :root{--pad:28px;--gap:22px}
   /* 세로로 든 아이패드: 세 편을 위아래로, 그림은 오른쪽에 */
   .front{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--n),minmax(min-content,1fr));gap:8px 0}.lead{padding:10px 20px 5px}.lead h2{font-size:25px;margin-top:2px}.lead .dek{font-size:16px;line-height:1.55;margin-top:3px}.lead .key{margin-top:6px;padding-top:5px}.lead .key .big{font-size:38px}.lead .more{margin-top:0;min-height:24px}
   .lead{grid-row:auto;grid-template:repeat(4,auto) 1fr/minmax(0,56fr) minmax(0,44fr);column-gap:var(--gap)}
@@ -149,17 +169,14 @@ svg .rule{stroke:var(--soft);stroke-width:1;stroke-dasharray:4 4}
     .story h1,.lead h2,.sum h1{font-size:28px}
   .text p,.text li{font-size:18px}.text h2{font-size:23px}
   .key .big{font-size:52px}
-  .pic,.text .pic{height:200px;flex:none;max-height:none}
-  .cards{grid-template-columns:minmax(0,1fr)}
-  .card{grid-template-columns:minmax(0,1fr) 42%;grid-template-rows:auto auto auto auto auto auto;column-gap:16px;padding:16px 0!important;border-left:0!important}
-  .card+.card{border-top:1px solid var(--line)}
-  .card .pic{grid-column:2;grid-row:1/4;height:auto;margin:4px 0}
-  .card .from{grid-column:2;margin:0}
-  .card h3,.card>p:last-child{grid-column:1/3}.card h3{margin-top:6px;font-size:18px}
+  .pic,.text .pic{height:200px;flex:none;max-height:none}.keyfig .pic{height:200px}
+  .ring svg{display:none}.ring ul{display:grid;gap:10px}.ring li{display:grid;padding-left:12px;border-left:3px solid var(--ink)}.ring li.vow{border-left-style:dashed}.ring li.chip{border-color:#6a4fd0}
+  .tb{font-size:14px}.tb th,.tb td{padding:9px 6px}.tb th:first-child,.tb td:first-child{padding-left:0}
+  .card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 16px;padding:16px 0}.card .mean{grid-column:1/3}.card .g{min-height:96px;min-width:0}.card .g .cap{flex-wrap:wrap;gap:0 8px}.card .mean p{font-size:17px;line-height:1.6}.card h3{font-size:18px}.card .amt{flex-wrap:wrap;gap:0 8px}.card .amt .big{font-size:34px}
   .rows{gap:28px}.rows>*,.rows>*+*{padding:0}
   .days.two{grid-template-columns:minmax(0,1fr)}
 }
-@media (min-width:640px) and (max-width:800px){:root{--pad:36px}.story h1,.lead h2,.sum h1{font-size:36px}.pic,.text .pic{height:280px}.card .pic{height:auto}.days.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (min-width:640px) and (max-width:800px){:root{--pad:36px}.story h1,.lead h2,.sum h1{font-size:36px}.pic,.text .pic{height:280px}.days.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media (prefers-reduced-motion:no-preference){nav a,.lead h2{transition:color .16s,border-color .24s}}
 
 /* 경제 지표: 이름표와 크기별 짜임(12/31 디자인팀) */
@@ -174,28 +191,22 @@ svg .rule{stroke:var(--soft);stroke-width:1;stroke-dasharray:4 4}
 /* 네 편인 날의 넓은 화면: 칸이 좁아지니 제목과 요지를 한 단계 줄여 한 화면에 담는다 */
 @media (min-width:1001px){.front:has(>:nth-child(4)) .lead{padding:calc(16px*var(--u)) calc(20px*var(--u))}.front:has(>:nth-child(4)) h2{font-size:calc(28px*var(--u))}.front:has(>:nth-child(4)) .dek{font-size:calc(17px*var(--u))}}
 /* 글이 긴 날: 겹치지 않고 화면이 아래로 늘어난다. 짧은 날은 지금처럼 한 화면 */
-@media (min-width:801px){#app:has(.ind){height:auto;min-height:max(100dvh,690px);grid-template-rows:auto 1fr}#app:has(.ind) main{display:grid}.ind{height:auto;grid-template-rows:auto 1fr auto}.ind .cards,.ind .card{min-height:min-content}.ind .card .pic{overflow:hidden;height:0;min-height:100%}}
-/* 글 줄 수가 달라도 다섯 그림의 높이와 바닥을 맞춘다 */
-@media (min-width:1001px){.ind .cards{grid-template-rows:auto auto auto minmax(calc(96px*var(--u)),1fr) auto auto auto}.ind .card{grid-row:1/8;grid-template-rows:subgrid}.ind .card .from{margin-top:calc(13px*var(--u))}}
+@media (min-width:801px){#app:has(.ind){height:auto;min-height:max(100dvh,690px);grid-template-rows:auto 1fr}#app:has(.ind) main{display:grid}.ind{height:auto;grid-template-rows:auto 1fr auto}}
 /* 가로 아이패드에서 앱이 글자를 1.12배로 키워도 한 화면에 들게 */
-@media (min-width:1001px) and (max-aspect-ratio:7/5){.ind .cards{grid-template-rows:auto auto auto minmax(calc(64px*var(--u)),1fr) auto auto auto}.ind{gap:calc(12px*var(--u))}.ind .sum{padding-top:calc(16px*var(--u));padding-bottom:calc(16px*var(--u))}.ind .card{padding-top:calc(10px*var(--u));padding-bottom:calc(10px*var(--u))}.ind .card .from{margin-top:calc(14px*var(--u))}.ind .card p{line-height:1.5}}
+@media (min-width:1001px) and (max-aspect-ratio:7/5){.ind{gap:calc(12px*var(--u))}.ind .sum{padding-top:calc(16px*var(--u));padding-bottom:calc(16px*var(--u))}}
 /* 낮은 창: 그림이 눌리지 않게 숫자와 간격을 먼저 줄인다 */
-@media (min-width:1001px) and (min-aspect-ratio:7/5){.ind .days.two{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:calc(12px*var(--u))}.ind .days.two li{grid-template-columns:calc(76px*var(--u)) minmax(0,1fr);gap:4px}.ind .cards{grid-template-rows:auto auto auto minmax(calc(60px*var(--u)),1fr) auto auto auto}.ind .card .from{margin-top:calc(4px*var(--u))}.ind{gap:calc(12px*var(--u))}.sum{padding-top:calc(14px*var(--u));padding-bottom:calc(14px*var(--u))}.sum dl{gap:calc(3px*var(--u))}.sum dd p,.sum dt{line-height:1.55}.sum .tag{margin-top:calc(10px*var(--u));gap:calc(6px*var(--u))}.ind .card{padding-top:calc(8px*var(--u));padding-bottom:calc(8px*var(--u))}.card .big{font-size:calc(40px*var(--u));margin-top:0}.card .pic{margin-top:calc(6px*var(--u))}.card p{line-height:1.45}}
+@media (min-width:1001px) and (min-aspect-ratio:7/5){.ind .days.two{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:calc(12px*var(--u))}.ind .days.two li{grid-template-columns:calc(76px*var(--u)) minmax(0,1fr);gap:4px}.ind{gap:calc(12px*var(--u))}.sum{padding-top:calc(14px*var(--u));padding-bottom:calc(14px*var(--u))}.sum dl{gap:calc(3px*var(--u))}.sum dd p,.sum dt{line-height:1.55}.sum .tag{margin-top:calc(10px*var(--u));gap:calc(6px*var(--u))}.sum{padding-top:calc(11px*var(--u));padding-bottom:calc(11px*var(--u))}.ind{gap:calc(6px*var(--u))}.ind .days li{line-height:1.45}#app:has(.ind) main{padding-top:calc(14px*var(--u))}.card{padding:calc(2px*var(--u)) 0}.card .g{grid-template-rows:minmax(calc(34px*var(--u)),1fr) auto}.card .amt .big{font-size:calc(34px*var(--u))}.card .mean p{line-height:1.42;font-size:max(15px,calc(16px*var(--u)))}.card h3{margin-bottom:0;line-height:1.35}}
+@media (min-width:1001px){.card .val{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:calc(10px*var(--u));align-items:baseline}.card .val .amt{grid-column:1/3;grid-row:2}}
+@media (min-width:1001px) and (max-height:680px){.card .g{grid-template-rows:minmax(24px,1fr) auto}.card .mean p{line-height:1.3}.card h3{line-height:1.25}.card h3 b{padding-top:1px;padding-bottom:1px}.card .amt .big{font-size:26px}.sum dd p,.sum dt{line-height:1.4}.sum{padding-top:7px;padding-bottom:7px}.ind .days li{line-height:1.35}.rows h2{margin-bottom:0}}
 /* 휴대폰: 제목과 이름표가 「지금」을 대신한다 */
 @media (max-width:800px){.sum:has(.tag) dl>div:first-child{display:none}}
 /* 세로 아이패드: 지표마다 한 줄. 이름과 숫자, 그림, 뜻 */
 @media (min-width:801px) and (max-width:1000px){
-  .ind .days li{grid-template-columns:64px minmax(0,1fr);column-gap:4px}
-  .ind .cards{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(5,minmax(min-content,1fr))}
-  .sum{padding-top:14px;padding-bottom:12px}.sum dl{gap:4px}.sum .tag{margin-top:8px}.ind{gap:10px}.sum dd p,.sum dt,.ind .card>p:last-child{line-height:1.5}
-  .ind .card{grid-template-columns:166px minmax(0,1fr) minmax(0,2.1fr);grid-template-rows:auto auto auto 1fr;column-gap:16px;padding:3px 0;border-left:0}
-  .ind .card+.card{border-top:1px solid var(--line)}
-  .ind .card>*{grid-column:1}.ind .card .chg{white-space:nowrap;letter-spacing:-.02em}
-  .ind .card .pic{grid-column:2;grid-row:1/5;margin:0;min-height:calc(100% - 22px)}.ind .card .from{grid-column:2;grid-row:1/5;align-self:end;margin:0}
+  .ind .days li{grid-template-columns:70px minmax(0,1fr);column-gap:4px}
+  .sum{padding-top:10px;padding-bottom:8px}.sum dl{gap:2px}.sum .tag{margin-top:5px;gap:5px}.ind{gap:3px}.sum dd p,.sum dt{line-height:1.42;font-size:15px}
+  .card .g i{display:none}.card{grid-template-columns:168px minmax(0,25fr) minmax(0,51fr);column-gap:16px;padding:1px 0}.card .amt .big{font-size:30px}.card .mean p{line-height:1.42}.card h3{margin-bottom:0}.ind .days li{line-height:1.4}.rows h2{margin-bottom:2px}#app:has(.ind) main{padding-top:10px}.sum{grid-template-columns:minmax(0,35fr) minmax(0,65fr)}.sum h1{font-size:26px}.card .amt{flex-wrap:wrap;gap:0 6px}
   .tag b{width:76px}.tag div{gap:5px}.sum .tag span{padding:6px 8px}
-  .ind .card h3{grid-column:3;grid-row:1;font-size:16px}.ind .card>p:last-child{grid-column:3;grid-row:2/5;min-height:0;font-size:15px}
 }
-.card .chg .cap{white-space:nowrap}
 /* 글마다 답: 올리기와 고칠 곳 */
 .say{border-top:1px solid var(--line);margin-top:calc(32px*var(--u));padding-top:calc(24px*var(--u))}
 .more i{font-style:normal;margin-right:auto;color:var(--ink)}.hop .kick i{font-style:normal;float:right;font-weight:700}
@@ -207,3 +218,11 @@ svg .rule{stroke:var(--soft);stroke-width:1;stroke-dasharray:4 4}
 .say form:not([hidden]){display:grid;gap:12px;margin-top:16px}.say form button{justify-self:start}.say label{font-weight:700;font-size:16px}
 .say textarea{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--mute);border-radius:var(--radius-mini);background:#fff;color:var(--ink);font:inherit;font-size:max(16px,calc(18px*var(--u)));line-height:1.6;resize:vertical}
 .say textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}.say .told:not(:empty){margin-top:12px;font-size:16px}
+/* 디자인팀 1/1: 숫자가 긴 날에도 칸을 넘지 않게. 이름은 줄을 바꾸고, 그림 아래 글은 두 줄까지 */
+.card .amt{flex-wrap:wrap;row-gap:0}.card .g .cap{flex-wrap:wrap;gap:0 8px}
+/* 세로 아이패드: 큰 숫자 옆에 설명을 나란히 두어 글이 길어도 세 칸이 한 화면에 든다 */
+@media (min-width:801px) and (max-width:1000px){.lead .key{flex-wrap:nowrap;align-items:center}.lead .key .big{flex:none}.lead .key .cap{flex:1;min-width:0;padding-bottom:0;line-height:1.35}}
+@media (min-width:801px) and (max-width:1000px){.card .g{grid-template-rows:minmax(34px,1fr) auto}.card .g .cap{line-height:1.25}}
+/* 세로로 든 아이패드에서 「공개하기」가 보일 때 탭 넷이 잘리지 않게(앱이 글자를 1.12배로 키워도) */
+@media (min-width:801px) and (max-width:1000px){header:has(#pub:not([hidden])){gap:10px}header:has(#pub:not([hidden])) time{font-size:14px;letter-spacing:-.03em}#pub:not([hidden])~nav{gap:10px}#pub:not([hidden])~nav a{font-size:16px;letter-spacing:-.03em}#pub button,#pub a{padding:0 9px;font-size:14px}header:has(#pub:not([hidden])) .name{font-size:25px}}
+@media (max-width:800px){.card .g .cap{white-space:normal}}

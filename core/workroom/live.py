@@ -44,7 +44,7 @@ def acct(sid):
 
 
 def clouds(L):
-    """하루 안에 소식이 온 스레드마다 한 장"""
+    """두 주 안에 소식이 온 스레드마다 한 장"""
     return [dict(d, who=acct(d.get('sid'))) for d in (load(f, {}) for f in glob.glob(os.path.join(bdir(L), 'scan-cloud-*.json'))) if d and d.get('sid')]
 
 
@@ -144,6 +144,10 @@ def save_scan(L, body):
             th = body.get('thread') if isinstance(body.get('thread'), dict) else {}
             t = re.sub(r'[\x00-\x1f\ufffd<>]+', ' ', str(th.get('t') or '')).strip()[:60]
             d['t'] = t if t and not BAD.search(t) else old.get('t') or ''
+            if isinstance(th.get('prs'), int):
+                d['prs'] = min(max(th['prs'], 0), 99)   # 아직 합치지 않은 것의 수. 모르면 앞의 값
+            elif 'prs' in old:
+                d['prs'] = old['prs']
             did = re.sub(r'[\x00-\x1f\ufffd<>]+', ' ', str(th.get('did') or '')).strip()[:60]
             d['did'] = did if did and not BAD.search(did) else old.get('did') or ''   # 이름을 모를 때만 쓰는, 마지막에 올린 것의 제목
             s, sa = th.get('st') if th.get('st') in ('on', 'ask', 'off') else None, ts(th.get('at'))
@@ -160,7 +164,7 @@ def save_scan(L, body):
             write(os.path.join(bdir(L), f'usage-{dev}.json'), {'at': now.isoformat(timespec='seconds'), 'ais': u, 'acct': lane})
     if dev.startswith('cloud-'):
         for f in glob.glob(os.path.join(bdir(L), 'scan-cloud-*.json')):
-            if time.time() - os.path.getmtime(f) > 86400:
+            if time.time() - os.path.getmtime(f) > 14 * 86400:   # 멈춘 일은 끝났다고 알리거나 내리실 때까지 보인다
                 os.remove(f)
     return {'ok': True, 'n': len(run), 'at': now.isoformat(timespec='seconds')}
 
@@ -217,7 +221,16 @@ def server_run(L, ps=None):
     return run
 
 
-def title(r, label):
+def asking(L):
+    """서버의 아스트라가 지금 답하는 물음의 이름(core/daily/ask.py가 시작할 때 적고 끝나면 지움)."""
+    d = load(os.path.join(bdir(L), 'asking.json'), {}) or {}
+    t = ts(d.get('at'))
+    return f"물음에 답하기: {str(d.get('t'))[:50]}" if d.get('t') and t and datetime.now(KST) - t < timedelta(minutes=80) else ''
+
+
+def title(r, label, L=''):
+    if L and r.get('job') == 'daily-ask' and asking(L):
+        return asking(L)
     return label(r['job']) if r.get('job') else r.get('task') or '이름을 남기지 않은 일'
 
 
@@ -263,7 +276,7 @@ def collect(L, label=lambda j: j, now=None, ps=None):
     """세 원자료를 한 장으로: {'run': [...], 'lost': [...], 'wait': [...], 'links': [...]}"""
     now = now or datetime.now(KST)
     run, lost, links = [], [], []
-    here = [dict(r, dev='server', where='서버', task=title(r, label)) for r in server_run(L, ps)]
+    here = [dict(r, dev='server', where='서버', task=title(r, label, L)) for r in server_run(L, ps)]
     jr = jobs_run(L)
     for r in here:
         if r['job']:   # 한 작업이 아스트라와 네온을 번갈아 불러도 시작 시각은 그 AI가 실제로 부름을 받은 때

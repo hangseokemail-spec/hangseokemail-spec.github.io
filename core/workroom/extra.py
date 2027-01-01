@@ -306,14 +306,18 @@ def did(x, L, gate):
 
 def todo(d, now, L='', gate=None):
     """석스님이 하실 일: 프로젝트 스레드에서 기다리는 것. 비공개 장부 command/workroom/todo.json {"items": [{id, t, url, where, at}]}.
+    show(보일 때)가 아직 안 된 줄은 내보내지 않고, 되면 그때 새로 적은 것으로 친다.
     끝난 것은 목록에서 지운다. 사흘 동안 아무도 다시 적지 않은 것(at)은 이미 끝났을 수 있어 보이지 않는다."""
     out, tap = [], load(os.path.join(L, 'workroom-beats', TODO_DONE), {}) if L else {}
     for x in (d or {}).get('items') or []:
-        at = ts(x.get('at'))
+        at, show = ts(x.get('at')), ts(x.get('show'))
+        if show and show > now:
+            continue
+        at = max(at, show) if at and show else at
         if at and ((ts((tap or {}).get(str(x.get('id')))) or at) > at or did(x, L, gate)):
             continue
         if x.get('t') and at and 0 <= (now - at).total_seconds() + 300 < 3 * 86400:
-            out.append({'id': str(x.get('id') or x['t']), 't': str(x['t'])[:80], 'at': x['at'], **({'url': x['url']} if str(x.get('url') or '').startswith('https://') else {}), **({'where': str(x['where'])[:40]} if x.get('where') else {}), **({'sid': str(x['sid'])[:40]} if x.get('sid') else {})})
+            out.append({'id': str(x.get('id') or x['t']), 't': str(x['t'])[:80], 'at': at.isoformat(timespec='seconds') if show else x['at'], **({'url': x['url']} if str(x.get('url') or '').startswith('https://') else {}), **({'where': str(x['where'])[:40]} if x.get('where') else {}), **({'sid': str(x['sid'])[:40]} if x.get('sid') else {})})
     return out[:12]
 
 
@@ -416,9 +420,19 @@ def missed(jl, status, checked):
         last = ts(s.get('last_end'))
         if j.get('daily') and last and last.date() == checked.date():
             continue
+        if j.get('daily') and due and done_for(ts(s.get('last_ok')), due, lim):   # 그날 몫을 이미 했으면 뒤의 예비 차례는 늦음이 아니다(1/1 듀엣 점검)
+            continue
         if due and last and last < max(due):   # 돈 기록이 아예 없으면 막 더해진 작업일 수 있다
             out.append({'name': j['name'], 'slot': max(due), 'last': last})
     return out
+
+
+def done_for(ok, due, lim):
+    """마지막 성공이 놓친 차례와 같은 날의 몫인가. 앞날 차례를 줍는 창 안에서 자정 넘어 성공한 것은 앞날 몫이다."""
+    if not ok or ok.date() != max(due).date():
+        return False
+    prev = [t for t in due if t.date() < ok.date()]
+    return not (prev and ok - max(prev) <= dt.timedelta(minutes=lim))
 
 
 def cron_times(expr, start, end):
@@ -531,6 +545,9 @@ def selftest():
 
     T = {'items': [{'t': '가', 'at': '2026-12-29T01:00:00+09:00', 'url': 'http://x'}, {'t': '나', 'at': '2026-12-25T01:00:00+09:00'}, {'at': 'x'}]}
     assert [(x['t'], x.get('url')) for x in todo(T, now)] == [('가', None)] and todo(None, now) == []
+    D = {'items': [{'id': 'd', 't': '그날 일', 'at': '2026-12-20T01:00:00+09:00', 'show': '2026-12-29T09:00:00+09:00'}]}   # 그날이 되어야 보이고, 오래전에 걸어 두었어도 그때부터 사흘
+    V = lambda s: [x['at'] for x in todo(D, ts(s))]  # noqa: E731
+    assert V('2026-12-29T08:59:59+09:00') == [] and V('2026-12-29T09:00:00+09:00') == V('2027-01-01T08:00:00+09:00') == ['2026-12-29T09:00:00+09:00'] and V('2027-01-01T10:00:00+09:00') == []
     with __import__('tempfile').TemporaryDirectory() as L:   # 누르면 빠지고, 키가 답하거나 물어보시면 저절로 빠지고, 다시 적으면 다시 보인다
         os.makedirs(os.path.join(L, 'workroom-beats')); os.makedirs(os.path.join(L, 'wealth', 'ask'))
         at, W = '2026-12-29T01:00:00+09:00', lambda **k: {'items': [{'id': 'a', 't': '가', 'at': k.pop('at', at), **k}]}  # noqa: E731
@@ -634,6 +651,8 @@ def selftest():
     assert [r['kind'] for r in o['rows']] == ['ask', 'undelivered', 'miss', 'miss', 'stuck'] and o['jobs_ok'], o
     assert 'take' not in o['rows'][0] and all('claim.py take ' + r['id'] in r['take'] for r in o['rows'][1:])
     old = alarm(B, A, J, {**rs, 'checked_at': '2026-12-28T23:00:00+09:00'}, now)
+    assert not [r for r in bad_rows(o, [], {}, str, now) if r['why'] == '정해진 때에 안 돎']   # 서른 시간 안에 한 번 됐으면 막힌 것이 아니다
+    o = {**o, 'rows': [{**r, 'last': '2026-12-27T01:00:00+09:00'} if r['kind'] == 'miss' else r for r in o['rows']]}
     b2 = bad_rows(o, [{'name': 'z', 'cron': ['x']}], {'jobs': {'z': {'fail_streak': 3, 'last_end': now.isoformat()}}}, lambda j: '작업 ' + j, now)
     assert [(r['t'], r['why']) for r in b2] == [('고르신 답이 맡은 쪽에 전달되지 않음', '전달 안 됨'), ('작업 a', '정해진 때에 안 돎'), ('작업 e', '정해진 때에 안 돎'), ('작업 z', '이어서 3번 실패')], b2
     assert bad_rows(old, [], {}, str, now)[0]['id'] == 'jobs'
