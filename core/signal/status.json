@@ -1,15 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-02T00:07:58+09:00",
+ "updated": "2027-01-02T00:10:41+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261231-1937-안끝남-command-pickup.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-31T22:11:14+09:00",
-   "again": "2027-01-01T00:39:50+09:00",
-   "not_before": "2027-01-01T00:05:00+09:00",
-   "note": "하루 상한 40"
-  },
   "core/signal/hq/inbox/20261231-2355-자리밀림.md": {
    "app": "hq",
    "status": "fired",
@@ -387,6 +379,12 @@
    "status": "fired",
    "at": "2027-01-01T16:24:39+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk7wtbhJBVd4tqms5n4"
+  },
+  "core/signal/hq/inbox/20270101-1640-TOP100-한화면.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2027-01-01T16:44:46+09:00",
+   "again": "2027-01-02T00:10:41+09:00"
   },
   "core/signal/hq/inbox/20270101-1640-자리밀림.md": {
    "app": "hq",
