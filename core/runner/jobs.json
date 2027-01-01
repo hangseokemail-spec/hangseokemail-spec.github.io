@@ -655,6 +655,42 @@
    "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로"
   },
   {
+   "name": "visit-count",
+   "label": "방문 세기",
+   "lane": "quick",
+   "priority": 4,
+   "repo": "seoks-ledger",
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(org-put과 같음)",
+   "where": "server",
+   "stay_server": "서버 자료 폴더(/srv/seoks/state/radar-data)에 오늘 숫자를 놓음",
+   "cron": [
+    "12 * * * *"
+   ],
+   "late_ok_min": 50,
+   "env": [
+    "CLOUDFLARE_ACCOUNT_ID"
+   ],
+   "env_opt": [
+    "CF_ANALYTICS_TOKEN",
+    "CLOUDFLARE_API_TOKEN"
+   ],
+   "cmd": [
+    "python3 visits/collect.py --live /srv/seoks/state/radar-data/visit",
+    "python3 visits/build.py --live /srv/seoks/state/radar-data/visit --out /srv/seoks/state/radar-data/visit/index.html"
+   ],
+   "commit": {
+    "paths": [
+     "visits/days"
+    ],
+    "message": "방문 기록 {kst_date}(서버 visit-count)"
+   },
+   "timeout_min": 5,
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)",
+   "note": "1/1 석스님 \"조회수가 얼마나 되고 이런 기능넣을 수 있어? 우리가 분석하려면 그런 기능이 있어야\": 방문 수를 읽기만 해 비공개 장부 visits/days에 날마다 쌓음. AI 안 부름"
+  },
+  {
    "name": "org-put",
    "lane": "quick",
    "priority": 8,
@@ -2431,8 +2467,7 @@
    "mem_src": "daily-ask가 하나에 350(여유를 둔 값), 셋을 나란히 부르되 대부분 답을 기다리는 시간",
    "timeout_min": 20,
    "cron": [
-    "8,38 * * * *",
-    "18,28,48,58 1-2,22,23 * * *"
+    "8,38 9-20 * * *"
    ],
    "late_ok_min": 10,
    "not_during": [
@@ -8136,6 +8171,60 @@
    "note": "12/31 석스님 \"고장은 당연히 알려야지\": 앱이 안 열림, 그날 나올 것이 안 나옴, 백업 같은 작업이 오래 멈춤, 서버 자리 95%를 찾아 텔레그램에 한 번, 풀리면 한 번. 볼 것은 core/notify/outages.json. 서버가 통째로 멈춘 것은 .github/workflows/core-heartbeat.yml. AI 안 부름"
   },
   {
+   "name": "threads-post",
+   "label": "글이 열리면 스레드와 X에도 함께",
+   "lane": "quick",
+   "priority": 9,
+   "repo": "seoks-ledger",
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(org-put과 같음)",
+   "where": "server",
+   "where_why": "키가 서버에만",
+   "env": [
+    "BUFFER_API_KEY"
+   ],
+   "env_opt": [
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_CHAT_ID"
+   ],
+   "cron": [
+    "*/5 7-22 * * *"
+   ],
+   "late_ok_min": 30,
+   "skip_if": "python3 threads/post.py idle",
+   "skip_on": [
+    "cron"
+   ],
+   "log_skip": false,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/threads-post.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 threads/post.py"
+   ],
+   "commit": {
+    "paths": [
+     "threads"
+    ],
+    "message": "스레드에 올린 기록 {kst_date} {kst_hm}(서버 threads-post)",
+    "always": true
+   },
+   "timeout_min": 6,
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리만)",
+   "starve_min": 10,
+   "starve_why": "1/1 10:42 석스님 \"홈페이지 올릴 때 스레드에도 한방에\". 줄이 밀린 날에도 먼저",
+   "settle": {
+    "skip": "글 올리기, 굳는 시각 점검 밖"
+   },
+   "note": "1/1 석스님 말씀: 허락하신 글이 열리면 스레드 글도 5분 안에 함께. 키가 없으면 skip-secret. 못 올리면 스스로 고장으로 알림. 읽는 법은 장부 threads/README.md. AI 안 부름"
+  },
+  {
    "name": "todo-tell",
    "lane": "quick",
    "priority": 9,
@@ -13288,7 +13377,7 @@
    "mem_src": "Codex CLI 300MB(firm-think와 같음)",
    "timeout_min": 80,
    "cron": [
-    "35 13,20 * * *"
+    "35 10,13,16,19,22 * * *"
    ],
    "late_ok_min": 600,
    "late_why": "새 분기 보고서가 나온 회사만 하므로 늦어도 같음",
@@ -13316,8 +13405,8 @@
    "cmd": [
     "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
-    "python3 core/radar/past/build.py count --ledger \"$RUNNER_TMP/ledger\" --only MRVL,DE,CSCO",
-    "python3 core/radar/past/build.py write --ledger \"$RUNNER_TMP/ledger\" --only MRVL,DE,CSCO --max 3"
+    "python3 core/radar/past/build.py count --ledger \"$RUNNER_TMP/ledger\"",
+    "python3 core/radar/past/build.py write --ledger \"$RUNNER_TMP/ledger\" --max 40 --minutes 45"
    ],
    "finally": [
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
@@ -13340,7 +13429,7 @@
      "always": true
     }
    ],
-   "note": "견본 세 곳만 장부에 쓰고 화면에는 내지 않는다. 디자인팀 확인 뒤 --only를 빼고 pub을 더해 두 앱에 싣는다"
+   "note": "레이더 회사 모두를 세고, 한 회차에 45분까지 쓴다. 화면에는 아직 내지 않는다. 글을 읽어 본 뒤 pub을 더해 두 앱에 싣는다"
   },
   {
    "name": "firm-think",

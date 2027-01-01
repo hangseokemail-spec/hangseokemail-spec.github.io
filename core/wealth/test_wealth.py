@@ -167,12 +167,12 @@ def t_http(tmp):
         c, _, _ = req(base + '/wealth/feed')
         ok(c == 401, f'쿠키 없이 GET → 401 ({c})')
         exp = str(int(time.time()) + 3600)
+        from test_ticket import ticket
+        good = ticket(D, st)
         c, _, _ = req(base + '/wealth/weights', body, cookie=f'radar_auth={exp}.{"0" * 64}')
         ok(c == 401, f'서명 틀린 쿠키 → 401 ({c})')
         c, _, _ = req(base + '/radar/login', json.dumps({'pw': 'wrong-password'}).encode())
         ok(c == 401, f'틀린 비밀번호 → 401 ({c})')
-        secret = open(os.path.join(st, 'cookie_secret')).read().strip().encode()
-        good = f'{exp}.{hmac.new(secret, exp.encode(), hashlib.sha256).hexdigest()}'
         ck = f'radar_auth={good}'
         c, j, sc = req(base + '/radar/me', cookie=ck)
         ok(c == 200 and j['unlocked'] and sc and 'Path=/api;' in sc and good in sc, '옛 쿠키를 /api 전체로 다시 심음')

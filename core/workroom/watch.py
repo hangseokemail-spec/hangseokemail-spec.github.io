@@ -281,7 +281,8 @@ def cloud_id():
 
 
 class Cloud:
-    """도구를 쓴 자국: 이 컨테이너의 claude 프로그램이 쓴 CPU 시간. 가만히 있으면 15초에 1~4칸, 도구를 한 번 부르면 10칸 넘게 는다. 5초마다 보므로 셋을 이어 본다."""
+    """도구를 쓴 자국: 이 컨테이너의 claude 프로그램이 쓴 CPU 시간. 가만히 있으면 15초에 1~4칸, 도구를 한 번 부르면 10칸 넘게 는다. 5초마다 보므로 셋을 이어 본다.
+    시킨 명령이 도는 동안에는 claude가 CPU를 거의 안 쓰므로(1/1: 도는 스레드 열 가운데 셋이 조용한 것으로 나옴) 명령이 떠 있는지도 본다. 켜 두고 잊은 서버는 30분이 지나면 세지 않는다."""
     def __init__(self):
         self.last, self.t0, self.hit, self.t = None, 0.0, 0.0, 0.0
 
@@ -296,9 +297,13 @@ class Cloud:
                     pass
         return n
 
-    def run(self, now=None, ticks=None):
+    def busy(self, ps=None, now=None):
+        ps, now = procs_linux() if ps is None else ps, now or time.time()
+        return any('shell-snapshots/' in ' '.join(p['args']) and base(ps[p['ppid']]['args'][0]) == 'claude' and now - p['start'] < 1800 for p in ps.values() if p['ppid'] in ps)
+
+    def run(self, now=None, ticks=None, busy=None):
         now, n = now or time.time(), self.ticks() if ticks is None else ticks
-        if self.last is None or n < self.last or n - self.last > 6:
+        if (self.busy() if busy is None else busy) or self.last is None or n < self.last or n - self.last > 6:
             if now - self.hit > CLOUD_S:
                 self.t0 = now
             self.hit, self.last, self.t = now, n, now
@@ -384,11 +389,37 @@ def stamp():
     return os.path.join(tempfile.gettempdir(), 'seoks-watch.stamp')
 
 
+def rise(rc=None, me=None):
+    """컨테이너가 쉬었다 다시 켜지면 파일은 남고 감시기만 꺼진다(1/1 두 스레드가 그랬음). 셸이 처음 열릴 때 다시 뜨도록 한 줄을 걸어 둔다."""
+    rc, me = rc or os.path.expanduser('~/.bashrc'), me or os.path.abspath(__file__)
+    try:
+        old = open(rc, encoding='utf-8', errors='surrogateescape').read() if os.path.exists(rc) else ''
+        if 'loop --cloud' not in old:
+            with open(rc + '.seoks', 'w', encoding='utf-8', errors='surrogateescape') as f:   # 대화형이 아니면 일찍 끝나는 줄이 있으므로 맨 위에 둔다
+                f.write(f"[ -f '{me}' ] && (setsid nohup python3 '{me}' loop --cloud --alone >/dev/null 2>&1 &)\n" + old)
+            os.replace(rc + '.seoks', rc)
+    except OSError:
+        pass
+
+
 def alive():
     try:
         return time.time() - os.path.getmtime(stamp()) < 90
     except OSError:
         return False
+
+
+def only():
+    """셸이 한꺼번에 여럿 열리면 감시기도 여럿 뜬다(1/1 다시 켜진 컨테이너에서 다섯). 먼저 잡은 하나만 남는다. 프로그램이 끝나면 자물쇠도 저절로 풀린다."""
+    try:
+        import fcntl
+        f = open(stamp() + '.lock', 'w')
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return f
+    except ImportError:
+        return True
+    except OSError:
+        return None
 
 
 def fresh_code(d):
@@ -428,7 +459,12 @@ def loop(hub, kind, alone=False, update=False):
     """새 코드가 오면 스스로 끝나고, 일꾼(worker.py)이 다음 바퀴에 새 코드로 다시 띄운다. 도장이 90초 묵어도 다시 띄운다."""
     if alive():
         return
+    lock = only() if CLOUD else True
+    if not lock:
+        return
     me = os.path.getmtime(os.path.abspath(__file__))
+    if CLOUD and alone:
+        rise()
     last, sent, cloud = None, 0.0, Cloud() if CLOUD else None
     here, got, used = os.path.dirname(os.path.abspath(__file__)), 0.0, 0.0
     while True:
@@ -438,6 +474,8 @@ def loop(hub, kind, alone=False, update=False):
                     got = time.time()
                     if fresh_code(here):
                         os.remove(stamp())
+                        if hasattr(lock, 'close'):
+                            lock.close()
                         subprocess.Popen([sys.executable] + sys.argv, cwd=here, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                          **({'creationflags': 0x08000000 | 0x200} if os.name == 'nt' else {'start_new_session': True}))
                         return

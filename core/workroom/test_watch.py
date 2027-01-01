@@ -80,15 +80,46 @@ def test_lost_to_off():
     assert [st(0), st(10), st(119), st(121)] == ['on', 'lost', 'lost', 'off']
 
 
+def test_rise():
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as d:
+        rc, me, out = d + '/rc', d + '/watch.py', d + '/out'
+        open(rc, 'w').write('[ -z "$PS1" ] && return\n')
+        open(me, 'w').write(f"import sys; open({out!r}, 'a').write(' '.join(sys.argv[1:]))")
+        watch.rise(rc, me)
+        watch.rise(rc, me)
+        assert open(rc).read().count('watch.py') == 2 and open(rc).read().endswith('return\n')   # 두 번 불러도 한 줄
+        subprocess.run(['bash', '-c', f'source {rc}'], check=True)
+        for _ in range(50):
+            if os.path.exists(out) and open(out).read():
+                break
+            time.sleep(0.1)
+        assert open(out).read() == 'loop --cloud --alone'
+
+
+def test_only():
+    import tempfile
+    from unittest import mock
+    with tempfile.TemporaryDirectory() as d, mock.patch.object(watch, 'stamp', lambda: d + '/s'):
+        a = watch.only()
+        assert a and not watch.only()
+        if hasattr(a, 'close'):
+            a.close()
+            assert watch.only()
+
+
 def test_cloud():
     c = watch.Cloud()
     os.environ['CLAUDE_CODE_REMOTE_SESSION_ID'] = 'cse_01TESTabcdefgh'
     t = time.time()
-    a = c.run(t, 100)
+    a = c.run(t, 100, False)
     assert a and a[0]['key'] == 'abcdefgh'
-    assert c.run(t + 100, 103) and c.run(t + 170, 112) and c.run(t + 300, 120)
-    assert c.run(t + 400, 121)[0]['since'] == a[0]['since']
-    assert c.run(t + 800, 125) == [] and c.run(t + 900, 300)[0]['since'] != a[0]['since']
+    assert c.run(t + 100, 103, False) and c.run(t + 170, 112, False) and c.run(t + 300, 120, False)
+    assert c.run(t + 400, 121, False)[0]['since'] == a[0]['since']
+    assert c.run(t + 800, 125, False) == [] and c.run(t + 900, 300, False)[0]['since'] != a[0]['since']
+    assert c.run(t + 1000, 300, True) and c.run(t + 1400, 300, True) and c.run(t + 1700, 301, False) == []   # 긴 명령이 도는 동안은 일하는 중
+    ps = {1: {'pid': 1, 'ppid': 0, 'args': ['/opt/claude'], 'start': 0}, 2: {'pid': 2, 'ppid': 1, 'args': ['/bin/bash', '-c', 'source /root/.claude/shell-snapshots/a.sh'], 'start': t}, 3: {'pid': 3, 'ppid': 0, 'args': ['bash', 'shell-snapshots/b'], 'start': t}}
+    assert c.busy(ps, t + 1700) and not c.busy(ps, t + 1900) and not c.busy({k: ps[k] for k in (1, 3)}, t + 5)
 
 
 def box():

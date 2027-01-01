@@ -1,4 +1,5 @@
 """과거 사례 시험(그물망과 AI 없이). python3 core/radar/past/test_past.py"""
+import datetime as D
 import json
 import os
 import sys
@@ -56,20 +57,28 @@ def fake(okay):
 
 
 class A:
-    ledger, only, max = L, None, 3
+    ledger, only, max, minutes = L, None, 3, 5
 
 
-def down(text):
+def down(text, ask, rid):
     raise RuntimeError('네온 답 없음: 시험')
 
 
+# 아스트라2에 남겨 둘 몫
+K9 = D.timezone(D.timedelta(hours=9))
+sys.path[:0] = [B.HUB + '/core/runner', B.HUB + '/core/tools']
+import ai_usage      # noqa: E402
+for week, five, hour, stop in ((80, 10, 11, False), (80, 10, 22, True), (80, 10, 3, True), (20, 90, 11, True), (80, 90, 22, False)):
+    ai_usage.codex = lambda home=None: {'windows': [{'name': '5시간', 'left_pct': five}, {'name': '주간', 'left_pct': week}]}
+    assert bool(B.room(D.datetime(2027, 1, 1, hour, tzinfo=K9))) is stop, (week, five, hour)
+B.room = lambda: ''
 sys.modules['promises'] = P = types.SimpleNamespace(caller=fake(True))
-B.neon = down
+B.confirm = down
 assert B.write(A) == 1 and [d['t'] for d in B.pending(L)] == ['TT'], 'AI가 안 불린 것은 다음 회차에 다시 한다'
-B.neon = lambda text: ({'ok': False, 'problem': '틀림'}, 'neon')
+B.confirm = lambda text, ask, rid: ({'ok': False, 'problem': '틀림'}, 'neon')
 assert B.write(A) == 1 and not B.jl(B.home(L) + '/TT.json')['said'] and B.pending(L) == [], '막힌 것은 싣지 않고 같은 분기에 되풀이하지 않는다'
 A.only = 'TT'
-B.neon = lambda text: ({'ok': True, 'problem': None}, 'neon')
+B.confirm = lambda text, ask, rid: ({'ok': True, 'problem': None}, 'neon')
 assert B.write(A) == 0
 B.HUB = tempfile.mkdtemp()
 B.pub(A)

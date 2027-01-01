@@ -47,6 +47,7 @@
 | 아스트라와 네온 부르기 | 스킬 seoks-cli-agents |
 | 계정 B 실행기 | `core/b/CHANNEL.md` |
 | 멈춘 계정 A의 일 이어받기 | 비공개 장부 `command/twin/이어받기.md`, `core/a/twin.py` |
+| 스레드를 시작할 때와 끝낼 때(상황실에 이름이 뜬다) | `python3 core/workroom/todo.py on "스레드 제목"`과 `off` |
 | 전략실 일 | `core/NOW.md`, `core/projects/hq.md`. 구조와 주소는 `core/WIKI.md`에서 찾는다 |
 | 석스님이 하셔야 끝나는 일을 부탁드렸을 때와 하셨을 때 | `python3 core/workroom/todo.py add`와 `done`(상황실 「석스님이 하실 일」에 나온다) |
 | 석스님 텔레그램에 알리기(승인, 추천 변화, 고장 셋만) | `core/notify/README.md` |
