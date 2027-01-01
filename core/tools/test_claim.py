@@ -89,5 +89,8 @@ for k in ("b-20261225-0435-A한도-grok", "b-20261225-0435-디자인연구"):
 git(a, "checkout", "-q", "-b", "다른-이름", "--track", "origin/main")
 commit(a, "main을-따라가는-갈래")
 ok("origin/main을 따라가는 갈래는 예전처럼 됨", claim(a, "take", "여섯", "--by", "가") == 0 and on_main("main을-따라가는-갈래"))
+ok("끝낸 세션은 이름에 끝남 표시를 붙여 다시 올림", claim(a, "take", "여섯", "--by", "가 · 끝남, 허브 PR #9") == 0
+   and "끝남, 허브 PR #9" in git(os.path.join(T, "hub.git"), "show", "main:core/claims/여섯.json"))
+ok("표시가 붙어도 남은 못 잡고 본인 것으로 봄", claim(a, "take", "여섯", "--by", "나 · 끝남, 허브 PR #9") == 1 and claim(a, "mine", "여섯", "--by", "가") == 0)
 shutil.rmtree(T)
 print(f"선점 시험 {N}개 통과")
