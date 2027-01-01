@@ -156,7 +156,37 @@ def peek(out):
         rep['clones'][n] = {'쉰 시간': round((time.time() - t) / 3600, 1) if t else None, '비움': os.listdir(os.path.join(base, n)) == ['.git'],
                              '팩MB': packs(os.path.join(g, 'objects', 'pack'))[0]}
     rep['packs'] = {p: packs(os.path.join(ROOT, p, 'objects', 'pack')) for p in ['hub/.git'] + ['backup/mirror/' + n for n in (sorted(os.listdir(os.path.join(ROOT, 'backup', 'mirror'))) if os.path.isdir(os.path.join(ROOT, 'backup', 'mirror')) else [])]}
+    rep['tmp'] = [tmp_repo(p) for p in tmp_repos()]
     write(out, rep)
+
+
+def tmp_repos():
+    """임시 폴더의 git 사본 자리(내 것만)."""
+    out = []
+    for base in TMP_DIRS:
+        for dp, dns, fns in os.walk(base) if os.path.isdir(base) else []:
+            if '.git' in dns or '.git' in fns:
+                dns[:] = []
+                if os.stat(dp).st_uid == os.getuid():
+                    out.append(dp)
+            elif dp[len(base):].count(os.sep) >= 3:
+                dns[:] = []
+    return out
+
+
+def tmp_repo(p):
+    """누가 언제 만든 임시 사본이고 왜 저절로 안 지워졌나. 파일 이름과 커밋 글은 적지 않는다(공개 저장소)."""
+    def g(*a):
+        r = subprocess.run(['git', '--no-optional-locks', '-C', p, *a], capture_output=True, text=True, timeout=120)
+        return r.stdout.strip() if r.returncode == 0 else None
+    n = lambda t: None if t is None else len(t.splitlines())
+    try:
+        return {'path': mask(p), '만든 때': dt.datetime.fromtimestamp(os.stat(os.path.join(p, '.git')).st_ctime).strftime('%m-%d %H:%M'), '첫 기록': (g('log', '-g', '--format=%gd', '--date=format:%m-%d %H:%M') or '').splitlines()[-1:],
+                '쉰 시간': round((time.time() - (newest_mtime(p) or time.time())) / 3600, 1), '저장소': (g('config', 'remote.origin.url') or '').split('/')[-1], '가지': g('rev-parse', '--abbrev-ref', 'HEAD'),
+                '커밋 안 한 파일': n(g('status', '--porcelain')), '안 올린 커밋': n(g('log', '--oneline', 'HEAD', '--branches', '--not', '--remotes')), '따로 둔 것': n(g('stash', 'list')),
+                '쓰는 중': any(o == p or o.startswith(p + '/') for o in open_paths())}
+    except (OSError, subprocess.SubprocessError) as e:
+        return {'path': mask(p), '못 봄': type(e).__name__}
 
 
 def tree():
