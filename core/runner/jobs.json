@@ -18108,6 +18108,36 @@
    "note": "2026-12-18 06:27 석스님 \"거기 글로 치면 바로 연락이 닿아야지\" · \"대장은 프로젝트마다\" — AI 작업실 화면 명령 칸 POST /api/workroom/order(qa_api → core/workroom/order_api.py, 잠금 쿠키)가 자료 폴더 workroom/orders/in/에 둔 명령을 비공개 seoks-ledger dispatch/hq/<시각>-workroom-명령-<id>.md 지시서(받는 이 = 그 프로젝트 대장)로 올리고 신호 수신기를 SIG_TOKEN_hq로 깨움(1분 간격·하루 30번, 발행 보호 창에도 바로 — 석스님 12/18 09:29 결정) + 텔레그램 「연합 작전 중계」 방에 봇 '받음' 한 줄. 명령 글은 공개 허브에 안 씀. 할 일 없으면 skip_if로 건너뜀(토큰 0)"
   },
   {
+   "name": "workroom-todo",
+   "lane": "quick",
+   "priority": 3,
+   "repo": "seoks-ledger",
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "command/workroom/todo.json"
+     ]
+    }
+   ],
+   "cron": [
+    "7,27,47 * * * *"
+   ],
+   "late_ok_min": 10,
+   "log_skip": false,
+   "cmd": [
+    "python3 -m json.tool command/workroom/todo.json > /dev/null && cp command/workroom/todo.json /srv/seoks/state/radar-data/workroom-beats/todo.json.tmp && chmod 644 /srv/seoks/state/radar-data/workroom-beats/todo.json.tmp && mv /srv/seoks/state/radar-data/workroom-beats/todo.json.tmp /srv/seoks/state/radar-data/workroom-beats/todo.json"
+   ],
+   "timeout_min": 2,
+   "where": "server",
+   "where_why": "상황실 자료 폴더가 서버에만 있음",
+   "mem_mb": 20,
+   "own_clone": "relay",
+   "own_clone_why": "긴 작업이 장부 사본을 쥐면 하실 일이 몇 분씩 늦게 떴다",
+   "skip_clean": true,
+   "note": "1/1 석스님 「하실 일이 갱신이 안되는 데??」: 스레드가 장부에 적은 하실 일을 1분 안에 상황실에 놓는다"
+  },
+  {
    "name": "workroom-ask-in",
    "lane": "quick",
    "priority": 4,

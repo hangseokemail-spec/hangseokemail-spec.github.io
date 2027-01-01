@@ -86,8 +86,8 @@ def test_cloud():
     t = time.time()
     a = c.run(t, 100)
     assert a and a[0]['key'] == 'abcdefgh'
-    assert c.run(t + 100, 103) and c.run(t + 290, 110)
-    assert c.run(t + 400, 120)[0]['since'] == a[0]['since']
+    assert c.run(t + 100, 103) and c.run(t + 170, 112) and c.run(t + 300, 120)
+    assert c.run(t + 400, 121)[0]['since'] == a[0]['since']
     assert c.run(t + 800, 125) == [] and c.run(t + 900, 300)[0]['since'] != a[0]['since']
 
 
@@ -159,12 +159,30 @@ def test_received_flows():
 
 
 def test_cloud_and_claude():
-    L = box()
-    live.save_scan(L, {'device': 'cloud-01abcxyz12345', 'sid': '01ABCxyz12345', 'run': [{'who': 'ca', 'task': '스레드에서 일하는 중', 'since': NOW.isoformat(), 'key': 'xyz12345'}]})
-    m = show(L)['members']['ca']
-    assert m['state'] == 'work' and m['sid'] == 'xyz12345', m
-    m = show(L, {'members': {'ca': {'state': 'work', 'task': '자세한 줄', 'sid': 'xyz12345'}}})['members']['ca']
-    assert m['task'] == '자세한 줄' and not m.get('also'), m
+    """스레드: 계정은 번호 앞자리로, 이름은 한 번 알린 것으로. 컨테이너가 새로 떠 이름이 빠져도 지킨다."""
+    L, now = box(), dt.datetime.now(live.KST)
+    put_ = lambda **k: live.save_scan(L, {'device': 'cloud-01ampjxyz12345', 'sid': '01AmPJxyz12345', **k})  # noqa: E731
+    run = [{'who': 'ca', 'task': '스레드에서 일하는 중', 'since': now.isoformat(), 'key': 'xyz12345'}]
+    put_(run=run)
+    assert [(d['who'], d['t'], d['ran'] == d['at']) for d in live.clouds(L)] == [('cb', '', True)]
+    put_(run=run, thread={'t': '상황실 고치기', 'st': 'on', 'at': now.isoformat()})
+    put_(run=[])
+    d = live.clouds(L)[0]
+    assert (d['t'], d['st'], d['run']) == ('상황실 고치기', 'on', []) and d['ran'] <= d['at'], d
+    put_(run=run)
+    r = live.collect(L, ps={})['run'][0]
+    assert (r['who'], r['task'], r['where'], r['sid']) == ('cb', '상황실 고치기', '스레드', '01AmPJxyz12345'), r
+    put_(run=[], thread={'t': 'a@b.com', 'st': 'x', 'at': 'y'})   # 메일 주소 같은 것과 틀린 상태는 받지 않음
+    assert live.clouds(L)[0]['t'] == '상황실 고치기' and live.clouds(L)[0]['st'] == 'on'
+    shutil.rmtree(L)
+
+
+def test_beats():
+    L, now = box(), dt.datetime.now(live.KST)
+    at = lambda m: (now - dt.timedelta(minutes=m)).isoformat()  # noqa: E731
+    for n, b in (('a', {'phase': 'run', 'start': at(5)}), ('b', {'phase': 'ok', 'start': at(4), 'end': at(3)}), ('c', {'phase': 'fail', 'start': at(40), 'end': at(30)})):
+        put(L, f'workroom/now/{n}.json', {'job': n, **b})
+    assert [(b['job'], b['phase']) for b in live.beats(L, now)] == [('b', 'ok'), ('a', 'run')]
     shutil.rmtree(L)
 
 

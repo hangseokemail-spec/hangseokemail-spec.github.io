@@ -27,7 +27,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 SEAT = {'오퍼스': 'ca', '클로드': 'ca', '아스트라': 'astra', '네온': 'gem', '뮤즈': 'muse', '피클': 'pickle', '그록': 'grok'}
-USAGE = {'claude-a': 'ca', 'claude-b': 'cb', 'astra': 'astra', 'neon': 'gem', 'grok': 'grok', 'muse': 'muse', 'pickle': 'pickle', 'api': 'api', 'neon-chat': 'gem-chat'}
+USAGE = {'claude-a': 'ca', 'claude-b': 'cb', 'astra': 'astra', 'astra-b': 'astra-b', 'neon': 'gem', 'grok': 'grok', 'muse': 'muse', 'pickle': 'pickle', 'api': 'api', 'neon-chat': 'gem-chat'}
 NAMES = {'ca': '클로드 A가', 'astra': '아스트라가', 'gem': '네온이', 'grok': '그록이', 'muse': '뮤즈가', 'pickle': '피클이'}
 OLD_MIN = 100     # 서버가 30분마다 잰다(12/30 석스님 "남은 용량 확인 텀은 주기가 어찌 되지?"). 긴 작업 하나에 막혀도 견디게 잡았고, 그보다 오래된 값은 '마지막 값'
 HAND_MIN = 130    # 뮤즈, 피클, 제미나이 채팅은 한 시간마다(12/30 석스님 "아무리 못해도 1시간"). 한 번 거르면 흐리게
@@ -313,8 +313,40 @@ def todo(d, now, L='', gate=None):
         if at and ((ts((tap or {}).get(str(x.get('id')))) or at) > at or did(x, L, gate)):
             continue
         if x.get('t') and at and 0 <= (now - at).total_seconds() + 300 < 3 * 86400:
-            out.append({'id': str(x.get('id') or x['t']), 't': str(x['t'])[:80], 'at': x['at'], **({'url': x['url']} if str(x.get('url') or '').startswith('https://') else {}), **({'where': str(x['where'])[:40]} if x.get('where') else {})})
-    return out[:8]
+            out.append({'id': str(x.get('id') or x['t']), 't': str(x['t'])[:80], 'at': x['at'], **({'url': x['url']} if str(x.get('url') or '').startswith('https://') else {}), **({'where': str(x['where'])[:40]} if x.get('where') else {}), **({'sid': str(x['sid'])[:40]} if x.get('sid') else {})})
+    return out[:12]
+
+
+def todo_file(L, api):
+    """장부가 바뀌면 서버 작업 workroom-todo가 1분 안에 놓는 사본과 서버의 장부 가운데 나중에 바뀐 것(장부 사본은 긴 작업이 쥐고 있으면 늦는다)."""
+    F = [os.path.join(L, 'workroom-beats', 'todo.json'), os.path.join(api._LEDGER, 'command', 'workroom', 'todo.json')]
+    return max(F, key=lambda f: os.path.getmtime(f) if os.path.exists(f) else 0)
+
+
+def todo_now(L, api):
+    """하실 일을 지금 읽는다. 누르신 것과 답하신 것이 다음 물음(3초)에 바로 빠지게 묵혀 두지 않는다."""
+    return todo(load(todo_file(L, api)), dt.datetime.now(KST), L, load(GATE))
+
+
+def bad_rows(al, jobs, rs, label, now):
+    """막힌 것: 코드가 스스로 아는 것만. 차례에 안 돈 정기 작업, 이어서 실패하는 작업, 전달되지 않은 답, 끊긴 기록. AI가 적은 줄은 넣지 않는다."""
+    out, st = [], rs.get('jobs') or {}
+    for r in al.get('rows') or []:
+        if r['kind'] == 'undelivered':
+            out.append({'id': r['id'], 't': '고르신 답이 맡은 쪽에 전달되지 않음', 'why': '전달 안 됨', 'since': r['since'], 'who': r.get('who') or ''})
+        if r['kind'] == 'miss' and (not ts(r.get('last')) or (now - ts(r['last'])).total_seconds() > 30 * 3600):   # 하루에 두 번 거는 작업은 앞 차례가 되면 뒤 차례를 건너뛴다. 그날 한 번 됐으면 막힌 것이 아니다
+            out.append({'id': r['id'], 't': label(r['id'][4:]), 'why': '정해진 때에 안 돎', 'since': r['since'], 'who': ''})
+    for j in jobs:
+        s = st.get(j.get('name')) or {}
+        if j.get('enabled', True) and j.get('cron') and (s.get('fail_streak') or 0) >= 2 and ts(s.get('last_end')) and (now - ts(s['last_end'])).total_seconds() < 3 * 86400:
+            out.append({'id': 'fail-' + j['name'], 't': label(j['name']), 'why': f"이어서 {s['fail_streak']}번 실패", 'since': s['last_end'], 'who': ''})
+    if not al.get('jobs_ok'):
+        out.insert(0, {'id': 'jobs', 't': '서버 작업 기록', 'why': '소식이 끊겨 실패를 알 수 없음', 'since': al.get('jobs_at'), 'who': ''})
+    return out[:12]
+
+
+def bad_now(L, api):
+    return get(L, api, 30).get('bad') or []
 
 
 def running(folder, now):
@@ -456,8 +488,8 @@ def upcoming(b, now):
 _cache = {'t': 0, 'v': {}}
 
 
-def get(L, api):
-    if time.time() - _cache['t'] < 10:
+def get(L, api, keep=10):
+    if time.time() - _cache['t'] < keep and _cache['v']:
         return _cache['v']
     now, out = dt.datetime.now(KST), {}
     core = lambda *p: os.path.join(HUB, 'core', *p)  # noqa: E731
@@ -469,9 +501,10 @@ def get(L, api):
                  ('credits', lambda: credits(gate, now, (load(os.path.join(api._LEDGER, 'command', 'credit', '일감.json')) or {}).get('credits') or [], folders)),
                  ('map', lambda: mod('map_state').build(jobs, rs, running(os.path.join(L, 'workroom', 'now'), now), now, missed, cron_times, {x['name'] for x in (load(core('ops', 'fin_stop', '20261228.json')) or {}).get('server') or []})),
                  ('relay', lambda: relay([d for d in (load(p) for p in glob.glob(core('design', 'desk', 'box', '*.json'))) if isinstance(d, dict)], now)),
-                 ('todo', lambda: todo(load(os.path.join(api._LEDGER, 'command', 'workroom', 'todo.json')), now, L, gate)),
+                 ('todo', lambda: todo(load(todo_file(L, api)), now, L, gate)),
                  ('next', lambda: upcoming(b, now)),
-                 ('alarm', lambda: alarm({**b, 'stuck': dry(out.get('usage') or [], now) + (b.get('stuck') or [])}, api.asks_list(L), jobs, rs, now))):
+                 ('alarm', lambda: alarm({**b, 'stuck': dry(out.get('usage') or [], now) + (b.get('stuck') or [])}, api.asks_list(L), jobs, rs, now)),
+                 ('bad', lambda: bad_rows(out.get('alarm') or {}, jobs, rs, lambda j: api.live.plain(api._label(j)) if api.live else api._label(j), now))):
         try:
             out[k] = f()
         except Exception as e:  # noqa: BLE001
@@ -601,6 +634,9 @@ def selftest():
     assert [r['kind'] for r in o['rows']] == ['ask', 'undelivered', 'miss', 'miss', 'stuck'] and o['jobs_ok'], o
     assert 'take' not in o['rows'][0] and all('claim.py take ' + r['id'] in r['take'] for r in o['rows'][1:])
     old = alarm(B, A, J, {**rs, 'checked_at': '2026-12-28T23:00:00+09:00'}, now)
+    b2 = bad_rows(o, [{'name': 'z', 'cron': ['x']}], {'jobs': {'z': {'fail_streak': 3, 'last_end': now.isoformat()}}}, lambda j: '작업 ' + j, now)
+    assert [(r['t'], r['why']) for r in b2] == [('고르신 답이 맡은 쪽에 전달되지 않음', '전달 안 됨'), ('작업 a', '정해진 때에 안 돎'), ('작업 e', '정해진 때에 안 돎'), ('작업 z', '이어서 3번 실패')], b2
+    assert bad_rows(old, [], {}, str, now)[0]['id'] == 'jobs'
     assert not old['jobs_ok'] and 'miss' not in [r['kind'] for r in old['rows']]   # 기록이 끊기면 누락 없음이 아니라 모름
     print('통과')
 
