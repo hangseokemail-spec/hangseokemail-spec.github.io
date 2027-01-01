@@ -28,7 +28,7 @@ import cases as K      # noqa: E402
 import words as W      # noqa: E402
 
 UA = os.environ.get('SEC_UA') or 'SeoksRadar research contact@example.com'
-V = 1                  # 흐름의 뜻이나 글의 틀을 바꾸면 올린다
+V = 2                  # 흐름의 뜻이나 글의 틀을 바꾸면 올린다
 # 회사 번호가 바뀐 곳. 옛 번호의 분기까지 잇는다
 OLD = {'MRVL': [1058057], 'AVGO': [1649338, 1441634], 'GOOGL': [1288776], 'DIS': [1001039], 'LIN': [884905], 'XOM': [34088]}
 # 주가는 같은 업종 ETF와 견준다. 지금의 큰 회사끼리 견주면 살아남아 커진 회사만 모여 늘 뒤처져 보인다(1/1에 확인)
