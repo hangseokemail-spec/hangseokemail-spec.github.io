@@ -1,6 +1,6 @@
 {
- "at": "2027-01-02T04:40+09:00",
- "state": "늦음",
+ "at": "2027-01-02T04:50+09:00",
+ "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
  "waiting": 2,
@@ -9,7 +9,7 @@
    "job": "wealth-scout",
    "why": "watch",
    "since": "2027-01-02T04:05+09:00",
-   "min": 34
+   "min": 45
   }
  ],
  "queue": [
@@ -19,28 +19,21 @@
  "running": [
   {
    "job": "daily-say",
-   "since": "2027-01-02T04:40+09:00",
+   "since": "2027-01-02T04:50+09:00",
    "min": 0
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T04:40+09:00",
+   "since": "2027-01-02T04:50+09:00",
    "min": 0
-  },
-  {
-   "job": "hq-approver",
-   "since": "2027-01-02T04:40+09:00",
-   "min": -1
   }
  ],
  "held": [
   "light",
   "light2",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-hangseokemail-spec.github.io@main",
-  "repo-seoks-ledger@main+map",
   "server",
   "state"
  ],
- "letter_at": "2027-01-02T00:00+09:00"
+ "letter_at": "2027-01-02T04:50+09:00"
 }
