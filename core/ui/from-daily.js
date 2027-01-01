@@ -5,7 +5,7 @@
 (() => {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), arr = v => Array.isArray(v) ? v : [];
   const day = d => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d); return m ? `${+m[2]}월 ${+m[3]}일` : String(d ?? '') }, web = u => /^https?:\/\//i.test(u) ? u : '';
-  let got, box;
+  let got, box; const today = () => new Date(Date.now() + 324e5).toISOString().slice(0, 10);   // /daily/#a1에는 날짜가 없어 오늘 호의 글만 바로 잇는다
   const pull = () => got ||= fetch('/core/data/apps/daily.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { const off = new Set(arr(d?.off)); return arr(d?.items).filter(x => x && !off.has(x.id)).map(x => ({ ...x, facts: arr(x.facts).filter(f => f?.t && !off.has(f.id)) })) }).catch(() => { got = null; return [] });
   const of = t => pull().then(L => L.filter(x => arr(x.firms).includes(t)).sort((a, b) => String(b.day).localeCompare(String(a.day))));
   const css = `.fdl{border:0;border-radius:16px;padding:0;width:min(620px,calc(100vw - 24px));max-height:min(720px,calc(100dvh - 32px));color:#1b2733;background:#fff;box-shadow:0 18px 50px #0b1a2b40;font:400 16px/1.6 Pretendard,system-ui,sans-serif;overflow:hidden}
@@ -18,6 +18,7 @@
 .fdl footer{padding:0 20px 14px}.fdl footer a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:#1b2733;color:#fff;text-decoration:none;font-weight:600}`;
   const src = f => { const u = arr(f.src).map(s => web(s?.u)).find(Boolean); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">출처</a>` : '' };
   const one = (x, t) => {
+    if (x.day !== today()) x = { ...x, at: '' };
     const mine = f => f.firms == null || Array.isArray(f.firms) && (!f.firms.length || f.firms.includes(t)), F = x.facts.filter(mine), N = arr(x.next).filter(n => n?.t && arr(n.firms).includes(t));
     const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
     return `<article><small>${esc(day(x.day))} ${esc(x.kind || '기사')}</small><h3>${/^[ar][1-9]$/.test(x.at) ? `<a href="/daily/#${x.at}">${esc(x.h)}</a>` : esc(x.h)}</h3><dl>${row('사실', F.map(f => `<p>${esc(f.t)}${f.when ? ` <small>${esc(f.when)}</small>` : ''}${src(f)}</p>`).join(''))}${row('Daily 의견', x.view ? esc(x.view) : '')}${row('볼 날', N.map(n => `<p><b>${esc(day(n.d))}</b> ${esc(n.t)}</p>`).join(''))}</dl></article>`;
@@ -28,7 +29,7 @@
       box = document.createElement('dialog'); box.className = 'fdl'; box.setAttribute('aria-labelledby', 'fdl-h'); document.body.append(box);
       box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-x]')) box.close() });
     }
-    const to = L.length === 1 && /^[ar][1-9]$/.test(L[0].at) ? L[0].at : '';
+    const to = L.length === 1 && L[0].day === today() && /^[ar][1-9]$/.test(L[0].at) ? L[0].at : '';
     box.innerHTML = `<header><h2 id="fdl-h">Seoks Daily가 본 ${esc(name || t)}</h2><button type="button" data-x>닫기</button></header><div tabindex="0">${L.map(x => one(x, t)).join('')}</div><footer><a href="/daily/${to ? '#' + to : ''}">${to ? '이 글 읽기' : 'Seoks Daily 열기'}</a></footer>`;
     box.showModal(); box.querySelector('div').scrollTop = 0;
   }

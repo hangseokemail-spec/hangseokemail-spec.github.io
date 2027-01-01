@@ -125,7 +125,7 @@ window.WRRail = (() => {
   }
   // 자료의 열차는 풀까지 온 뒤, 그것을 쓰는 앱의 수만큼 같은 색 열차가 함께 떠난다(1/1 석스님 "동일한 색의 열차가 서버 들렀다가 동시에"). 가는 곳은 코드에서 확인한 이음(edges)뿐
   const full = r => r.len + Math.max(0, ...r.arms.map(m => m.len)), pace = () => G.w * 9, trip = r => full(r) + G.w * 7, span = r => trip(r) / pace() * 1e3;
-  const cab = m => m.g ? Math.min(Math.max(m.w, G.w * .72), m.g / 1.3) : Math.max(m.w, G.w * .72);   // 여러 길이 나란히 닿는 곳에서는 열차를 길 사이에 맞춘다
+  const cab = m => m.g ? Math.min(Math.max(m.w, G.w * .72), m.g / 1.54) : Math.max(m.w, G.w * .72);   // 여러 길이 나란히 닿는 곳에서는 열차를 길 사이에 맞춘다
   function ride(Y, r, s) {
     const { w, d } = G, c = G.N[r.id].c; if (r.P && s < r.len + (r.arms.length ? 0 : w * 7)) train(Y, r.P, r.len, s, c, w);
     if (s >= r.len - w * .1) { for (const m of r.arms) train(Y, m.P, m.len - d, s - r.len, c, cab(m)); if (r.P && s < r.len + w * 7) train(Y, r.P, r.len, s, c, w); }
@@ -152,7 +152,7 @@ window.WRRail = (() => {
   }
 
   /* ---------- 받는 자료 ---------- */
-  function set(m) { if (!m?.jobs || !m.src) return; M = { ...m, want: Array.isArray(m.want) ? m.want.filter(Array.isArray) : [] }; const old = jobs; jobs = new Map(Object.entries(m.jobs)); for (const [n, o] of old) { const j = jobs.get(n); if (j && o.seen && (!j.end || Date.parse(o.seen) > Date.parse(j.end))) jobs.set(n, { ...j, s: o.s, start: o.start, end: o.end, skip: o.skip, seen: o.seen }); } if (pick && !all().some(n => n.id === pick)) shut(); if (on) { draw(true); if (opened) open(opened, true); } }   // 3초 소식이 지도 자료보다 새것이면 소식을 지킨다
+  function set(m) { if (!m?.jobs || !m.src) return; M = { ...m, edges: [...new Map((m.edges || []).map(e => [e[0] + '>' + e[1], e])).values()], want: Array.isArray(m.want) ? m.want.filter(Array.isArray) : [] }; const old = jobs; jobs = new Map(Object.entries(m.jobs)); for (const [n, o] of old) { const j = jobs.get(n); if (j && o.seen && (!j.end || Date.parse(o.seen) > Date.parse(j.end))) jobs.set(n, { ...j, s: o.s, start: o.start, end: o.end, skip: o.skip, seen: o.seen }); } if (pick && !all().some(n => n.id === pick)) shut(); if (on) { draw(true); if (opened) open(opened, true); } }   // 3초 소식이 지도 자료보다 새것이면 소식을 지킨다
   function beat(list) {   // [{job, phase: run|ok|skip|fail|oom, start, end}] 지금 도는 것과 방금 끝난 것. 목록에서 빠진 것은 끝난 지 오래된 것
     let hit = false;
     for (const x of list || []) { const j = jobs.get(x.job); if (!j) continue; const s = x.phase === 'run' ? 'run' : ['fail', 'oom'].includes(x.phase) ? 'bad' : 'rest', at = s === 'run' ? x.start : x.end;
