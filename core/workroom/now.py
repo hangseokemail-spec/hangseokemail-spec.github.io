@@ -12,7 +12,8 @@
 st는 코드가 정한다
   work   그 컴퓨터나 스레드에서 지금 일한 자국이 있음(live.py)          lost  일하던 컴퓨터의 소식이 끊김
   ask    석스님께 여쭙고 멈춰 있음                                    line  서버 자리를 기다림
-  quiet  끝났다는 말 없이 조용함                                      done  스스로 끝났다고 알림
+  quiet  조용한데 올려 두고 안 합친 것이 있음(끝나지 않은 것이 확실)      done  스스로 끝났다고 알림
+  unk    조용하고 남은 것도 안 보임. 끝났는지 코드가 모르므로 「멈춤」에 세지 않고 접어 둔다
 사람이 읽는 이름은 스레드가 처음 한 번 `todo.py on "제목"`으로 알린 것이다. 알리지 않은 스레드도 빠뜨리지 않고 「이름을 아직 모르는 일」로 세고, 그 스레드가 마지막에 올린 것의 제목을 코드가 찾아 함께 보인다.
 시험: python3 core/workroom/now.py
 """
@@ -23,7 +24,7 @@ KST = timezone(timedelta(hours=9))
 NONAME = '이름을 아직 모르는 일'
 OLD_H, DONE_H, ASK_H = 3, 2, 72       # 멈춘 일은 끝났다고 알리거나 석스님이 내리실 때까지 남긴다(1/1 디자인팀). 세 시간이 지난 것은 old로 적어 화면이 한 줄로 접는다
 NOJOB = '무슨 일인지 모름'
-ORDER = {'lost': 0, 'work': 1, 'ask': 2, 'line': 3, 'quiet': 4, 'done': 5}
+ORDER = {'lost': 0, 'work': 1, 'ask': 2, 'line': 3, 'quiet': 4, 'done': 5, 'unk': 6}
 
 
 def ts(x):
@@ -50,7 +51,7 @@ def thread(d, c_run, asked, now, down=None):
         return dict(o, st='ask', since=d.get('st_at') or o['seen'])
     if not ran or down and down >= ran:
         return None
-    return dict(o, st='quiet', since=o['seen'], **({'old': True} if hours >= OLD_H else {}))
+    return dict(o, st='quiet' if d.get('prs') else 'unk', since=o['seen'], **({'old': True} if hours >= OLD_H else {}))
 
 
 def resumed(x, scans, run):
@@ -111,11 +112,11 @@ def selftest():
     S = lambda i, **k: {'sid': '01AmPJ' + i, 'who': 'cb', 't': '일 ' + i, 'at': at(0), 'ran': at(0), **k}  # noqa: E731
     run = [{'who': 'cb', 'sid': '01AmPJa', 'since': at(4), 'key': 'a', 'task': '', 'where': '스레드'}, {'who': 'cb', 'sid': '01AmPJe', 'since': at(1), 'key': 'e', 'task': '', 'where': '스레드'},
            {'who': 'astra', 'since': at(2), 'key': 'job-x', 'task': '표지', 'where': '서버'}]
-    scans = [S('a'), S('b', ran=at(30)), S('c', ran=at(30), st='off', st_at=at(30)), S('d', ran=at(300)), S('e', t=''), S('f', ran=at(20))]
+    scans = [S('a'), S('b', ran=at(30), prs=1), S('c', ran=at(30), st='off', st_at=at(30)), S('d', ran=at(300)), S('e', t=''), S('f', ran=at(20))]
     todo = [{'id': '1', 't': '고르기', 'at': at(20), 'sid': '01AmPJf'}, {'id': '2', 't': '답하신 것', 'at': at(10), 'sid': '01AmPJa'}, {'id': '3', 't': '로그인', 'at': at(9)}]
     c = {'run': run, 'lost': [], 'wait': [{'job': 'j', 'since': at(3)}], 'links': [{'name': '서버', 'state': 'on', 'at': at(0)}]}
     o = build(c, scans, todo, [], lambda j: '기다리는 작업', lambda j: 'gem', N)
-    assert [(r['t'], r['st']) for r in o['work']] == [(NONAME, 'work'), ('표지', 'work'), ('일 a', 'work'), ('일 f', 'ask'), ('기다리는 작업', 'line'), ('일 b', 'quiet'), ('일 d', 'quiet'), ('일 c', 'done')], o['work']
+    assert [(r['t'], r['st']) for r in o['work']] == [(NONAME, 'work'), ('표지', 'work'), ('일 a', 'work'), ('일 f', 'ask'), ('기다리는 작업', 'line'), ('일 b', 'quiet'), ('일 c', 'done'), ('일 d', 'unk')], o['work']
     assert [x['id'] for x in o['todo']] == ['1', '3'] and 'sid' not in o['todo'][0] and o['n']['work'] == 3 and o['n']['noname'] == 1   # 답을 받아 움직이는 물음은 빠짐
     later = build(c, scans, todo, [], lambda j: '기다리는 작업', lambda j: 'gem', N + timedelta(seconds=5))
     assert later['v'] == o['v'] and later['at'] != o['at']                                            # 달라진 것이 없으면 지문도 그대로
@@ -124,7 +125,7 @@ def selftest():
     again = [S('c', st='off', st_at=at(5))]
     r = dict(run[0], sid='01AmPJc')
     assert thread(again[0], [dict(r, since=at(9))], None, N)['st'] == 'done' and thread(again[0], [dict(r, since=at(1))], None, N)['st'] == 'work'
-    assert thread(S('d', ran=at(300)), [], None, N)['old'] and thread(S('d', ran=at(300)), [], None, N, N) is None and thread(S('d', ran=at(300)), [], None, N, N - timedelta(hours=9))['st'] == 'quiet'
+    assert thread(S('d', ran=at(300)), [], None, N)['old'] and thread(S('d', ran=at(300)), [], None, N, N) is None and thread(S('d', ran=at(300)), [], None, N, N - timedelta(hours=9))['st'] == 'unk'
     assert 'd' not in [r['id'][-1] for r in build(c, scans, todo, [], lambda j: '', lambda j: 'gem', N, {'thread:01AmPJd': at(0)})['work']]
     m = {'ca': {'state': 'work', 'task': '옛일'}}
     members(o, m, N.isoformat(), lambda t: 'code', {})

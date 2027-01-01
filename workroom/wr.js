@@ -860,15 +860,19 @@ async function saveTodo(body) {
   if (!r.ok || !j.ok) throw new Error(j.error || r.status);
   return j.stamp;
 }
+function undoBar(t, end) {
+  const bar = document.createElement('div');
+  bar.innerHTML = `<span>'<span class="undo-name">${esc(t)}</span><span class="undo-end">' ${end}</span></span><button type="button">되돌리기</button>`;
+  $('#todoUndo').append(bar);
+  return bar;
+}
 function todoDone(id) {
   const rows = visibleTodos(), index = rows.findIndex(t => t.id === id), x = rows[index];
   if (!x) return;
   const prev = todoEdits.get(id), edit = { x, index, hidden: true, example: demo };
   prev?.bar.remove();
   todoEdits.set(id, edit);
-  const bar = edit.bar = document.createElement('div');
-  bar.innerHTML = `<span>'<span class="undo-name">${esc(x.t)}</span><span class="undo-end">' 끝냈습니다</span></span><button type="button">되돌리기</button>`;
-  $('#todoUndo').append(bar);
+  const bar = edit.bar = undoBar(x.t, '끝냈습니다');
   const timer = setTimeout(() => bar.remove(), 6000);
   renderCards();
   edit.pending = (async () => {
@@ -897,9 +901,9 @@ function nowRows() {
   return W;
 }
 function renderCards() {
-  const all = REAL(), ctx = { todo: visibleTodos(), asks: (data?.asks || []).filter(a => a.state === 'open' && !ANSWERED.has(a.id)), work: nowRows(), bad: data?.now?.bad || [], lost: !demo && !!data && !data.now, name: r => tagOf(r) || NM(r.who), all, av, NM, esc, dur, toast, down: id => demo ? 0 : saveTodo({ id: 'thread:' + id }) };
+  const all = REAL(), ctx = { todo: visibleTodos(), asks: (data?.asks || []).filter(a => a.state === 'open' && !ANSWERED.has(a.id)), work: nowRows(), bad: data?.now?.bad || [], lost: !demo && !!data && !data.now, name: r => tagOf(r) || NM(r.who), all, av, NM, esc, dur, toast, undoBar, down: async (id, stamp) => demo ? 0 : saveTodo(stamp === undefined ? { id: 'thread:' + id } : { id: 'thread:' + id, undo: true, stamp }) };
   WRNow.render(ctx);
-  const fail = (data?.map?.stops || []).flatMap(s => s.apps || []).filter(a => a.s === 'bad').length, rb = document.querySelector('#seg [data-v=rail]');   // 금융 노선도를 안 열어도 고장이 보이게
+  const fail = (data?.map?.jobs ? Object.values(data.map.jobs) : (data?.map?.stops || []).flatMap(s => s.apps || [])).filter(a => a.s === 'bad').length, rb = document.querySelector('#seg [data-v=rail]');   // 금융 노선도를 안 열어도 고장이 보이게
   if (rb) { rb.dataset.bad = fail ? '고장 ' + fail : ''; }
   for (const r of ROOMS) r.el.classList.toggle('alarm', inRoom(r.id).some(c => waitLv(c.st) === 3));
 }

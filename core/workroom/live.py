@@ -144,6 +144,10 @@ def save_scan(L, body):
             th = body.get('thread') if isinstance(body.get('thread'), dict) else {}
             t = re.sub(r'[\x00-\x1f\ufffd<>]+', ' ', str(th.get('t') or '')).strip()[:60]
             d['t'] = t if t and not BAD.search(t) else old.get('t') or ''
+            if isinstance(th.get('prs'), int):
+                d['prs'] = min(max(th['prs'], 0), 99)   # 아직 합치지 않은 것의 수. 모르면 앞의 값
+            elif 'prs' in old:
+                d['prs'] = old['prs']
             did = re.sub(r'[\x00-\x1f\ufffd<>]+', ' ', str(th.get('did') or '')).strip()[:60]
             d['did'] = did if did and not BAD.search(did) else old.get('did') or ''   # 이름을 모를 때만 쓰는, 마지막에 올린 것의 제목
             s, sa = th.get('st') if th.get('st') in ('on', 'ask', 'off') else None, ts(th.get('at'))

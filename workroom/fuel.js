@@ -91,7 +91,7 @@ window.WRFuel = (() => {
     const ul = d.querySelector('ul'), w = api && d.querySelector('.fwal'); if (w) ul.scrollTop += w.getBoundingClientRect().top - ul.getBoundingClientRect().top;   // API 칸을 눌렀으면 API 줄부터 보인다
   }
   /* 자세히 보기와 표본 화면이 같은 칸을 쓴다. 본 날과 장부를 더한 시각은 따로 적는다. */
-  function wallet(cr) { if (!cr?.items?.length) return '';
+  function wallet(cr) { if (!cr?.items?.length) return '<h3 class="fch">API 크레딧<small>아직 재지 못합니다</small></h3>';
     const stamp = date(cr.at) ? at(cr.at) + ' 계산' : '계산 시각 모름';
     const { L, top } = line(cr.items);
     return `<h3 class="fch">API 크레딧<small>${cr.old ? '마지막 값, ' : ''}${esc(stamp)}</small></h3>${L.map(x => {

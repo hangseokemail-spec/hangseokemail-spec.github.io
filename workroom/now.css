@@ -19,7 +19,7 @@
 .nt b{font-size:16px}.ntx{flex:1;min-width:0;display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none}.go{flex:none;font:700 22px/1 var(--F);color:#b8482c}
 .st-work .mav{border-radius:50%;background-color:#fff1d8;box-shadow:0 0 0 2px var(--work)}
 .st-bad,.st-lost{margin-bottom:2px;padding:6px 8px;border-radius:12px;background:#fdece8}.st-bad small,.st-lost small{color:#8f2f1c}.st-bad+.st-bad,.st-lost+.st-lost,.st-bad+.st-lost{border-top:0}
-.st-quiet,.st-done{min-height:46px}.st-quiet b,.st-done b{font-weight:500;color:#5e5851}.st-quiet .mav,.st-done .mav{opacity:.5}
+.st-quiet,.st-done,.st-unk{min-height:46px}.st-quiet b,.st-done b,.st-unk b{font-weight:500;color:#5e5851}.st-quiet .mav,.st-done .mav,.st-unk .mav{opacity:.5}
 .no{padding:8px 0;font-size:15px;line-height:1.5;color:#75685d;word-break:keep-all}
 .nmore{display:none}
 .mav{flex:none;width:34px;height:34px;background-repeat:no-repeat;background-size:408px 34px;background-position:-204px 0}
@@ -73,3 +73,6 @@ body.cut .map,body.cut .mgoing .nl{filter:grayscale(.85);opacity:.6}
 #todoUndo .undo-end{flex:none}
 #todoUndo button{flex:none;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:#fff3dc;color:#87351e;font:800 15px var(--F);cursor:pointer}
 @media (min-width:901px) and (min-aspect-ratio:1/1){#todoUndo{bottom:74px}}
+/* 디자인팀 1/1: 휴대폰 방 창의 글이 반쪽으로 눌리던 것, 하실 일 줄의 누르는 높이 */
+.mlog{overflow:auto}.mlog .lg{flex:none}
+.ntx{min-height:44px}
