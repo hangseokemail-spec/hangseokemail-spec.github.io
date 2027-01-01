@@ -269,7 +269,7 @@ def from_openai(r):
 def health(env):
     """열쇠 확인(core/ops/keyhealth.json)이 막혔다고 한 (까닭, 풀리는 날 또는 None). 괜찮거나 기록이 없으면 ('', None)."""
     try:
-        with open(os.path.join(CA.HUB, 'core', 'ops', 'keyhealth.json'), encoding='utf-8') as f:
+        with open(os.environ.get('GATE_HEALTH') or os.path.join(CA.HUB, 'core', 'ops', 'keyhealth.json'), encoding='utf-8') as f:
             r = json.load(f)['keys'].get(env) or {}
     except (OSError, ValueError, KeyError):
         return '', None
