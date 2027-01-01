@@ -52,3 +52,6 @@
 {"at": "2027-01-01T12:36:02+09:00", "app": "share", "job": "news", "label": "확인", "model": "claude-sonnet-5-6", "key": "A", "bucket": "misc", "batch": false, "in": 6031, "out": 3754, "cw": 0, "cr": 3033, "usd": 0.049905}
 {"at": "2027-01-01T12:36:26+09:00", "app": "share", "job": "news", "label": "확인", "model": "claude-sonnet-5-6", "key": "A", "bucket": "misc", "batch": false, "in": 4712, "out": 3753, "cw": 0, "cr": 3033, "usd": 0.047257}
 {"at": "2027-01-01T12:36:49+09:00", "app": "share", "job": "news", "label": "확인", "model": "claude-sonnet-5-6", "key": "A", "bucket": "misc", "batch": false, "in": 13015, "out": 3282, "cw": 0, "cr": 3033, "usd": 0.059153}
+{"at": "2027-01-01T13:23:25+09:00", "app": "share", "job": "news", "label": "훑기", "model": "claude-haiku-5-5", "key": "A", "bucket": "misc", "batch": false, "in": 605, "out": 244, "cw": 0, "cr": 0, "usd": 0.000182}
+{"at": "2027-01-01T13:23:44+09:00", "app": "share", "job": "news", "label": "가리기", "model": "claude-sonnet-5-6", "key": "A", "bucket": "misc", "batch": false, "in": 14219, "out": 2467, "cw": 3179, "cr": 0, "usd": 0.061055}
+{"at": "2027-01-01T13:23:51+09:00", "app": "share", "job": "news", "label": "확인", "model": "claude-sonnet-5-6", "key": "A", "bucket": "misc", "batch": false, "in": 1989, "out": 938, "cw": 3033, "cr": 0, "usd": 0.020941}
