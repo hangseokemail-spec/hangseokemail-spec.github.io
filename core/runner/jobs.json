@@ -851,7 +851,8 @@
    "commit": [
     {
      "paths": [
-      "daily/ask"
+      "daily/ask",
+      "daily/견줌.jsonl"
      ],
      "message": "Seoks Daily 대조와 교열 {kst_date} {kst_hm}(서버 daily-ask)",
      "always": true

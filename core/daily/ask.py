@@ -4,6 +4,9 @@
 실패는 두 번까지 다시 해 보고 <이름>.못함.txt에 까닭을 남긴다. todo는 할 일이 있으면 1, 없으면 0으로 끝난다(실행기 skip_if)."""
 import glob, json, os, re, subprocess, sys, tempfile, time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import settle
+
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
@@ -94,6 +97,15 @@ def tell(b=''):
         pass
 
 
+def settled(f, led):
+    """세운 방향을 견주는 일(settle.py). 여기가 틀려도 그날의 물음은 그대로 묻는다."""
+    try:
+        return f(led)
+    except Exception as e:
+        print('견주기 못함:', re.sub(r'\s+', ' ', f'{type(e).__name__}: {e}')[:200], flush=True)
+        return None
+
+
 LAST_START = 12 * 60   # 이 뒤에는 새 물음을 시작하지 않고 받은 답부터 올린다. 남은 물음은 다음 회차가 바로 잇는다
 
 
@@ -113,9 +125,11 @@ def one(b, flip=False):
 def main(led, todo=False, run=None, now=time.monotonic, nap=time.sleep):
     """계정마다 한 물음씩 둘을 나란히 묻는다(1/1: 차례로만 물어 짧은 물음이 긴 물음 뒤에서 한 시간 넘게 기다림).
     한 계정을 두 프로세스가 함께 쓰면 로그인 갱신이 부딪히므로 둘째 자리는 첫째 계정만 쓴다."""
-    w = waiting(led)
     if todo:
-        return 1 if w else 0
+        return 1 if waiting(led) or settled(settle.due, led) else 0
+    settled(settle.take, led)      # 앞 회차가 답만 받고 끝났을 때
+    settled(settle.ask, led)
+    w = waiting(led)
     run = run or (lambda b, flip: subprocess.Popen([sys.executable, os.path.abspath(__file__), led, 'one', b] + (['flip'] if flip else [])))
     t0, seats = now(), {False: None, True: None}
     while True:
@@ -133,6 +147,7 @@ def main(led, todo=False, run=None, now=time.monotonic, nap=time.sleep):
             break
         nap(3)
     tell()
+    settled(settle.take, led)
     if w:
         print('다음 회차로', len(w), '개')
     return 0
