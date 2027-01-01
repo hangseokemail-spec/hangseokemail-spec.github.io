@@ -241,6 +241,14 @@ lp = os.path.join(d, 'core', 'signal', 'hq', 'inbox', '20261225-1023-안끝남-r
 assert '- 급함: 즉시' in open(lp, encoding='utf-8').read() and H.unfinished(d, t('2026-12-25T16:00')) == []; ok += 1
 os.remove(lp); open(ip, 'a', encoding='utf-8').write('- 처리: 끝\n')
 assert H.unfinished(d, t('2026-12-25T16:00')) == []; ok += 1
+# 13-2) 끝났고 PR 합치기만 남은 일감: A가 없는 동안은 편지를 쓰지 않는다(1/1 같은 일로 B만 되풀이해 깨어남). A가 있으면 예전대로 알린다
+open(ip, 'w', encoding='utf-8').write('- 할 때: 바로\n')
+cp = os.path.join(d, 'core', 'claims', f'b-{n[:-3]}.json'); os.makedirs(os.path.dirname(cp), exist_ok=True)
+lim = os.path.join(d, 'core', 'a', 'LIMIT.json')
+for by, until, want in (('B 1', '2026-12-28T20:00+09:00', [n]), ('B 1 · 끝남, 허브 PR #9', '2026-12-28T20:00+09:00', []), ('B 1 · 끝남, 허브 PR #9', '', [n])):
+    json.dump({'by': by, 'at': '', 'until': '2026-12-25T12:00+09:00'}, open(cp, 'w', encoding='utf-8'))
+    json.dump({'until': until}, open(lim, 'w'))
+    assert [x[1] for x in H.unfinished(d, t('2026-12-25T15:30'))] == [n] * len(want), (by, until); ok += 1
 # 14) 계정 B 쉼 창(12/25 b_hold) — 창 안에는 hold: run 몫만, 끝나면 일마다 최근 회차 한 장, 끝난 뒤 회차는 평소대로
 d = hub('')
 hp = os.path.join(d, 'core', 'a', 'HANDOFF.json')
