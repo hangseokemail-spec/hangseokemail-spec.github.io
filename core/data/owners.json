@@ -39,6 +39,8 @@
       "core/earnings/collect.py": "함께 씀. once.py"
     },
     "data.sec.gov/submissions/CIK": {
+      "core/data/fin.py": "함께 씀. once.py, 새 분기 보고서가 났는지만",
+      "core/data/fin_quick.py": "함께 씀. once.py, 새 실적 보도자료가 났는지만",
       "core/data/earn_days.py": "함께 씀. once.py, 지난 실적 발표일만",
       "core/data/feed_sec.py": "함께 씀. once.py",
       "core/tools/filings_pull.py": "함께 씀. once.py",
@@ -52,6 +54,8 @@
       "core/earnings/collect.py": "함께 씀. once.py, 하루 한 번"
     },
     "www.sec.gov/Archives/edgar/data": {
+      "core/data/fin.py": "SEC 표에 아직 없는 분기 보고서의 숫자 파일만. once.py",
+      "core/data/fin_quick.py": "분기 보고서 전인 회사의 실적 보도자료만. once.py",
       "core/data/feed_sec.py": "받지 않고 주소만 적음",
       "core/earnings/collect.py": "받지 않고 주소만 적음",
       "core/tools/filings_pull.py": "주력. 공시 원문",
@@ -66,6 +70,8 @@
       "core/reports/keep.py": "daily10이 부르는 목록·원문 도우미(따로 받지 않음)"
     },
     "data.sec.gov/api/xbrl/companyfacts/CIK": {
+      "core/data/fin.py": "함께 씀. once.py, 새 분기 보고서가 난 회사만",
+      "core/data/fin_quick.py": "함께 씀. once.py, 새 보도자료가 난 회사만",
       "core/data/feed_sec.py": "그날 새로 공시한 회사만",
       "core/radar/sec_numbers.py": "레이더 회사 전체, 토요일에 한 번"
     },

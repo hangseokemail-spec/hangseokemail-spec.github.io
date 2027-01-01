@@ -2721,6 +2721,13 @@
    "nice": 15,
    "priority": 8,
    "own_clone": "yf",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger",
+     "own": "long"
+    }
+   ],
    "not_during": [
     [
      "04:20",
@@ -2738,16 +2745,24 @@
    ],
    "late_ok_min": 600,
    "cmd": [
-    "python3 core/data/earn_days.py --hub ."
+    "python3 core/data/earn_days.py --hub .",
+    "python3 core/data/fin.py --hub .",
+    "python3 core/data/fin_quick.py --hub .",
+    "python3 core/data/fin_next.py --hub . --ledger \"$RUNNER_TMP/ledger\"",
+    "python3 tech/screen.py"
    ],
-   "timeout_min": 12,
-   "mem_mb": 60,
-   "mem_src": "추정(표준 라이브러리, 회사 540곳을 차례로 받음, 클라우드 128초)",
+   "timeout_min": 25,
+   "mem_mb": 160,
+   "mem_src": "잼(클라우드 106MB, 회사 셋 2.5초. 새 보고서가 없으면 목록만 봐 1분 안팎)",
    "commit": {
     "paths": [
-     "core/data/earn_days.json"
+     "core/data/earn_days.json",
+     "core/data/fin.json",
+     "core/data/fin_quick.json",
+     "core/data/fin_next.json",
+     "tech/data/screen.json"
     ],
-    "message": "지난 실적 발표일 {kst_date}(서버 earn-days, SEC 접수 시각)",
+    "message": "지난 실적 발표일과 재무 {kst_date}(서버 earn-days, SEC 접수 시각)",
     "theirs": true
    },
    "where_why": "SEC 티커표가 서버에서만 열림. 키와 AI를 쓰지 않음",
