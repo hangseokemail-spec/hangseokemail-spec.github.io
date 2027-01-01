@@ -264,22 +264,41 @@ TRADED = ('추천이 낫다', '실제가 낫다', '가릴 수 없다')
 
 
 HAS = ('radar', 'est', 'top100', '안에 든 회사', 'timing', 'chart', 'hints', 'reports', 'claims')
-NUM = re.compile(r'\d[\d,]*(?:\.\d+)?')
+NUM = re.compile(r'(?<![\w.])([+\-−]?)(\d[\d,]*(?:\.\d+)?)')
+DOWN = re.compile('내리|내림|내려|줄|낮|감소|떨어|아래|밑|적자|하향|깎|느려|빠|손실|마이너스')
+
+
+def nums(s):
+    """글 안의 숫자 → [(부호, 크기, 소수 자리)]. 날짜와 연도는 뺀다."""
+    s = re.sub(r'\d{4}-\d{2}(?:-\d{2})?|\b20\d\d\b', ' ', s)
+    return [(-1 if g in '-−' and g else 1 if g else 0, float(n.replace(',', '')), len(n.split('.')[1]) if '.' in n else 0) for g, n in NUM.findall(s)]
+
+
+def part(o, app):
+    """자료 안에서 그 앱의 값만."""
+    if isinstance(o, list):
+        return [y for x in o for y in part(x, app)]
+    if not isinstance(o, dict):
+        return []
+    return [o] if o.get('app') == app else [y for k, v in o.items() for y in ([v] if k == app else part(v, app))]
 
 
 def made_up(r, card):
-    """답에 적은 값과 날이 그 종목(또는 시장)의 자료에 정말 있나 → 까닭들. 반올림은 봐주고, 기간을 말하는 작은 수(3개월)와 연도는 보지 않는다."""
-    src = json.dumps([card['stocks'].get(r.get('ticker')), card.get('market')], ensure_ascii=False)
-    have = [float(x.replace(',', '')) for x in NUM.findall(src)]
-    day, out = re.findall(r'\d{4}-\d{2}-\d{2}', str(r['at'])), []
+    """답에 적은 값과 날이 그 종목(또는 시장)의 그 앱 자료에 정말 있나 → 까닭들. 반올림은 봐주고, 기간을 말하는 수(3개월)는 보지 않는다."""
+    got = part([card['stocks'].get(r.get('ticker')), card.get('market')], r.get('app'))
+    if not got:
+        return [f"의 app({str(r.get('app'))[:30]})이 이 종목의 자료에 없음"]
+    src, val = json.dumps(got, ensure_ascii=False), str(r['value'])
+    have, day, out = nums(src), re.findall(r'\d{4}-\d{2}-\d{2}', str(r['at'])), []
     if not day or not all(x in src for x in day):
-        out.append(f"의 at({str(r['at'])[:30]})이 자료에 있는 날(YYYY-MM-DD)이 아님")
-    txt = re.sub(r'\d{4}-\d{2}(-\d{2})?|\b20\d\d\b|\d+\s*(?:개월|달|주|일|년|분기|월|곳|개|명|번|가지|거래일)', ' ', str(r['value']))
-    for m in NUM.finditer(txt):
-        x = m.group().replace(',', '')
-        d = len(x.split('.')[1]) if '.' in x else 0
-        if not any(abs(abs(h) * k - float(x)) <= 0.5 * 10 ** -d + 1e-9 for h in have for k in (1, 100)):
-            out.append(f'의 value에 자료에 없는 숫자 {m.group()}이 있음')
+        out.append(f"의 at({str(r['at'])[:30]})이 그 자료에 있는 날(YYYY-MM-DD)이 아님")
+    same = lambda g, n, d, soft: any(abs(h * k - n) <= 0.5 * 10 ** -d + 1e-9 and (g == s or not (g or s > 0) and soft or g >= 0 and s >= 0) for s, h, _ in have for k in (1, 100))      # noqa: E731 부호까지. 빼기를 글로 풀어 쓴 것(3% 줄었다)은 받음
+    for g, n, d in nums(re.sub(r'\d+\s*(?:개월|달|주|일|년|분기|월|곳|개|명|번|가지|거래일)', ' ', val)):
+        if not same(g, n, d, bool(DOWN.search(val))):
+            out.append(f"의 value에 그 자료에 없는 숫자(부호까지) {'-' if g < 0 else ''}{n:g}이 있음")
+    flat = lambda x: re.sub(r'\W', '', x)      # noqa: E731
+    if not nums(val) and not any(flat(val)[i:i + 5] in flat(src) for i in range(max(1, len(flat(val)) - 4))):
+        out.append('의 value가 자료의 숫자나 글을 그대로 옮긴 것이 아님')
     return out
 
 

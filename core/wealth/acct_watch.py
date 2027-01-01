@@ -412,7 +412,7 @@ def by_hand(L, hub, accts, why, kind, now, ctx, bad):
 
 # ───────────── 회의 ─────────────
 FRAME = {'accounts': [{'account': 'a1', 'result': '그대로|바꿈|첫 추천', 'target': [{'ticker': 'XXX', 'pct': 20}], 'why': '이유 두세 문장, 숫자와 함께', 'against': '이 답에 대한 가장 센 반대', 'wrong_if': '틀렸다고 볼 신호(숫자·날짜)', 'p_not_hold': {'XXX': 0},
-                       'ours': [{'ticker': 'XXX', 'app': '자료 ours 안의 app 이름 그대로', 'root': '그 값의 root', 'at': '그 값의 날', 'value': '본 값(숫자나 짧은 말)', 'moved': '|'.join(U.MOVED), 'how': '그 값이 비중 판단을 어떻게 움직였나 한 문장'}],
+                       'ours': [{'ticker': 'XXX', 'app': '자료 ours 안의 app 이름 그대로', 'root': '그 값의 root', 'at': '그 값의 날(YYYY-MM-DD)', 'value': '본 값을 자료에 적힌 그대로(숫자와 부호까지, 짧게)', 'moved': '|'.join(U.MOVED), 'how': '그 값이 비중 판단을 어떻게 움직였나 한 문장'}],
                        'trades': [{'ticker': 'XXX', 'better': '|'.join(U.TRADED), 'why': '추천과 다르게 담으신 것(또는 담지 않으신 것)이 추천보다 나은지, 우리 값으로 한두 문장'}]}]}
 REVIEW = {'accounts': [{'account': 'a1', 'ok': '찬성|반대', 'against': '반대하는 것(찬성이면 가장 걱정되는 것)', 'why': '근거 숫자', 'fix': '고친다면'}]}
 RULES = """먼저 볼 것: 우리 자료(ours)로 판단한다. 바깥 의견(증권사 목표가, 남의 글)은 우리 값에 없는 사실을 채울 때만 쓴다.

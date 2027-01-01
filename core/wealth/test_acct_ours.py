@@ -20,12 +20,15 @@ with tempfile.TemporaryDirectory() as d:
     assert '한 달 변화%' not in s['NEG']['est'], '적자가 낀 비율'
     assert any('읽지 못함' in x for x in lost) and not any('AAA: 읽지' in x for x in lost), lost
     assert [x['age'] for x in s['AAA']['timing']['켜진 바깥 신호']] == [1], '오래 켜진 신호와 꺼진 신호는 뺌'
-    row = {'ticker': 'AAA', 'value': '9', 'at': '2026-12-31', 'moved': '줄이는 쪽'}
+    row = {'ticker': 'AAA', 'app': '이익 전망(실적 레이더)', 'value': '9', 'at': '2026-12-31', 'moved': '줄이는 쪽'}
     ok = {'account': 'z', 'target': [{'ticker': 'AAA'}], 'ours': [row], 'trades': [{'ticker': 'AAA', 'better': '추천이 낫다', 'why': '까닭'}]}
     assert not U.answer_errors(ok, o, ['AAA'])
     assert U.answer_errors({**ok, 'ours': []}, o, ['AAA']) and U.answer_errors({**ok, 'trades': []}, o, ['AAA']) and U.answer_errors({**ok, 'ours': [{**row, 'moved': '?'}]}, o, [])
     assert U.traded({'rows': [{'t': 'A', 'rec': 40, 'part': 30}, {'t': 'B', 'rec': 10, 'part': 12}, {'t': 'C', 'rec': 10, 'now': None}, {'t': '현금', 'rec': 0, 'now': 30}]}) == ['A', 'C']
-    for v, at, want in (('9.0', '2026-12-31', 0), ('77.7', '2026-12-31', 1), ('9', '2020-01-01', 1), ('9', '최근', 1), ('석 달 사이 그대로(3개월)', '2026-12-31', 0)):
-        assert len(U.made_up({'ticker': 'AAA', 'value': v, 'at': at}, o)) == want, (v, at, U.made_up({'ticker': 'AAA', 'value': v, 'at': at}, o))
+    c = {'stocks': {'AAA': {'est': {'app': 'E', 'at': '2026-12-31', '변화%': -10.04, '몇 배': 37.6}, 'radar': {'app': 'R', 'at': '2026-11-03', 'verdict': ['성장 빨라짐(+38%→+58%)']}, '안에 든 회사': {'BBB': {'est': {'at': '2026-12-31', '석 달': 16.9}}}}}, 'market': {'지표': {'app': 'M', 'at': '2026-12-31', 'v': 4.2}}}
+    for app, v, at, want in (('E', '-10%', '2026-12-31', 0), ('E', '10% 줄었다', '2026-12-31', 0), ('E', '+10%', '2026-12-31', 1), ('E', '10% 늘었다', '2026-12-31', 1), ('E', '37.6배', '2026-12-31', 0), ('E', '45% 성장', '2026-12-31', 1),
+                              ('R', '38%에서 58%로 성장 빨라짐', '2026-11-03', 0), ('R', '성장 빨라짐', '2026-12-31', 1), ('R', '모두가 좋다고 말함', '2026-11-03', 1), ('안에 든 회사', '석 달 16.9%', '2026-12-31', 0), ('M', '4.2%', '최근', 1), ('없는 앱', '1', '2026-12-31', 1)):
+        e = U.made_up({'ticker': 'AAA', 'app': app, 'value': v, 'at': at}, c)
+        assert len(e) == want, (app, v, at, e)
     assert U.lacking(L, {'key': '없는 회의'}, [{'account': 'a1'}]), '자료를 못 읽으면 통과시키지 않음'
 print('통과')

@@ -1,5 +1,6 @@
 """python3 test_acct_ai.py : 추천 회의를 가짜 AI로 처음부터 끝까지 돌려 본다(묻기, 돌려보내기, 검토, 반대, 반영, 돈 한도)."""
-import json, os, sys
+import json, os, sys, tempfile
+os.environ['SEOKS_ACCT_SPEND'] = os.path.join(tempfile.mkdtemp(), 'spend.jsonl')
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 src = open(os.path.join(HERE, 'test_acct_watch.py'), encoding='utf-8').read()
@@ -49,8 +50,8 @@ def fake(system, data, turns, web=0, top=0):
         assert '너무 이르다' in turns[0], '검토가 안 보임'
         j = {'sha': m['sha'], 'accounts': [{**ROW, 'split': NO, 'why': '검토를 읽고도 그대로 정한 이유'}]}
     else:
-        j = {'headline': '다섯 회사를 20%씩 담습니다', 'verdict': '조심', 'changed': '한 곳을 바꿨습니다', 'me': '뒤바꾼 비중 35%', 'watch': [], 'target': '훔친 칸',
-             'stocks': [{'ticker': t, 'name': t, 'call': '매수', 'line': '한 줄', 'me': '20%까지 담습니다' if again else '35%까지 담습니다', 'next_check': '실적'} for t in NEW]}
+        j = {'headline': '다섯 회사를 고르게 담습니다', 'verdict': '조심', 'changed': '한 곳을 바꿨습니다', 'me': '뒤바꾼 비중 35%', 'watch': [], 'target': '훔친 칸',
+             'stocks': [{'ticker': t, 'name': t, 'call': '매수', 'line': '한 줄', 'me': '담습니다' if again else '35%까지 담습니다', 'next_check': '실적'} for t in NEW]}
     return '앞말\n' + json.dumps(j, ensure_ascii=False) + '\n뒷말', {'model': 'claude-opus-5-6', 'usd': 0.5, 'sec': 1, 'in': 1, 'out': 1}
 
 
@@ -109,7 +110,11 @@ for i in range(5):
 ok('네 번 못 받으면 그만 부름', B.load(mp('ai.json'))['fails'] == AI.FAILS and not AI.todo(L, at(20, 9)))
 B.write(mp('ai.json'), {})
 B.append_jsonl(W.p(L, 'ai.jsonl'), {'at': at(20, 8).isoformat(), 'meet': key, 'usd': AI.MEET_USD})
-ok('회의 하나의 돈을 다 쓰면 부르지 않음', not AI.todo(L, at(20, 9)))
+was, hit = AI.opus, []
+AI.opus = lambda *a, **k: hit.append(1)
+AI.run(L, H, at(20, 9))
+ok('회의 하나의 돈을 다 쓰면 부르지 않고 다음 날까지 쉼', not hit and not AI.todo(L, at(20, 10)) and B.load(mp('ai.json'))['fails'] == 0)
+AI.opus = was
 B.write(H + '/core/wealth/acct_gate.json', {'open': True, 'paused': True})
 AI.opus = fake
 n0 = len(GOT)
@@ -136,7 +141,7 @@ def soft(system, data, turns, web=0, top=0):
         assert '확정함' in turns[0]
         x = {**SAME_W, 'result': '바꿈' if len(turns) > 1 else '그대로'}
     else:
-        j = {'headline': '다섯 회사를 20%씩', 'verdict': '조심', 'changed': '비중은 그대로 확정했습니다', 'me': '모두 20%', 'watch': [], 'stocks': [{'ticker': t, 'name': t, 'call': '매수', 'line': '한 줄', 'me': '담습니다', 'next_check': '실적'} for t in W5]}
+        j = {'headline': '다섯 회사를 고르게', 'verdict': '조심', 'changed': '비중은 그대로 확정했습니다', 'me': '모두 20%', 'watch': [], 'stocks': [{'ticker': t, 'name': t, 'call': '매수', 'line': '한 줄', 'me': '담습니다', 'next_check': '실적'} for t in W5]}
         return json.dumps(j, ensure_ascii=False), {'model': 'claude-opus-5-6', 'usd': 0.1}
     return json.dumps({'sha': m['sha'], 'accounts': [x]}, ensure_ascii=False), {'model': 'claude-opus-5-6', 'usd': 0.1}
 
@@ -162,17 +167,19 @@ m = {'key': 'k', 'step': '의견'}
 L2 = tempfile.mkdtemp()
 os.makedirs(L2 + '/wealth/acct')
 AI.note(L2, m, 'a1', {'usd': AI.MEET_USD - 1}, T0)
+one_ = AI.hold(L2, m, 'a1', 0.6, T0)
 try:
-    with AI.hold(L2, m, 0.6, T0):
-        try:
-            with AI.hold(L2, m, 0.6, T0):
-                both = True
-        except AI.No:
-            both = False
-except AI.No:
-    both = None
-ok('나란히 부를 때 둘이 합쳐 한도를 넘으면 하나는 부르지 않음', both is False and not AI.HELD)
-ok('한도가 모자라면 아스트라에게도 묻지 않음', not AI.afford(L2, m, 'x' * 800000, T0) and AI.afford(L2, m, 'x', T0))
+    AI.hold(L2, m, 'a2', 0.6, T0)
+    both = True
+except AI.Poor:
+    both = False
+ok('나란히 부를 때 둘이 합쳐 한도를 넘으면 하나는 부르지 않음', not both)
+os.remove(L2 + '/wealth/acct/ai.jsonl')
+ok('작업이 끊겨 장부에 못 올려도 떼어 둔 돈을 기억함', abs(AI.spent(L2, 'k') - AI.MEET_USD + 0.4) < 1e-6)
+AI.note(L2, m, 'a1', {'usd': 0.1}, T0, id=one_)
+ok('쓴 양을 받으면 그만큼만 남김', abs(AI.spent(L2, 'k') - AI.MEET_USD + 0.9) < 1e-6)
+AI.fail(L2, m, '돈', T0, poor=True)
+ok('돈이 모자란 것은 실패로 세지 않고 다음 날 다시', AI.box(L2, m)['fails'] == 0 and not AI.ready(L2, m, T0) and AI.ready(L2, m, T0 + AI.dt.timedelta(days=1, hours=2)))
 import fcntl
 with open(os.path.join(tempfile.gettempdir(), 'wealth-acct-ai.lock'), 'a') as lf:
     fcntl.flock(lf, fcntl.LOCK_EX)
@@ -188,4 +195,7 @@ astra(0, {**A1, 'sha': ask()['sha'], 'accounts': [{**A1['accounts'][0], 'ours': 
 AI.run(L, H, at(12, 9, 6))
 rid = ask()['ids']['gpt']
 ok('모양이 틀린 아스트라 답은 돌려보내고 다시 물음', os.path.exists(AI.q_path(L, rid)[:-3] + '.버림.txt') and os.path.exists(AI.q_path(L, rid, 1)))
+os.remove(AI.q_path(L, rid, 1))
+AI.run(L, H, at(12, 9, 7))
+ok('돌려보낸 뒤 다시 묻지 못했으면 다음 차례에 물음', os.path.exists(AI.q_path(L, rid, 1)))
 print(f'회의 AI 담당 시험 {n_}개 통과')
