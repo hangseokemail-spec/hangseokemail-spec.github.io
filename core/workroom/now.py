@@ -13,7 +13,7 @@ st는 코드가 정한다
   work   그 컴퓨터나 스레드에서 지금 일한 자국이 있음(live.py)          lost  일하던 컴퓨터의 소식이 끊김
   ask    석스님께 여쭙고 멈춰 있음                                    line  서버 자리를 기다림
   quiet  일이 남았다고 했는데 조용함                                  done  스스로 끝났다고 알림
-사람이 읽는 이름은 스레드가 처음 한 번 `todo.py on "제목"`으로 알린 것이다. 알리지 않은 스레드도 빠뜨리지 않고 「이름을 아직 모르는 일」로 센다.
+사람이 읽는 이름은 스레드가 처음 한 번 `todo.py on "제목"`으로 알린 것이다. 알리지 않은 스레드도 빠뜨리지 않고 「이름을 아직 모르는 일」로 세고, 그 스레드가 마지막에 올린 것의 제목을 코드가 찾아 함께 보인다.
 시험: python3 core/workroom/now.py
 """
 import hashlib, json
@@ -37,7 +37,7 @@ def thread(d, c_run, asked, now):
     """스레드 한 장(scan-cloud-*.json) → 한 줄. 보일 것이 없으면 None. c_run: 지금 일하는 중인 줄, asked: 이 스레드가 여쭌 하실 일."""
     sid, mine = str(d.get('sid') or ''), next((r for r in c_run if r.get('sid') == d.get('sid')), None)
     ran, said = ts(d.get('ran')) or ts(d.get('at')), ts(d.get('st_at'))
-    o = {'id': sid[-8:], 'who': d.get('who') or 'ca', 't': d.get('t') or NONAME, 'where': '스레드', 'seen': ran.isoformat(timespec='seconds') if ran else None}
+    o = {'id': sid[-8:], 'who': d.get('who') or 'ca', 't': d.get('t') or (f"{NONAME}(마지막에 올린 것: {d['did']})" if d.get('did') else NONAME), 'where': '스레드', 'seen': ran.isoformat(timespec='seconds') if ran else None}
     hours = (now - ran).total_seconds() / 3600 if ran else 99
     if mine and not (d.get('st') == 'off' and said and ts(mine['since']) <= said):   # 끝났다고 알린 뒤 새로 시작했으면 다시 하는 중
         return dict(o, st='work', since=mine['since'], seen=d['at'])
@@ -78,7 +78,7 @@ def build(c, scans, todo, bad, label, jobwho, now=None):
     work.sort(key=lambda r: str(r['since']), reverse=True)   # 새로 시작한 일이 위
     work.sort(key=lambda r: ORDER[r['st']])
     n = {k: sum(r['st'] == k for r in work) for k in ORDER}
-    n['noname'] = sum(r['t'] == NONAME for r in work)
+    n['noname'] = sum(r['t'].startswith(NONAME) for r in work)
     out = {'work': work[:60], 'todo': [{k: v for k, v in x.items() if k != 'sid'} for x in todo], 'bad': bad, 'n': n, 'links': [{k: x[k] for k in ('name', 'state')} for x in c['links']]}
     sig = {**out, 'work': [{k: v for k, v in r.items() if k != 'seen'} for r in out['work']]}
     return {'v': hashlib.sha1(json.dumps(sig, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12], 'at': now.isoformat(timespec='seconds'), **out,
@@ -120,6 +120,7 @@ def selftest():
     assert thread(again[0], [dict(r, since=at(9))], None, N)['st'] == 'done' and thread(again[0], [dict(r, since=at(1))], None, N)['st'] == 'work'
     m = {'ca': {'state': 'work', 'task': '옛일'}}
     members(o, m, N.isoformat(), lambda t: 'code', {})
+    assert thread(S('g', t='', did='표 고침'), [], None, N)['t'] == NONAME + '(마지막에 올린 것: 표 고침)'
     assert m['ca']['state'] == 'rest' and m['cb']['state'] == 'work' and len(m['cb']['also']) == 1
     print('통과')
 
