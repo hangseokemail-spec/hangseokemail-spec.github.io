@@ -15,8 +15,8 @@ window.WRFuel = (() => {
     return `${n === 0 || Date.parse(iso) - Date.now() < 9 * 36e5 && Date.parse(iso) > Date.now() ? '' : n === 1 ? '내일 ' : n === -1 ? '어제 ' : new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric' }).format(d) + ' '}${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${m && Math.abs(n) < 2 ? ` ${m}분` : ''}`; };
   const duo = U => { const g = usable(U).find(u => u.who === 'gem'), k = usable(U).find(u => u.who === 'gemchat'), go = g?.via === 'chat' && num(min(g)) === 0; return g && (k || go) ? { g, k, go } : null; };   // go: 안티그래비티를 다 써서 채팅으로 이어 가는 중. '다 씀'으로 세우지 않는다
   const cell = v => `<i class="fc${v == null ? ' na' : v < LOW ? ' low' : ''}"><u style="width:${v ?? 0}%"></u></i>`;
-  const face = u => { const c = C.all.find(c => c.m.id === (u.who === 'gemchat' ? 'gem' : u.who)); return c ? C.av(c.m, 'mav s') : '<span class="mav s fsv" aria-hidden="true"></span>'; };
-  const name = u => u.name || (u.who === 'gemchat' ? '제미나이 채팅' : u.who === 'gem' && duo(C.usage) ? '안티그래비티' : { ca: '클로드 A', cb: '클로드 B' }[u.who] || C.NM(u.who));   // 한도는 계정마다라 모델 이름을 붙이지 않는다
+  const face = u => { const c = C.all.find(c => c.m.id === ({ gemchat: 'gem', 'astra-b': 'astra' }[u.who] || u.who)); return c ? C.av(c.m, 'mav s') : '<span class="mav s fsv" aria-hidden="true"></span>'; };
+  const name = u => u.name || (u.who === 'gemchat' ? '제미나이 채팅' : u.who === 'gem' && duo(C.usage) ? '안티그래비티' : { ca: '클로드 A', cb: '클로드 B', 'astra-b': '아스트라 2' }[u.who] || C.NM(u.who));   // 한도는 계정마다라 모델 이름을 붙이지 않는다
   const HAND = new Set(['muse', 'pickle', 'gemchat']);   // 때마다 저절로 재지 못하는 값. 숫자 뒤에 언제 확인한 값인지 적고, 재는 주기(한 시간)를 넘기면 회색으로 둔다
   const past = iso => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 6e4)); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`; };
   const short = iso => { const f = o => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', ...o }).format(new Date(iso)); return Date.parse(iso) - Date.now() < 9 * 36e5 ? f({ hour: '2-digit', minute: '2-digit', hour12: false }) : at(iso).trim(); };

@@ -7,7 +7,8 @@ const $ = s => document.querySelector(s);
 // 상태는 잠금 뒤 서버 길 하나만 읽는다. 공개 state.json은 12/18에 멈춘 사본이라, 서버가 한 번 흔들릴 때마다 화면이 옛것으로 바뀌었다(12/22 고침). 내 컴퓨터 시험만 파일로.
 const STATE_URLS = ['/api/workroom/state', '/core/workroom/state.json'];
 let srcErr = '';   // 마지막 조회가 실패한 까닭(성공하면 빈칸)
-const POLL = 8000;   // 12/18 석스님 "언제나 실시간으로" — 잠금 뒤 서버가 물을 때마다 실행기 기록을 얹어 줌
+const TICK = 3000, CUT = 15000;   // 1/1 석스님 "실시간으로 탁탁": 3초마다 가벼운 한 줄기(core/workroom/now.py)를 묻고, 15초 넘게 못 받으면 끊긴 것으로 보인다
+const POLL = 30000;   // 12/18 석스님 "언제나 실시간으로" — 잠금 뒤 서버가 물을 때마다 실행기 기록을 얹어 줌
 const LOCAL = /^(localhost|127\.|0\.0\.0\.0|$)|\.test$/.test(location.hostname) || location.protocol === 'file:';
 
 /* ---------- 지도: 1층 전원주택 house-1(12/19 석스님 "공간에 대한 부분은 한번만 제대로 세팅") ----------
@@ -17,6 +18,8 @@ const LOCAL = /^(localhost|127\.|0\.0\.0\.0|$)|\.test$/.test(location.hostname) 
    바라보는 쪽: B 뒤 · F 앞 · P 옆(오른쪽) · PR 옆(왼쪽) · S 서서, 끝에 R이 붙으면 좌우 뒤집기 */
 const MW = 1152, MH = 864;
 const VIEW0 = { x: 110, y: -46, w: 932, h: 848 };   // 12/20 석스님 "집 크기가 화면에서 1/2보다는 컸으면" — 집 폭에 맞춰 당김, 마당 양끝은 화면 밖으로
+const WIDE = { x: 118, y: 72, w: 918, h: 694 };   // 1/1 석스님 "상황실 화면이 좀 더 커지면 좋긴 하겠네": 옆으로 넓은 칸에서는 하늘과 뒷마당을 덜어 집을 키운다. 높이가 남으면 그만큼 하늘이 다시 보인다
+const whole = () => { const b = $('#mapbox'); return b && b.clientWidth / b.clientHeight > 1.02 ? WIDE : VIEW0; };
 let VIEW = VIEW0;
 /* 12/20 석스님 "해·달도 실제 같이, 높이감도 … 전구처럼 수평으로 돌면 이상함": 화면 위쪽 = 남쪽(왼쪽 동·오른쪽 서). 우리가 남쪽 하늘을 바라보며 집을 내려다보는 시점이라
    해·달이 먼 산 위에 실제 방위·고도 그대로 뜨고, 그림자는 우리 쪽(북)으로 떨어진다. 0으로 바꾸면 위쪽 = 북 */
@@ -114,11 +117,12 @@ function zoomTo(id) {
   if (id) {
     const [x0, y0, x1, y1] = RM[id].box, w = x1 - x0, h = y1 - y0, cw = Math.max(w * 1.25, 300), ch = Math.max(h * 1.25, 220);
     VIEW = { x: (x0 + x1) / 2 - cw / 2, y: (y0 + y1) / 2 - ch / 2, w: cw, h: ch };
-    if (!$('#zoomx')) { const b = el('button', 'zoomx', null, '← 집 전체'); b.id = 'zoomx'; b.type = 'button'; b.addEventListener('click', e => { e.stopPropagation(); zoomed = null; VIEW = VIEW0; map.classList.remove('zoom'); b.remove(); fit(); }); $('#mapbox').append(b); }
-  } else { VIEW = VIEW0; $('#zoomx')?.remove(); }
+    if (!$('#zoomx')) { const b = el('button', 'zoomx', null, '← 집 전체'); b.id = 'zoomx'; b.type = 'button'; b.addEventListener('click', e => { e.stopPropagation(); zoomed = null; map.classList.remove('zoom'); b.remove(); fit(); }); $('#mapbox').append(b); }
+  } else $('#zoomx')?.remove();
   fit();
 }
 function fit() {
+  if (!zoomed) VIEW = whole();
   const b = $('#mapbox'), V = VIEW, s = Math.min(b.clientWidth / V.w, b.clientHeight / V.h);
   const oy = (b.clientHeight - V.h * s) * (zoomed ? .5 : .97) - V.y * s;   // 남는 높이는 하늘로 — 해·달의 높이가 보이게
   map.style.transform = `translate(${(b.clientWidth - V.w * s) / 2 - V.x * s}px,${oy}px) scale(${s})`; FIT = { x: (b.clientWidth - V.w * s) / 2 - V.x * s, y: oy, s };
@@ -712,7 +716,7 @@ function apply(id, st, instant) {
   const spot = WRSeats.spot(st, limSleep(st)) || mediaSpot(st);
   const pose = spot && SPOT_POSE[spot] || (st.state === 'sleep' && !limSleep(st) ? 'idle' : poseOf(c, st));   // 눕는 것은 연산 제한뿐
   const wl = waitLv(st);
-  c.el.className = 'ch k-' + (st.state || 'off') + (c.m.clone ? ' clone' : '') + (sel === id ? ' sel' : '') + (dimmed(c) ? ' dim' : '') + (isFit(c) ? ' fit' : '') + (wl ? ' w' + wl : '') + ['mini', 'tiny', 'dense', 'goal2'].filter(k => c.el.classList.contains(k)).map(k => ' ' + k).join('');   // 상태를 새로 받을 때 이름이 0.3초쯤 모두 펼쳐졌다 접히지 않게
+  c.el.className = 'ch k-' + (st.state || 'off') + (c.m.clone ? ' clone' : '') + (sel === id ? ' sel' : '') + (dimmed(c) ? ' dim' : '') + (isFit(c) ? ' fit' : '') + (wl ? ' w' + wl : '') + ['mini', 'tiny', 'dense'].filter(k => c.el.classList.contains(k)).map(k => ' ' + k).join('');   // 상태를 새로 받을 때 이름이 0.3초쯤 모두 펼쳐졌다 접히지 않게
   c.hand.textContent = handOf(st);
   if (needsMe(c)) c.el.classList.add('me'); if (hasSpare(c)) c.el.classList.add('spare');
   const at = c.dest && (c.dest.want || c.dest.room);   // 자리가 넘쳐 다른 방에 앉았어도 원래 갈 방으로 견줌
@@ -838,30 +842,6 @@ function card(id) {
     <div class="rh"><span class="rpic" style="background-image:url(img/top/${id}.webp?v=3)"></span><span class="rn">${r.name}</span><span class="rcnt">${occ.length ? occ.length + '명' : ''}</span><span class="rmore">›</span></div>
     ${rows.slice(0, MAXR).join('')}${more > 0 ? `<div class="rmore2" data-n="${more}">그 밖에 ${more}가지 일 ›</div>` : ''}${faces}${!rows.length && !faces ? `<div class="rempty">${id === 'lounge' ? '쉬는 동료 없음' : '비어 있음'}</div>` : ''}</div>`;
 }
-function fitKan() {
-  for (const kc of document.querySelectorAll('#kan .kc')) {
-    const ks = [...kc.querySelectorAll('.kt')]; let n = 0, m;
-    while (kc.scrollHeight > kc.clientHeight + 1 && ks.length) { ks.pop().remove(); n++;
-      if (!m) { m = document.createElement('div'); m.className = 'kmore'; kc.appendChild(m); } m.textContent = `그 밖에 ${n}건`; }
-  }
-}
-/* 카드 글은 자르지 않는다 — 안 들어가는 줄은 통째로 '그 밖에'로 넘긴다 */
-function fitCards() {
-  const over = rc => rc.scrollHeight > rc.clientHeight + 1;
-  for (const rc of document.querySelectorAll('#colL .rc')) {
-    const rows = [...rc.querySelectorAll(':scope > .ro')];
-    let m2 = rc.querySelector('.rmore2'), extra = m2 ? +(m2.dataset.n || 0) : 0;
-    for (;;) {
-      for (const fs of [11.5, 11, 10.5, 10, 9.5, 9]) { rc.style.setProperty('--fs', fs + 'px'); if (!over(rc)) break; }
-      if (!over(rc) || rows.length < 2) break;
-      rows.pop().remove(); extra++;
-      if (!m2) { m2 = document.createElement('div'); m2.className = 'rmore2'; const f = rc.querySelector('.faces'); f ? rc.insertBefore(m2, f) : rc.appendChild(m2); }
-      m2.dataset.n = extra; m2.textContent = `그 밖에 ${extra}가지 일 ›`;
-    }
-    // 그래도 넘치면 '그 밖에'를 머리 줄 오른쪽으로 올림
-    if (m2 && over(rc)) { rc.querySelector('.rmore').textContent = `+${extra}가지 일 ›`; m2.remove(); for (const fs of [11.5, 11, 10.5, 10, 9.5, 9]) { rc.style.setProperty('--fs', fs + 'px'); if (!over(rc)) break; } }
-  }
-}
 // 누른 줄은 조회가 중간에 끼어도 원래 자리로 돌아오게 보관한다. 같은 번호는 누른 순서대로 저장한다.
 const todoEdits = new Map();
 function visibleTodos() {
@@ -910,117 +890,34 @@ function todoDone(id) {
   };
 }
 const working = () => Object.values(chars).filter(c => !c.dying && c.st.state === 'work');
+/* 1/1 석스님 "코드로 돌고 실시간으로 되고 정확한것들 위주로 남기고 없앨것 없애자": 지도 말고는 「하실 일」과 「하는 일」 두 판뿐이고, 둘 다 한 줄기(data.now)에서만 그린다(now.js) */
+function nowRows() {
+  const W = [...(data?.now?.work || [])], own = new Set(['ca', 'cb', 'astra', 'gem']);
+  for (const c of working()) if (!own.has(c.m.base || c.m.id)) W.push({ id: c.m.id, who: c.m.base || c.m.id, t: c.st.task, where: '', st: 'work', since: c.st.since });   // 그록, 뮤즈, 피클은 맡긴 기록과 시한으로 안다
+  return W;
+}
 function renderCards() {
-  { const all = REAL(), jobs = working(), P = (data?.projects || []).flatMap(p => p.steps.map(x => ({ ...x, pj: p.name })));
-    $('#colL').innerHTML = WRMe.html({ data: { ...data, todo: visibleTodos() }, all, jobs, stuck: blockRows(all, P), av, NM, nmOf, esc, dur, answered: ANSWERED, goalOf: id => BOARD.of[id] }); WRMe.fit(); }
-  // 12/19 석스님 20:47 "방에 들어가면 방 불이 켜지고.. 거실엔 은은한 조명.. 밤에만.. 낮에는 빛이 들어오니까" — 전등은 lampTick이 실제 선 자리로(일몰~일출, 빈 방 0·재실 55%, 거실 18%·45%)
-  for (const r of ROOMS) { r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('alarm', inRoom(r.id).some(c => waitLv(c.st) === 3)); }
-  renderSide();
+  const all = REAL(), ctx = { todo: visibleTodos(), asks: (data?.asks || []).filter(a => a.state === 'open' && !ANSWERED.has(a.id)), work: nowRows(), bad: data?.now?.bad || [], lost: !demo && !!data && !data.now, name: r => tagOf(r) || NM(r.who), all, av, NM, esc, dur };
+  WRNow.render(ctx);
+  for (const r of ROOMS) r.el.classList.toggle('alarm', inRoom(r.id).some(c => waitLv(c.st) === 3));
 }
 // 단순 대기와 석스님께 드린 물음은 막힌 것에서 뺀다.
 const blockedWait = c => c.st.state === 'wait' && !needsMe(c) &&
   ['막힘', '멈춤 의심', '통로 멈춤', '끊김', '무소식', '연결 실패', '안 옴'].includes(c.st.why);
-function blockRows(all, steps) {
-  const ago = t => { const m = Math.max(0, (Date.now() - new Date(t)) / 60000); return !t ? '' : m < 60 ? Math.round(m) + '분째' : Math.floor(m / 60) + '시간째'; };
-  const rows = all.filter(c => needsMe(c) || blockedWait(c)).map(c => ({ who: c.m.id, name: nmOf(c), me: needsMe(c), why: c.st.why || '석스님 손', task: c.st.task || '', note: c.st.waiting_on || '', t: c.st.since || c.st.last }));
-  // 12/20 석스님 "일을 받았고 작업을 하고 있으면 다 잡혀야": 받고 30분 넘게 새 보고가 없는 '작업 중' AI도 같은 빨간 띠로(서버 stale = 분)
-  for (const c of all.filter(c => c.st.state === 'work' && +c.st.stale > 0)) rows.push({ who: c.m.id, name: nmOf(c), me: false, why: '보고 끊김', task: String(c.st.task || '').replace(/^보고 \d+분 없음 — /, ''), note: c.st.stale + '분째 새 보고 없음 — 받은 일이 있어 하는 중으로 표시', t: c.st.since || c.st.last });
-  const reported = new Set(rows.map(r => r.who));
-  for (const x of steps.filter(x => x.s === 'stuck' && !reported.has(x.who))) rows.push({ who: x.who, name: x.who ? NM(x.who) : '?', me: false, why: '멈춤 의심', task: x.t, note: x.pj, t: x.at });
-  // 12/19 석스님 "안 멈췄는데 왜 멈췄다고" — 서버 일감 통로가 통째로 멈춘 것은 AI마다 경고하지 않고 한 줄로(누구 잘못인지 분명히)
-  const pr = rows.filter(r => r.why === '통로 멈춤');
-  if (pr.length) {
-    const lo = data?.pipe?.last_out, lod = lo ? new Date(lo) : null, hm = lod && !isNaN(lod) ? new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(lod) : '';   // 12/19 점검 ④: UTC 문자열도 서울 시각으로
-    const n = data?.pipe?.waiting || pr.length;
-    rows.splice(0, rows.length, ...rows.filter(r => r.why !== '통로 멈춤'), { who: 'pipe', name: pr.map(r => r.name).join('·'), me: false, why: '일감 통로 멈춤', task: 'AI 문제가 아니라 서버가 멈춤', note: `받은 일 ${n}건 대기${hm ? ' · ' + hm + ' 이후로 결과 없음' : ''} · 살아나면 바로 처리`, t: pr.map(r => r.t).sort()[0] });
-  }
-  rows.sort((a, b) => (b.me - a.me) || String(a.t).localeCompare(String(b.t)));
-  const el = $('#blockband');
-  if (el) {   // 12/18 석스님 "경고 문구는 보여 주되 내가 누르면 사라지게" — 누른 줄은 이 기기에서 숨김, 새 막힘은 다시 뜸
-    const hid = bandHidden(), show = rows.filter(r => !hid[bandKey(r)]);
-    el.classList.toggle('ok', !show.length);
-    el.innerHTML = !show.length ? (rows.length || hid.ok ? '' : '<span class="bdot"></span><b>막힌 것 없음</b>') : show.slice(0, 3).map(r => `<div class="brow${r.me ? ' me' : ''}" data-k="${esc(bandKey(r))}" title="누르면 닫힘"><span class="bdot"></span><b>${esc(r.name)}</b><em>${esc(r.why)}</em><span class="btask">${esc(r.task)}${r.note ? ' · ' + esc(r.note) : ''}</span><time>${esc(ago(r.t))}</time><span class="bx" aria-hidden="true">✕</span></div>`).join('') + (show.length > 3 ? `<div class="bmore" data-k="*">외 ${show.length - 3}건 · 모두 닫기</div>` : '');
-    el.hidden = true;   // 막힌 것은 왼쪽 석스님 자리에 한 번만
-    el.dataset.keys = show.map(bandKey).join('\n');
-  }
-  return rows;
-}
-/* 쉬는 동료 → 맡길 만한 일(서버 idle_suggest.py가 짝지음, 점수 없음). 화면은 보기만 — 맡기는 건 클로드 A·코디네이터 */
-let idleOpen = '';
-function renderIdle() {
-  const el = $('#idle'); if (!el) return;
-  const rows = (data?.idle || []).filter(r => r.items?.length && (!chars[r.who] || ['rest', 'sleep'].includes(chars[r.who].st.state))).slice(0, 3);
-  el.hidden = demo || !rows.length;
-  el.innerHTML = rows.length ? '<div class="ih">쉬는 동료 → 맡길 만한 일</div>' + rows.map(r => { const it = r.items[0], k = r.who + '|' + it.t; return `<div class="ir${idleOpen === k ? ' open' : ''}" data-k="${esc(k)}" title="${esc(it.why)}"><b>${esc(NM(r.who))} 쉼 →</b><span>${esc(it.t)}${r.items.length > 1 ? ` 외 ${r.items.length - 1}` : ''}</span><small>${esc(it.src)} · ${esc(it.why)}</small></div>`; }).join('') : '';
-}
-$('#idle')?.addEventListener('click', e => { const t = e.target.closest('.ir'); if (!t) return; idleOpen = idleOpen === t.dataset.k ? '' : t.dataset.k; renderIdle(); });
-const BAND_K = 'seoks-workroom-band-hide-v1';
-const bandKey = r => `${r.who}|${r.why}|${r.task}`.slice(0, 160);
-function bandHidden() { try { const o = JSON.parse(localStorage.getItem(BAND_K) || '{}'), now = Date.now(); for (const k in o) if (now - o[k] > 864e5) delete o[k]; return o; } catch (e) { return {}; } }
-function bandHide(keys) { const o = bandHidden(); for (const k of keys) o[k] = Date.now(); try { localStorage.setItem(BAND_K, JSON.stringify(o)); } catch (e) { } }
-$('#blockband')?.addEventListener('click', e => {
-  const el = $('#blockband'), t = e.target.closest('[data-k]');
-  if (el.classList.contains('ok')) bandHide(['ok']);
-  else if (t) bandHide(t.dataset.k === '*' ? (el.dataset.keys || '').split('\n') : [t.dataset.k]);
-  else return;
-  e.stopPropagation(); renderSide();
-});
-/* 오른쪽 한눈판 — 첫 시안의 숫자 카드·네 칸 판·작업실 대화 */
-function renderSide() {
-  const all = REAL(), cnt = f => all.filter(f).length;
-  const P = (data?.projects || []).filter(p => tab === 'all' || p.id === tab);
-  const steps = P.flatMap(p => p.steps.map(x => ({ ...x, pj: p.name })));
-  const done = steps.filter(x => x.s === 'done').length;
-  const longW = Math.max(0, ...all.filter(blockedWait).map(c => waitMin(c.st)));
-  const band = blockRows(all, steps).filter(r => !r.me);
-  $('#nums').innerHTML = [
-    ['w', working().length, '일하는 중'],
-    ['m', cnt(c => c.st.state === 'meet'), '회의 중'],
-    ['r', cnt(c => ['rest', 'sleep'].includes(c.st.state)), '휴게실'],
-    ['x', band.length, '막힘'],
-    ['d', done, '끝난 일'],
-  ].map(([k, n, t]) => `<div class="num ${k}${String(n).length > 3 ? ' long' : ''}${k === 'x' && longW >= 20 ? ' alarm' : ''}"><b>${n}</b><span>${t}</span></div>`).join('');
-  const colOf = x => x.s === 'done' ? 3 : (x.s === 'doing' || x.s === 'stuck') ? 2 : x.who ? 1 : 0;
-  const K = [[], [], [], []]; steps.forEach(x => K[colOf(x)].push(x));
-  K[3].reverse();
-  const kt = x => `<div class="kt${x.s === 'stuck' ? ' stuck' : ''}"><p>${esc(x.t)}</p><small>${esc(x.pj)}</small>${x.who && chars[x.who] ? `<i style="background:${mcol(x.who)}">${esc(NM(x.who))}</i>` : ''}</div>`;
-  const kc = i => `<div class="kc"><h4>${['접수 일감', '배정 일감', '진행 일감', '끝난 일감'][i]}<span>${K[i].length}</span></h4>${K[i].slice(0, 6).map(kt).join('')}</div>`;
-  const ME = all.filter(needsMe).sort((a, b) => waitMin(b.st) - waitMin(a.st));
-  const meBox = `<div class="kme${ME.length ? ' on' : ''}"><h4>${ME.length ? `석스님 손 필요 <span>${ME.length}</span>` : '석스님 손 필요한 일 없음'}</h4>${ME.slice(0, 3).map(c => `<p>${av(c.m)}<b>${esc(nmOf(c))}</b> ${esc(c.st.waiting_on || c.st.task || '')}<s>${dur(c.st.since || c.st.last)}</s></p>`).join('')}</div>`;
-  const slim = !K[0].length && !K[1].length;   // GPT: 접수·배정이 0이면 접어서 자리를 비움
-  $('#kan').className = 'kan' + (slim ? ' slim' : '');
-  $('#kan').innerHTML = (slim ? '<div class="kslim">접수 0 · 배정 0 — 새로 들어온 일 없음</div>' : kc(0) + kc(1)) + kc(2) + kc(3);
-  const mbx = $('#mbox'); if (mbx) { mbx.hidden = !ME.length; mbx.querySelector('b').textContent = ME.length || ''; }
-  // 12/20 지시 흐름(flow.js) — 자료가 있으면 '진행·끝' 두 칸 자리를 지시 → 실행 → 결과 판으로
-  const fw = window.WRFlow && !demo ? WRFlow.side({ data, av, NM, esc, chars, working: new Set(working().map(c => c.m.base || c.m.id)) }) : '';
-  if (fw) { $('#kan').className = 'kan hasflow' + (slim ? ' slim' : ''); $('#kan').innerHTML = (slim ? '' : kc(0) + kc(1)) + fw; }
-  fitKan(); if (fw) WRFlow.fit();
-  const ev = mergedEvents().slice(0, 30), off = all.filter(c => (c.st.state || 'off') === 'off');
-  $('#tcnt').innerHTML = `${ev.length}줄${off.length ? ` · <a href="#" id="offl">연결 전 ${off.length}명</a>` : ''}`;
-  const hm = iso => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
-  renderIdle();
-  $('#talk').innerHTML = ev.length ? ev.map(e => `<div class="tr${e.who === 'me' ? ' me' : e.who === 'lead' ? ' lead' : ''}"><s>${new Date(e.at).toDateString() === new Date().toDateString() ? hm(e.at) : new Date(e.at).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' })}</s><span class="dt" style="background:${mcol(e.who)}"></span><span><b>${e.who === 'me' ? '석스님' : esc(NM(e.who))}</b>${esc(e.text)}</span></div>`).join('') : '<div class="rempty">아직 대화가 없습니다</div>';
-  fitTalk();
-}
-function fitTalk() {   // 칸 아래에 줄이 반만 걸리지 않게 온전한 줄까지만 높이를 잡는다(나머지는 밀어서 봄)
-  const t = $('#talk'); t.style.maxHeight = ''; const room = t.clientHeight, y0 = t.getBoundingClientRect().top + t.clientTop - t.scrollTop;
-  if (t.scrollHeight <= room + 1) return;
-  let h = 0; for (const r of t.children) { const b = r.getBoundingClientRect().bottom - y0; if (b > room + 1) break; h = b; }
-  if (h) t.style.maxHeight = h + 'px';
-}
-addEventListener('resize', fitTalk);
-$('#tcnt').addEventListener('click', e => { if (e.target.id !== 'offl') return; e.preventDefault(); const off = REAL().filter(c => (c.st.state || 'off') === 'off'); toast('연결 전: ' + off.map(c => nmOf(c)).join(' · ') + ' — 기록 통로가 생기면 입구로 들어옵니다'); });
-for (const col of ['#colL']) {
+for (const col of ['#colL', '#work']) {
   const e = $(col);
   e.addEventListener('click', ev => {
     const k = ev.target.closest('[data-ask]'); if (k) { const a = (data?.asks || []).find(x => x.id === k.dataset.ask); if (a) openAsk(a); return; }
     const td = ev.target.closest('[data-todone]'); if (td) { ev.preventDefault(); todoDone(td.dataset.todone); return; }
-    const re = ev.target.closest('[data-relay]'); if (re) { WRMe.pick(re.dataset.relay); renderCards(); return; }
-    const rc = ev.target.closest('[data-who]'), c = rc && chars[rc.dataset.who]; if (c && c.room) openMon(c.room, c.m.id);
+    const rc = ev.target.closest('[data-id]'); if (rc) { const c = charOf(rc.dataset.id, rc.dataset.who); if (c?.room) openMon(c.room, c.m.id); }
   });
-  e.addEventListener('mouseover', ev => { const rc = ev.target.closest('[data-who]'), rm = rc && chars[rc.dataset.who]?.room; ROOMS.forEach(r => r.el.classList.toggle('hov', rm === r.id)); });
+  e.addEventListener('mouseover', ev => { const rc = ev.target.closest('[data-id]'), rm = rc && charOf(rc.dataset.id, rc.dataset.who)?.room; ROOMS.forEach(r => r.el.classList.toggle('hov', !!rm && rm === r.id)); });
   e.addEventListener('mouseleave', () => ROOMS.forEach(r => r.el.classList.remove('hov')));
 }
+// 줄에도 집 그림의 이름표와 같은 이름을 쓴다(클로드 B2)
+function tagOf(r) { const c = charOf(r.id, r.who); return c && (r.st === 'work' || r.st === 'lost') && (c.st.sid === String(r.id).slice(-8) || !c.st.sid) ? c.el.querySelector('.tag').textContent : ''; }
+// 줄의 번호 끝 여덟 글자가 지도의 분신(st.sid)과 같다
+function charOf(id, who) { const L = Object.values(chars).filter(c => !c.dying && (c.m.base || c.m.id) === who); return L.find(c => c.st.sid && c.st.sid === String(id).slice(-8)) || L[0]; }
 
 /* ---------- 방 모니터 ---------- */
 function useBar(st) {
@@ -1091,52 +988,19 @@ $('#mon').addEventListener('click', e => {
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#mon').hidden) closeMon(); });
 
 /* ---------- 탭 ---------- */
-let GOALS = null, BOARD = { chips: [], of: {} }; const GMEM = {};
-// 12/19 석스님 "목표마다 도형·색을 다르게 — 클로드 A2 옆에 녹색 동그라미가 있으면 아~ 쟤는 이걸 하는구나" · 12/20 "새 목표의 도형과 실제 일하는 애의 도형이 동일하게 … 헛돌지 않게"
-// → 윗줄과 이름표가 같은 목표판(goals.js board()) 하나를 함께 그린다. 여기서 도형을 따로 고르지 않는다
-function syncGoals(force) {
-  const src = data?.goals?.length ? data.goals : GOALS; if (!src || !window.GOALBOOK) return;   // 서버 상태에 실려 온 목표가 먼저(배포를 안 기다림), 없으면 goals.json
-  const W = [], S = st => ({ state: st.state, project: st.project, task: st.task, why: st.why, goal: st.goal, src: st.src });
-  for (const [id, c] of Object.entries(chars)) if (!c.dying) W.push({ key: id, ...S(c.st || {}) });
-  for (const p of data?.projects || []) for (const x of p.steps || []) if (x.s !== 'todo') W.push({ state: 'work', project: p.name, task: x.t, goal: x.goal, at: Date.parse(x.at), done: x.s === 'done' });
-  BOARD = GOALBOOK.board(src, W, GMEM);
-  for (const [id, c] of Object.entries(chars)) { if (c.dying) continue;
-    const t = c.el.querySelector('.tag'), g = BOARD.of[id], m = g ? g.mark : '';
-    if ((t.dataset.gm || '') !== m) { if (m) t.dataset.gm = m; else delete t.dataset.gm; }
-    if (g && t.dataset.gi !== g.id + g.color) { t.style.setProperty('--gc', g.color); t.dataset.gi = g.id + g.color; } else if (!g) delete t.dataset.gi;
-    t.title = g ? '목표: ' + g.text : ''; }
-  // 12/20 석스님 "마무리된 건 사라지고 지금 하고 있는 일이 목표로 … 각자 목표 표식": 윗줄에는 지금 화면에서 그 표식을 단 친구가 있는 목표만(끝난 것·프로젝트 칸에만 남은 것은 뺌)
-  const liveG = new Set(Object.entries(BOARD.of).filter(([id, g]) => g && chars[id] && !chars[id].el.hidden).map(([, g]) => g.id));
-  // 12/20 석스님 "동료일 나눔 이거 이상해.. 동료의 무슨일인지를 알아야지": show:"who" 목표는 뭉뚱그린 이름 대신 '누가: 무슨 일'을 칩에 바로 적는다
-  const short = t => { t = String(t || '').replace(/^\[[^\]]*\]\s*/, '').replace(/\s+/g, ' ').trim(); return t.length > 18 ? t.slice(0, 17) + '…' : t; };
-  const whoOf = g => Object.entries(BOARD.of).filter(([id, x]) => x && x.id === g.id && chars[id] && !chars[id].el.hidden).map(([id]) => ({ nm: chars[id].el.querySelector('.tag').textContent.replace(/^[^가-힣A-Za-z0-9]+/, ''), t: short(chars[id].st?.task) }));
-  const one = x => x.t ? `${x.nm}: ${x.t}` : x.nm;
-  const label = g => { const src0 = (src || []).find(x => x.id === g.id), w = whoOf(g);
-    if (!src0 || src0.show !== 'who') return { b: g.text, tip: g.text + ' — ' + (w.length ? w.map(one).join(' / ') : `지금 ${g.n}건 하는 중: ${g.t}`) };
-    if (!w.length) return { b: g.text, tip: g.text };
-    return { b: one(w[0]) + (w.length > 1 ? ` 외 ${w.length - 1}` : ''), tip: (src0.tip || g.text) + ' — ' + w.map(one).join(' / ') }; };
-  const h = `<div class="goals"><span class="gh">지금 목표</span>${BOARD.chips.filter(g => !g.fin && liveG.has(g.id)).map(g => { const L = label(g); return `<span class="goal${g.fin ? ' fin' : ''}" data-g="${esc(g.id)}" data-m="${esc(g.mark)}" title="${esc(L.tip)}"><i style="color:${esc(g.fin ? '#2f9b78' : g.color)}">${g.fin ? '✓' : esc(g.mark)}</i><b>${esc(L.b)}</b>${g.fin ? '<s>마무리</s>' : ''}</span>`; }).join('') || '<span class="gnone">지금 진행 중인 목표 없음</span>'}</div>`;
-  if (force || h !== syncGoals.h) { syncGoals.h = h; $('#tabs').innerHTML = h; }
-}
-setInterval(syncGoals, 1500);
-// 목표 칸을 누르면(아이패드는 마우스 올림이 없음) 그 목표를 누가 무슨 일로 하는지 칸 아래에 펼쳐 보임
-document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('.goal'); let P = $('#gpop');
-  if (!c) { if (P) P.hidden = true; return; }
-  if (!P) { P = el('div', 'gpop'); P.id = 'gpop'; document.body.append(P); }
-  const [head, rest = ''] = (c.title || '').split(' — '), r = c.getBoundingClientRect();
-  P.innerHTML = `<b>${esc(head)}</b>` + rest.split(' / ').filter(Boolean).map(x => `<div>${esc(x)}</div>`).join('');
-  Object.assign(P.style, { left: Math.min(innerWidth - 330, r.left) + 'px', top: r.bottom + 6 + 'px' }); P.hidden = false; }, true);
-async function loadGoals() { try { const r = await fetch('goals.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { GOALS = (await r.json()).goals || []; syncGoals(); } } catch (e) { /* 다음에 */ } }
+const BOARD = { chips: [], of: {} };   // 손으로 적던 「지금 목표」는 1/1에 뺐다. 이름표의 목표 표식도 함께 사라진다
 function renderTabs() {
-  tab = 'all'; syncGoals(true);   // 12/19 석스님 — 맨 윗줄은 '지금 목표'만(동시 진행·일하는 수는 오른쪽 숫자 카드에 있음)
+  tab = 'all';   // 12/19 석스님 — 맨 윗줄은 '지금 목표'만(동시 진행·일하는 수는 오른쪽 숫자 카드에 있음)
 }
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; tab = b.dataset.t; { const pn = tabName() || ''; $('#cpj').value = pn; if (pn && leadMap[pn]) $('#cto').value = leadMap[pn]; } for (const id in chars) apply(id, chars[id].st, false); renderTabs(); renderCards(); });
+$('#tabs')?.addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; tab = b.dataset.t; { const pn = tabName() || ''; $('#cpj').value = pn; if (pn && leadMap[pn]) $('#cto').value = leadMap[pn]; } for (const id in chars) apply(id, chars[id].st, false); renderTabs(); renderCards(); });
 function renderSrc() {
   const e = $('#src');
   if (demo) { e.className = 'src demo'; e.textContent = '시연 화면'; return; }
   if (!data) { e.className = 'src'; e.textContent = srcErr ? srcErr + ' · 다시 읽는 중' : '상태 읽는 중'; return; }
-  if (srcErr) { e.className = 'src'; e.textContent = `${srcErr} · 마지막 상태 ${ago(data.updated)}`; return; }
-  e.className = 'src real'; e.innerHTML = `${data.live ? '실시간' : '기록'} · ${esc(ago(data.updated))}<span class="cn"> · 기록 연결 ${roster.filter(m => (data.connected || []).includes(m.id)).length}/${roster.length}</span>`;
+  const hm = t => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(t));
+  if (document.body.classList.contains('cut')) { e.className = 'src off'; e.textContent = `끊김. ${hm(tickAt)}까지의 모습`; return; }
+  if (srcErr && !tickAt) { e.className = 'src off'; e.textContent = `${srcErr}. ${hm(data.updated)}까지의 모습`; return; }
+  e.className = 'src real'; e.textContent = '실시간';
 }
 
 /* ---------- 명령 칸 — 프로젝트마다 대장(석스님 12/18 06:27) ---------- */
@@ -1181,7 +1045,7 @@ async function pullOrders() {
     const j = await api('orders');
     srvOrders = j.orders || []; leadMap = { ...leadMap, ...(j.leads || {}) }; jset(LK, leadMap);
   } catch (e) { /* 서버 길이 아직이면 기기 기록으로 */ }
-  await flushOut(); renderLast(); renderSide();
+  await flushOut(); renderLast();
 }
 async function flushOut() {
   const q = jget(OB); if (!q.length || LOCAL || demo || MONITOR_ONLY) return;   // 12/18 모니터링 전용 — 기기에 남은 옛 명령을 보내지 않음
@@ -1319,8 +1183,29 @@ function applyData(d, instant) {
   for (const id in S) { try { apply(id, S[id], instant); } catch (e) { wrErr(e, id); } }   // 12/21 한 캐릭터 오류가 화면 전체를 멈추지 않게
   try { syncClones(instant); } catch (e) { wrErr(e, '분신'); }
   if (tab !== 'all' && !(d.projects || []).some(p => p.id === tab)) tab = 'all';
+  if (!d.now && lastNow && d.source !== 'demo') d.now = lastNow;
   window.WRRail?.set(data?.map);
   renderTabs(); renderCards(); renderSrc(); window.WRPcs?.render({ links: data?.links, members: data?.members, all: REAL(), av, NM, esc }); fillTo(); renderBar(); if (monRoom) renderMon();
+}
+/* 한 줄기: 3초마다 묻는다. 판 둘은 곧바로 그리고, 지문(v)이 달라졌을 때만 무거운 상태를 다시 읽어 집 그림을 옮긴다. */
+let lastNow = null, tickAt = 0, tickBusy = false, seenV = '';
+async function tick() {
+  if (demo || tickBusy || document.hidden) return;
+  tickBusy = true;
+  try {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000), r = await fetch('/api/workroom/tick', { credentials: 'same-origin', cache: 'no-store', signal: ac.signal }); clearTimeout(t);
+    if (r.status === 401 && !LOCAL) door.at('lock');
+    if (!r.ok) throw new Error(r.status);
+    const o = await r.json(); if (!o.v) throw new Error('빈 답');
+    lastNow = o; tickAt = Date.now(); window.WRRail?.beat?.(o.jobs || []);
+    if (data) { data.now = o; data.todo = o.todo; renderCards(); }
+    if (seenV !== o.v) { seenV = o.v; poll(false); }
+  } catch (e) { /* 끊김은 아래에서 보인다 */ }
+  tickBusy = false; cutCheck();
+}
+function cutCheck() {
+  const cut = !demo && !!tickAt && Date.now() - tickAt > CUT;
+  document.body.classList.toggle('cut', cut); window.WRRail?.live?.(tickAt, !cut); renderSrc();
 }
 async function poll(first) {
   if (demo && !autoDemo) return;   // 12/19 점검 ④: 손으로 켠 시연만 조회를 쉼 — 자동 시연(첫 조회 실패) 중에도 실제 자료를 계속 찾음
@@ -1355,7 +1240,8 @@ function demoInit() {
 function demoState() {
   const P = D.p.map(p => ({ id: p.id, name: p.name, steps: p.steps, done: p.steps.filter(s => s.s === 'done').length, doing: p.steps.filter(s => s.s === 'doing').length, total: p.steps.length }));
   const m = {}; for (const id in chars) if (!chars[id].m.clone) m[id] = D[id] || { state: 'sleep' };
-  return { source: 'demo', updated: new Date().toISOString(), connected: Object.keys(chars), projects: P, members: m, events: D.ev.slice(0, 10) };
+  const work = Object.entries(m).filter(([, x]) => ['work', 'wait'].includes(x.state)).map(([id, x]) => ({ id, who: id, t: x.task, where: '', st: x.state === 'work' ? 'work' : 'line', since: x.since }));
+  return { source: 'demo', now: { work: work.filter(r => ['ca', 'cb', 'astra', 'gem'].includes(r.who)), bad: [] }, updated: new Date().toISOString(), connected: Object.keys(chars), projects: P, members: m, events: D.ev.slice(0, 10) };
 }
 function demoOrder(text, to, project) {
   const now = new Date().toISOString(), id = 'o' + Date.now().toString(36), name = project || text.slice(0, 14);
@@ -1511,10 +1397,9 @@ function untangleTags() {
   for (const c of Object.values(chars)) {
     if (c.el.hidden) continue;
     const t = c.el.querySelector('.tag');
-    c.el.classList.toggle('mini', (innerWidth < 641 || !WRMe.named(data, c.m.base || c.m.id)) && !c.st.asking && c.st.state !== 'wait' && !!BOARD.of[c.m.id] && (innerWidth < 901 || innerHeight > innerWidth || Object.values(chars).some(o => o !== c && !o.el.hidden && o.room === c.room && o.st.state === 'work')));
+    c.el.classList.toggle('mini', !c.st.asking && c.st.state !== 'wait' && !!BOARD.of[c.m.id] && (innerWidth < 901 || innerHeight > innerWidth || Object.values(chars).some(o => o !== c && !o.el.hidden && o.room === c.room && o.st.state === 'work')));
     c.el.classList.toggle('tiny', c.room === 'dev' && c.el.classList.contains('mini') && (innerWidth < 641 || Object.values(chars).filter(o => !o.el.hidden && o.room === 'dev').length > 3));   // 개발실이 붐비면 일 표시를 줄여 서로 겹치지 않게
     c.el.classList.toggle('dense', innerWidth < 641 && !!c.room && !c.st.asking || c.room === 'waitroom' && waitN > 4);   // 휴대폰 전체 지도에서는 표식이 얼굴을 덮으므로 방 이름의 사람 수만 둠. 방을 누르면 보임. 대기실은 다섯 명부터 어느 화면에서나(이름표가 옆 친구 것으로 읽힘, 디자인팀 12/30)
-    c.el.classList.toggle('goal2', innerWidth < 641 && c.el.classList.contains('mini') && WRMe.named(data, c.m.base || c.m.id));
     if (!t || !t.offsetWidth) continue;   // display:none(쉬는 중 이름표 숨김)은 빼고
     if (c.el.classList.contains('mini') && !c.el.classList.contains('sel')) { t.style.setProperty('--ty', '0px'); t.style.setProperty('--tx', '0px'); t.dataset.tx = 0; const q = t.getBoundingClientRect(); const e = c.el.getBoundingClientRect(); minis.push({ t, foot: e.bottom, head: { x0: e.left + e.width * .15, x1: e.right - e.width * .15, y0: e.top + e.height * .1, y1: e.top + e.height * .6 }, x0: q.left, x1: q.right, y0: q.top, y1: q.bottom }); continue; }   // 표식만 있는 이름표는 제 머리 위에 둔다
     const r = t.getBoundingClientRect(), k = r.width / t.offsetWidth || 1, ty = parseFloat(t.style.getPropertyValue('--ty')) || 0, tx = parseFloat(t.dataset.tx) || 0, b = c.el.getBoundingClientRect();
@@ -1638,16 +1523,16 @@ async function start() {
   fit(); paintSky(); new ResizeObserver(fit).observe($('#mapbox'));
   addEventListener('resize', () => { renderTabs(); fit(); });
   clock(); setInterval(clock, 20000);
-  renderTabs(); renderSrc(); fillTo(); renderLast(); loadGoals(); setInterval(loadGoals, 120000);
+  renderTabs(); renderSrc(); fillTo(); renderLast(); 
   requestAnimationFrame(loop);
   const q = new URLSearchParams(location.search);
   if (q.has('demo')) setDemo(true); else await poll(true);
   if (OPENASK) openAskById(OPENASK);
   bellState();
-  setInterval(() => poll(false), POLL);
+  setInterval(() => poll(false), POLL); if (!LOCAL || window.WRTICK) { tick(); setInterval(tick, TICK); }
   setInterval(newPage, 300000);
   pullOrders(); setInterval(pullOrders, 20000);
-  addEventListener('visibilitychange', () => { if (!document.hidden) { poll(false); newPage(); } });
+  addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); poll(false); newPage(); } });
 }
 /* 열어 둔 화면이 스스로 새 판으로 바뀐다(12/30: 어제 판이 열린 채 새 자료를 잘못 그렸다). 글을 쓰는 중이거나 창이 열려 있으면 다음 차례에 */
 const verOf = h => (h.match(/[\w./-]+\.(?:js|css)\?v=\d+/g) || []).map(x => x.replace(/^.*\/workroom\//, '')).sort().join();
@@ -1680,9 +1565,9 @@ function renderBar() {
   const SP = all.filter(hasSpare);
   $('#bfit').innerHTML = (W.length ? `<b>✦ 주특기 맞춤</b> ${F.length}/${W.length}` : '') + (SP.length ? `${W.length ? ' · ' : ''}<b class="sp">⚡ 여유 연산</b> ${SP.map(c => esc(nmOf(c))).join('·')}` : '');
   $('#bfit').title = W.length ? W.map(c => `${nmOf(c)}: ${KNAME[c.st.kind] || c.st.kind}${isFit(c) ? ' ✦' : ' (주특기 ' + (c.m.goodT || '모름') + ')'}`).join('\n') : '';
-  const fuel = window.WRFuel?.strip({ usage: data?.usage, credits: data?.credits, example: data?.usage_example, all, av, NM, leader: L?.m.id, status });
+  const fuel = window.WRFuel?.strip({ usage: data?.usage, credits: data?.credits, example: data?.usage_example, all, av, NM, status });   // 「대장」 표식은 손으로 정한 값이라 1/1에 뺐다
   if (fuel) $('#bteams').innerHTML = fuel;
-  const merged = !!fuel && !!$('#fuel [data-leader]');
+  const merged = !!fuel;
   $('#bar .bk').hidden = $('#blead').hidden = merged;
   $('#blead').innerHTML = merged ? '' : L ? `${av(L.m)}<b>${esc(NM(L.m.id))}</b><i class="${L.st.asking ? 'c-wait' : COL[L.st.state || 'off']}">${status}</i>` : '정하지 않음';
   if (fuel) { WRFuel.fit(); return; }
