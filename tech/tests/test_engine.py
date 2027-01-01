@@ -133,6 +133,14 @@ random.seed(1); rw = [100.]
 for _ in range(199): rw.append(rw[-1] * (1 + random.gauss(0, .02)))
 hh, ll = [x * 1.01 for x in rw], [x * .99 for x in rw]
 assert all(d <= ld[149 - LN.W] for q in LN.lines(ld[:150], hh[:150], ll[:150], rw[:150]) for d in q[5])   # 닷새가 지나 확인된 점만
+# 한 번 뚫린 값은 그 뒤에 세 번 다시 닿아야 선이 된다. 그은 선은 첫 점부터 오늘까지 종가가 뚫은 적이 없다
+for seed in range(60):
+    random.seed(seed); z = [100.]
+    for _ in range(199): z.append(z[-1] * (1 + random.gauss(0, .015)))
+    zh, zl = [x * 1.008 for x in z], [x * .992 for x in z]; tl = LN.width(zh, zl, z)
+    for k, _s, a0, p0, q0, on in LN.lines(ld, zh, zl, z):
+        i0, sg = ld.index(a0), 1 if k == 'r' else -1
+        assert all(sg * (z[j] - p0 - (q0 - p0) * (j - i0) / (199 - i0)) <= 2 * tl[j] + .02 for j in range(i0, 200)), (seed, k, _s)
 assert LN.lines(ld[:30], hh[:30], ll[:30], rw[:30]) == []
 
 print('통과')

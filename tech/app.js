@@ -208,7 +208,7 @@ const bar = `<div class="bar"><div class="seg" id="span">${Object.keys(SPAN).map
   function note(k, i) {
     const I = G.I, p = G.c[i], v = k === 'y' ? cur.hi : k === 'a' ? G.A[i] : k === 'b' ? G.B[i] : I[k]?.[i];
     const N = esc(catalog.get(k)[1]), week = span === '5년';
-    if (k === 'tl') { const L = cur.tl || []; return [N, L.map(q => `${q[1] === 'flat' ? '가로' : '기운'} ${RAIL[q[0]][0]}선 ${usd(q[4])}, ${q[5].length}번 닿음`).join('. ') || '지금은 세 번 넘게 닿은 선이 없습니다'] }
+    if (k === 'tl') { const L = cur.tl || []; return [N, L.map(q => `${q[1] === 'flat' ? '가로' : '기운'} ${RAIL[q[0]][0]}선 ${usd(q[4])}, ${q[5].length}번 닿음`).join('. ') || '지금은 세 번 이상 닿은 선이 없습니다'] }
     const off = q => p === q ? '종가와 같습니다' : `종가가 ${Math.abs((p / q - 1) * 100).toFixed(1)}% ${p > q ? '위' : '아래'}입니다`;
 
     if (v == null) return [N, '계산할 자료가 부족합니다'];

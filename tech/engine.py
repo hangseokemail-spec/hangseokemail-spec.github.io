@@ -508,7 +508,7 @@ def done(names):
         s = json.load(open(os.path.join(OUT, 's', 'index.json'), encoding='utf-8'))
     except (OSError, ValueError):
         return False
-    return s['asof'] == i['asof'] and 'er' in i and i.get('tl') and i['asof'] >= prices.expected_date('SPY').isoformat() and not i['late'] and 'fail' not in i.get('check', {'fail': 1}) and {r[0] for r in i['rows']} == set(names)
+    return s['asof'] == i['asof'] and 'er' in i and i.get('tl') == 2 and i['asof'] >= prices.expected_date('SPY').isoformat() and not i['late'] and 'fail' not in i.get('check', {'fail': 1}) and {r[0] for r in i['rows']} == set(names)
 
 
 def build(only=None, force=False, offline=False):
@@ -575,7 +575,8 @@ def build(only=None, force=False, offline=False):
         with open(os.path.join(HUB, 'radar', 'coverage.json'), encoding='utf-8') as f:
             radar = sorted(set(json.load(f)['companies']) & names.keys())
         dump(old, {'asof': asof, 'radar': radar, 'made': dt.datetime.now(KST).isoformat(timespec='minutes'), 'late': late, 'check': check,
-                   'aliases': RENAMED, 'er': 1, 'tl': 1, 'cols': ['t', 'n', 'px', 'chg', 'action', 'ma200', 'rib', 'asof'], 'rows': rows})
+                   'aliases': RENAMED, 'er': 1, 'tl': 2,   # 2: 뚫린 뒤에 닿은 점만 센 선
+                   'cols': ['t', 'n', 'px', 'chg', 'action', 'ma200', 'rib', 'asof'], 'rows': rows})
         for f in os.listdir(os.path.join(OUT, 't')):
             if f.endswith('.json') and f[:-5] not in names:
                 os.remove(os.path.join(OUT, 't', f))
