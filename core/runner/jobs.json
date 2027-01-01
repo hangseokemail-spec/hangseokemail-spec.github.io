@@ -20686,7 +20686,7 @@
    "nice": 15,
    "priority": 9,
    "cron": [
-    "3-59/10 * * * *"
+    "3,23,43 * * * *"
    ],
    "late_ok_min": 9,
    "after": [
@@ -20701,6 +20701,7 @@
      ]
     }
    ],
+   "skip_clean": true,
    "skip_if": "python3 \"$RUNNER_HUB/core/wealth/acct_ai.py\" todo --ledger .",
    "skip_on": [
     "cron",
