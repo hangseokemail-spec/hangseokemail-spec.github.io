@@ -14,12 +14,12 @@ def read(p):
         return None
 
 
-def put(p, b):
+def put(p, b, mode=0o644):
     os.makedirs(os.path.dirname(p), exist_ok=True)
     t = os.path.join(os.path.dirname(p), '.' + os.path.basename(p) + '.tmp')
     with open(t, 'wb') as f:
         f.write(b)
-    os.chmod(t, 0o644)
+    os.chmod(t, mode)
     os.replace(t, p)
 
 
@@ -51,7 +51,7 @@ def main(srv, led, todo=False):
     if todo:
         return 1 if jobs else 0
     for p, x in jobs:
-        put(p, x)
+        put(p, x, 0o640 if p.startswith(os.path.join(srv, '')) else 0o644)   # 답은 소재함 그룹만 읽는다
     if new:
         put(sp, json.dumps(sent | new, ensure_ascii=False, indent=1, sort_keys=True).encode())
     print('옮김', len(jobs), '개, 그 가운데 답', len(new), '개')
