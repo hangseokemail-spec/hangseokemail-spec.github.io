@@ -10,15 +10,16 @@
   seen   --me B 이름...     상대가 고친 것을 내 기억에 다 넣은 뒤 표시(all이면 status에 나온 것 모두)
   files  --me B            공용 폴더(/mnt/project-files)의 글을 command/twin/files/ 와 양쪽으로 맞춤
   ship   --me B            지금 가지로 올리고 PR을 만들어 합침. 바뀐 것이 없으면 아무것도 안 함
+  skills --me B            두 계정이 똑같이 갖는 스킬이 허브 원본과 같은지. 다르면 저장 카드로 띄울 것을 보임. 띄운 뒤 이름을 붙여 부르면 그 판은 다시 띄우지 않음
   check                    키처럼 보이는 글, 풀리지 않은 갈림
 공통: --ledger <장부>(기본은 옆 폴더 seoks-ledger), --dir <작업 폴더>(기본 /tmp/twin)
 """
-import argparse, datetime as dt, json, os, re, subprocess, sys, tempfile
+import argparse, datetime as dt, glob, hashlib, json, os, re, subprocess, sys, tempfile
 
 KST = dt.timezone(dt.timedelta(hours=9))
 KEYS = re.compile(r'(?<![A-Za-z])sk-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{16,}|github_pat_\w{16,}|AKIA[0-9A-Z]{12,}|AIza[\w-]{20,}|xox[bp]-[\w-]{10,}|\d{8,10}:AA[\w-]{30,}|-----BEGIN [A-Z ]*PRIVATE')
 TEXT, BIG = ('.md', '.txt', '.json', '.py', '.csv'), 200_000
-SKIP = ('uploads/',)
+SKIP = ('uploads/', 'wealth-review/')   # 올리신 파일, 그리고 장부의 제자리에 이미 있는 비공개 글
 REPO = 'hangseokemail-spec/seoks-ledger'
 
 
@@ -219,9 +220,30 @@ def check(box):
     return out + [f'갈림 남음: {n}' for n in names(box.fork)]
 
 
+SKILLS = ('seoks-storage', 'seoks-filings')   # 두 계정이 글자까지 똑같이 갖는 스킬(12/31 22:20 석스님)
+
+
+def body(b):
+    """앞머리(이름, 설명)와 끝 줄바꿈은 저장할 때 바뀌므로 빼고 견준다."""
+    return re.sub(r'\A---\n.*?\n---\n', '', b.decode('utf-8').replace('\r\n', '\n'), flags=re.S).strip()
+
+
+def skills(box, hub, home, shown=()):
+    out, seen = [], box.J.setdefault('스킬', {})
+    for n in SKILLS:
+        src = os.path.join(hub, 'core', 'skills', n, 'SKILL.md')
+        have = [rd(p) for p in glob.glob(os.path.join(home, '.claude', 'skills', 'synced', '*', n, 'SKILL.md'))]
+        h = hashlib.md5(body(rd(src)).encode()).hexdigest()
+        if n in shown:
+            seen[n] = h
+        elif seen.get(n) != h and body(rd(src)) not in [body(b) for b in have]:
+            out.append((n, src, '다름' if have else '없음'))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('cmd', choices=('status', 'work', 'put', 'seen', 'files', 'ship', 'check'))
+    ap.add_argument('cmd', choices=('status', 'work', 'put', 'seen', 'files', 'ship', 'skills', 'check'))
     ap.add_argument('names', nargs='*')
     ap.add_argument('--me', choices=('A', 'B'), required=True)
     here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -258,6 +280,14 @@ def main():
         rows = files(box, a.src.rstrip('/') + '/')
         print('\n'.join(f'{w}: {n}' for n, w in rows) or '글 파일 모두 같음')
         box.save()
+    elif a.cmd == 'skills':
+        rows = skills(box, here, os.path.expanduser('~'), a.names)
+        if a.names:
+            box.save()
+        for n, p, w in rows:
+            print(f'{w}: {n}. 원본 {p} 의 전문을 그대로 propose_skills로 띄움')
+        if not rows:
+            print('띄울 스킬 없음')
     elif a.cmd == 'ship':
         print(ship(box, a.title or f'기억 맞추기 {a.me} {dt.datetime.now(KST):%m/%d %H:%M}', a.body, a.tail))
     else:

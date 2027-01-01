@@ -2,18 +2,22 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>기술적 분석</title>
-<meta name="description" content="관심 있는 회사의 주가가 지금 어떤 자리인지 차트 하나로 봅니다.">
+<title>지금 사?</title>
+<meta name="description" content="얼마에 오면 사고 어디서 파는지, 회사마다 차트와 함께 봅니다.">
+<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">
 <link rel="stylesheet" href="/core/ui/tokens.css">
 <link rel="stylesheet" href="app.css?v=19">
+<link rel="stylesheet" href="plan.css?v=6">
 </head>
 <body>
+<div id="plan" hidden></div>
 <header>
   <a class="home" href="/" aria-label="가판대로">가판대</a>
   <h1></h1>
+  <button id="toplan" type="button" hidden>사고팔 계획</button>
   <a class="sec" href="sector.html">섹터별</a>
   <button id="open" type="button">회사 고르기</button>
   <span id="asof"></span>
@@ -35,8 +39,9 @@
   <h2>후보</h2><ul></ul>
 </section>
 <script src="guides.js?v=13"></script>
-<script src="app.js?v=17"></script>
+<script src="app.js?v=20"></script>
+<script src="plan.js?v=11"></script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
-<script src="/core/ui/textfit.js?v=17" data-engine="even" data-words data-all data-skip="#side,#chart,.tile,#notes,#help" defer></script>
+<script src="/core/ui/textfit.js?v=17" data-engine="even" data-words data-all data-skip="#plan,#side,#chart,.tile,#notes,#help" defer></script>
 </body>
 </html>

@@ -44,10 +44,10 @@ prices-daily
 fh-earnings yf-est radar-consensus filings-pull radar-call-chase radar-numbers radar-rebuild radar-api-card
 top100-daily top100-daily-late top100-px
 earn-days radar-gap
-tech-build
+tech-build tech-watch
 nd-telegram feed-blogs report-pick feed-industry index-watch customs10 fh-weekly
 firm-promises firm-strength firm-think firm-front firm-about fin-read firm-story firm-fill radar-new-calls radar-onepage radar-ko top100-call-key
-wealth-book wealth-port-sync wealth-daily wealth-etf-look wealth-perf wealth-duel
+wealth-book wealth-port-sync wealth-daily wealth-etf-look wealth-perf wealth-duel wealth-trades
 fusion-score frame-score report-card
 finance-map
 finance-map-put

@@ -482,7 +482,7 @@ def _asks(sd):
     out = []
     if os.path.isdir(d):
         os.listdir(d)   # 못 읽는 폴더면 PermissionError — 조용히 0건이 되지 않게(본 작업 상태에 남음)
-    for f in sorted(glob.glob(os.path.join(d, '*.json')))[-80:]:
+    for f in sorted(glob.glob(os.path.join(d, '*.json')))[-200:]:
         try:
             out.append(json.load(open(f, encoding='utf-8')))
         except PermissionError:
@@ -514,6 +514,8 @@ def asks_todo(sd, st):
             continue
         m = seen.get(aid)
         if not m and s == 'open':
+            if r.get('verified') is not True:   # 확인 안 된 질문은 상황실 화면에만
+                continue
             try:
                 if (now() - dt.datetime.fromisoformat(r['at'])).total_seconds() > 3 * 86400:
                     continue
@@ -564,7 +566,7 @@ def asks_board(sd, st):
         except (KeyError, ValueError, TypeError):
             pass
         out.append({'id': r.get('id'), 'at': r.get('at'), 'who': r.get('who'), 'project': r.get('project'), 'state': r.get('state'),
-                    'q': clean(r.get('q') or '')[:60], 'telegram': 'sent' if m.get('msg') else ('primed' if m.get('closed') else 'no'),
+                    'q': clean(r.get('q') or '')[:60], 'telegram': 'sent' if m.get('msg') else 'unverified' if r.get('verified') is not True else ('primed' if m.get('closed') else 'no'),
                     'lag_min': lag})
     return out
 

@@ -51,9 +51,50 @@ def test_edit_cash():
             h['accounts']['a1'].pop('cash_at', None)
             A.BK._write(p, h)
         ok('확인 시각 없는 옛 기록은 되풀이', len(A.cash_said(L, 'a1', True)) == 2 and A.worth(L, 'a1', ctx) is None)
+        h['accounts']['a1']['cash_guess'] = {'at': t1[:11] + '12:00:00+09:00', 'cash': {'USD': 0}, 'why': '시험'}
+        A.BK._write(path, h)
+        ok('가정한 현금으로 목표 총액을 냄', A.worth(L, 'a1', ctx) == 16 and A.guessed(L, 'a1', ctx) and not A.cash_unsaid(L, 'a1', ctx))
+        ctx['books']['a1']['steps'].append((A.D.ts_of(t1[:11] + '13:00:00+09:00'),))
+        ok('가정 뒤에 또 사고팔면 다시 모름', A.worth(L, 'a1', ctx) is None and A.cash_unsaid(L, 'a1', ctx))
+        A.BK.apply_op(h, {'account': 'a1', 'kind': 'trades', 'source': 'message', 'trades': [], 'cash': {'USD': 5}}, t1[:11] + '14:00:00+09:00')
+        ok('현금을 알려 주시면 가정은 지움', 'cash_guess' not in h['accounts']['a1'])
 
 
 test_edit_cash()
+
+
+def test_cash_not_said():
+    """현금을 말씀하지 않은 고침이 옛 현금을 지금 현금으로 만들지 않는가."""
+    BK, T = A.BK, [f'2026-12-{d}T10:00:00+09:00' for d in range(12, 20)]
+    row = {'ticker': 'AAA', 'name': 'AAA', 'cur': 'USD'}
+    h, log = {}, []
+
+    def do(t, **k):
+        op = BK.check_post(json.dumps({'account': 'a1', 'kind': 'edit', **k}))
+        log.insert(0, BK.apply_op(h, BK._resolve_edit({'holdings': h, 'changes': log}, op), t)[0])
+        return h['accounts']['a1'].get('cash_at')
+    real_now, BK.now = BK.now, lambda: dt.datetime.fromisoformat(T[-1])
+    try:
+        BK.apply_op(h, {'account': 'a1', 'kind': 'replace', 'source': 'capture', 'rows': [{**row, 'qty': 1, 'avg': 5}], 'cash': {'USD': 3}}, T[0])
+        ok('평단가만 고치면 현금 확인 시각은 그대로', do(T[1], **row, was={'qty': 1, 'avg': 5}, now={'qty': 1, 'avg': 6}) == T[0])
+        BK.apply_op(h, {'account': 'a1', 'kind': 'trades', 'source': 'trades', 'trades': [{'side': 'buy', 'ticker': 'AAA', 'name': 'AAA', 'qty': 1, 'price': 6, 'cur': 'USD'}]}, T[2])
+        ok('매매 뒤 평단가를 고쳐도 옛 현금은 옛것', do(T[3], **row, was={'qty': 2, 'avg': 6}, now={'qty': 2, 'avg': 7}) == T[0])
+        ok('매매 뒤 수량을 고쳐도 옛 현금은 옛것', do(T[4], **row, was={'qty': 2, 'avg': 7}, now={'qty': 3, 'avg': 7}) == T[0])
+        ok('현금을 고치면 그때가 확인한 때', do(T[5], cash={'cur': 'USD', 'was': 3, 'now': 9}) == T[5])
+        ok('현금 고침을 되돌리면 확인한 때도 되돌림', do(T[6], undo=log[0]['eid']) == T[0] and h['accounts']['a1']['cash'] == {'USD': 3})
+        do(T[6], cash={'cur': 'USD', 'was': 3, 'now': 9})
+        e = log[0]['eid']
+        BK.now = lambda: dt.datetime.fromisoformat(T[6]) + dt.timedelta(days=8)
+        try:
+            do(T[7], undo=e)
+            ok('이레가 지난 고침은 되돌리지 않음', False)
+        except BK.Reject:
+            ok('이레가 지난 고침은 되돌리지 않음', True)
+    finally:
+        BK.now = real_now
+
+
+test_cash_not_said()
 
 
 def us_days(a, n):

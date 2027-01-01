@@ -141,7 +141,9 @@ def astra_call(meter, label, model, system, blocks, max_tokens=0, think_budget=N
             except RuntimeError as e:
                 print(f'  {label}: {e}. 구독 아스트라로 읽음')
         last = os.path.join(work, 'last.txt')
-        r = subprocess.run(['codex', 'exec', *[x for x in CODEX_SAFE if x != 'tools.web_search=true'][:-1], '-m', ASTRA_MODEL, '-c', 'model_reasoning_effort="medium"', '--json',
+        sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
+        import seoks_codex as SC   # 아스트라2부터, 막히면 A(12/31)
+        r = subprocess.run([*SC.argv(model=ASTRA_MODEL), *[x for x in CODEX_SAFE if x != 'tools.web_search=true'][:-1], '-c', 'model_reasoning_effort="medium"', '--json',
                             '--output-last-message', last, '-'], cwd=work, capture_output=True, text=True, timeout=900, input=prompt)
         out = open(last, encoding='utf-8').read() if os.path.exists(last) else ''
         if r.returncode or not out.strip():

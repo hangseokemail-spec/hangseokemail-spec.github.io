@@ -92,6 +92,33 @@ ok(got['job-backup-repos'] is False and got['disk'] is False and got['app-home']
 jobs = {j['name'] for j in json.load(open(HUB + '/core/runner/jobs.json'))['jobs'] if j.get('enabled', True)}
 ok(all(j['job'] in jobs for j in json.load(open(HERE + '/outages.json'))['jobs']), '지켜보는 작업이 켜져 있음')
 
+# 3-1. AI 키와 연산(ai_watch)
+import ai_watch as W  # noqa: E402
+t = dt.datetime(2026, 12, 31, 20, 30, tzinfo=gate.KST)
+G = lambda *x: {'at': t.isoformat(), 'items': list(x)}  # noqa: E731
+kr = lambda H, g, at=t: {k: (s, f) for k, s, _, f in W.key_rows(H, g, at)}  # noqa: E731
+H = {'ANTHROPIC_API_KEY': {'status': 'blocked', 'why': '이번 달 사용 한도 도달', 'until': '2027-01-01T09:00+09:00'}, 'ANTHROPIC_API_KEY_B': {'status': 'bad', 'why': '키 무효(401)'}, 'OPENAI_API_KEY': {'status': 'ok'}}
+r = kr(H, {})
+ok(r['key-claude-a'][0] is False and '1월 1일 09:00' in r['key-claude-a'][1]['하실 일'] and 'ANTHROPIC_API_KEY_B' in r['key-claude-b'][1]['하실 일'], str(r))
+ok(r['key-openai'][0] is True and r['key-google'][0] is None, '모르면 None')
+ok(kr(H, {}, t + dt.timedelta(hours=13))['key-claude-a'][0] is None, '풀릴 때가 지나면 다시 물을 때까지 모름')
+r = kr(H, G({'id': 'openai', 'usable': False, 'note': '크레딧이나 할당량이 모자란다고 함', 'left': 5, 'given': 90}))
+ok(r['key-openai'][0] is False and '채울지' in r['key-openai'][1]['하실 일'] and r['credit-openai'][0] is False, str(r))
+ok(kr(H, G({'id': 'openai', 'usable': False, 'note': '통로 한도에 닿음', 'left': 80, 'given': 90}))['key-openai'][0] is True, '우리가 정한 한도는 고장이 아님')
+use = lambda left, **k: {'ais': [{'id': 'neon', 'at': t.isoformat(), 'windows': [{'name': '주간', 'left_pct': left, 'reset': '2027-01-03T08:29:00+09:00'}], **k}]}  # noqa: E731
+ur = lambda d, at=t: {k: s for k, s, *_ in W.usage_rows([d], at)}  # noqa: E731
+ok([ur(use(x))['usage-neon'] for x in (9, 12, 15)] == [False, None, True] and ur(use(3), t + dt.timedelta(days=4))['usage-neon'] is None, '10% 아래, 15%에서 풀림, 다시 찬 뒤 옛 값은 모름')
+ok(ur(use(50, miss={'why': 'codex가 한도를 주지 않음(로그인 확인)'}))['login-neon'] is False and ur(use(50))['login-neon'] is True, '로그인')
+OUT.clear()
+first, w2 = [('key-x', False, 1, r['key-openai'][1])], {}
+outage.tick(first, w2); outage.tick(first, w2)
+ok(not OUT, '처음부터 막혀 있던 AI는 보내지 않음')
+outage.tick([('key-y', False, 1, r['key-openai'][1])] + first, w2)
+ok(len(OUT) == 1, '새로 막힌 것은 한 번')
+outage.tick([('key-x', True, 1, r['key-openai'][1])], w2)
+ok(len(OUT) == 2 and '풀렸습니다' in OUT[1], '풀리면 한 번')
+ok(all(not gate.lacks('고장', f) for _, _, _, f in W.key_rows(H, {}, t) + W.usage_rows([use(3)], t)), '칸이 다 참')
+
 # 4. 서버 밖
 m = lambda x: dt.datetime(2026, 12, 31, 0, 0, tzinfo=dt.timezone.utc) + dt.timedelta(minutes=x)  # noqa: E731
 v = [outside.verdict([m(0), m(5)] + ([m(100)] if x >= 100 else []), m(x - 7), m(x)) for x in range(10, 130, 7)]

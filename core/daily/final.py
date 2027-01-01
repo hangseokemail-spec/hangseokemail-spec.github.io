@@ -26,6 +26,7 @@ RULES = [
     (2, 1, r'지켜봐야 (?:한다|할)|두고 볼 일이다|관심이 (?:쏠린다|모인다)', '볼 숫자와 날짜를 적는다'),
     (5, 1, r'얼마 전|며칠 전|최근 (?:조사|발표|보고서|설문)(?![^.\n]{0,20}\d)', '날짜를 적는다'),
     (5, 0, r'(?<![가-힣])(?:최근|요즘)(?![^.\n]{0,24}\d)', '언제인지 적을 수 있으면 적는다'),
+    (0, 1, r'daily/inbox|평단가|(?<![가-힣])[내제] (?:계좌|평단|보유)', '누구나 읽는 판이다. 보유 이야기와 파일 자리를 뺀다'),
 ]
 
 
@@ -37,8 +38,8 @@ def look(t):
 def edition(d):
     """판의 짜임에서 보이는 것"""
     out, L = [], d.get('articles') or []
-    if len(L) != 3:
-        out.append((0, 1, f'심층 기사 {len(L)}편', '세 편이어야 한다'))
+    if len(L) not in (3, 4):
+        out.append((0, 1, f'심층 기사 {len(L)}편', '세 편이나 네 편이어야 한다'))
     if d.get('sample') or '견본' in json.dumps(d, ensure_ascii=False):
         out.append((0, 1, '견본 표시가 남음', '실제 글로 바꾼다'))
     for a in L:
@@ -62,6 +63,8 @@ def run(p):
             d = json.load(f)
         if 'articles' in d:
             out = edition(d)
+            if '니다' in re.sub('아니다', '', ' '.join(check.texts(d.get('flow') or {}))):
+                out.append((14, 0, '유동성과 심리 글이 「니다」로 끝남', 'flow.py로 새로 뽑는다'))
             d = {k: v for k, v in d.items() if k != 'flow'}   # 유동성과 심리의 글은 코드가 만들고 제 시험이 따로 있다
         t = '\n'.join(check.texts(d))
     else:

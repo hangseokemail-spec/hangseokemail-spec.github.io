@@ -1649,10 +1649,24 @@ def gap(L, a, r, w, ctx, now):
     return {'asof': u if all(not D.is_kr(t) for t in val) else k, 'cash': bool(c), 'rows': rows, 'reason': why}
 
 
+def cash_guess(v, book, t):
+    """확인하지 않고 가정한 현금(holdings.json의 cash_guess {at, cash, why}). 가정한 뒤에 매매가 또 있었으면 쓰지 않는다. 목표 셈에만 쓰고 성적과 비중에는 쓰지 않는다."""
+    g = v.get('cash_guess') or {}
+    return dict(g.get('cash') or {}) if g.get('at') and not stale_cash([(D.ts_of(g['at']), {})], book, t) else None
+
+
 def cash_unsaid(L, a, ctx):
-    """사고판 뒤의 현금을 아직 안 알려 주신 계좌인가. 이때는 화면의 지금 값으로도 총액을 내지 않는다."""
-    c = ((((B.load(os.path.join(L, 'wealth', 'db', 'holdings.json'), {}) or {}).get('accounts') or {}).get(a)) or {}).get('cash')
-    return bool(c and stale_cash(cash_said(L, a), ctx['books'].get(a), ctx['now']))
+    """사고판 뒤의 현금을 아직 안 알려 주셨고 가정한 값도 없는 계좌인가. 이때는 화면의 지금 값으로도 총액을 내지 않는다."""
+    v = (((B.load(os.path.join(L, 'wealth', 'db', 'holdings.json'), {}) or {}).get('accounts') or {}).get(a)) or {}
+    b = ctx['books'].get(a)
+    return bool(v.get('cash') and stale_cash(cash_said(L, a), b, ctx['now']) and cash_guess(v, b, ctx['now']) is None)
+
+
+def guessed(L, a, ctx):
+    """지금 총액이 가정한 현금으로 셈한 것인가."""
+    v = (((B.load(os.path.join(L, 'wealth', 'db', 'holdings.json'), {}) or {}).get('accounts') or {}).get(a)) or {}
+    b = ctx['books'].get(a)
+    return bool(v.get('cash') and stale_cash(cash_said(L, a), b, ctx['now']) and cash_guess(v, b, ctx['now']) is not None)
 
 
 def worth(L, a, ctx):
@@ -1670,7 +1684,9 @@ def worth(L, a, ctx):
         out += float(h['qty']) * b['c'] * (1 if own else fx)
     c = v.get('cash') or {}
     if c and stale_cash(cash_said(L, a), ctx['books'].get(a), ctx['now']):
-        return None
+        c = cash_guess(v, ctx['books'].get(a), ctx['now'])
+        if c is None:
+            return None
     return out + sum(float(x) * (fx if q == 'USD' else 1) for q, x in c.items() if q in ('KRW', 'USD'))
 
 
@@ -1682,7 +1698,7 @@ def goals_now(L, ctx):
             g = json.load(f)
         w = {a: worth(L, a, ctx) for a in [*g['plan']['accounts'], *g.get('kids_plan', {})]}
         mute = [a for a in g['plan']['accounts'] if w[a] is None and cash_unsaid(L, a, ctx)]
-        return {**retire.all_of(g, {a: x and x / 1e4 for a, x in w.items()}, ctx['now'].strftime('%Y-%m'), mute), 'asof': ctx['cells']['US'][-1][1] if ctx['cells']['US'] else None}
+        return {**retire.all_of(g, {a: x and x / 1e4 for a, x in w.items()}, ctx['now'].strftime('%Y-%m'), mute), 'guess': [a for a in w if w[a] is not None and guessed(L, a, ctx)], 'asof': ctx['cells']['US'][-1][1] if ctx['cells']['US'] else None}
     except Exception as e:  # noqa: BLE001 목표 셈이 틀어져도 추천 화면은 나가게
         return {'retire': {'reason': f'목표를 셈하지 못했습니다({type(e).__name__}).'}, 'kids': {}}
 

@@ -1,0 +1,47 @@
+{
+ "about": "다른 AI가 보고 나서 올릴 코드 고르기(1/1 석스님 \"가져오면 좋을것은 반영하자\"). path는 파일 경로, line은 바뀐 줄에서 찾는 말. on을 false로 하면 아무 PR도 붙잡지 않는다. 쓰는 법은 README.md",
+ "on": true,
+ "since": "2027-01-01T08:00:00+09:00",
+ "repos": [
+  "hangseokemail-spec.github.io",
+  "seoks-ledger",
+  "kkaboni",
+  "news-data",
+  "nova",
+  "gyeol",
+  "top100",
+  "gugutop",
+  "gugu81",
+  "paldo",
+  "chilgyo",
+  "mongle",
+  "blockpang",
+  "beat",
+  "omok",
+  "art",
+  "science-inquiry-manager",
+  "inquiry"
+ ],
+ "code": "\\.(py|js|mjs|cjs|ts|tsx|jsx|html|sh|sql|php|go|rb|ps1|cmd|yml|toml|service)$|(^|/)Caddyfile",
+ "skip": "(^|/)(tests?|__tests__|vendor|node_modules|design/스킬모음|kick|command/twin)/|(^|/)test_[^/]*$|[._-]test\\.[a-z]+$|\\.min\\.js$",
+ "kinds": {
+  "로그인과 권한": {
+   "path": "(^|/)(auth|login|password|session)[^/]*(/|\\.)|seoks_auth|codex_login|/ai_gate/gate\\.py$",
+   "line": "set-cookie|httponly|samesite|check_password|password_hash|hash_password|pbkdf2|bcrypt|scrypt|compare_digest|localStorage\\.setItem\\([^)]*(token|auth|pass)|(verify|issue|sign)_?token|Access-Control-Allow-Origin|basic_auth|forward_auth|is_?admin\\b|require_?(login|auth)|logged_?in\\b|_?authed\\b|is_?auth(ed|enticated)?\\b|locked\\s*[=:]\\s*(false|False)|noauth"
+  },
+  "개인 기록": {
+   "path": "(^|/)wealth/(acct|book|trades|diary|perf|pledges|push)\\.py$|(^|/)save\\.(js|ts|py)$|(^|/)(profile|records?|students?)\\.(js|ts|py)$",
+   "line": "localStorage\\.(clear|removeItem)|indexedDB\\.(open|deleteDatabase)|deleteObjectStore|(student|child|learner)_?(id|name|record)|DELETE FROM|TRUNCATE "
+  },
+  "자료 구조": {
+   "path": "(^|/)(migrations?|migrate[^/]*|schema[^/]*)(/|\\.)|\\.sql$",
+   "line": "ALTER TABLE|DROP TABLE|CREATE TABLE|onupgradeneeded|createObjectStore|PRAGMA user_version|(SCHEMA|SAVE|DATA|DB)_?(VER|VERSION)\\s*[=:]|\\bmigrat(e|ion)\\w*\\("
+  },
+  "돈": {
+   "path": "(^|/)(payments?|billing|checkout|order_send)[^/]*(/|\\.)",
+   "line": "place_order|send_order|stripe\\.|tosspayments|auto_?recharge"
+  }
+ },
+ "day_max": 40,
+ "send_max": 110000
+}
