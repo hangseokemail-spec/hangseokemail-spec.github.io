@@ -1,0 +1,92 @@
+{
+ "_설명": "금융 앱마다 창구에 내는 것(gives)과 창구에서 읽는 것(reads). direct는 아직 창구를 거치지 않고 다른 앱의 파일을 바로 읽는 길. 뜻은 core/data/POOL.md",
+ "apps": {
+  "daily": {
+   "gives": [
+    "daily"
+   ],
+   "reads": [],
+   "wait": {
+    "why": "1월 3일 호부터 쓸 때 창구를 먼저 찾게 잇는다",
+    "by": "2027-01-10"
+   }
+  },
+  "radar": {
+   "gives": [
+    "radar",
+    "kick"
+   ],
+   "reads": [
+    "daily"
+   ],
+   "direct": [
+    "top100"
+   ]
+  },
+  "top100": {
+   "gives": [
+    "top100"
+   ],
+   "reads": [
+    "daily"
+   ],
+   "direct": [
+    "radar"
+   ]
+  },
+  "tech": {
+   "gives": [
+    "tech"
+   ],
+   "reads": [
+    "daily"
+   ],
+   "direct": [
+    "radar",
+    "top100"
+   ]
+  },
+  "wealth": {
+   "gives": [],
+   "reads": [],
+   "direct": [
+    "daily",
+    "radar",
+    "tech",
+    "top100"
+   ],
+   "none": {
+    "gives": "석스님 계좌에서 나온 결과라 내지 않는다"
+   },
+   "wait": {
+    "why": "다른 앱의 결과를 창구에서 읽게 옮긴다",
+    "by": "2027-01-17"
+   }
+  },
+  "soje": {
+   "gives": [
+    "장부:soje"
+   ],
+   "reads": [],
+   "none": {
+    "reads": "밖에서 온 소재를 담는 곳이라 읽을 것이 없다"
+   }
+  },
+  "map": {
+   "gives": [],
+   "reads": [],
+   "none": {
+    "gives": "이어진 길을 그리는 그림이다",
+    "reads": "정보의 내용이 아니라 길만 본다"
+   }
+  },
+  "seokonomy": {
+   "gives": [],
+   "reads": [],
+   "none": {
+    "gives": "지난 호만 보는 곳이다",
+    "reads": "지난 호만 보는 곳이다"
+   }
+  }
+ }
+}
