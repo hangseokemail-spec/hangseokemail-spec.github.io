@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-01T12:42:06+09:00",
+ "updated": "2027-01-01T13:13:33+09:00",
  "letters": {
-  "core/b/inbox/20261231-1045-a-takeover-안전망.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-31T10:51:56+09:00",
-   "not_before": "2026-12-31T10:54:56+09:00",
-   "note": "수신기 3분 간격"
-  },
   "core/signal/hq/inbox/20261231-1120-자료실-줍기-멈춤.md": {
    "app": "hq",
    "status": "fired",
@@ -528,6 +521,12 @@
    "status": "fired",
    "at": "2027-01-01T12:42:06+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk9KXsBHgZBWJFUNBKG"
+  },
+  "core/signal/hq/inbox/20270101-1020-안끝남-twin.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2027-01-01T13:13:33+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   }
  }
 }
