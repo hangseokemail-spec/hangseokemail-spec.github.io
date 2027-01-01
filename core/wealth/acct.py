@@ -6,7 +6,7 @@
   python3 core/wealth/acct.py check --ledger L                     # 기록이 고쳐지지 않았나
   python3 core/wealth/acct.py allow --ledger L --jid a2/….json --why "…"   # 다른 협의체(이 회의 틀 밖)가 정한 판단 한 장만 기록할 수 있게 함
 
-이 코드는 추천을 만들지 않는다. 추천은 협의체(core/wealth/acct_watch.py가 열고 Fable이 정함)의 판단 파일에서만 온다. 규칙 글은 JUDGE.md 21절.
+이 코드는 추천을 만들지 않는다. 추천은 협의체(core/wealth/acct_watch.py가 열고 오퍼스가 정함)의 판단 파일에서만 온다. 규칙 글은 JUDGE.md 21절.
 비공개 장부 wealth/acct/ — 종목·비중·계좌는 여기에만 있고, 이 코드의 출력에는 개수만 찍는다.
   purpose.json    계좌마다의 목적. 항목마다 근거와 '여쭈었나'(asked). irp_safe = IRP에서 안전자산으로 확인한 상품 {코드: {name, src 근거}}
   log.jsonl       추천 기록. 덧붙이기만 한다. 줄마다 앞 줄의 지문(prev)과 제 지문(sha)이 있어 고치거나 지우면 check가 찾는다
@@ -530,7 +530,7 @@ def advice(L, hub, a, kept, now, mine=(), done=False):
     if not fp:
         return {'state': '없음'}
     last = max((r.get('n', 0) for r in mine), default=0)
-    got = [((x.get('rec_n', -1), D.ts_of(x['at']), 0), x['at'], x['review'].get('seen') or x['at'], x['review'], None, '페이블') for x in kept if x.get('account') == a and not advice_errors(x.get('review'))]
+    got = [((x.get('rec_n', -1), D.ts_of(x['at']), 0), x['at'], x['review'].get('seen') or x['at'], x['review'], None, '오퍼스' if str(x['at']) >= '2027-01-01' else '페이블') for x in kept if x.get('account') == a and not advice_errors(x.get('review'))]
     for r in reversed(mine):
         j = judged(L, r)
         if j and j.get('at') and not advice_errors(j.get('review')):
@@ -620,8 +620,8 @@ def seats_errors(j):
     """필요한 자리의 의견이 다 있나. 기록할 때와 화면을 만들 때(앞서 기록된 추천도) 같은 검사를 한다."""
     bad = []
     who = str(j.get('judge') or '')
-    if not re.search(r'fable|페이블', who, re.I) or re.search(r'\bnot\b|아님|아닌|빠짐|불참|없', who, re.I):
-        bad.append('Fable이 정한 판단이 아님')
+    if not re.search(r'fable|페이블|opus|오퍼스', who, re.I) or re.search(r'\bnot\b|아님|아닌|빠짐|불참|없', who, re.I):
+        bad.append('오퍼스(2026년 말까지는 페이블)가 정한 판단이 아님')
     astra = [c for c in seat_rows(j, '아스트라') if said(c, j)]
     if not astra:
         bad.append('아스트라 의견이 없음')
@@ -629,10 +629,8 @@ def seats_errors(j):
         bad.append('아스트라의 답을 받은 때(answered)가 없거나 판단한 때와 맞지 않음')
     neon, wait = [c for c in seat_rows(j, '네온') if said(c, j)], j.get('pending')
     if j.get('meet') is not None:      # 회의의 줄은 코드가 위원이 낸 답 파일에서 옮겨 적은 것
-        if not neon:
-            bad.append('네온 자리의 의견이 없음')
         if wait:
-            bad.append('회의에서 정한 판단은 세 자리의 의견이 다 있어야 해 잠정(pending)으로 적을 수 없음')
+            bad.append('회의에서 정한 판단은 오퍼스와 아스트라의 의견이 다 있어야 해 잠정(pending)으로 적을 수 없음')
     elif wait not in (None, WAIT_FOR):      # 회의 밖(allow)에서 넣는 판단 — 네온을 기다리는 중이면 그렇다고 적어야 하고, 그동안은 '잠정'으로만 보인다
         bad.append(f"기다리는 의견(pending)에는 '{WAIT_FOR}'만 적음")
     elif neon and wait:
@@ -1638,7 +1636,7 @@ def gap(L, a, r, w, ctx, now):
     elif not c:
         why = '이 계좌의 현금을 몰라 전체에서 차지하는 비중은 계산하지 않았습니다. 주식끼리의 비중만 보여 드립니다.'
     elif r.get('pending'):
-        why = f"추천이 아직 잠정이라 비중을 견주어만 보여 드립니다. {r['pending']}의 의견을 듣고 확정하기 전에는 사거나 팔지 않습니다."
+        why = '추천이 아직 잠정이라 비중을 견주어만 보여 드립니다. 다음 회의에서 확정하기 전에는 사거나 팔지 않습니다.'
     elif close_at(r['buy_day'], r['market']) > now:
         d = dt.date.fromisoformat(r['buy_day'])
         why = f'추천은 {d.month}월 {d.day}일에 사는 것입니다. 그 전이라 지금은 비중이 다릅니다.'
@@ -1921,9 +1919,9 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
                 d = dt.date.fromisoformat(r['buy_day'])
                 state, since, order = '잠정', None, None
                 same = was_held_of(j) and target_of(r, ctx['alts']) == {t: round(x, 4) for t, x in was_held_of(j).items()}      # 지금 비중 그대로면 열 매수 안내가 없음
-                stop_why = (f"페이블과 아스트라가 정한 잠정 추천입니다. 지금 비중을 그대로 두므로 {d.month}월 {d.day}일에는 거래가 없습니다. {r['pending']}의 의견까지 듣고 확정합니다." if same
-                            else f"페이블과 아스트라가 정한 잠정 추천입니다. {r['pending']}의 의견까지 듣고 확정한 뒤 {d.month}월 {d.day}일 매수 안내를 엽니다." if close_at(r['buy_day'], r['market']) >= shown + dt.timedelta(hours=SHOW_H)
-                            else f"{r['pending']}의 의견을 듣지 못해 확정하지 않은 추천입니다. 확정하기 전에는 사지 않습니다.")
+                stop_why = (f"페이블과 아스트라가 정한 잠정 추천입니다. 지금 비중을 그대로 두므로 {d.month}월 {d.day}일에는 거래가 없습니다. 다음 회의에서 확정합니다." if same
+                            else f"페이블과 아스트라가 정한 잠정 추천입니다. 다음 회의에서 확정한 뒤 {d.month}월 {d.day}일 매수 안내를 엽니다." if close_at(r['buy_day'], r['market']) >= shown + dt.timedelta(hours=SHOW_H)
+                            else '아직 확정하지 않은 추천입니다. 다음 회의에서 확정하기 전에는 사지 않습니다.')
             y = why_of(j)
             prev = next((target_of(x, ctx['alts']) for x in reversed(held_rows(mine)) if x['n'] < r['n'] and x['buy_day'] < r['buy_day']), None)
             qty, share = own_qty(L, a), {x['t']: x['now'] for x in g['rows']}

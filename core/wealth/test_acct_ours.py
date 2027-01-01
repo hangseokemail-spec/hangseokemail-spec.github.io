@@ -1,0 +1,28 @@
+"""python3 test_ours.py : acct_ours.py의 묵은 값 빼기, 읽지 못함과 없음 가르기, 답 검사."""
+import datetime as dt, json, os, sys, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import acct_ours as U
+now = dt.datetime(2027, 1, 1, 13, tzinfo=dt.timezone(dt.timedelta(hours=9)))
+def put(p, x):
+    os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w').write(json.dumps(x, ensure_ascii=False))
+with tempfile.TemporaryDirectory() as d:
+    H, L = d + '/h', d + '/l'
+    e = lambda got, c, m, up, dn: {'got': got, 'eps_trend': {'+1y': {'current': c, '30daysAgo': m}}, 'eps_revisions': {'+1y': {'upLast30days': up, 'downLast30days': dn}}}
+    put(H + '/core/data/yf_est.json', {'data': {'AAA': e('2026-12-31', 9, 10, 6, 0), 'OLD': e('2026-12-20', 9, 10, 0, 6), 'NEG': e('2026-12-31', -0.4, 0.5, 0, 0)}})
+    put(H + '/core/data/gap.json', {'asof': '2026-12-30', 'up': [], 'down': []})
+    put(L + '/radar/v3/pool/AAA/FY1.json', {'call_date': '2026-05-01', 'verdict': {'why': ['옛']}}); put(L + '/radar/v3/pool/AAA/FY2.json', {'call_date': '2026-11-01', 'verdict': {'why': ['새']}})
+    put(L + '/radar/v3/pool/OLD/FY1.json', {'call_date': '2026-05-01', 'verdict': {'why': ['옛']}})
+    out = lambda age: {'side': 'up', 'easy': 'x', 'age': age, 'h': 5}
+    web = lambda p: {'firm': {'date': '2026-12-30', 'grade': 1, 'rules': {'R': {'state': 'wait'}}, 'outer': [out(0), out(1), out(8)]}} if 'plan?t=AAA' in p else None if 'plan?t=NEG' in p else {}
+    o, lost = U.ours(H, L, ['AAA', 'OLD', 'NEG'], now, web); s = o['stocks']
+    assert s['AAA']['radar']['verdict'] == ['새'] and '조심' in s['AAA']['est'], s['AAA']
+    assert 'radar' not in s['OLD'] and 'est' not in s['OLD'] and len([x for x in s['OLD']['없는 것'] if '뺌' in x]) == 2
+    assert '한 달 변화%' not in s['NEG']['est'], '적자가 낀 비율'
+    assert any('읽지 못함' in x for x in lost) and not any('AAA: 읽지' in x for x in lost), lost
+    assert [x['age'] for x in s['AAA']['timing']['켜진 바깥 신호']] == [1], '오래 켜진 신호와 꺼진 신호는 뺌'
+    row = {'ticker': 'AAA', 'value': '9', 'at': '2026-12-31', 'moved': '줄이는 쪽'}
+    ok = {'account': 'z', 'target': [{'ticker': 'AAA'}], 'ours': [row], 'trades': [{'ticker': 'AAA', 'better': '추천이 낫다', 'why': '까닭'}]}
+    assert not U.answer_errors(ok, o, ['AAA'])
+    assert U.answer_errors({**ok, 'ours': []}, o, ['AAA']) and U.answer_errors({**ok, 'trades': []}, o, ['AAA']) and U.answer_errors({**ok, 'ours': [{**row, 'moved': '?'}]}, o, [])
+    assert U.traded({'rows': [{'t': 'A', 'rec': 40, 'part': 30}, {'t': 'B', 'rec': 10, 'part': 12}, {'t': 'C', 'rec': 10, 'now': None}, {'t': '현금', 'rec': 0, 'now': 30}]}) == ['A', 'C']
+print('통과')
