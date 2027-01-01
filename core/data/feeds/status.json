@@ -190,9 +190,9 @@
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2026-12-31T23:36:12+09:00",
+  "at": "2027-01-01T22:01:23+09:00",
   "customs": "ok",
-  "customs_nation": "오늘 받음",
+  "customs_nation": "ok",
   "customs_nation_rows_added": 0,
   "customs_rows_added": 0,
   "dram_rows_added": 0,
@@ -203,7 +203,7 @@
   ],
   "errors": 3,
   "fail_streak": 0,
-  "last_ok": "2026-12-31T23:36:12+09:00",
+  "last_ok": "2027-01-01T22:01:23+09:00",
   "mem_cn": {
    "cfm_date": "2026-12-29",
    "cxmt": [
@@ -220,11 +220,11 @@
      8.98
     ]
    ],
-   "date": "2026-12-31",
+   "date": "2027-01-01",
    "ddr5_16g_7d": -0.58,
-   "filled": 0,
+   "filled": 1,
    "items": 274,
-   "rows_added": 0
+   "rows_added": 49
   },
   "mem_lead_points": 426,
   "mem_public_points": 800,
@@ -3450,7 +3450,7 @@
   "ok": true,
   "taiwan_rows_added": 0,
   "tw_odm_filled": 0,
-  "vast_rows_added": 7
+  "vast_rows_added": 8
  },
  "feed-macro": {
   "at": "2027-01-01T19:04:42+09:00",
