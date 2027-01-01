@@ -612,3 +612,7 @@
 {"rel": "core/signal/hq/inbox/20270101-1846-자리밀림.md", "at": "2027-01-01T23:04:30+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20270101-1920-안끝남-twin.md", "at": "2027-01-01T23:04:30+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20270101-2117-A한도-order-exec.md", "at": "2027-01-01T23:10:27+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20270101-1937-안끝남-command-pickup.md", "at": "2027-01-01T23:54:51+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20270101-2117-안끝남-order-exec.md", "at": "2027-01-01T23:54:51+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20270101-2141-A한도-gmail-daily.md", "at": "2027-01-01T23:54:51+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20270101-2157-A한도-command-pickup.md", "at": "2027-01-01T23:54:51+09:00", "app": "b", "status": "fired", "http": 200}
