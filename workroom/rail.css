@@ -39,7 +39,7 @@ body.rail .mapbox .map{visibility:hidden}body.rail .mapbox .map *{visibility:hid
 /* 지금 정보가 오고 있는 앱: 그 색으로 두른다. 여럿이면 색을 나눈다 */
 .stn.get::before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:calc(var(--d) + 13px);height:calc(var(--d) + 13px);translate:-50% -50%;border-radius:50%;background:var(--got)}
 .stopc .pass{margin:12px 4px;font-size:15px;color:#4b5666}.stopc .pass b{color:#26284a}
-@media (max-width:640px){body.rail .mapbox{aspect-ratio:1/1.62!important}#seg button{height:40px;padding:0 12px;font-size:14px}.stn .nm{font-size:12.5px;line-height:1.16;letter-spacing:-.03em}.stn .ln{font-size:12px;letter-spacing:-.02em}.stn .tx{left:calc(50% + var(--d)/2 + 4px)}.stn.at-end .tx{right:calc(50% + var(--d)/2 + 4px)}.stn.get::before{width:calc(var(--d) + 9px);height:calc(var(--d) + 9px)}
+@media (max-width:640px){body.rail .mapbox{aspect-ratio:1/1.62!important}#seg button{height:40px;padding:0 12px;font-size:14px}.stn .nm{font-size:12.5px;line-height:1.16;letter-spacing:-.03em}.stn .ln{font-size:12px;letter-spacing:-.02em}.stn .tx{left:calc(50% + var(--d)/2 + 4px)}.stn.at-end .tx{right:calc(50% + var(--d)/2 + 4px)}.stn.ln2w .tx{translate:0 calc(-50% - 7.25px)}.stn.get::before{width:calc(var(--d) + 9px);height:calc(var(--d) + 9px)}
 #r-cap{left:10px;right:10px;bottom:12px;gap:4px}#r-cap p{font-size:13.5px;gap:0 6px;line-height:1.35}#r-cap p b{font-size:14px}#r-cap svg{width:15px;height:9px}.wkey{right:10px;top:12px;font-size:11.5px;gap:3px}.wkey p{gap:8px}.wkey span{gap:4px}.wkey i{scale:.8}.cin strong{font-size:14px;line-height:1.2}.core em,.core em.rs{font-size:11.5px;letter-spacing:-.03em;line-height:1.25}}
 
 /* 세로 아이패드 노선도: 낮은 한도 알림이 범례 셋을 덮는다. 같은 내용이 아래 「남은 사용량」에 있어 노선도에서만 숨긴다 */
