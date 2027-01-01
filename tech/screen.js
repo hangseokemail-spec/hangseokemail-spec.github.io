@@ -204,7 +204,7 @@ ${D.si ? `<p><b>공매도</b>는 ${md(D.si)} 기준이고 출처는 FINRA입니�
   const J = u => fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json() });
   // 카드 이름을 못 받으면 카드 표시 없이 그대로 나온다. 늦게 오면 표부터 보이고 그때 붙인다
   const plan = J('/api/radar/plan').catch(() => null), wait = Promise.race([plan, new Promise(r => setTimeout(r, 300, null))]);
-  const take = p => { if (cards || !p?.list?.length) return false; cards = new Set(p.list.filter(x => x.passed || x.more?.length).map(x => x.t));     // 확인된 조건이 있어 값이 적힌 회사만
+  const take = p => { const L = p?.list?.filter(x => x.show).map(x => x.t); if (cards || !L?.length) return false; cards = new Set(L);     // 「지금 사?」가 값을 보여도 된다고 한 회사(show)만. 표시가 아직 없으면 딱지 없이
     R.forEach(r => r.card = cards.has(r.t) ? 1 : 0); return true };
   Promise.all([J('data/screen.json'), J('screen_sets.json'), wait]).then(([d, s, p]) => {
     D = d; R = d.rows.map(r => Object.fromEntries(d.cols.map((c, i) => [c, r[i]]))); by = new Map(R.map(r => [r.t, r])); take(p); S = s.sets.filter(b => sift(setOf(b)).length);
