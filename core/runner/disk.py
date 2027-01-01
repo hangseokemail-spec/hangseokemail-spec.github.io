@@ -502,7 +502,7 @@ def fit_mirror(repo, grow_mb=500, force=False):
             last = json.load(f)['mb']
     except (OSError, ValueError, KeyError):
         last = 0
-    if not force and (before < 600 or before - last < grow_mb) or df('/')['free_gb'] * 1024 < before * 2 + 3072:
+    if not force and (before < 600 or before - last < grow_mb) or df('/')['free_gb'] * 1024 < before * 1.4 + 1536:   # 새로 받는 한 벌과 나머지를 묶을 자리. 2배에 3GB는 디스크가 찰수록 거울을 못 줄이는 고리가 됐다(1/1)
         return None
     g = ['git', '-c', 'pack.threads=1', '-c', 'pack.windowMemory=64m', '-c', 'pack.deltaCacheSize=32m', '-c', 'core.packedGitLimit=128m',
          '-c', 'core.bigFileThreshold=16m', '-c', 'gc.auto=0', '-c', 'maintenance.auto=false']
