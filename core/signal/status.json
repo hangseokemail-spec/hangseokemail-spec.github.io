@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-02T00:28:37+09:00",
+ "updated": "2027-01-02T00:43:49+09:00",
  "letters": {
   "core/b/inbox/20261231-1937-A한도-command-pickup.md": {
    "app": "b",
@@ -372,7 +372,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2027-01-01T16:44:46+09:00",
-   "again": "2027-01-02T00:10:41+09:00"
+   "again": "2027-01-02T00:43:49+09:00"
   },
   "core/signal/hq/inbox/20270101-1640-자리밀림.md": {
    "app": "hq",
