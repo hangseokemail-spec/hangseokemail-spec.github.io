@@ -815,7 +815,8 @@ def dead_bundles(hours=3):
 
 SECRET_NAME = re.compile(r'(^|[._-])(env|secret|secrets|token|tokens|credential|credentials|passwd|password|cookie|cookies)([._-]|$)|'
                          r'(^auth\.json|^rclone\.conf|^id_(rsa|ed25519|ecdsa)|\.(key|pem|p12|pfx))$', re.I)
-SECRET_BODY = re.compile(rb'-----BEGIN [A-Z ]*PRIVATE KEY|sk-ant-[A-Za-z0-9_-]{20}|sk-(proj-)?[A-Za-z0-9_-]{32}|gh[pousr]_[A-Za-z0-9]{30}|github_pat_[A-Za-z0-9_]{30}|'
+# sk- 앞이 글자면 키가 아니다: 기사 주소의 risk-of-…, musk-…가 키로 잡혀 잡지 글 18개가 빠졌다(1/2)
+SECRET_BODY = re.compile(rb'-----BEGIN [A-Z ]*PRIVATE KEY|(?<![A-Za-z0-9])sk-(ant-[A-Za-z0-9_-]{20}|(proj-)?[A-Za-z0-9_-]{32})|gh[pousr]_[A-Za-z0-9]{30}|github_pat_[A-Za-z0-9_]{30}|'
                          rb'AIza[A-Za-z0-9_-]{30}|xox[abp]-[A-Za-z0-9-]{20}|"refresh_token"|\b\d{8,10}:AA[A-Za-z0-9_-]{30}')
 DB_NAME = re.compile(r'\.(db|sqlite|sqlite3)(-wal|-shm|-journal)?$', re.I)
 

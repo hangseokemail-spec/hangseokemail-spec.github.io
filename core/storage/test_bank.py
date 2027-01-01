@@ -19,6 +19,11 @@ with tempfile.TemporaryDirectory() as t:
     open(box + '/tech/가.csv', 'w').write('1,2')
     open(box + '/남.txt', 'w').write('설명 없음')
     open(box + '/열쇠.txt', 'w').write('sk-ant-' + 'a' * 30)
+    # 기사 주소의 risk-of-…는 키가 아니고, 글자 뒤가 아닌 sk-는 앞에 무엇이 와도 키다
+    for body, want in (('https://a.com/reduced-the-ri' + 'sk-of-death-by-half-in-patients-with-cancer', False), ('https://a.com/mu' + 'sk-hints-at-future-of-the-starship-program', False),
+                       ('KEY=sk-' + 'b' * 40, True), ('"sk-proj-' + 'b' * 40 + '"', True), ('a_sk-' + 'b' * 40, True), ('키sk-ant-' + 'b' * 30, True)):
+        open(t + '/글.txt', 'w').write(body)
+        assert bank.secret(t + '/글.txt') is want, body
     add = dict(box=box, tags='', src='', ledger=led)
     assert bank.cmd_add(ns(path=box + '/tech', kind='시험 결과', name='시험', what='짧음', use='', **add)) == 2, '설명이 짧으면 안 받음'
     assert bank.cmd_add(ns(path=box + '/tech', kind='없는 종류', name='가 시험', what='무엇이 들었는지 길게 적음 열두 자', use='다음 시험 전', **add)) == 2
