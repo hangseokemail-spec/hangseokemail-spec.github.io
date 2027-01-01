@@ -329,8 +329,26 @@ def thread():
         return None
 
 
+def last_commit(roots=None, since=None):
+    """이 컨테이너에서 마지막으로 올린 것의 제목. 이름을 알리지 않은 스레드도 무슨 일인지 코드가 스스로 알게 한다. 받기만 한 남의 커밋은 reflog에 commit으로 남지 않는다."""
+    best = (0, '')
+    for p in roots if roots is not None else glob.glob('/home/user/*/.git/logs/HEAD'):
+        try:
+            with open(p, 'rb') as f:
+                f.seek(max(0, os.path.getsize(p) - 20000))
+                for ln in f.read().decode('utf-8', 'ignore').splitlines():
+                    m = re.search(r'> (\d+) [+-]\d{4}\tcommit(?: \(\w+\))?: (.+)$', ln)
+                    if m and int(m[1]) >= best[0]:
+                        best = (int(m[1]), m[2].strip()[:60])
+        except OSError:
+            pass
+    return best[1]
+
+
 def send(run, kind='', more=None):
     th = thread() if CLOUD else None
+    if CLOUD and not (th or {}).get('t'):
+        th = dict(th or {}, did=last_commit())
     body = {'device': device(), 'sid': cloud_id() if CLOUD else '', **({'thread': th} if th else {}), 'kind': kind, 'run': [{k: v for k, v in r.items() if k != 'chain'} for r in run], **(more or {})}
     req = urllib.request.Request(URL, json.dumps(body, ensure_ascii=False).encode(), {'content-type': 'application/json', 'User-Agent': 'Mozilla/5.0 (seoks-watch/1)'})
     return json.loads(urllib.request.urlopen(req, timeout=10).read() or b'{}').get('ok') is True
