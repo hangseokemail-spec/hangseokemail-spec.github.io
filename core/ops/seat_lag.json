@@ -1,46 +1,38 @@
 {
- "at": "2027-01-02T00:52+09:00",
- "state": "고장",
+ "at": "2027-01-02T01:00+09:00",
+ "state": "정상",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 2,
- "late": [
-  {
-   "job": "top100-call-key",
-   "why": "after",
-   "since": "2027-01-01T22:23+09:00",
-   "min": 149
-  }
- ],
+ "waiting": 1,
+ "late": [],
  "queue": [
-  "top100-call-key",
-  "wealth-acct"
+  "wealth-book"
  ],
  "running": [
   {
-   "job": "credit-work",
-   "since": "2027-01-02T00:41+09:00",
-   "min": 11
-  },
-  {
-   "job": "firm-past",
-   "since": "2027-01-02T00:52+09:00",
+   "job": "pair-review",
+   "since": "2027-01-02T01:00+09:00",
    "min": 0
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T00:52+09:00",
+   "since": "2027-01-02T01:00+09:00",
+   "min": 0
+  },
+  {
+   "job": "top100-call-key",
+   "since": "2027-01-02T01:00+09:00",
    "min": 0
   }
  ],
  "held": [
   "light",
   "light2",
-  "repo-hangseokemail-spec.github.io@main+long",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-news-data@main+hint",
-  "repo-seoks-ledger@main+long",
-  "repo-seoks-ledger@main+sask",
+  "repo-news-data@main",
+  "repo-seoks-ledger@main+spair",
+  "repo-seoks-ledger@main",
+  "repo-top100@main+callkey",
   "server"
  ],
  "letter_at": "2027-01-02T00:00+09:00"
