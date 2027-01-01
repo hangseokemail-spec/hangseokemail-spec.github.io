@@ -6,7 +6,7 @@ AI나 앱이 "시작했다"고 적어 주기를 기다리지 않는다. codex, a
 
   python3 core/workroom/watch.py once              지금 도는 것을 찍는다
   python3 watch.py loop --cloud --alone            클라우드 스레드용(환경 설정 스크립트가 ~/.bashrc에 걸어 두어 셸이 처음 열릴 때 뜬다)
-  python3 core/workroom/watch.py loop [--hub 폴더]   15초마다 보고, 달라지면 바로 그대로면 1분마다 상황실로 보낸다(집 컴퓨터, 노트북)
+  python3 core/workroom/watch.py loop [--hub 폴더]   5초마다 보고, 달라지면 바로 그대로면 1분마다 상황실로 보낸다(집 컴퓨터, 노트북)
   python watch.py loop --alone                      허브 사본이 없는 컴퓨터용(노트북, watch_setup.ps1이 5분마다 살아 있는지 봄)
                                                    30분마다 AI마다 남은 사용량도 함께 보낸다. 새 코드를 스스로 받는 것은 --update를 줄 때만(클라우드는 늘)
   시험: python3 core/workroom/test_watch.py
@@ -15,14 +15,15 @@ AI나 앱이 "시작했다"고 적어 주기를 기다리지 않는다. codex, a
 일하는 중으로 보는 것
   codex exec·review, agy -p, claude -p   떠 있는 동안
   앱이나 터미널에 열어 둔 codex, claude    그 대화 기록 파일이 5분 안에 자란 때(시각과 크기만 보고 속은 읽지 않음)
-클라우드 스레드(--cloud)는 일하는 동안만 컨테이너가 깨어 있고 도구를 쓸 때마다 CPU를 쓴다. 5분 안에 쓴 자국이 있으면 일하는 중이다.
+클라우드 스레드(--cloud)는 일하는 동안만 컨테이너가 깨어 있고 도구를 쓸 때마다 CPU를 쓴다. 3분 안에 쓴 자국이 있으면 일하는 중이다.
+스레드의 이름은 컨테이너 안에서 알 수 없어 todo.py on이 적어 둔 것(~/.seoks-thread.json)을 함께 보낸다.
 보내는 것은 AI 이름, 일 이름(부른 코드의 이름이나 일감 번호), 시작 시각, 모델뿐이다. 명령 전체, 지시문, 폴더 자리는 보내지 않는다.
 """
 import argparse, datetime as dt, glob, hashlib, json, os, re, socket, subprocess, sys, time, urllib.request
 
 KST = dt.timezone(dt.timedelta(hours=9))
 URL = os.environ.get('WORKROOM_SCAN_URL', 'https://seoks.app/api/workroom/scan')
-STEP_S, BEAT_S, OPEN_S = 15, 60, 300
+STEP_S, BEAT_S, OPEN_S, CLOUD_S = 5, 60, 300, 180
 CLOUD = False
 RAW = 'https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/'
 AI = {'codex': 'astra', 'agy': 'gem', 'claude': 'ca'}
@@ -280,9 +281,9 @@ def cloud_id():
 
 
 class Cloud:
-    """도구를 쓴 자국: 이 컨테이너의 claude 프로그램이 쓴 CPU 시간. 가만히 있으면 15초에 1~4칸, 도구를 한 번 부르면 10칸 넘게 는다."""
+    """도구를 쓴 자국: 이 컨테이너의 claude 프로그램이 쓴 CPU 시간. 가만히 있으면 15초에 1~4칸, 도구를 한 번 부르면 10칸 넘게 는다. 5초마다 보므로 셋을 이어 본다."""
     def __init__(self):
-        self.last, self.t0, self.hit = None, 0.0, 0.0
+        self.last, self.t0, self.hit, self.t = None, 0.0, 0.0, 0.0
 
     def ticks(self):
         n = 0
@@ -297,12 +298,13 @@ class Cloud:
 
     def run(self, now=None, ticks=None):
         now, n = now or time.time(), self.ticks() if ticks is None else ticks
-        if self.last is None or n - self.last > 6:
-            if now - self.hit > 300:
+        if self.last is None or n < self.last or n - self.last > 6:
+            if now - self.hit > CLOUD_S:
                 self.t0 = now
-            self.hit = now
-        self.last = n
-        if now - self.hit > 300:
+            self.hit, self.last, self.t = now, n, now
+        elif now - self.t >= 15:
+            self.last, self.t = n, now
+        if now - self.hit > CLOUD_S:
             return []
         return [{'who': 'ca', 'task': '스레드에서 일하는 중', 'since': iso(self.t0), 'model': spoke(max(glob.glob(os.path.expanduser('~/.claude/projects/*/*.jsonl')), key=os.path.getmtime, default='')), 'key': cloud_id()[-8:]}]
 
@@ -315,8 +317,39 @@ def device():
     return 'home-' + (n if re.fullmatch(r'[a-z0-9-]{1,48}', n) else 'pc-' + hashlib.sha1(n.encode()).hexdigest()[:10])
 
 
+THREAD = os.path.expanduser('~/.seoks-thread.json')
+
+
+def thread():
+    """todo.py가 남긴 이 스레드의 이름과 상태. 다른 스레드의 것이 남아 있으면 쓰지 않는다."""
+    try:
+        d = json.load(open(THREAD, encoding='utf-8'))
+        return {k: d.get(k) for k in ('t', 'st', 'at')} if d.get('sid') == cloud_id() else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def last_commit(roots=None, since=None):
+    """이 컨테이너에서 마지막으로 올린 것의 제목. 이름을 알리지 않은 스레드도 무슨 일인지 코드가 스스로 알게 한다. 받기만 한 남의 커밋은 reflog에 commit으로 남지 않는다."""
+    best = (0, '')
+    for p in roots if roots is not None else glob.glob('/home/user/*/.git/logs/HEAD'):
+        try:
+            with open(p, 'rb') as f:
+                f.seek(max(0, os.path.getsize(p) - 20000))
+                for ln in f.read().decode('utf-8', 'ignore').splitlines():
+                    m = re.search(r'> (\d+) [+-]\d{4}\tcommit(?: \(\w+\))?: (.+)$', ln)
+                    if m and int(m[1]) >= best[0]:
+                        best = (int(m[1]), m[2].strip()[:60])
+        except OSError:
+            pass
+    return best[1]
+
+
 def send(run, kind='', more=None):
-    body = {'device': device(), 'sid': cloud_id() if CLOUD else '', 'kind': kind, 'run': [{k: v for k, v in r.items() if k != 'chain'} for r in run], **(more or {})}
+    th = thread() if CLOUD else None
+    if CLOUD and not (th or {}).get('t'):
+        th = dict(th or {}, did=last_commit())
+    body = {'device': device(), 'sid': cloud_id() if CLOUD else '', **({'thread': th} if th else {}), 'kind': kind, 'run': [{k: v for k, v in r.items() if k != 'chain'} for r in run], **(more or {})}
     req = urllib.request.Request(URL, json.dumps(body, ensure_ascii=False).encode(), {'content-type': 'application/json', 'User-Agent': 'Mozilla/5.0 (seoks-watch/1)'})
     return json.loads(urllib.request.urlopen(req, timeout=10).read() or b'{}').get('ok') is True
 
@@ -397,7 +430,7 @@ def loop(hub, kind, alone=False, update=False):
             pass
         try:
             run = cloud.run() if cloud else scan(hub=hub)
-            sig = [(r['who'], r['key']) for r in run]
+            sig = [(r['who'], r['key']) for r in run] + ([thread()] if cloud else [])
             if sig != last or time.time() - sent >= BEAT_S:
                 if send(run, kind, usage_of(here) if alone and not cloud else None):
                     last, sent = sig, time.time()
