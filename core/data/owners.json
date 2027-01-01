@@ -49,13 +49,15 @@
       "core/data/earn_days.py": "함께 씀. once.py, 하루 한 번",
       "core/data/feed_sec.py": "함께 씀. once.py, 하루 한 번",
       "core/tools/filings_pull.py": "함께 씀. once.py, 하루 한 번",
-      "core/earnings/collect.py": "함께 씀. once.py, 하루 한 번"
+      "core/earnings/collect.py": "함께 씀. once.py, 하루 한 번",
+      "core/radar/past/build.py": "함께 씀. once.py, 하루 한 번"
     },
     "www.sec.gov/Archives/edgar/data": {
       "core/data/feed_sec.py": "받지 않고 주소만 적음",
       "core/earnings/collect.py": "받지 않고 주소만 적음",
       "core/tools/filings_pull.py": "주력. 공시 원문",
-      "core/earnings/watch.py": "녹취가 안 올라온 회사의 실적 보도자료 하나만(radar-new-calls의 --latest)"
+      "core/earnings/watch.py": "녹취가 안 올라온 회사의 실적 보도자료 하나만(radar-new-calls의 --latest)",
+      "core/radar/past/words.py": "옛 보고서에서 매출이 달라진 까닭 문장만. 한 번 읽은 보고서는 장부에 남겨 다시 받지 않음"
     },
     "consensus.hankyung.com": {
       "core/reports/daily10.py": "주력. 목록과 원문",
@@ -72,6 +74,14 @@
     "query2.finance.yahoo.com/v8/finance/chart": {
       "core/data/macro_us.py": "원자재와 매크로 지표를 받음",
       "stock/tools/fetch_data.py": "prices-kr의 from_pool.py가 파일 쓰는 함수만 빌려 씀. 야후는 부르지 않음. stock-data를 켜면 prices-daily, prices-kr과 겹침(pairs)"
+    },
+    "query1.finance.yahoo.com/v8/finance/chart": {
+      "core/daily/flow.py": "Seoks Daily 유동성 탭. 지난 기록을 세려고 지수의 2009년부터 종가를 읽음. daily-put은 끼우기만 하고 부르지 않음",
+      "core/radar/past/build.py": "과거 사례. 회사마다 2009년부터의 수정 주가. 새 분기를 셀 때만"
+    },
+    "docs.google.com/spreadsheets/d": {
+      "core/notify/union_listen.py": "받지 않고 주소만 적음",
+      "core/storage/bank.py": "받지 않고 주소만 적음"
     }
   },
   "pairs": [

@@ -24,7 +24,9 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, HERE)
+sys.path.insert(1, os.path.join(HUB, 'core', 'data'))
 import cases as K      # noqa: E402
+import once            # noqa: E402
 import words as W      # noqa: E402
 
 UA = os.environ.get('SEC_UA') or 'SeoksRadar research contact@example.com'
@@ -70,7 +72,8 @@ def sec(path):
 
 
 def ciks():
-    return {v['ticker']: v['cik_str'] for v in json.loads(W.get('https://www.sec.gov/files/company_tickers.json', UA)).values()}
+    u = 'https://www.sec.gov/files/company_tickers.json'
+    return {v['ticker']: v['cik_str'] for v in json.loads(once.fetch(u, lambda: W.get(u, UA), 20 * 3600)).values()}      # 다른 작업이 오늘 받은 것을 함께 쓴다
 
 
 def told(subs):
