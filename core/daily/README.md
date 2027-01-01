@@ -25,6 +25,7 @@
 ## 도구
 - `python3 core/daily/final.py <판.json>`: 석스님이 짚으신 것이 다시 나왔는지 본다. 막음이 있으면 서버(`daily-put`)도 판을 놓지 않으니 올리기 전에 먼저 돌린다.
 - `python3 core/daily/indic.py --hub . --out <파일> [--fred <폴더>]`: 그날의 지표 다섯을 고르고 카드를 만든다(`INDIC.md`). `--back 120`은 지난 날마다 무엇이 뽑혔을지 보여 준다.
+- `python3 core/daily/day.py <나오는 날> --ledger <장부>`: 전날 미국 장이 쉬었는지(채움, 평소)와 엮을 만한 최근 리포트 카드. 쓰는 법은 장부 `daily/리서치-분석.md`.
 - `python3 core/daily/preview.py <판.json> <허브 바깥 폴더>` 뒤 `node core/ui/gate/gate.js dailyfull --dir <폴더>`: 올리기 전 검사. "통과"여야 한다.
 - 같은 명령에 `--one`을 붙이면 석스님께만 보낼 한 장짜리 `<폴더>/one/index.html`이 나온다. 비공개 아티팩트로 올린다(답 칸은 없음).
 - `node core/daily/edges.js <폴더>`: 줄 끝 글자가 단 밖으로 잘리는지 잰다. 화면 검사가 못 잡아서 따로 둔다. 실제 글을 넣은 판으로 돌려 "줄 끝 넘침 0"이어야 한다.
