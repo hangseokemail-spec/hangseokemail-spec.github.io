@@ -29,6 +29,7 @@ const see = () => {
   const active = document.querySelectorAll('.map .ch.k-work:not(.dying)').length, said = Number(document.querySelector('.mgoing .c-ok b')?.textContent);
   if (said !== active) bad.push(`하는 일 ${said}, 지도 ${active}`);
   const D = document.documentElement; if (D.scrollHeight > innerHeight + 1) bad.push(`아래로 넘침 ${D.scrollHeight - innerHeight}px`);
+  const F = document.querySelector('.bar')?.getBoundingClientRect(); if (F?.width) for (const e of document.querySelectorAll('.mc')) { const r = e.getBoundingClientRect(); if (r.width && r.bottom > F.top + 1 && r.top < F.bottom && r.right > F.left + 1 && r.left < F.right - 1) bad.push(`남은 사용량에 가린 칸 ${Math.round(r.bottom - F.top)}px`); }
   const MB = document.querySelector('#mapbox').getBoundingClientRect(); if (innerWidth > innerHeight && MB.width < innerWidth / 2) bad.push('집이 화면 가로의 절반이 안 됨');
   for (const e of document.querySelectorAll('#work .nl')) if (e.clientHeight < 100 && e.scrollHeight > e.clientHeight) bad.push(`하는 일 칸이 낮음 ${e.clientHeight}px`);
   if (document.querySelector('#fuel [data-leader]') && vis(document.querySelector('#blead'))) bad.push('대장 칸이 두 개');

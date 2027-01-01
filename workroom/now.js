@@ -7,8 +7,9 @@ window.WRNow = (() => {
   let open = false, old = false, unk = false, last = null;   // 휴대폰에서 하실 일을 펼쳤나, 오래 멈춘 일을 펼쳤나
   const DOWN = new Map();   // 방금 내린 멈춘 일. 서버가 받아 줄에서 뺄 때까지 먼저 숨긴다
   const same = {};
-  const put = (id, html) => { if (same[id] === html) return; same[id] = html; const e = document.querySelector(id), y = e.querySelector('.nl')?.scrollTop || 0; e.innerHTML = html; const L = e.querySelector('.nl'); if (L) L.scrollTop = y; edge(); };
+  const put = (id, html) => { if (same[id] === html) return; same[id] = html; const e = document.querySelector(id), y = e.querySelector('.nl')?.scrollTop || 0; e.innerHTML = html; const L = e.querySelector('.nl'); if (L) { L.scrollTop = y; size.observe(L); for (const r of L.children) size.observe(r); } edge(); };
   const edge = () => document.querySelectorAll('.nl').forEach(L => L.classList.toggle('more', L.scrollTop + L.clientHeight < L.scrollHeight - 6));   // 아래에 더 있으면 끝을 흐리게
+  const size = new ResizeObserver(edge);   // 글꼴이 늦게 오거나 펼칠 때도 다시 잰다
   document.addEventListener('scroll', edge, true); addEventListener('resize', edge);
   function render(ctx) {
     last = ctx; let { todo, asks, work, bad, lost, name, all, av, esc, dur } = ctx;
