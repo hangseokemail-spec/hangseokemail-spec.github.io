@@ -33,6 +33,14 @@ body.rail .mapbox .map{visibility:hidden}body.rail .mapbox .map *{visibility:hid
 /* 순환선 안쪽의 글: 지금 오가는 자료와 그것이 함께 가는 앱 */
 #rail:not(.ph) #r-cap{transform:translateY(-50%);gap:16px}#rail:not(.ph) #r-cap p{font-size:17px;line-height:1.5}#rail:not(.ph) #r-cap p b{display:block;margin:0;font-size:25px;line-height:1.3;letter-spacing:-.02em}#r-cap small{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px;font-size:14px}#r-cap small i{font-style:normal;font-weight:700;padding:3px 10px;border:1.5px solid #c3ccd8;border-radius:20px;background:#fff;color:#26284a}
 #r-cap em{font-style:normal;font-weight:700;margin-left:4px;white-space:nowrap}
+#r-cap.short p span{display:none}.stn .tx{transform:none;translate:-50% 0}.stn.lft .tx,.stn.at-rgt .tx{top:50%;bottom:auto;width:max-content;translate:0 -50%}.stn.lft .tx{left:auto;right:calc(50% + var(--d)/2 + 7px);justify-items:end;text-align:right}.stn.at-rgt .tx{left:calc(50% + var(--d)/2 + 7px);justify-items:start;text-align:left}
+.core{transform:translateY(-50%);place-content:center start;justify-items:start;border-radius:14px}.cin{justify-items:start;transform-origin:0 50%}.cin strong{font-size:20px;color:#26284a;letter-spacing:-.02em}
+/* 지금 자료가 오고 있는 앱: 그 자료의 색으로 두른다. 여럿이면 색을 나눈다 */
+.stn.get::before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:calc(var(--d) + 13px);height:calc(var(--d) + 13px);translate:-50% -50%;border-radius:50%;background:var(--got)}
+@media (max-width:640px){.cin strong{font-size:14px}.stn.inn .tx{bottom:calc(50% + var(--d)/2 + 6px)}.stn.outt .tx{top:calc(50% + var(--d)/2 + 6px)}.stn.get::before{width:calc(var(--d) + 10px);height:calc(var(--d) + 10px)}}
+.stn.at-top .tx{bottom:calc(50% + var(--d)/2 + 7px);left:calc(50% - var(--d)/2);translate:0 0;width:max-content;justify-items:start;text-align:left}.stn.at-und .tx{top:50%;left:calc(50% + var(--d)/2 + 7px);translate:0 -50%;width:max-content;justify-items:start;text-align:left;gap:18px}
+@media (max-width:640px){.stn .ln{font-size:12px}#rail.ph .stn.at-und .tx{left:calc(50% + var(--d)/2 + 4px);gap:10px}#rail.ph .stn.at-end .tx{left:auto;right:calc(50% - var(--d)/2);justify-items:end;text-align:right}#rail.ph .stn.at-und.at-end .tx{right:calc(50% + var(--d)/2 + 4px)}#rail.ph .core{place-content:center;justify-items:center}#rail.ph .cin{justify-items:center;text-align:center;transform-origin:50% 50%}#rail.ph .cin{white-space:normal;word-break:keep-all}#rail.ph .two{gap:9px}#rail.ph .core em.rs{font-size:12px;letter-spacing:-.03em}}
+#rail.ph #r-cap{transform:translateY(-50%)}#rail.ph #r-cap p{text-wrap:balance}#rail.ph #r-cap p b{display:block;margin:0;font-size:17px;line-height:1.3}#rail.ph #r-cap small{display:none}
 
 /* 세로 아이패드 노선도: 낮은 한도 알림이 범례 셋을 덮는다. 같은 내용이 아래 「남은 사용량」에 있어 노선도에서만 숨긴다 */
 body.rail #lowp{display:none!important}
