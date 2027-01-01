@@ -151,7 +151,7 @@ window.WRRail = (() => {
     for (const id of ids) if (G.N[id].side === 'app' && !slots.has(id)) { const u = [...slots.values()]; slots.set(id, [...Array(u.length + 1).keys()].find(i => !u.includes(i))); }
     const Q = Math.max(SLOT, 1 + Math.max(0, ...slots.values())), P = G.round / Math.max(1, Math.min(Math.floor(G.round / (w * 52)), Math.floor(G.round / (Q * w * 8.6))));   // 간격이 순환선 한 바퀴를 똑 나누게 해서, 한 바퀴를 돌아온 열차가 다른 열차와 겹치지 않는다
     for (const id of ids) { const n = G.N[id], T = trip(n); n.t0 ??= ms;
-      if (still) { if (n.side === 'src') { ride(Y, n, n.len * .6); ride(Y, n, n.len + w * STOP + T.far * .7); } else train(Y, G.loop, G.round, G.out + slots.get(id) * (G.round - G.out * 2 + w * 8) / (Q - 1), n.c); continue; }
+      if (still) { if (n.side === 'src') { ride(Y, n, n.len * .6); ride(Y, n, n.len + w * STOP + T.far * .7); } else train(Y, G.loop, G.round, G.out + slots.get(id) * (G.round - G.out * 2 + w * 7) / (Q - 1), n.c); continue; }
       if (n.side === 'src') { for (let s = (ms - n.t0) / 1e3 * pace() % T.every; s < T.all; s += T.every) ride(Y, n, s); continue; }
       const go = ms / 1e3 * pace() + slots.get(id) * P / Q, a = n.to.length ? n.s : 0; for (let x = a + ((go - a) % P + P) % P; x < a + T.all; x += P) ride(Y, n, x - a); }   // 순환선의 열차는 모두 같은 빠르기로 자리를 나눠 달려 서로 겹치지 않는다
     if ((ids.size && !still) || (flash.length && !off)) raf = requestAnimationFrame(live);   // 도는 것이 없으면 그리기도 멈춘다
