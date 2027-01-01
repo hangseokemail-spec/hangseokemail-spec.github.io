@@ -102,14 +102,14 @@
   "ok": true
  },
  "feed-alpaca-news": {
-  "at": "2027-01-01T23:11:11+09:00",
-  "calls": 2,
+  "at": "2027-01-02T05:10:56+09:00",
+  "calls": 1,
   "error_sample": [],
   "errors": 0,
-  "events_added": 77,
+  "events_added": 4,
   "fail_streak": 0,
-  "got": 78,
-  "last_ok": "2027-01-01T23:11:11+09:00",
+  "got": 5,
+  "last_ok": "2027-01-02T05:10:56+09:00",
   "note": "알파카 뉴스 그림자(O-hq-알파카) — 사건 장부 kind alpaca_news(비공개), 지금 앱·화면에 안 씀",
   "ok": true,
   "sources": [
@@ -117,7 +117,7 @@
   ]
  },
  "feed-blogs": {
-  "at": "2027-01-01T22:16:53+09:00",
+  "at": "2027-01-02T04:30:38+09:00",
   "blogs": {
    "doctordk": {
     "bodies": 0,
@@ -140,22 +140,22 @@
     "stale": false
    },
    "oilpro1": {
-    "bodies": 0,
+    "bodies": 1,
     "channel": "오일전문가",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-24T23:43:44+09:00",
-    "new": 0,
+    "last_post": "2027-01-01T22:49:04+09:00",
+    "new": 1,
     "nick": "오일전문가(임인홍)",
     "stale": false
    },
    "ranto28": {
-    "bodies": 0,
+    "bodies": 1,
     "channel": "메르의 블로그",
     "fail": 0,
     "items": 50,
-    "last_post": "2027-01-01T11:00:00+09:00",
-    "new": 0,
+    "last_post": "2027-01-02T00:10:00+09:00",
+    "new": 1,
     "nick": "메르",
     "stale": false
    },
@@ -181,9 +181,9 @@
    }
   },
   "blogs_ok": 6,
-  "events_added": 0,
+  "events_added": 2,
   "fail_streak": 0,
-  "last_ok": "2027-01-01T22:16:53+09:00",
+  "last_ok": "2027-01-02T04:30:38+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,
@@ -3479,15 +3479,15 @@
   "with_symbols": 4
  },
  "feed-sec": {
-  "at": "2027-01-01T22:41:33+09:00",
+  "at": "2027-01-02T02:31:15+09:00",
   "cik_added": 0,
   "error_sample": [],
   "errors": 0,
-  "events_added": 1,
+  "events_added": 0,
   "facts_refetched": 0,
   "facts_ver": 3,
   "fail_streak": 0,
-  "last_ok": "2027-01-01T22:41:33+09:00",
+  "last_ok": "2027-01-02T02:31:15+09:00",
   "ok": true,
   "q4_fixed": 0,
   "series_rows_added": 0
