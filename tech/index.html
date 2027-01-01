@@ -14,6 +14,9 @@
 <script>window.PLAN0 = fetch('/api/radar/plan', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)</script>
 </head>
 <body class="planned">
+<!-- 「조건으로 고르기」는 비밀번호를 연 기기에서만 길이 보인다(1/1 17:01 석스님 "어느정도 완성될때까지는 나만 보게"). 열 때는 이 두 줄을 지운다 -->
+<style>html:not(.mine) a[href="screen.html"]{display:none!important}</style>
+<script>fetch("/api/radar/me",{cache:"no-store"}).then(r=>r.json()).then(j=>j.unlocked&&document.documentElement.classList.add("mine")).catch(()=>{})</script>
 <div id="plan"><header><a href="/">가판대</a><h1>지금 사?</h1></header><p class="wait0" role="status">자료를 불러오는 중입니다</p></div>
 <header>
   <a class="home" href="/" aria-label="가판대로">가판대</a>

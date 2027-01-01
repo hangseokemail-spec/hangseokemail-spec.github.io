@@ -199,16 +199,24 @@ ${D.si ? `<p><b>공매도</b>는 ${md(D.si)} 기준이고 출처는 FINRA입니�
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)) } catch { } };
   addEventListener('change', e => { if (e.target.dataset.k === 'ind') { if (e.target.value) on.ind = [e.target.value]; else delete on.ind; draw() } });
   addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset?.h) help(e.target.dataset.h) });
-  addEventListener('hashchange', () => { read(); draw() });
+  addEventListener('hashchange', () => { if (!D) return; read(); draw() });
   let t, W = innerWidth; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (innerWidth !== W) { W = innerWidth; out() } }, 120) });
   const J = u => fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json() });
   // 카드 이름을 못 받으면 카드 표시 없이 그대로 나온다. 늦게 오면 표부터 보이고 그때 붙인다
   const plan = J('/api/radar/plan').catch(() => null), wait = Promise.race([plan, new Promise(r => setTimeout(r, 300, null))]);
   const take = p => { const L = p?.list?.filter(x => x.show).map(x => x.t); if (cards || !L?.length) return false; cards = new Set(L);     // 「지금 사?」가 값을 보여도 된다고 한 회사(show)만. 표시가 아직 없으면 딱지 없이
     R.forEach(r => r.card = cards.has(r.t) ? 1 : 0); return true };
-  Promise.all([J('data/screen.json'), J('screen_sets.json'), wait]).then(([d, s, p]) => {
+  // 석스님만 본다(1/1 17:01). 비밀번호를 연 기기에만 서버가 표를 준다
+  const go = async () => {
+    let q; try { q = await fetch('/api/radar/screen', { cache: 'no-store' }) } catch { return door.at(navigator.onLine === false ? 'net' : 'busy') }
+    if (q.status === 401) return door.at('lock'); if (!q.ok) return door.at('busy');
+    const { d, s } = await q.json(), p = await wait; $('#gate').hidden = true;
     D = d; R = d.rows.map(r => Object.fromEntries(d.cols.map((c, i) => [c, r[i]]))); by = new Map(R.map(r => [r.t, r])); take(p); S = s.sets.filter(b => sift(setOf(b)).length);
     $('#asof').textContent = `미국 ${md(d.asof)} 종가`; try { if (!location.hash) history.replaceState(null, '', '#' + (sessionStorage.getItem(LAST) || '')) } catch { } read(); draw();
     plan.then(p => { if (take(p)) draw(); else if (!cards && on.card) { delete on.card; draw() } });
-  }).catch(() => { $('#out').innerHTML = '<p class="load">자료를 받지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>' });
+  };
+  const HOW = $('#say').textContent, run = () => go().catch(() => { $('#gate').hidden = true; $('#out').innerHTML = '<p class="load">자료를 받지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>' });
+  const door = SeoksDoor.keep({ open: run, paint(s, say, busy) { $('#gate').hidden = false; $('#gate').classList.toggle('busy', !!busy); $('#pw').required = !busy; if (busy) $('#say').innerHTML = busy; else $('#say').textContent = HOW; $('#go').textContent = busy ? '지금 다시 열기' : '열기'; $('#msg').textContent = say } });
+  $('#gate').addEventListener('submit', async e => { e.preventDefault(); $('#go').disabled = true; await door.push($('#pw').value); $('#go').disabled = false });
+  run();
 })();
