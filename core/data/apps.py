@@ -101,7 +101,11 @@ def shelf(app, name, url, use, items, old, now, bad=()):
     if not items and not gone:
         raise SystemExit(name + ': 내놓을 것이 없음')
     if len(items) + sum(x['firms'][0] in bad and x['firms'][0] not in new for x in was) < len(was) * .7:   # 까닭을 아는 것은 줄어든 것으로 치지 않는다
-        raise SystemExit(f'{name}: {len(was)}곳에서 {len(items)}곳으로 크게 줄어 앞 것을 그대로 둠')
+        keep = [x for x in was if x['firms'][0] not in bad]
+        if len(keep) == len(was):
+            raise SystemExit(f'{name}: {len(was)}곳에서 {len(items)}곳으로 크게 줄어 앞 것을 그대로 둠')
+        print(f'{name}: 크게 줄어 앞 것을 두고, 이상한 곳만 거둠')
+        items, off = keep, sorted((set(old.get('off', [])) | nums(was) | cut) - nums(keep))
     if old and was == items and old['off'] == off:
         return old
     return {'v': 1, 'app': app, 'name': name, 'at': now, 'url': url, 'use': use, 'off': off, 'cut': sorted(cut), 'items': items}
@@ -202,6 +206,8 @@ def test():
     assert radar({'items': [c]}, {}, r, 'T2') is r
     g = radar({'items': [c]}, {'sanity': [{'t': 'MU'}]}, r, 'T3')   # 나중에 이상하다고 적히면 거두고 번호를 off에 남긴다
     assert not g['items'] and 'radar-MU-FY2027Q1-gm' in g['off']
+    R = radar({'items': [{**c, 't': t} for t in 'ABCD']}, {}, None, 'T')   # 까닭 없이 크게 준 회차에도 이상하다고 적힌 곳은 거둔다
+    z = radar({'items': [{**c, 't': 'D'}]}, {'sanity': [{'t': 'A'}]}, R, 'T'); assert [x['firms'][0] for x in z['items']] == ['B', 'C', 'D'] and 'radar-A-FY2027Q1-gm' in z['off'] and len(z['off']) == 3
     c2 = {**c, 'call_date': '2026-09-20', 'fq': 'FY2026Q4', 'numbers': {**c['numbers'], 'period_end': '2026-09-01'}}
     assert radar({'items': [c]}, {}, radar({'items': [c2]}, {}, None, 'T'), 'T')['off'] == []   # 새 분기로 넘어간 것은 거둔 것이 아니다
     assert nums(r['items']) == set(radar({'items': [c2]}, {}, r, 'T')['off'])   # 새 카드가 물러나 앞 분기로 돌아가면 거둔 것이다
