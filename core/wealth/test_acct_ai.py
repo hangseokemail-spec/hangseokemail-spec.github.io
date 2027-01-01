@@ -21,7 +21,8 @@ L, H = world()
 key = scan(L, H, T0, [E1])
 ask = lambda: B.load(W.p(L, 'meet', key, 'ask.json'))      # noqa: E731
 mp = lambda n: W.p(L, 'meet', key, n)      # noqa: E731
-GOT = []
+GOT, WEB = [], []
+AI.filings = lambda ts, now: {'AAA': ['2026-12-28 8-K 경영진이나 이사 바뀜 https://x.y']}
 NEW = {'BBB': 20, 'CCC': 20, 'DDD': 20, 'EEE': 20, 'FFF': 20}
 TR = [{'ticker': t, 'better': '추천이 낫다', 'why': '우리 값이 그대로라 추천이 낫습니다'} for t in W5]
 WHY = {'w': 20, 'grade': {k: '보통' for k in A.GRADES}, 'change': 'ㄱ이 바뀜', 'moat': 'ㄴ이 지킴', 'now': '지금', 'size': '크기', 'anti': [{'q': '반대', 'a': '답', 'ok': '답이 됨'}], 'sell': '파는 때'}
@@ -38,6 +39,10 @@ STAY = {'account': 'a1', 'result': '그대로', 'why': '아직 이유가 살아 
 def fake(system, data, turns, web=0, top=0):
     """첫 답은 일부러 틀리게 내고, 까닭을 받으면 고친다."""
     m = ask()
+    if web:
+        WEB.append(data)
+        assert not any(w in system + data + ''.join(turns) for w in ('계좌', '비중', 'a1', '추천')), '밖을 찾는 쪽에 계좌 이야기가 보임'
+        return '공시로 확인함', {'model': 'claude-opus-5-6', 'usd': 0.1}
     GOT.append((m['step'], len(turns), web))
     again = len(turns) > 1
     if m['step'] == '의견':
@@ -78,7 +83,7 @@ ok('답한 계정을 적어 회의로 옮김', B.load(glob.glob(L + '/wealth/cou
 ok('초안으로', W.tick(L, H, at(12, 9, 35)) == ['초안'])
 ok('자료만 보고 낸 의견은 늦게 적어도 표시하지 않음', 'late' not in B.load(mp('first_opus.json')))
 AI.run(L, H, at(12, 9, 40))
-ok('다른 의견을 적지 않은 초안은 고쳐서 냄', GOT[-2:] == [('초안', 1, 4), ('초안', 3, 0)] and W.tick(L, H, at(12, 9, 45)) == ['검토'], B.load(mp('errors.json')))
+ok('다른 의견을 적지 않은 초안은 고쳐서 냄', GOT[-2:] == [('초안', 1, 0), ('초안', 3, 0)] and len(WEB) <= 1 and W.tick(L, H, at(12, 9, 45)) == ['검토'], B.load(mp('errors.json')))
 AI.run(L, H, at(12, 9, 50))
 ok('검토를 부탁함', os.path.exists(q()) and 'review1' in q())
 astra(0, {'sha': ask()['review_sha'], 'accounts': [{'account': 'a1', 'ok': '반대', 'against': '너무 이르다', 'why': '숫자가 부족함'}]})
@@ -198,4 +203,20 @@ ok('모양이 틀린 아스트라 답은 돌려보내고 다시 물음', os.path
 os.remove(AI.q_path(L, rid, 1))
 AI.run(L, H, at(12, 9, 7))
 ok('돌려보낸 뒤 다시 묻지 못했으면 다음 차례에 물음', os.path.exists(AI.q_path(L, rid, 1)))
+
+# 꼭 있어야 할 자료를 못 읽으면 회의를 열지 않고, 서른여섯 시간 안에 못 끝낸 회의는 보류로 닫는다
+L, H = world()
+c, f_ = ctx(L, T0), facts(T0, E1)
+ok('자료를 못 읽은 차례에는 신호만 적고 회의를 열지 않음', W.scan(L, H, T0, ctx=c, facts=f_, board={}, inside=SP, wait=True) is None and not A.meetings(L) and any(e['state'] == '대기' for e in B.load(W.p(L, 'queue.json'))['items'].values()))
+key = scan(L, H, T0, [E1])
+W.tick(L, H, T0 + AI.dt.timedelta(hours=35))
+was = bool(A.meetings(L))
+W.tick(L, H, T0 + AI.dt.timedelta(hours=37))
+ok('너무 오래 못 끝낸 회의는 보류로 닫고 앞 추천을 둠', was and not A.meetings(L) and B.load(mp('applied.json'))['results'] == {'a1': '보류'} and len(A.read_log(L)[0]) == 1)
+doss = {'ours': {'stocks': {'AAA': {'radar': {'fq': 'FY2026Q3'}}}}, 'accounts': {'a1': {'가족': '비밀'}}}
+B.write(W.p(L2, 'meet', 'k', 'dossier.json'), doss)
+AI.opus, WEB[:], ask = fake, [], lambda: m
+os.remove(AI.LOG)
+ok('밖에서 확인하는 일에는 회사 숫자만 주고 한 번만 부름', AI.look_up(L2, m, T0) == AI.look_up(L2, m, T0) == '공시로 확인함' and len(WEB) == 1 and '비밀' not in WEB[0])
+ok('지난 석 달 공시 목록을 함께 주고 경영진, 인수, 조사, 증자를 묻게 함', '경영진이나 이사 바뀜' in WEB[0])
 print(f'회의 AI 담당 시험 {n_}개 통과')

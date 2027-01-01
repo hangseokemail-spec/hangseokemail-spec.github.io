@@ -2,7 +2,10 @@
 """서버 작업 로그 끝을 허브로(12/1 O-hq-12월1일판단 — deploy-site 08:25 실패 원인 보기).
 깨우기 `core/runner/kick/log-tail.txt`로 돈다. 비밀값이 섞이지 않게 긴 글자열·키 냄새 나는 줄은 가린다.
 쓰는 법: logtail.py --root /srv/seoks --jobs deploy-site --out core/ops/logtail.txt [--n 80]"""
-import argparse, glob, json, os, re, subprocess, datetime as dt
+import argparse, glob, json, os, re, subprocess, sys, datetime as dt
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hide
 
 LONG = re.compile(r'[A-Za-z0-9_\-+/=]{28,}')
 RISKY = re.compile(r'(token|secret|password|passwd|authorization|bearer|api[_-]?key|cookie)', re.I)
@@ -263,6 +266,7 @@ def main():
     ap.add_argument('--out', default='core/ops/logtail.txt')
     ap.add_argument('--n', type=int, default=80)
     A = ap.parse_args()
+    pat = hide.words(A.root)   # 못 읽으면(None) 작업 로그의 내용은 싣지 않는다
     out = [f'# 서버 작업 로그 끝 — {dt.datetime.now(KST).isoformat(timespec="seconds")}', '']
     # 상태 파일이 언제 쓰였나(12/18 수신기 판정 0943-0950 ① — stance-decide가 안 돈 날, state-quick이 멈춰 있었나 함께 보기)
     out += ['## 실행기 상태 파일 쓰인 시각(KST)']
@@ -308,7 +312,7 @@ def main():
             f'- 서버 order_api.py: {mtime(os.path.join(A.root, "hub/core/workroom/order_api.py"))}',
             f'- 작업실 state.json: {mtime(os.path.join(A.root, "state/radar-data/workroom/state.json"))}', '']
     for j in A.jobs.split(','):
-        out += [f'## {j}.log (끝 {A.n}줄)', *tail(os.path.join(A.root, 'logs', f'{j}.log'), A.n), '']
+        out += [f'## {j}.log (끝 {A.n}줄)', *hide.drop(tail(os.path.join(A.root, 'logs', f'{j}.log'), A.n), pat), '']
         # 실행기 상태 칸(시작했나·미룸·줄 대기)과 오늘·어제 실행 기록(12/2 picker 편지 — chart-intraday 23:47 회차 확인)
         keep = ('pending', 'last_slot', 'last_start', 'last_end', 'last_status', 'last_ok', 'fail_streak', 'runs_day', 'oom_retry', 'init')
         for f in sorted(glob.glob(os.path.join(A.root, 'state', 'state-*.json'))):
@@ -323,7 +327,7 @@ def main():
         rows = []
         for f in sorted(glob.glob(os.path.join(A.root, 'state', 'log', '*.jsonl')))[-2:]:
             rows += [clean(x) for x in open(f, encoding='utf-8', errors='replace') if f'"job": "{j}"' in x]
-        out += [f'## 실행 기록(state/log 최근 이틀) · {j} {len(rows)}줄', *rows[-20:], '']
+        out += [f'## 실행 기록(state/log 최근 이틀) · {j} {len(rows)}줄', *hide.drop(rows[-20:], pat), '']
     # wrangler 자체 기록(배포 실패 메모가 가리키는 곳) — 최근 3개의 오류 둘레만
     homes = {os.path.expanduser('~'), os.path.join(A.root, 'home')}
     logs = sorted({p for h in homes for p in glob.glob(os.path.join(h, '.config', '.wrangler', 'logs', '*.log'))}, key=os.path.getmtime)[-3:]
@@ -331,7 +335,9 @@ def main():
         rows = tail(p, 400)
         hit = [i for i, x in enumerate(rows) if re.search(r'(✘|error|ERROR|Error|fail|429|limit|exceed)', x)]
         pick = sorted({k for i in hit for k in range(max(0, i - 2), min(len(rows), i + 3))})[-60:]
-        out += [f'## wrangler {os.path.basename(p)} (오류 둘레 {len(pick)}줄)', *[rows[k] for k in pick], '']
+        out += [f'## wrangler {os.path.basename(p)} (오류 둘레 {len(pick)}줄)', *hide.drop([rows[k] for k in pick], pat), '']
+    if pat:   # 상태 칸과 프로그램 이름까지 마지막으로 한 번 더
+        out = hide.drop('\n'.join(out).split('\n'), pat)
     os.makedirs(os.path.dirname(A.out) or '.', exist_ok=True)
     open(A.out, 'w', encoding='utf-8').write('\n'.join(out) + '\n')
     print('썼음', A.out, len(out), '줄')

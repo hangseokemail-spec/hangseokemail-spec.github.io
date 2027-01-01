@@ -1,9 +1,9 @@
 {
- "at": "2027-01-01T10:49:26+09:00",
+ "at": "2027-01-01T22:21:49+09:00",
  "mode": "auto",
  "cards": [
   {
-   "key": "2026-01-13-BLK",
+   "key": "2026-01-12-JPM",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
@@ -11,16 +11,16 @@
    "check_ok": true,
    "errors": [],
    "calls": 2,
-   "in": 13967,
+   "in": 16662,
    "cache_read": 0,
-   "out": 2658,
-   "astra_tokens": 16625,
+   "out": 2479,
+   "astra_tokens": 19141,
    "opus_tokens": 0,
    "usd": 0.0,
-   "sec": 34.8
+   "sec": 34.3
   },
   {
-   "key": "2026-01-13-MS",
+   "key": "2026-01-13-BAC",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
@@ -28,30 +28,32 @@
    "check_ok": true,
    "errors": [],
    "calls": 2,
-   "in": 13511,
+   "in": 14174,
    "cache_read": 0,
-   "out": 2185,
-   "astra_tokens": 15696,
+   "out": 2569,
+   "astra_tokens": 16743,
    "opus_tokens": 0,
    "usd": 0.0,
-   "sec": 28.9
+   "sec": 32.6
   },
   {
-   "key": "2026-01-12-C",
+   "key": "2026-01-13-WFC",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
-   "check_ok": true,
-   "errors": [],
+   "check_ok": false,
+   "errors": [
+    "같은 숫자 10% 3회"
+   ],
    "calls": 2,
-   "in": 14799,
+   "in": 12280,
    "cache_read": 0,
-   "out": 2109,
-   "astra_tokens": 16908,
+   "out": 1976,
+   "astra_tokens": 14256,
    "opus_tokens": 0,
    "usd": 0.0,
-   "sec": 28.0
+   "sec": 25.9
   }
  ],
  "stop": "",
@@ -61,6 +63,6 @@
   "cards": 3,
   "quote_pass": 1.0,
   "usd_per_card": 0.0,
-  "sec_per_card": 30.6
+  "sec_per_card": 30.9
  }
 }

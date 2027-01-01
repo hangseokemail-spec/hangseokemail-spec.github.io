@@ -117,4 +117,30 @@ er = E.earn('X', eb, ({}, {'X': ['2027-01-04']}))
 assert er == {'p': [], 'next': '2027-01-04', 'left': 4}, er      # 1월 1일은 쉰다
 assert E.earn('X', eb, ({}, {})) is None
 
+# 지지선과 저항선: 닿은 것만 세고, 앞날을 미리 쓰지 않고, 뚫리면 지운다
+import lines as LN
+import math, random
+import datetime as _d
+ld = [(_d.date(2026, 1, 1) + _d.timedelta(days=i)).isoformat() for i in range(200)]
+lc = [100 + i * .1 + 6 * math.sin(i / 20 * 2 * math.pi) for i in range(200)]      # 기운 통로를 오르내림
+got = LN.lines(ld, [x + .5 for x in lc], [x - .5 for x in lc], lc)
+sl = {q[0]: q for q in got if q[1] == 'slope'}
+assert set(sl) == {'r', 's'} and all(len(q[5]) >= 3 for q in got), got
+assert abs(sl['r'][4] - (106.5 + 19.9)) < 1 and abs(sl['s'][4] - (93.5 + 19.9)) < 1, sl
+low = lc + [lc[-1] - 30] * 6                                                     # 아래로 크게 뚫림
+assert not [q for q in LN.lines(ld + ['2026-08-%02d' % i for i in range(1, 7)], [x + .5 for x in low], [x - .5 for x in low], low) if q[0] == 's' and q[4] > low[-1] + 5]
+random.seed(1); rw = [100.]
+for _ in range(199): rw.append(rw[-1] * (1 + random.gauss(0, .02)))
+hh, ll = [x * 1.01 for x in rw], [x * .99 for x in rw]
+assert all(d <= ld[149 - LN.W] for q in LN.lines(ld[:150], hh[:150], ll[:150], rw[:150]) for d in q[5])   # 닷새가 지나 확인된 점만
+# 한 번 뚫린 값은 그 뒤에 세 번 다시 닿아야 선이 된다. 그은 선은 첫 점부터 오늘까지 종가가 뚫은 적이 없다
+for seed in range(60):
+    random.seed(seed); z = [100.]
+    for _ in range(199): z.append(z[-1] * (1 + random.gauss(0, .015)))
+    zh, zl = [x * 1.008 for x in z], [x * .992 for x in z]; tl = LN.width(zh, zl, z)
+    for k, _s, a0, p0, q0, on in LN.lines(ld, zh, zl, z):
+        i0, sg = ld.index(a0), 1 if k == 'r' else -1
+        assert all(sg * (z[j] - p0 - (q0 - p0) * (j - i0) / (199 - i0)) <= 2 * tl[j] + .02 for j in range(i0, 200)), (seed, k, _s)
+assert LN.lines(ld[:30], hh[:30], ll[:30], rw[:30]) == []
+
 print('통과')

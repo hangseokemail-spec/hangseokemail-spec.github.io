@@ -158,7 +158,7 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 sudo bash -c 'T=$(sed -n "s/^GITHUB_TOKEN=//p" /etc/seoks/secrets.env | head -1 | tr -d "\042\047"); curl -fsSL -H @<(printf "Authorization: Bearer %s\n" "$T") -H "Accept: application/vnd.github.raw" https://api.github.com/repos/hangseokemail-spec/hangseokemail-spec.github.io/contents/core/runner/bootstrap.sh -o /tmp/seoks-bootstrap.sh && bash /tmp/seoks-bootstrap.sh'
 ```
    (공개 주소 raw·Pages가 404라 토큰 API로 받는다. 다시 돌릴 때는 `sudo bash /srv/seoks/hub/core/runner/bootstrap.sh`.)
-4. `sudo seoks-secret --from-ledger`(Cloudflare 둘 자동) → `sudo seoks-secret 이름`으로 나머지 → `sudo seoks-secret --list`.
+4. `sudo seoks-secret 이름`으로 값을 하나씩 → `sudo seoks-secret --list`.
 5. 확인: `seoks-runner --dry`, `systemctl list-timers 'seoks-runner@*'`, `journalctl -u 'seoks-runner@main' -n 30`. 1~2분 뒤 허브에 `core/ops/runner_status.json` 커밋이 생기면 섰다는 뜻.
 - 이 스크립트는 구구탑 서비스 파일 본문·포트·nginx·Caddy 설정·인증서·방화벽을 건드리지 않고 재시작하지 않는다. 깔리는 것: apt 패키지(git·python3-venv·curl·logrotate, 없을 때만 — build-essential·python3-dev는 TA-Lib가 바퀴 파일로 안 깔릴 때만), zram(`seoks-zram`·`seoks-zram.service`, 모듈이 없으면 `linux-modules-extra` 한 번), `/swapfile-seoks` 2GB(순위 10, 다른 디스크 스왑이 없을 때만), `/etc/sysctl.d/90-seoks-mem.conf`, 게임·Caddy·Nova 서비스 drop-in `seoks-oom.conf`(OOMScoreAdjust=-500, 다음 재시작부터 — 지금은 `/proc` 값만), 사용자 `seoks`, `/srv/seoks`(노드·venv 따로), `/etc/seoks/secrets.env`(이미 있으면 줄은 그대로), `/usr/local/sbin/seoks-fixperm`·`seoks-memmode`, systemd `seoks.slice`·`seoks-runner@all`·`seoks-memmode.timer`, `/etc/logrotate.d/seoks`. `--no-swap`이면 zram·스왑을 안 만든다.
 - 디스크: 저장소마다 한 벌(약 1.5GB — news-data 0.45GB 한 벌), venv·노드 약 1.5GB, 스왑 2GB. 40GB에 넉넉하다.

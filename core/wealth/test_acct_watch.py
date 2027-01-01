@@ -541,6 +541,10 @@ ok('굳힌 초안을 나중에 고치면 통과시키지 않음', not W.approved
 r0 = W.last_recs(A.read_log(L)[0])
 stay = {**dec(result='그대로')}
 ok('담을 수 있는 것이면 그대로 둘 수 있음', W.rule_errors(L, H, m, stay, T0) == [])
+acc_, was_ = {'items': [{'k': 'hold', 't': ['AAA', 'ZZZ']}]}, A.own_qty
+A.own_qty = lambda *_: {'AAA': 3.0}
+ok('계속 가져가기로 하신 종목은 가지고 계실 때만 빠졌다고 봄', W.dropped(L, 'a1', acc_, {'BBB'}) == ['AAA'] and W.dropped(L, 'a1', acc_, {'AAA'}) == [] and W.dropped(L, 'a1', {}, set()) == [])
+A.own_qty = was_
 W.PC.sp500_now = lambda: SP - {'AAA'}
 ok('S&P 500에서 빠진 종목을 둔 채 그대로라고 할 수 없음', 'S&P 500 밖' in W.rule_errors(L, H, m, stay, T0)[0])
 W.PC.sp500_now = lambda: SP
