@@ -45,6 +45,15 @@ assert '이어지면 그다음부터' in o['watch'] and '다음 발표에서 은
 for y, my, wy, want in ((22, 78, 12, '다시 커졌다'), (20, 78, 12, ''), (22, 78, 40, ''), (80, 20, 95, '다시 줄었다'), (50, 50, 30, '최근 한 주는 커졌다'), (50, 50, 70, '최근 한 주는 줄었다')):
     q = day(60, y, my, 202, -133, 'tga', ((10, 10), (64, 27), (18, 66)), 414, wy=wy)['p'][1]
     assert want in q if want else '최근 한 주' not in q, (q, want)
+# 자리의 뜻과 움직일 방향: 기록이 뚜렷할 때만 사는 속도를 말하고, 어느 때도 팔라고 하지 않는다
+for c, up, G in itertools.product(F.SPOT, (True, False), itertools.product((1, 0, -1), repeat=4)):
+    q = F.act(c, {**{k: dict(C[k], gap=g) for k, g in zip(F.SPOT, G)}, 'all': C['all']}, up)
+    g, t = dict(zip(F.SPOT, G))[c], q['mean'] + ' ' + q['do']
+    assert '  ' not in t and 'None' not in t and '-' not in t and t.endswith('.') and ('뚜렷한 차이는 없었다' in t) == (g == 0) and '생각한다' in q['do'] and '파는 것이 좋' not in t, t
+    assert ('빨리 늘' in q['mean'] or '빨리 느' in q['mean']) == (up and c[0] == 'm'), t
+# 차이를 가르는 셈: 섞은 자료에서는 없다고 하고, 정말 다르면 찾는다
+mix = [('ab'[i // 7 % 2], (i * 37 % 11) - 5) for i in range(700)]
+assert set(F.gap(mix).values()) == {0} and F.gap([(c, v + 6 * (c == 'a')) for c, v in mix]) == {'a': 1, 'b': -1}, F.gap(mix)
 # 막대 이름이 부호와 같은 쪽을 말한다: 통장이나 현금이 늘면 은행 돈에서 빠진다
 with tempfile.TemporaryDirectory() as t:
     for i, (a, b) in {'WRESBAL': (100, 90), 'WTREGEN': (50, 70), 'WCURCIR': (30, 25), 'WREPOFOR': (9, 9)}.items():

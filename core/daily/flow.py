@@ -16,6 +16,7 @@ import datetime as dt
 import io
 import json
 import os
+import random
 import statistics as st
 import sys
 import urllib.request
@@ -126,13 +127,13 @@ def cell(x, y):
 
 def record(days, xs, ys, spx):
     """칸마다 그 칸이던 주의 13주 뒤 S&P 500(다음 거래일 종가에 들어감). 아직 13주가 안 지난 주는 세지 않는다."""
-    got, runs, prev = {}, {}, None
+    got, runs, prev, where = {}, {}, None, {}
     for d, x, y in zip(days, xs, ys):
         k = spx.i(d) + 1
         if x is None or y is None or k + AHEAD >= len(spx.v):
             continue
         r, low = spx.v[k + AHEAD] / spx.v[k] - 1, min(spx.v[k:k + AHEAD + 1]) / spx.v[k] - 1
-        c = cell(x, y)
+        c = where[d] = cell(x, y)
         runs[c] = runs.get(c, 0) + (c != prev)
         prev = c
         for c in (c, 'all'):
@@ -147,6 +148,33 @@ def record(days, xs, ys, spx):
             out[c]['live'] = sums(None, new)
     if 'all' in out:
         out['all']['since'] = got['all'][0][0]
+        for c, z in gap([(k, q[1]) for q in got['all'] for k in [where[q[0]]]]).items():
+            out[c]['gap'] = z
+            out[c]['tip'] = TIP[z]
+    return out
+
+
+TIP = {1: '나눠 사기 좋았던 자리', -1: '새로 사기를 늦출 자리', 0: '평소와 비슷한 자리'}
+
+
+def gap(rows, times=600, block=26):
+    """칸마다 나머지 때보다 높았나(1), 낮았나(-1), 뚜렷하지 않나(0). 13주가 겹치므로 26주씩 묶어 다시 뽑고, 90% 구간이 0을 비켜 갈 때만 뚜렷하다고 한다."""
+    n, rnd, got = len(rows), random.Random(1), {c: [] for c, _ in rows}
+    for _ in range(times):
+        S = {c: [0, 0.0] for c in got}
+        for _ in range(max(1, n // block)):
+            i = rnd.randrange(n)
+            for c, v in (rows[(i + j) % n] for j in range(block)):
+                S[c][0] += 1
+                S[c][1] += v
+        N, V = sum(q[0] for q in S.values()), sum(q[1] for q in S.values())
+        for c, (k, v) in S.items():
+            if 0 < k < N:
+                got[c].append(v / k - (V - v) / (N - k))
+    out = {}
+    for c, L in got.items():
+        L.sort()
+        out[c] = 0 if len(L) < times * .9 else 1 if L[len(L) // 20] > 0 else -1 if L[-1 - len(L) // 20] < 0 else 0
     return out
 
 
@@ -229,6 +257,32 @@ def mood_head(L):
     return '시장은 태연하다' if sum(r['pos'] >= 50 for r in L) * 2 > n else '겁은 아직 남았다'
 
 
+SPOT = {'more-fear': '은행 돈은 빨리 느는데 시장은 겁을 먹은 자리다.', 'more-calm': '은행 돈이 빨리 늘고 시장도 태연한 자리다.',
+        'less-fear': '은행 돈이 더딘데 시장까지 겁을 먹은 자리다.', 'less-calm': '은행 돈은 더딘데 시장은 태연한 자리다.'}
+
+
+def act(c, C, up):
+    """지금 자리의 뜻과 어떻게 움직이면 좋을지(1/1 석스님). 지난 기록에 뚜렷한 차이가 있을 때만 사는 속도를 말하고, 없으면 없다고 한다. 팔라는 말은 하지 않는다."""
+    q, a, z = C[c], C['all'], C[c].get('gap', 0)
+    num = lambda v: f'{v}%'.replace('-', '−')
+    spot = SPOT[c] if up else SPOT[c].replace('빨리 느는데', '덜 주는데').replace('빨리 늘고', '덜 줄고').replace('더딘데', '빨리 주는데')
+    mean = f"{spot} {a.get('since', '2012')[:4]}년부터 이런 때가 {q['n']}주 있었고, 13주 뒤 S&P 500은 평균 {num(abs(q['avg']))} {'올랐다' if q['avg'] >= 0 else '내렸다'}. 아무 때나 샀을 때({num(a['avg'])})"
+    mean += {1: '보다 뚜렷이 높았다.', -1: '보다 뚜렷이 낮았다.', 0: '와 뚜렷한 차이는 없었다.'}[z]
+    if z > 0:
+        do = f"겁이 난다고 팔기보다 사려던 회사를 나눠 사기 시작하는 것이 좋다고 생각한다. 다만 100번에 {q['dip']}번은 도중에 5% 넘게 빠졌으니 한 번에 다 사지는 않는 것이 좋다." if c.endswith('fear') else f"사려던 회사가 있다면 나눠 사기를 미루지 않는 것이 좋다고 생각한다. 다만 100번에 {q['dip']}번은 도중에 5% 넘게 빠졌다."
+    elif z < 0:
+        do = f"새로 사는 속도를 늦추고 현금을 조금 남겨 두는 것이 좋다고 생각한다. 그래도 100번에 {q['up']}번은 올랐으니, 가진 주식을 이 그림만 보고 팔 까닭은 없다고 생각한다."
+    else:
+        do = '이 자리만 보고 더 사거나 팔 까닭은 없다고 생각한다.'
+        # 옆자리 가운데 기록이 뚜렷한 곳으로 옮겨 가면 무엇을 바꿀지 미리 말한다
+        money, mood = c.split('-')
+        near = [(money + ('-calm' if mood == 'fear' else '-fear'), '겁이 걷히면' if mood == 'fear' else '시장이 겁을 먹으면'),
+                (('less-' if money == 'more' else 'more-') + mood, '은행 돈이 ' + (('더뎌지면' if up else '더 빨리 줄면') if money == 'more' else ('빨리 늘면' if up else '덜 줄면')))]
+        todo = [f"{when} {'나눠 사기를 시작하' if C[t]['gap'] > 0 else '새로 사는 속도를 늦추'}" for t, when in near if C.get(t, {}).get('gap')]
+        do += f" {'고, '.join(todo)}는 것이 좋다고 생각한다." if todo else ' 살 회사는 실적과 주가를 보고 평소처럼 고르는 것이 좋다.'
+    return {'mean': mean, 'do': do}
+
+
 def words(o):
     """화면에 나갈 글(p는 돈, 심리, 그래서). 값이 바뀌면 글도 바뀐다. 사람이나 AI가 쓴 글(say)이 같은 key로 판에 있으면 그것이 앞선다."""
     m, now, w = o['map'], o['map']['now'], o['why']
@@ -288,6 +342,7 @@ def words(o):
     else:
         so = f'한 달 새 크게 달라진 심리가 없다. {need(3)} 겁이 걷히는 첫 신호다.'
     o['p'] = [money, mood, so]
+    o['act'] = act(('more' if x >= 50 else 'less') + '-' + ('fear' if y >= 50 else 'calm'), C, up)
     n = o.get('next')
     if n and abs(n['v']) >= 50:
         fill = n['v'] > 0
