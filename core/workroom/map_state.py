@@ -6,9 +6,20 @@ map.json은 코드가 바뀌면 서버 작업 finance-map-daily가 스스로 고
 상태: run 도는 중, rest 켜져 있고 다음 시각을 기다림, late 정해진 차례에 안 돎, bad 마지막에 실패함. 시험: python3 core/workroom/test_map_state.py
 """
 import datetime as D
+import json
+import os
 
 CORE = 'core'   # 가운데 몸통: 자료를 모아 두고 살피는 일
-NAME = [('tech', 'Seoks Call')]   # 화면 이름이 지도와 다른 앱. 이 줄은 tech/name.py가 고친다
+NAME = [('tech', 'Seoks Call')]   # 가판대 목록을 못 읽을 때의 이름. 이 줄은 tech/name.py가 고친다
+def shelf():   # noqa: E302
+    """가판대(projects.json)에 걸린 앱 이름. 이름을 바꾸면 노선도도 따라 바뀐다."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'projects.json'), encoding='utf-8') as f:
+            return {p['id']: p['name'] for p in json.load(f)['projects'] if p.get('id') and p.get('name')}
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
 OWN = [('daily-', 'daily'), ('brief-', 'brief'), ('radar-', 'radar'), ('tech-', 'tech'), ('top100-', 'top100'), ('firm-', 'top100'), ('wealth-', 'wealth'), ('pb-', 'wealth')]
 SEAT = {'index-watch': 's_big', 'customs10': 's_mac'}   # 지도에서 접힌 앱에만 적힌 재료 작업
 KEEP = {'finance-map': '노선도 새로 그리기', 'finance-map-daily': '노선도의 설명 고치기', 'finance-map-put': '노선도 올리기', 'fresh-map': '자료마다 기준일 살피기', 'dup-check': '겹쳐 받은 자료 찾기',
@@ -109,7 +120,8 @@ def build(m, jl, rs, now_files, now, missed, times, fin=(), box=None):
                 'end': max((v['end'] for v in L if v['end'] and not v['skip'] and v['s'] != 'bad'), default=None),
                 'next': min((v['next'] for v in L if v['next']), default=None), **k}
     src = [node(i, N[i]['name'], **({'q': count(box)} if i == BOX['id'] else {})) for i in F['mats'] if i in N]
-    app = [node(a['id'], dict(NAME).get(a['id'], a['name']), url=N.get(a['id'], {}).get('url') or '', q=a.get('q') or '') for a in F['apps']]
+    names = {**dict(NAME), **shelf()}
+    app = [node(a['id'], names.get(a['id'], a['name']), url=N.get(a['id'], {}).get('url') or '', q=a.get('q') or '') for a in F['apps']]
     src, app = [s for s in src if s['n']], [a for a in app if a['n']]   # 작업이 모두 꺼진 칸은 그리지 않는다
     fam = {a['id']: {j['name'] for j in all_ if kin(j['name']) == a['id']} for a in app}
     app = [a for a in app if not fam[a['id']] or fam[a['id']] & set(J)]   # 제 이름의 작업이 모두 꺼진 앱(지금의 브리프)은 멈춘 앱이다

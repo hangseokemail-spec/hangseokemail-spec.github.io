@@ -67,7 +67,7 @@ assert M.count({'day': '2027-01-01', 'in': 1, 'read': 2, 'sent': [1]}) == M.coun
 assert ids(m) == ['daily', 'radar', 'top100', 'tech', 'wealth'], ids(m)                          # 제 작업이 모두 꺼진 브리프는 그리지 않는다
 assert 'brief' not in {t for _, t, _ in m['edges']} and 'brief' in ids(go(turn(['brief-lock'], True)))   # 켜면 저절로 나타난다
 assert m['jobs']['filings-pull']['at'] == ['s_earn'] and m['jobs']['radar-rebuild']['at'] == ['radar']   # 앱 칸에도 적힌 재료 작업은 재료가 맡는다
-assert dict(M.NAME)['tech'] == one(m, 'tech')['name']
+shelf = M.shelf(); assert shelf.get('tech') and all(one(m, i)['name'] == shelf[i] for i in ('tech', 'radar', 'top100', 'daily')), shelf   # 가판대 이름을 따라감
 r = go(live=run(now, 60, 'filings-pull'))
 assert one(r, 's_earn')['s'] == 'run' and r['jobs']['filings-pull']['start'] and one(r, 'radar')['s'] == 'rest'
 b = go(st={'filings-pull': {'last_status': 'fail', 'last_end': (now - D.timedelta(hours=1)).isoformat()}})
