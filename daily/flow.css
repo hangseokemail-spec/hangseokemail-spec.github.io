@@ -91,3 +91,10 @@
 /* 휴대폰의 좁은 지도에서 점과 부딪히는 이름은 숨긴다. 지금 자리의 뜻은 바로 아래에 있다 */
 @media (max-width:800px){.fname.tight{display:none}}
 @media (min-width:801px) and (max-width:950px) and (max-aspect-ratio:1/1){.fm{grid-template-rows:minmax(0,1fr) auto}.fact{margin-top:6px;padding-top:8px;padding-bottom:8px;gap:2px}.fact dt,.fact p{line-height:1.4}}
+/* 디자인팀 1/1: 칸의 첫 줄은 어떤 때인지, 둘째 줄은 어떻게 할 자리인지. 지도의 검은 3번을 아래 글에도 붙여 한 짝으로 */
+.fname,.fname.on{font-weight:500}.fname b{display:block;font-weight:700;color:var(--ink)}.fname[style*="right"]{text-align:right}
+@media (min-width:801px){.fact>div{grid-template-columns:calc(122px*var(--u)) minmax(0,1fr)}}
+.me{display:inline-grid;place-items:center;width:1.5em;height:1.5em;margin-right:.35em;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-weight:800;font-size:.9em;line-height:1}
+.pt em{background:#fff}.pt.k2 em{background:#fff5c2}
+@media (min-width:801px) and (max-width:1000px){.fact>div{grid-template-columns:136px minmax(0,1fr)}}
+.flow.low .next{display:none}.flow.low .fname b{display:none}
