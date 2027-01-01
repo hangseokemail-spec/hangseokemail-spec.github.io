@@ -424,7 +424,8 @@ RULES = """먼저 볼 것: 우리 자료(ours)로 판단한다. 바깥 의견(�
 - ours.stocks에 종목마다 우리 앱의 값이 있다. radar는 마지막 실적의 판정, 깨지는 선(break_lines의 st가 on이면 이미 넘음, near면 가까움), 약속을 지켰는지, 늘어난 위험. est는 증권사들의 내년 이익 예상이 지난 한 주, 한 달, 석 달 사이 어떻게 바뀌었나. top100은 돈을 버는 자리와 그 자리를 무너뜨릴 위험, 지금 주가가 맞으려면 참이어야 할 것, 다가올 날. timing은 지금 사?의 신호. chart는 지금 자리. ETF는 안에 든 회사의 값을 본다. ours.market은 Daily의 지표, 유동성과 심리, 우리 글의 결론이다.
 - 계좌 목적의 hold(계속 가져갈 것)는 석스님이 직접 정하신 것이라 가지고 계신 몫을 목표에 넣고, 파는 안이나 「처음부터 짜면 뺀다」는 말을 올리지 않는다. 파는 조건에는 그 회사에 새로 생긴 나쁜 일만 적고, 걱정은 review의 caution에 한 줄만 적는다. 바꿀 수 있다고 하신 종목은 다른 회사와 견줘 더 나은 쪽을 고른다.
 - 사고팔 까닭은 그 회사 하나를 본 카드(radar, est, top100, timing)에서만 나온다. 후보 명단, 조건으로 추린 묶음, 여러 회사를 모아 잰 결과, 시장 전체의 신호는 읽어 볼 회사를 추리거나 배경을 아는 데만 쓰고, 그것만으로 사거나 팔지 않는다. 종목마다 ours 칸에 카드의 어떤 조건을 따랐는지 적고, 사는 날이나 파는 날을 정했으면 timing의 켜진 조건을 적는다(카드가 없는 회사는 없다고 적는다).
-- accounts의 risk는 계좌가 흔들리는 몫을 종목마다 나눈 것이다(now는 지금 담긴 주식끼리, rec는 추천. weight는 비중, risk는 흔들림의 몫, closest는 가장 함께 움직인 둘, short는 시세가 모자라 뺀 종목). risk가 weight보다 훨씬 크면 그 종목의 비중을 얼마로 할지 정할 때 그 크기를 감당할 만한지 적는다. 지난 주가로 셈한 것이라 살 까닭이나 팔 까닭으로 쓰지 않고, 이것만으로 비중을 바꾸지 않는다.
+- accounts의 risk는 지난 주가로 셈한, 종목마다 주식 부분을 흔든 몫이다. now는 지금 담긴 주식끼리, rec는 추천. weight는 잰 종목끼리 100으로 맞춘 비중이고 risk(흔들림의 몫)와 견준다. real은 now에서는 주식 안의 비중, rec에서는 추천한 비중 그대로다. stock_vol_year는 현금을 뺀 주식 부분이 한 해에 흔들리는 폭, closest는 가장 함께 움직인 둘, short는 시세가 모자라 뺀 종목이다. 손실이 날 확률이나 손실의 크기가 아니다.
+- 살지 팔지를 회사의 카드로 먼저 정한 뒤, 몇 %로 할지 정할 때만 risk를 본다. risk가 weight보다 훨씬 크거나 closest의 둘이 큰 몫을 차지하면 계좌 목적에 비춰 그 크기를 감당할 만한지 적는다. short가 있으면 그 종목의 흔들림이 빠진 값이라 계좌 전체의 위험으로 읽지 않는다. 사고팔 까닭, 때, 비중을 바꾸는 근거의 수에 넣지 않고, 계속 가져갈 것(hold)에는 그 약속이 앞선다. 0보다 작은 몫은 지난날 다른 종목의 움직임을 덜어 주었다는 뜻일 뿐 앞으로도 막아 준다는 뜻이 아니다.
 - root가 같은 값은 여러 개여도 근거 하나로 센다. 비중을 바꾸려면 서로 다른 root의 근거가 둘 넘게 같은 쪽이어야 한다. 주가 하나로는 바꾸지 않는다. timing은 며칠에서 몇 주짜리라 사는 날과 파는 날에만 쓰고 비중의 까닭으로 적지 않는다. chart의 이동평균과 상대강도도 비중의 까닭이 아니다.
 - 답의 ours 칸에 목표에 넣는 종목과 추천과 다르게 담긴 종목마다 판단을 가장 크게 움직인 값을 하나에서 셋 적는다. 자료에 있는 값과 날을 그대로 옮기고, 움직이지 못했으면 「바꾸지 못함」이라고 적는다. 우리 자료가 서로 어긋나면 둘 다 적는다.
 - 답의 trades 칸에 추천과 다르게 담긴 종목마다(accounts의 now.rows에서 한쪽이 0이거나 차이가 5 넘는 것 모두) 추천과 실제 가운데 무엇이 나은지 꼭 답한다. "자료가 모자라다"로 미루려면 무엇이 언제 나오면 가릴 수 있는지 적는다. 이미 가진 것이라는 까닭으로 실제가 낫다고 하지 않고, 이미 낸 추천이라는 까닭으로 추천이 낫다고 하지 않는다.
@@ -527,10 +528,13 @@ def dossier(L, hub, accounts, sig, now, ctx, bad):
         lost = lost + ['회사가 밀려날 조짐 표를 읽지 못함']
     try:      # 계좌가 흔들리는 몫. 못 재도 회의는 연다
         long = A.D.load_bars(hub, tick, (now.date() - dt.timedelta(days=400)).isoformat(), fetch=False)
-        for a in accounts:
-            out[a]['risk'] = K.of(long, out[a]['now']['rows'])
     except Exception as e:      # noqa: BLE001
-        lost = lost + [f'계좌가 흔들리는 몫을 셈하지 못함({type(e).__name__})']
+        long, lost = None, lost + [f'계좌가 흔들리는 몫을 셈하지 못함({type(e).__name__})']
+    for a in accounts if long is not None else ():
+        try:
+            out[a]['risk'] = K.of(long, out[a]['now']['rows'], lambda t: ctx['expect']['KR' if A.D.is_kr(t) else 'US'], A.CASH)
+        except Exception as e:      # noqa: BLE001
+            lost = lost + [f'{a} 계좌가 흔들리는 몫을 셈하지 못함({type(e).__name__})']
     now_apps, gone = U.ours(hub, L, tick, now)
     bad = bad + U.bad(hub, ctx['expect']['US'], now)
     return {'bad': bad + lost + gone, 'at': B.stamp(now), 'accounts': out, 'signals': sig, 'news': told, 'view': view, 'fade': fade, 'scout': cand, 'irp_safe': P.get('irp_safe') or {}, 'ports': [{'port': x['port'], 'holdings': [[h['ticker'], h['weight']] for h in x['holdings']]} for x in PC.ports_of(L, hub)[0]], 'look': look, 'ours': now_apps, 'old': U.stale(B.load(os.path.join(hub, 'core', 'share', 'board.json'), {}), now)}
