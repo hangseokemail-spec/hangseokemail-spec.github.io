@@ -805,6 +805,44 @@
    "note": "12/31 23:13 석스님 \"1,2번 가져오고\": 바깥 도구 EdgarTools(MIT)로 임원 매매, 큰손 보유 변화, 주석, 위험 문단 변화, 낱말 찾기를 어느 계정이든 글 한 장으로 묻는다. AI와 새 열쇠를 쓰지 않는다. 물음이 없으면 돌지 않는다"
   },
   {
+   "name": "mag-move",
+   "lane": "quick",
+   "priority": 8,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "stay_server": "소재함 잡지 탭의 폴더(/var/lib/soje-magazine)를 서버에서만 읽고 씀",
+   "cron": [
+    "*/5 * * * *"
+   ],
+   "late_ok_min": 10,
+   "after": [
+    "mag-research"
+   ],
+   "log_skip": false,
+   "skip_clean": true,
+   "skip_if": "python3 \"$RUNNER_HUB/core/magazine/move.py\" /var/lib/soje-magazine . todo",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/magazine/move.py\" /var/lib/soje-magazine ."
+   ],
+   "commit": {
+    "paths": [
+     "magazine/in",
+     "magazine/sent.json",
+     "magazine/received.json"
+    ],
+    "message": "잡지 글감과 답 옮기기 {kst_date} {kst_hm}(서버 mag-move)"
+   },
+   "mem_mb": 20,
+   "timeout_min": 3,
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
+   "note": "1/1 15:05 석스님 \"소재함에 탭을 하나 더 만들어줘\": 소재함 잡지 탭의 글감을 비공개 장부 magazine/in으로, 조사한 답을 소재함으로 옮기기만. 바뀐 것이 없거나 폴더가 없으면 건너뜀. AI 안 부름"
+  },
+  {
    "name": "mag-research",
    "lane": "codex",
    "priority": 6,
