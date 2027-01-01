@@ -658,7 +658,8 @@
    "name": "visit-count",
    "label": "방문 세기",
    "lane": "quick",
-   "priority": 4,
+   "priority": 6,
+   "starve_min": 70,
    "repo": "seoks-ledger",
    "own_clone": "map",
    "own_why": "공용 사본 잠금을 기다리지 않게(org-put과 같음)",
@@ -2560,7 +2561,7 @@
    "mem_cap_mb": 600,
    "mem_src": "클라우드에서 잰 값 317MB(pandas, 회사 열 곳의 2008년부터 일봉), 47초",
    "est_min": 5,
-   "priority": 7,
+   "priority": 9,
    "nice": 15,
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
@@ -13376,8 +13377,9 @@
    "mem_mb": 350,
    "mem_src": "Codex CLI 300MB(firm-think와 같음)",
    "timeout_min": 80,
+   "est_min": 20,
    "cron": [
-    "35 10,13,16,19,22 * * *"
+    "35 10,12,14,16,18,22 * * *"
    ],
    "late_ok_min": 600,
    "late_why": "새 분기 보고서가 나온 회사만 하므로 늦어도 같음",
@@ -13406,7 +13408,7 @@
     "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
     "python3 core/radar/past/build.py count --ledger \"$RUNNER_TMP/ledger\"",
-    "python3 core/radar/past/build.py write --ledger \"$RUNNER_TMP/ledger\" --max 40 --minutes 45"
+    "python3 core/radar/past/build.py write --ledger \"$RUNNER_TMP/ledger\" --max 40 --minutes 15"
    ],
    "finally": [
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
@@ -13429,7 +13431,7 @@
      "always": true
     }
    ],
-   "note": "레이더 회사 모두를 세고, 한 회차에 45분까지 쓴다. 화면에는 아직 내지 않는다. 글을 읽어 본 뒤 pub을 더해 두 앱에 싣는다"
+   "note": "레이더 회사 모두를 세고, 한 회차에 15분까지 쓴다(1/1 11시: 45분을 쥐어 큰 자리 작업 다섯이 한 시간 밀려 줄이고 회차를 늘림). 화면에는 아직 내지 않는다. 글을 읽어 본 뒤 pub을 더해 두 앱에 싣는다"
   },
   {
    "name": "firm-think",
