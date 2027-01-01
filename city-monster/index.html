@@ -276,7 +276,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 #arms .w span{font-size:13px}
 #game.dead #pano,#game.dead #sky3d{filter:grayscale(1) brightness(.5);transition:filter 1.2s}
 .mon.boss .hp,.mon.boss .nm{display:none}
-#gl3{position:absolute;inset:0;width:100%;height:100%;display:none}#game.g3 #pano{visibility:hidden}#game.dead #gl3{filter:grayscale(1) brightness(.5);transition:filter 1.2s}#game.quit #gl3{filter:brightness(.6)}
+#gl3{position:absolute;inset:0;width:100%;height:100%;display:none}#game.g3 #pano,#game.g3 #sky3d,#game.g3 .cloud3d,#game.g3 .ring3d{visibility:hidden}#game.dead #gl3{filter:grayscale(1) brightness(.5);transition:filter 1.2s}#game.quit #gl3{filter:brightness(.6)}
 /* 3D 전장: 몸과 날아오는 것은 3D가 그리고, 이름과 체력만 글자로 */
 .mon.m3 .bw,.mon.m3 .ice,.mon.m3 .hole{visibility:hidden}.mon.m3.m3 .bw img{filter:none!important}.mon.m3{animation:none!important;filter:none!important}#game.g3 .eshot{background:none!important;box-shadow:none!important}#game.g3 .eshot.hard::before{opacity:.75}
 #pano{position:absolute;inset:0;background-repeat:repeat-x;display:none;will-change:background-position}
@@ -604,9 +604,9 @@ body:has(#pause[style*="flex"]) #toast{visibility:hidden}
 #game .over .card,#game #clear .card,#game .over .card *,#game #clear .card *{touch-action:pan-y}
 </style>
 <section id="game" class="screen">
-  <div id="pano"></div><canvas id="gl3"></canvas><div id="sky3d"></div>
+  <div id="pano"></div><div id="sky3d"></div>
   <video id="cam" playsinline muted autoplay></video>
-  <canvas id="xrc"></canvas>
+  <canvas id="xrc"></canvas><canvas id="gl3"></canvas>
   <div id="world"><div id="boxes"></div></div>
   <div id="dark"></div>
   <svg id="cross" viewBox="0 0 66 66"><circle cx="33" cy="33" r="21" fill="none" stroke="#fff" stroke-width="3"/><path d="M33 2v15M33 49v15M2 33h15M49 33h15" stroke="#fff" stroke-width="3"/><circle cx="33" cy="33" r="3" fill="#fff"/></svg>
@@ -1267,29 +1267,33 @@ function spawnBoss(now){if(!now){bossIntro();return}const F=FIELDS[G.field],b=by
 let D3=window.D3=null,D3P=null;const ON3={volcano:[31,18,7,27,19,28,110],castle:[19,11,8,30,22,21,7,28,106],forest:[107,1,20,23,16,9,25,24,29],space:[27]};
 function load3(){return D3P||(D3P=import('./g3.js').then(m=>{D3=window.D3=m.battle($('gl3'));D3.wc=k=>(WEP[k]&&WEP[k].col)||['#ffd24a','#ffffff'];return D3}).catch(e=>{D3P=null;console.warn('3D 못 켬',e);return null}))}
 // 싸우는 도중에 그림이 바뀌지 않게: 전장 고르는 화면에서 미리 받고, 덜 받았으면 최대 8초 기다린다. 넘으면 그 판은 끝까지 옛 그림
-function ready3(f){return load3().then(d=>d?Promise.all([d.stage(f),...ON3[f].map(i=>d.ready(i))]).then(()=>true):false).catch(()=>false)}
+// 우리 집은 방마다 나오는 몬스터가 달라 그 방 것만 받는다
+let R3='living';const ids3=f=>{const q=ON3[f];return q&&!Array.isArray(q)?q[R3]:q};
+function ready3(f){return load3().then(d=>d?Promise.all([d.stage(f),...ids3(f).map(i=>d.ready(i))]).then(()=>true):false).catch(()=>false)}
 // 고른 전장 것만 미리 받는다(전장마다 몇 MB라 한꺼번에 받지 않음)
 // 첫 물대포와 첫 얼음이 터질 때 끊기지 않게, 자주 쓰는 효과를 시작할 때 거의 투명하게 한 번 그려 둔다
 let fxW=0;function warmFx(){if(fxW)return;fxW=1;const b=document.createElement('div');b.style.cssText='position:absolute;inset:0;opacity:.012;pointer-events:none';$('world').appendChild(b);['boom ice','boom','boom elec','boom wind','boom green','boom pink','boom blast','spark','ember','smoke','poof','shard','ring','slash','dirt','txt big','txt bad'].forEach((c,i)=>{const e=document.createElement('div');e.className=c;e.style.left=60+i%4*80+'px';e.style.top=120+(i>>2)*90+'px';if(c.startsWith('txt'))e.textContent='잘 통해요! 0123456789';b.appendChild(e)});Object.keys(STATE).forEach((c,i)=>{const e=document.createElement('div');e.className='mon m3 '+c;e.dataset.st=c;e.style.cssText=`left:${80+i%3*110}px;top:${300+(i/3|0)*120}px;width:110px;height:110px;--sc:${STATE[c].c}`;e.innerHTML='<div class="stl"></div><div class="sti"><b>'+STATE[c].i+'</b></div>';b.appendChild(e)});b.insertAdjacentHTML('beforeend','<div class="cfx flash" style="left:180px;top:300px;width:150px;height:150px"><div class="base"></div><div class="crust"></div><div class="ring"></div><div class="burst"></div><div class="tag">급랭</div></div>');setTimeout(()=>b.remove(),900)}
-function warm3(){if(ON3[hmF])ready3(hmF)}
-async function wait3(f){if(!ON3[f])return false;let ok=null;const p=ready3(f).then(v=>ok=v);await Promise.race([p,new Promise(r=>setTimeout(r,60))]);if(ok!==null)return ok;
+function warm3(){if(hmF!=='home'&&ids3(hmF))ready3(hmF)}
+async function wait3(f,room){if(room)R3=room;if(!ids3(f))return false;let ok=null;const p=ready3(f).then(v=>ok=v);await Promise.race([p,new Promise(r=>setTimeout(r,60))]);if(ok!==null)return ok;
  const o=document.createElement('div');o.id='go3';o.setAttribute('role','status');o.innerHTML='<i></i><b></b>';o.lastChild.textContent=FIELDS[f].name+'에 가는 중';document.body.append(o);await Promise.race([p,new Promise(r=>setTimeout(r,8000))]);o.remove();return !!ok}
-function start3(field,ok){if(!ok){stop3();return}try{D3.start(field,ON3[field]);warmFx();D3.calm=CALM;$('game').classList.add('g3');fitU()}catch(e){console.warn(e);stop3()}}
+function start3(field,ok){if(!ok){stop3();return}try{D3.start(field,ids3(field));warmFx();D3.calm=CALM;$('game').classList.add('g3');fitU()}catch(e){console.warn(e);stop3()}}
 function stop3(){if(D3&&D3.on){D3.stop();$('game').classList.remove('g3');fitU()}}
-function on3(e){return !!(D3&&D3.on&&G&&ON3[G.field]&&ON3[G.field].includes(e.m.id))}
+function on3(e){const q=D3&&D3.on&&G&&ids3(G.field);return !!(q&&q.includes(e.m.id))}
 function place(e){const W=innerWidth,H=innerHeight,a=e.anc;let x,y,size;
  if(a.kind==='box'){const s=a.sb,b=a.b;if(a.lost<6)for(const k of['x','y','w','h'])s[k]+=(b[k]-s[k])*.3;
   x=s.x+s.w/2;y=clamp(s.y+s.h*.3,120,H*.72);size=clamp(Math.sqrt(s.w*s.h)*.62,80,300);e.el.classList.toggle('lost',a.lost>=6)}
- else if(a.kind==='w3'){const r=proj(a.w.x,a.w.y,a.w.z,wHeight(e));if(!r||r.behind){if(r&&(!e.bs||Math.abs(r.tx)>.45))e.bs=r.side;x=(e.bs||1)<0?-400:W+400;y=H/2;size=100}else{e.bs=0;x=r.x;y=r.y;size=Math.min(r.px*1.15,W*1.4)}return{x,y,size:size*e.appr}}
+ else if(a.kind==='w3'){const r=proj(a.w.x,a.w.y,a.w.z,wHeight(e));if(!r||r.behind){if(r&&(!e.bs||Math.abs(r.tx)>.45))e.bs=r.side;x=(e.bs||1)<0?-400:W+400;y=H/2;size=100}else{e.bs=0;x=r.x;y=r.y;size=Math.min(r.px*1.15,W*1.4)}return at3(e,{x,y,size:size*e.appr})}
  else if(a.kind==='f3d'){const k=U*.9/Math.max(6,a.z);x=W/2+(a.x-F3.px)*k;y=H/2+(a.y-F3.py)*k;size=Math.min((e.boss?150:70)*k,U*1.05)}
- else if(on3(e)){e.el.classList.add('m3');return D3.place(e,camH())}
+ else if(on3(e)&&FIELDS[G.field].pano&&!FIELDS[G.field].flight){e.el.classList.add('m3');return D3.place(e,camH())}
  else{let d=ang(a.az,camH());if(Math.abs(d)>150){if(!e.bs)e.bs=d<0?-1:1;d=e.bs*Math.abs(d)}else e.bs=0; // 바로 등 뒤(±180°)에서 ◀▶가 번갈아 뜨지 않게
   x=W/2+d/FX*W;y=H/2-(a.el-(beta-90))/FY*H;if(!aimOK()){x=W/2+ang(a.az,0)/FX*W;y=e.m.ground?H*.62:H*.5-a.el*4}
   size=(e.m.fly?125:e.m.ground?150:140)*clamp(zoom/e.z0,.4,2.5)*(e.boss?1.9:1)*UM}
  size*=e.appr*(e.m.act==='sniper'&&a.kind!=='f3d'?.7:1)*(e.mini?.6:1)*(e.adv??1);if(a.kind!=='f3d'){x+=e.ox;y+=e.oy;
   if(e.kx||e.ky){const edge=Math.min(size*.38,W*.4),dx=e.kx||0,dy=e.ky||0;
    x+=clamp(dx,Math.min(0,edge-x),Math.max(0,W-edge-x));y+=Math.max(dy,Math.min(0,edge-y))}}
- return{x,y,size}}
+ return at3(e,{x,y,size})}
+// 하늘과 우리 집: 게임이 정한 화면 자리에 3D 몬스터를 맞춰 세운다
+function at3(e,q){if(on3(e)){e.el.classList.add('m3');D3.at(e,q.x,q.y,q.size)}return q}
 
 // --- 행동 패턴 ---
 const tri=x=>2*Math.abs(2*(x/2-Math.floor(x/2+.5)))-1;
@@ -1900,7 +1904,7 @@ function flightTick(now,dt){const W=innerWidth,H=innerHeight;let sx,sy;
  if(now>F3.cloudT){F3.cloudT=now+rnd(250,500);addDeco('cloud3d',F3.px+rnd(-160,160),F3.py+rnd(-90,90))}
  if(now>F3.ringT&&!G.boss){F3.ringT=now+rnd(3500,5500);addDeco('ring3d',F3.px+rnd(-50,50),F3.py+rnd(-30,30),1)}
  for(const d of deco.slice()){d.z-=60*dt;const k=U*.9/Math.max(4,d.z),x=W/2+(d.x-F3.px)*k,y=H/2+(d.y-F3.py)*k,sz=(d.ring?36:60)*k;
-  Object.assign(d.el.style,{left:x+'px',top:y+'px',width:sz+'px',height:sz+'px',opacity:Math.min(1,(300-d.z)/80)});
+  Object.assign(d.el.style,{left:x+'px',top:y+'px',width:sz+'px',height:sz+'px',opacity:Math.min(1,(300-d.z)/80)});if(d.ring&&D3&&D3.on)D3.hoop(d,x,y,sz*(.35+.65*Math.min(1,(300-d.z)/60)));
   if(d.z<8){if(d.ring){if(Math.hypot(x-W/2,y-H/2)<sz/2){G.score+=150;G.hp=Math.min(100,G.hp+6);say(W/2,H*.35,'고리 통과! +150','big');SFX.win();drawHUD()}else say(W/2,H*.35,'고리 놓침','bad')}d.el.remove();deco=deco.filter(q=>q!==d)}}
  // 적 나타나기
  const n=mons.filter(m=>!m.boss).length;if(!G.bossDone&&n<Math.min(2+Math.floor(G.kills/4),G.boss?2:5)&&now>G.nextSpawn){G.nextSpawn=now+rnd(1400,2600);const m=pickW(pool()),f=!G.spN++;spawn(m,{kind:'f3d',x:F3.px+(f?rnd(-20,20):rnd(-90,90)),y:F3.py+(f?rnd(-12,12):rnd(-50,40)),z:f?190:300})}}
@@ -2173,7 +2177,7 @@ function frame(){const raw=performance.now(),gap=raw-rawLast;rawLast=raw;if(gap>
   if(G.world){if(G.normT>1&&!G.arenaSet){G.arenaSet=1;G.setAt=now;recenterArena();$('hint').textContent=G.v3d?{castle:'성 안마당이에요! 해자 끝까지 걸어가 내려다보고, 몬스터에게 다가가 싸우세요',forest:'숲속 공터예요! 연못가로 걸어가 들여다보고, 몬스터를 피하며 싸우세요',space:'공중 발판이에요! 난간까지 걸어가 아래 원자로를 내려다보세요'}[G.field]:'초록 원 안에서 싸워요! 몬스터가 나타나면 다가가거나 비키세요'}spawnWorldTick(now);moveShots3(dt);if(G.v3d){envTick(t,dt);drawRadarW()}}
   const p=G.peek;if(p){if(now-p.t0>4000)openPeek(true);else if(p.az!=null&&aimOK()){const px=W/2+ang(p.az,camH())/FX*W,py=H/2-(p.el2-(beta-90))/FY*H;p.el.style.left=px+'px';p.el.style.top=(py-60)+'px'}
    else{const s=p.sb;for(const k of['x','y','w','h'])s[k]+=(p.b[k]-s[k])*.3;const top=s.y<100;p.el.style.left=(s.x+s.w/2)+'px';p.el.style.top=(top?s.y+8:s.y-84)+'px'}}
-  let aim=false;const g3=D3&&D3.on;if(g3)D3.cam(camH(),beta,dt,t);
+  let aim=false;const g3=D3&&D3.on;if(g3){D3.sky=Fd.flight?{px:F3.px,py:F3.py,sx:F3.sx,sy:F3.sy,calm:CALM}:null;D3.cam(Fd.flight?0:camH(),Fd.flight?90:beta,dt,t)}
   for(const e of mons.slice()){if(e.dying)continue;if(e.kick)moveKick(e,now);behave(e,now,t,dt);if(e.dying)continue;if(e.lunge)lungeStep(e,now);
    if(e.faceT&&now>e.faceT)setFace(e,'idle');
    if(e.frozen&&now>e.frozen){e.frozen=0;e.el.classList.remove('frozen');iceBreak(e,0);e.el.classList.add('slow');say(e.sx,e.sy-e.size*.5,'느려짐')}
@@ -2202,7 +2206,7 @@ function frame(){const raw=performance.now(),gap=raw-rawLast;rawLast=raw;if(gap>
    if(G.waveEnd&&now>G.waveEnd){G.waveEnd=0;for(const e of mons.filter(m=>m.wave)){poof(e);remove(e)}toast('웨이브 몬스터들이 돌아갔어요',1500)}
    homeExtras(now)}
   if(g3){D3.tick(now,t,dt,{h:camH(),live:e=>mons.includes(e)});D3.pace(gap)}}
- else if(D3&&D3.on&&G){if(!paused||!D3.pz){D3.cam(camH(),beta,dt,t);D3.tick(now,t,paused?0:dt,{h:camH(),live:e=>mons.includes(e),hide:G.dead})}D3.pz=paused}
+ else if(D3&&D3.on&&G){if(!paused||!D3.pz){D3.cam(D3.sky?0:camH(),D3.sky?90:beta,paused?0:dt,t);D3.tick(now,t,paused?0:dt,{h:camH(),live:e=>mons.includes(e),hide:G.dead})}D3.pz=paused}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 function homeExtras(now){const W=innerWidth,H=innerHeight,R=ROOMS[G.room];
@@ -2266,7 +2270,7 @@ function warmFaces(field,room){
   const im=new Image();fieldFaces.push(im);im.src=img(m,face);
   try{if(im.decode)im.decode().catch(()=>{})}catch{}}
  for(const m of list)for(const face of facesOf(m))if(face!=='hurt'&&face!=='dead')new Image().src=img(m,face)}
-let playN=0;async function play(field,room){const n=++playN;sndReady();bgmPlay(field);warmFaces(field,room);setTimeout(()=>{if(G)prepBossVid()},1500);await askSensors();const ok3=await wait3(field);if(n!==playN)return;sndReady();
+let playN=0;async function play(field,room){const n=++playN;sndReady();bgmPlay(field);warmFaces(field,room);setTimeout(()=>{if(G)prepBossVid()},1500);await askSensors();const ok3=await wait3(field,room);if(n!==playN)return;sndReady();
  const Fd=FIELDS[field];
  show('game');newGame(field,room);drawArms();const g=G;start3(field,ok3);
  if(WALK_ON&&Fd.pano&&!Fd.flight&&ld('hf-mode3','walk')==='walk'&&!xrBad){G.wait3=1;$('pano').style.display='none';$('hint').textContent='3D 전장을 짓는 중… (처음엔 10초쯤)';
