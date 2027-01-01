@@ -3,6 +3,8 @@
   python3 core/data/pool.py find --firm NVDA [--topic 반도체] [--since 2027-01-01] [--kind 기사] [--ledger <장부>] [--limit 10]
   python3 core/data/pool.py index [--ledger <장부>]   목록을 다시 만든다. 장부를 주면 비공개 목록은 장부에만 쓴다
   python3 core/data/pool.py check                     가판대의 금융 앱이 창구를 쓰는지. 걸리면 끝 코드 1
+  python3 core/data/pool.py done 낱말 [낱말 ...] --ledger <장부>   연산을 쓰기 전에: 이미 한 일, 안 된 일, 있는 자료를 한 번에. 낱말이 모두 든 것만 나온다
+  python3 core/data/pool.py log '{"무엇":…,"결과":…,"왜":…,"자리":…,"된것":false}' --ledger <장부>   해 본 일 한 줄. 안 된 것도 이유와 함께. 매매 시험은 시험장부.py add로
   python3 core/data/pool.py test"""
 import argparse, datetime as dt, glob, json, os, re, sys
 
@@ -248,9 +250,44 @@ def check(hub, now=None):
     return bad
 
 
+def lines(p):
+    with open(p, encoding='utf-8') as f:
+        return [json.loads(l) for l in f if l.strip()]
+
+
+def done(words, hub=HUB, ledger=None, now=None):
+    """이미 한 일. 해 본 일(장부 pool/해본일.jsonl), 매매 시험(future/signal/시험장부.jsonl), 창구의 정보(지난 것까지), 석스뱅크의 자료에서 낱말이 모두 든 것.
+    못 읽은 자리는 '없다'로 넘기지 않고 miss에 적는다"""
+    W, out, miss = [w.lower() for w in words], [], []
+    hit = lambda o: all(w in json.dumps(o, ensure_ascii=False).lower() for w in W)
+    for name, f in (('해 본 일', 'pool/해본일.jsonl'), ('매매 시험', 'future/signal/시험장부.jsonl'), ('자료', 'bank/목록.jsonl')):
+        p = os.path.join(ledger or '', f)
+        if not ledger or not os.path.exists(p):
+            miss.append(name)
+            continue
+        out += [{'where': name, 'day': r.get('날짜') or r.get('만든날') or '', 'what': r.get('이름') or r.get('무엇') or '', 'got': r.get('결과') or (r.get('무엇') if r.get('이름') else '') or '', 'why': r.get('왜') or '', 'at': r.get('자리') or ''} for r in lines(p) if hit(r)]
+    out += [{'where': '날마다 모으는 자료', 'day': str(i.get('last') or ''), 'what': i.get('name') or '', 'got': i.get('note') or '', 'why': '', 'at': i.get('where') or ''} for i in (load(hub, 'core/data/catalog.json') or {}).get('items') or [] if hit(i)]
+    out += [{'where': '창구', 'day': x['day'], 'what': x['h'], 'got': x.get('view') or '', 'why': '', 'at': x['id']} for x in rows(files(hub, ledger), hub, now)[0] if hit(x)]
+    return sorted(out, key=lambda r: r['day'], reverse=True), miss
+
+
+def log(r, ledger, now=None):
+    """해 본 일 한 줄. 안 된 일은 이유가 있어야 다음 사람이 다시 하지 않는다. 같은 줄은 두 번 적지 않는다"""
+    if not isinstance(r, dict) or any(not isinstance(r.get(k), str) or not r[k].strip() for k in ('무엇', '결과', '자리')) or not isinstance(r.get('된것'), bool) or (not r['된것'] and not str(r.get('왜') or '').strip()):
+        raise SystemExit('무엇, 결과, 자리, 된것(true나 false)이 있어야 하고 안 된 일에는 왜가 있어야 합니다')
+    p = os.path.join(ledger, 'pool/해본일.jsonl')
+    if os.path.exists(p) and any(o['무엇'] == r['무엇'] and o['결과'] == r['결과'] for o in lines(p)):
+        return False
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'a', encoding='utf-8') as f:
+        f.write(json.dumps({'날짜': now or today(), **r}, ensure_ascii=False) + '\n')
+    return True
+
+
 if __name__ == '__main__':
     q = argparse.ArgumentParser()
-    q.add_argument('what', choices=('find', 'index', 'check', 'test'))
+    q.add_argument('what', choices=('find', 'index', 'check', 'done', 'log', 'test'))
+    q.add_argument('words', nargs='*')
     for k in ('firm', 'topic', 'since', 'kind', 'app', 'ledger'):
         q.add_argument('--' + k)
     q.add_argument('--hub', default=HUB); q.add_argument('--limit', type=int, default=10); q.add_argument('--old', action='store_true')
@@ -260,6 +297,17 @@ if __name__ == '__main__':
         sys.exit(test_pool.run())
     if o.what == 'find':
         print(json.dumps(find(o.firm, o.topic, o.since, o.kind, o.app, o.limit, o.old, o.hub, o.ledger), ensure_ascii=False, indent=1))
+    elif o.what == 'done':
+        if not o.words:
+            q.error('찾을 낱말이 없습니다')
+        L, miss = done(o.words, o.hub, o.ledger)
+        for r in L[:o.limit]:
+            print(f"[{r['where']}] {r['day']} {r['what']}" + ''.join(f"\n  {k}: {' '.join(str(r[c]).split())[:300]}" for k, c in (('결과', 'got'), ('이유', 'why'), ('자리', 'at')) if r[c]))
+        print(f"{len(L)}개" + (f" 가운데 {o.limit}개" if len(L) > o.limit else '') + (f". 못 본 곳: {', '.join(miss)} (--ledger로 장부를 줄 것)" if miss else '') + ('' if L else '. 낱말을 줄이거나 비슷한 말로 한 번 더 찾을 것'))
+    elif o.what == 'log':
+        if not o.ledger or len(o.words) != 1:
+            q.error('log에는 적을 줄 하나와 --ledger가 있어야 합니다')
+        print('적음. 장부를 올릴 것' if log(json.loads(o.words[0]), o.ledger) else '이미 적혀 있음')
     elif o.what == 'index':
         if o.ledger:
             put(os.path.join(o.hub, 'core/data/pool/score.json'), score(o.ledger))   # 눈마다 몇 번 가운데 몇 번 맞았나만. 공개된 글의 성적이다

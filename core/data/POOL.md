@@ -50,6 +50,13 @@ r = pool.find(firm='NVDA', app='radar', limit=10)   # topic=, since=, kind=, led
 
 `app`은 읽는 쪽의 이름이다. 명령줄은 `python3 core/data/pool.py find --firm NVDA`. 화면에서는 `core/ui/from-daily.js`처럼 앱 파일을 읽는다. 받은 것으로 새 정보를 만들었으면 그 번호를 `from`에 적는다. `secret`이 참인 것으로 만든 정보는 장부에만 낸다. 공개 파일의 `from`에는 비공개 번호를 적지 않는다.
 
+## 연산을 쓰기 전에: 이미 한 일인지 묻기
+```
+python3 core/data/pool.py done 엘리엇 --ledger <장부>
+python3 core/data/pool.py log '{"무엇":"…","결과":"…","왜":"…","자리":"…","된것":false}' --ledger <장부>
+```
+`done`은 해 본 일, 매매 시험, 창구의 정보(지난 것까지), 석스뱅크의 자료를 한 번에 본다. 조사, 시험, 긴 물음을 시작하기 전에 부르고, 나오면 그것부터 쓴다. 끝나면 안 된 것도 이유와 함께 `log`로 남긴다(2027-01-02 08:36 석스님 "일단 뭐든 기록에 남겨야 나중에 동일한 행동을 또 하면서 연산을 쓰지 않을 수 있음"). 매매 시험은 장부 `future/signal/시험장부.py add`로 적는다. 해 본 일은 비공개 장부 `pool/해본일.jsonl`에만 쌓인다.
+
 ## 판단을 고르는 법
 - 잘 맞은 눈이 먼저다. 채점은 이미 도는 것(Daily가 걸어 둔 예측, 레이더 kick의 예측)을 센다. 스무 번이 안 되면 순위를 매기지 않고 가운데로 친다.
 - 한 달이 지나면 무게가 절반이 된다.
@@ -60,4 +67,4 @@ r = pool.find(firm='NVDA', app='radar', limit=10)   # topic=, since=, kind=, led
 `python3 core/data/apps.py drop <번호>`. 그것을 `from`에 적은 정보는 몇 다리를 건넜어도 함께 빠지고, 목록의 `fix[]`에 어느 앱이 무엇을 다시 만들어야 하는지 나온다. 꼴이 틀린 정보와 출처 없는 사실은 나오지 않고 `bad`에 센다.
 
 ## 새 앱
-가판대(`projects.json`)의 금융 앱은 `core/data/pool/apps.json`에 `gives`(내는 파일)와 `reads`(`{"읽는 앱": "읽는 줄이 있는 파일"}`)를 적는다. 없거나, 적기만 하고 실제로 내거나 읽지 않으면 `python3 core/data/pool.py check`가 멈춘다. 낼 것이나 읽을 것이 없는 앱은 `none`에 이유을 적는다. 아직 옮기는 중이면 `wait`에 이유과 날짜를 적고, 그날이 지나면 걸린다. `direct`는 창구를 거치지 않고 다른 앱의 파일을 바로 읽는, 앞으로 옮길 길이다.
+가판대(`projects.json`)의 금융 앱은 `core/data/pool/apps.json`에 `gives`(내는 파일)와 `reads`(`{"읽는 앱": "읽는 줄이 있는 파일"}`)를 적는다. 없거나, 적기만 하고 실제로 내거나 읽지 않으면 `python3 core/data/pool.py check`가 멈춘다. 낼 것이나 읽을 것이 없는 앱은 `none`에 이유를 적는다. 아직 옮기는 중이면 `wait`에 이유와 날짜를 적고, 그날이 지나면 걸린다. `direct`는 창구를 거치지 않고 다른 앱의 파일을 바로 읽는, 앞으로 옮길 길이다.

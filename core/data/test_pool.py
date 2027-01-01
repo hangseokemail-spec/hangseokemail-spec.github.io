@@ -81,6 +81,18 @@ def run():
         reg({**ok, 'gives': ['zz']}); assert 'zz' in pool.check(h, NOW)[0]
         hub(t, {'a': {'items': [item('a1', secret=True), item('a2', facts=[{'id': 'q', 't': 'q'}]), item('a3'), item('a4', **{'from': ['soje-1']})]}, 'b': {'items': [item('a3')]}})
         reg(ok); assert len(pool.check(h, NOW)) == 4, pool.check(h, NOW)                # 비공개 표지, 출처 없는 사실, 다른 앱과 겹친 번호, 공개 창구에 없는 번호
+
+    with tempfile.TemporaryDirectory() as t:
+        h = hub(t, {'a': {'items': [item('a1')]}})
+        bad = {'무엇': '엘리엇 파동', '결과': '안 통함', '왜': '새 회사에서 사라짐', '자리': 'x', '된것': False}
+        assert pool.log(bad, t, NOW) and not pool.log(bad, t, NOW)                       # 같은 줄은 한 번만
+        L, miss = pool.done(['엘리엇', '안 통함'], h, t, NOW)
+        assert [r['why'] for r in L] == ['새 회사에서 사라짐'] and miss == ['매매 시험', '자료']   # 못 본 곳을 '없다'로 넘기지 않는다
+        assert pool.done(['엘리엇'], h, None, NOW) == ([], ['해 본 일', '매매 시험', '자료'])
+        try:
+            pool.log({**bad, '왜': ''}, t); raise AssertionError('이유 없는 안 된 일이 적힘')
+        except SystemExit:
+            pass
     print('통과')
 
 
