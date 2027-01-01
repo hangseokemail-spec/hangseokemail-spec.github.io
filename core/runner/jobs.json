@@ -2601,7 +2601,7 @@
    "commit": [
     {
      "paths": [
-      "daily/후보"
+      "daily/후보/kpmg"
      ],
      "message": "삼정KPMG 새 리포트 {kst_date} {kst_hm}(서버 kpmg-new)",
      "always": true
