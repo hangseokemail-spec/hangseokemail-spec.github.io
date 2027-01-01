@@ -13,6 +13,9 @@ HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 LATER = '한눈에'   # 급하지 않은 물음. 늘 맨 뒤에서 묻고, Seoks Daily를 만드는 20~23시와 05~07시에는 아예 안 묻는다(1/1)
 
 
+LONG = '안티-'      # 하나에 20분까지 걸린다. 답은 회차 끝에 한꺼번에 올라가니, 짧은 물음이 있으면 다음 회차로 미뤄 그 답을 붙잡지 않는다(1/2)
+
+
 def waiting(led, hour=None):
     out, hour = [], int(time.time() // 3600 + 9) % 24 if hour is None else hour
     for q in sorted(glob.glob(os.path.join(led, 'daily/ask/*.md'))):
@@ -24,7 +27,7 @@ def waiting(led, hour=None):
             continue
         out.append(b)
     # 돈으로 묻는 빠른 것, 날짜로 시작하는 Seoks Daily 호의 물음(0103-), 그 밖의 차례. 같은 무리에서는 먼저 올린 물음부터
-    rank = lambda n: 3 if LATER in n else 0 if n.startswith(('크레딧-', '네온-')) else 1 if re.match(r'\d{4}-', n) else 2
+    rank = lambda n: 3 if LATER in n else 2.5 if n.startswith(LONG) else 0 if n.startswith(('크레딧-', '네온-')) else 1 if re.match(r'\d{4}-', n) else 2
     return sorted(out, key=lambda b: (rank(os.path.basename(b)), asked(led, b)))
 
 
@@ -56,6 +59,9 @@ def first(b, ask=ask, flip=False):
     """둘째 계정부터, 안 되면 바로 첫째 계정으로(12/31 18:42 석스님 "아스트라2는 한달만 쓰는 계정이라 일단 갸부터 써야해")."""
     if os.path.basename(b).startswith('네온-'):        # 코드 검토. agy가 막힌 동안만(1/1 20:52 석스님 "네온, 아스트라 불러서 검증 받아가면서 짜")
         return '<!-- 답한 AI: 네온(구글 크레딧) -->\n' + neon(b)
+    if os.path.basename(b).startswith('안티-'):        # 자료를 붙인 초고와 대조. 1/2 07:51 석스님 "언티그래비티 cli로 불러다 많이 시켜"
+        who = '네온(안티그래비티)' if '안티-네온-' in b else '안티그래비티의 클로드 오퍼스'   # 네온 몫이 남으면 안티-네온-부터
+        return '<!-- 답한 AI: ' + who + ' -->\n' + anti(b)
     if os.path.basename(b).startswith('크레딧-'):      # 이 길이 사는지 시험할 때
         return '<!-- 답한 계정: 아스트라(오픈AI 크레딧) -->\n' + credit(b)
     two = os.path.expanduser('~/.codex-b')
@@ -119,6 +125,21 @@ def neon(b):
     return t
 
 
+def anti(b, run=None, minutes=20):
+    """안티그래비티 구독의 클로드 몫으로, 이름이 안티-네온-이면 네온 몫으로. 웹과 명령은 막혀 있어 붙인 자료만 본다."""
+    if run is None:
+        sys.path.insert(0, os.path.join(HUB, 'core/agents/tasks'))
+        import run
+    web = '안티-네온-' in b and re.search('문장|판단', os.path.basename(b))   # 네온의 대조는 웹을 열어 본다(서버가 허락한 웹 도구만)
+    q = open(b + '.md', encoding='utf-8').read() + ('\n\n(셸 명령, 파일 쓰기, 브라우저 조작은 쓰지 않는다. 막혀 있어 쓰는 순간 답이 사라진다. 웹 검색과 웹 주소 읽기만 쓰고, 그것도 안 되면 위에 붙은 자료와 아는 것으로 판정하되 원문을 못 연 것은 「못 봄」으로 적는다.)' if web else '\n\n(도구를 쓰지 말고 위에 붙은 자료만으로 마지막 답을 바로 낸다. 자료에 없는 사실과 숫자는 쓰지 않는다.)')
+    if len(q.encode()) > 120000:
+        raise RuntimeError('물음이 너무 긺(12만 바이트까지)')
+    r = run.run_gemini_cli(q, 'md', minutes * 60, 'gemini-4-neon-high' if '안티-네온-' in b else 'claude-opus-5-5-high', clean_env=True)
+    if not str(r.get('text') or '').strip():
+        raise RuntimeError(r.get('error') or '빈 답')
+    return r['text']
+
+
 NOW = '/srv/seoks/state/radar-data/workroom-beats/asking.json'
 
 
@@ -180,6 +201,7 @@ def main(led, todo=False, run=None, now=time.monotonic, nap=time.sleep, tight=ti
     settled(settle.take, led)      # 앞 회차가 답만 받고 끝났을 때
     settled(settle.ask, led)
     w = waiting(led)
+    w = [b for b in w if not os.path.basename(b).startswith(LONG)] or w[:2]
     run = run or (lambda b, flip: subprocess.Popen([sys.executable, os.path.abspath(__file__), led, 'one', b] + (['flip'] if flip else [])))
     t0, seats = now(), {False: None, True: None}
     while True:
