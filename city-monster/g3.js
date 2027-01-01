@@ -51,7 +51,7 @@ function tuft(x){const g=new T.Group();for(let i=0;i<5;i++){const c=new T.Mesh(n
 // ---------- 모형 읽기 ----------
 // 블렌더에서 빚은 모형: 번호 -> [파일, 게임 안 키, 화산 연기 크기]
 export const GLB={18:['m18.glb',.92],31:['m31.glb',1.04,.22],27:['m27.glb',1],19:['m19.glb',1.04],7:['m7.glb',1,.42],28:['m28.glb',.98],110:['m110.glb',1.12,.5],
- 11:['m11.glb',1.04],8:['m8.glb',.92],22:['m22.glb',.92],21:['m21.glb',.86],30:['m30.glb',.98],106:['m106.glb',1.14,.13],107:['m107.glb',1.14,.13],1:['m1.glb',.88],20:['m20.glb',.98],23:['m23.glb',1.04],16:['m16.glb',1],9:['m9.glb',.98],25:['m25.glb',1.06],24:['m24.glb',1.02],29:['m29.glb',.98],10:['m10.glb',1.0]};
+ 11:['m11.glb',1.04],8:['m8.glb',.92],22:['m22.glb',.92],21:['m21.glb',.86],30:['m30.glb',.98],106:['m106.glb',1.14,.13],107:['m107.glb',1.14,.13],1:['m1.glb',.88],20:['m20.glb',.98],23:['m23.glb',1.04],16:['m16.glb',1],9:['m9.glb',.98],25:['m25.glb',1.06],24:['m24.glb',1.02],29:['m29.glb',.98],10:['m10.glb',1.0],26:['m26.glb',1.14]};
 // 젖은 눈과 돌 모서리에 비칠 둘레 빛: 위는 노을 하늘, 옆은 용암, 앞은 밝은 창
 // 전장마다 몬스터 둘레 빛: [바닥, 중간, 하늘, 지평선 빛, 해]
 const AIR={volcano:[[.55,.16,.05],[.34,.27,.42],[.5,.52,.72],[1.2,.4,.096],[5,4.6,4]],castle:[[.36,.29,.27],[.58,.46,.47],[.44,.5,.76],[1.25,.72,.3],[5,4.5,3.7]],forest:[[.12,.2,.2],[.22,.36,.46],[.34,.46,.82],[.3,.75,.62],[3.6,4,5]],space:[[.24,.24,.36],[.3,.36,.56],[.3,.26,.6],[.25,.8,1.05],[4.4,4.6,5]],sky:[[.62,.66,.78],[.5,.68,.95],[.3,.5,.95],[.8,.8,.85],[5,4.7,4]],cave:[[.16,.1,.28],[.26,.2,.44],[.2,.14,.42],[.3,.7,1],[4.6,4,3.2]],snow:[[.6,.68,.85],[.42,.54,.74],[.34,.46,.7],[.7,.9,1.15],[5,4.8,4.4]],home:[[.42,.36,.32],[.5,.48,.46],[.62,.62,.64],[.6,.5,.38],[5,4.9,4.6]]};
@@ -296,7 +296,7 @@ const emG=new T.OctahedronGeometry(1,0);function embers(){const g=new T.Group(),
  g.userData.tick=t=>L.forEach(o=>{const[x,y,z,i]=o.userData;o.position.set(x,y+Math.sin(t*1.7+i*1.9)*.05,z);o.rotation.set(t*.5+i,t*.8+i*2,0)});return g}
 // 뿔 밑동의 한가운데
 function hornBase(g){const p=g.attributes.position,q=g.attributes.uv,c=new T.Vector3();let n=0;for(let i=0;i<p.count;i++){const x=q.getX(i),y=q.getY(i);if(x>.755&&x<.995&&y>.475&&y<.715&&p.getY(i)>1.4&&p.getY(i)<1.6){c.x+=p.getX(i);c.z+=p.getZ(i);n++}}return c.multiplyScalar(1/Math.max(1,n)).setY(1.44)}
-const STEP={18:.48,31:.59,27:.9,19:.28,7:.48,28:.3,110:.36,11:.31,8:.53,22:1.1,21:.9,30:.48,106:.34,107:.26,1:.63,20:.62,23:1.25,16:.7,9:.4,25:1.1,24:0.7,29:.304,10:0.55};
+const STEP={18:.48,31:.59,27:.9,19:.28,7:.48,28:.3,110:.36,11:.31,8:.53,22:1.1,21:.9,30:.48,106:.34,107:.26,1:.63,20:.62,23:1.25,16:.7,9:.4,25:1.1,24:0.7,29:.304,10:0.55,26:1.3};
 // 조각한 불(재질 이름 fire, UV v=밑동 0 ~ 끝 1): 끝으로 갈수록 흔들리고 결이 위로 흐른다
 function fireMat(u,A){const m=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{uT,uN:uNoise,uD:u.uD,uI:u.uI,uF:u.uF,uA:{value:A}},vertexShader:`varying float h;varying vec3 vp,vn,ve;uniform float uT,uD,uA;
 #include <common>
@@ -424,13 +424,13 @@ export function stage(cv){const R=new T.WebGLRenderer({canvas:cv,alpha:true,anti
 // ---------- 싸움판: 게임 규칙은 index.html이, 자리와 그림은 여기서 ----------
 const D2=PI/180,wrap=a=>((a+540)%360)-180,rnd=(a,b)=>a+Math.random()*(b-a);
 // 예전 그림처럼 비스듬히 선 자세 [몸을 돌림, 머리를 듦] 라디안. 공격할 때는 정면
-export const POSE={31:[.3,-.08],18:[.6,-.26],7:[.18,0],27:[.32,-.1],19:[.45,-.2],28:[.1,-.06],110:[-.6,-.2],11:[.22,-.06],8:[.2,-.1],22:[.16,-.06],106:[-.28,-.08],107:[-.24,-.08],21:[.12,-.04],30:[.12,-.06],1:[.14,-.04],20:[.3,-.1],23:[.14,-.05],16:[.2,-.05],9:[.6,-.05],25:[.18,-.05],24:[.14,-.05],29:[.08,-.05],10:[.14,-.04]};
+export const POSE={31:[.3,-.08],18:[.6,-.26],7:[.18,0],27:[.32,-.1],19:[.45,-.2],28:[.1,-.06],110:[-.6,-.2],11:[.22,-.06],8:[.2,-.1],22:[.16,-.06],106:[-.28,-.08],107:[-.24,-.08],21:[.12,-.04],30:[.12,-.06],1:[.14,-.04],20:[.3,-.1],23:[.14,-.05],16:[.2,-.05],9:[.6,-.05],25:[.18,-.05],24:[.14,-.05],29:[.08,-.05],10:[.14,-.04],26:[.14,-.05]};
 // 얼굴이 낮은 몹은 덮칠 때 더 높이 뜬다(단추 뒤로 얼굴이 내려가지 않게)
-const NEAR={18:2.45,27:2.15,31:2.25,7:2.5,11:2.4,8:2.3,22:2.2,21:2.1,1:2.4,20:2.35,23:2.2,16:2.6,9:2.35,25:2.3,24:2.35,10:2.35};
-const LOW={10:1.55,19:1.7,7:1.35,31:1.25,8:1.5,1:1.6,20:1.6,9:1.6};
+const NEAR={18:2.45,27:2.15,31:2.25,7:2.5,11:2.4,8:2.3,22:2.2,21:2.1,1:2.4,20:2.35,23:2.2,16:2.6,9:2.35,25:2.3,24:2.35,10:2.35,26:2.4};
+const LOW={26:.78,10:1.55,19:1.7,7:1.35,31:1.25,8:1.5,1:1.6,20:1.6,9:1.6};
 // 때리는 자세가 낮아지는 몹은 먼저 떠올라야 때리는 순간 얼굴이 가운데 온다
-const SOON=new Set([1,20,23,16,9,25,24,10]);
-const FLY=new Set([27,22,21,23,16,25,24]),COL={불:['#ff7a1e','#ffcf4a','#4a3a3f'],돌:['#8d9094','#5f646b','#b8b4ac'],흙:['#7a4a33','#a8734f','#4a2c1e'],잎:['#74c234','#a7e05a','#4c7f1c'],물:['#5ec3ff','#c9efff','#2a8fd4'],얼음:['#bfeaff','#ffffff','#6fc3f0'],털:['#8a5be0','#c9a6ff','#4b2a8a'],솜:['#ffffff','#e8dcc8','#c9b8a0'],빛:['#fff3a0','#ffd23f','#ffffff'],천:['#e06a6a','#ffe0c0','#7a4ab8'],종이:['#ffffff','#f3e6c4','#8fd0ff'],깃:['#d8a05a','#fff0d0','#7a4a28'],젤리:['#ff7fb0','#ffc0d8','#e23a7a'],연기:['#5a4a7a','#8a78b0','#2a2040'],눈:['#ffffff','#cfe8ff','#9fc8f0']};
+const SOON=new Set([1,20,23,16,9,25,24,10,26]);
+const FLY=new Set([27,22,21,23,16,25,24,26]),COL={불:['#ff7a1e','#ffcf4a','#4a3a3f'],돌:['#8d9094','#5f646b','#b8b4ac'],흙:['#7a4a33','#a8734f','#4a2c1e'],잎:['#74c234','#a7e05a','#4c7f1c'],물:['#5ec3ff','#c9efff','#2a8fd4'],얼음:['#bfeaff','#ffffff','#6fc3f0'],털:['#8a5be0','#c9a6ff','#4b2a8a'],솜:['#ffffff','#e8dcc8','#c9b8a0'],빛:['#fff3a0','#ffd23f','#ffffff'],천:['#e06a6a','#ffe0c0','#7a4ab8'],종이:['#ffffff','#f3e6c4','#8fd0ff'],깃:['#d8a05a','#fff0d0','#7a4a28'],젤리:['#ff7fb0','#ffc0d8','#e23a7a'],연기:['#5a4a7a','#8a78b0','#2a2040'],눈:['#ffffff','#cfe8ff','#9fc8f0']};
 export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=60,hf=60,on=false,L=new Map(),dead=[],shots=new Map(),hoops=new Map(),fly=[],shake=0,tN=0,dir=new V(),v=new V(),v2=new V();
  S.add(C);
  // 조각과 불똥 한 덩이로
@@ -464,7 +464,7 @@ export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=
    // 디자인팀 제안: 블렌더 모형은 땅에서 웅크렸다가(0~.62초) 한 번에 뛰어(.62~.9초) 덮치고 내려앉는다. 물기 동작이 앞으로 나오므로 2.45m에서 멈춘다
    const gl=!!GLB[e.m.id]&&!b3&&e.lunge,lc=gl?tN-e.lunge/1e3:0,lp=gl?ease(.62,.9,lc)*(1-ease(1.0,1.4,lc)):0;if(gl)D=mix(3.5,NEAR[e.m.id]||2.95,lp);m.D+=(D-m.D)*(gl?(lc<.6?.09:.45):.25);D=m.D;
    const k=mpp(D),fl=FLY.has(e.m.id)||e.m.fly,kx=(e.kx||0)*k*1.25,ky=Math.max(0,-(e.ky||0))*k*1.5,back=Math.min(2.6,Math.hypot(e.kx||0,e.ky||0)*k*1.3),r=D+back,az=a.az*D2,ox=clamp(e.ox*k*.8,-r*.75,r*.75)+kx,sx=Math.sin(az),cx=-Math.cos(az),hh=(m.o?m.o.H:1)*s;
-   let y=fl?Math.max(.35,1.62+Math.sin(tN*1.7+e.phase)*.16-hh*.5+D*Math.tan(clamp(a.el||0,-10,16)*.4*D2)-e.oy*k*.7):(e.m.act==='bounce'?Math.max(0,-e.oy*k):0);if(e.hop&&!fl&&!b3&&e.adv!=null&&!GLB[e.m.id])y+=Math.abs(Math.sin(e.hop))*.1*(m.mv>.006&&!(e.frozen>tN*1e3)?1:0);y+=ky;if(gl&&fl)y=mix(y,.42,SOON.has(e.m.id)?ease(.42,.74,lc)*(1-ease(1.05,1.4,lc)):lp);if(!fl&&!b3&&e.m.act!=='burrow')y+=(GLB[e.m.id]?(SOON.has(e.m.id)?ease(.46,.74,lc):ease(.64,.84,lc))*(1-ease(1.05,1.3,lc)):ease(1,2,lg))*Math.max(0,(LOW[e.m.id]||1.12)-hh*.62);
+   let y=fl?Math.max(.35,1.62+Math.sin(tN*1.7+e.phase)*.16-hh*.5+D*Math.tan(clamp(a.el||0,-10,16)*.4*D2)-e.oy*k*.7):(e.m.act==='bounce'?Math.max(0,-e.oy*k):0);if(e.hop&&!fl&&!b3&&e.adv!=null&&!GLB[e.m.id])y+=Math.abs(Math.sin(e.hop))*.1*(m.mv>.006&&!(e.frozen>tN*1e3)?1:0);y+=ky;if(gl&&fl)y=mix(y,LOW[e.m.id]||.42,SOON.has(e.m.id)?ease(.42,.74,lc)*(1-ease(1.05,1.4,lc)):lp);if(!fl&&!b3&&e.m.act!=='burrow')y+=(GLB[e.m.id]?(SOON.has(e.m.id)?ease(.46,.74,lc):ease(.64,.84,lc))*(1-ease(1.05,1.3,lc)):ease(1,2,lg))*Math.max(0,(LOW[e.m.id]||1.12)-hh*.62);
    const dw=e.el.classList.contains('down')?1:0;m.dn+=(dw-m.dn)*.2;if(e.m.act==='burrow')y=-m.dn*hh*1.05+(gl?lp*.5:0);
    const px=m.p.x,pz=m.p.z;m.p.set(sx*r-cx*ox,y,cx*r+sx*ox);m.s=s;m.vx+=(((m.p.x-px)*-cx+(m.p.z-pz)*sx)-m.vx)*.2;m.mv=Math.hypot(m.p.x-px,m.p.z-pz);
    const c=proj(v.set(m.p.x,y+hh*.52,m.p.z).clone(),{}),d=wrap(Math.atan2(m.p.x,-m.p.z)/D2-h);if(Math.abs(d)>80){c.x=d<0?-400:W+400;c.y=H/2;c.d=D}
