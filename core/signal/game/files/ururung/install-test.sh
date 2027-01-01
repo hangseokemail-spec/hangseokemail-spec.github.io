@@ -1,12 +1,12 @@
 #!/bin/bash
-# 우르릉 사냥단 v0.9.3: 시험용 주소만. 서버 프로그램(127.0.0.1:18411), 화면, 주소. root로 한 번 돌린다. 다시 돌려도 된다(기록은 그대로)
+# 우르릉 사냥단 v0.9.4: 시험용 주소만. 서버 프로그램(127.0.0.1:18411), 화면, 주소. root로 한 번 돌린다. 다시 돌려도 된다(기록은 그대로)
 # 본 게임(ururung)의 폴더, 기록, 서비스는 건드리지 않는다. 걷어내기는 server/SERVER.md 「시험용 주소」
 set -euo pipefail
-H=8b277816a11e1afc51be98880c30b79dc202f783
-A=b1fbcee4c109b585e951a3e7a68a75f69531ae73cd494e1bb1943a2ecb223bbf
+H=09f435cca41129e2168d770fe25df395955eefec
+A=aca1716b2375e0400f103b6cf2ce5d9894b407422f371617fb1d71dea5d39fe8
 N=311
-SERVER_FILES='6df482c34f37f1f361ad67a6cac5bc5daad112877287694b7d8061672a89b5b8  server/SERVER.md
-71d698fa341e03e04dff692386dd430d4c23a6143864181d447b1ae3eb716c40  server/admin.js
+SERVER_FILES='e3b5aed93d7f7a11cdd00fcf12b69af695e4224c55b322de61d5e842f9c03f4a  server/SERVER.md
+a5878801f4a6e53ca71f4ddcd17c006017c98ccda69b2dedf6f0dbdf1dbaaec0  server/admin.js
 8609d284a8ece6ae0b56b28be293dce78aa871c6aefc71f18a7fbf93871c140f  server/deploy/caddy-block.txt
 064c82641342c94d8054e48416c15da144e30181773d8f5bcfcf6c001cc33089  server/deploy/ururung-drive.service
 7e9cdaa2783648db51b4ef9bf090a998c34027d8218ac3fc8d6470c311f13950  server/deploy/ururung-drive.sh
@@ -14,8 +14,8 @@ c41d65694ebf6ddb15a197c95b94b721b35f63969166f3b1a9d86a21043e7cba  server/deploy/
 e7647250b82721683e34b16581efd20ae74b252a064dcd2a97fe05ff258bb465  server/deploy/ururung.service
 6389042e32baff7097585a5be0db20771dd78b3c19b53a474344caee17c10c7d  server/export.js
 720e5dd7a4f7acaae73803fe5e733dd624af908371d7518d53329dce759e0daa  server/run.js
-41a5cb2d1e654d531a5029ceb1ecd65fa5ca54c9e392afbf70a95d8644073fd9  server/server.js
-87f77d3a8dc9169bdc147be416d32763f9e461322b70ad612c047c055db03447  server/test.js'
+65202691c31abc9a30cb1aa475a75a8793ec85cf48de6f3474a22a5766f43ece  server/server.js
+dbc38b032fe88a1cad346a98c8f4b8c87fda9e5e2349dedd9c6ade74bf05a0cd  server/test.js'
 U=https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/$H/core/signal/game/files/ururung
 K=/opt/game/ururung-test; C=/etc/caddy/Caddyfile; TMPH=ururung-test.3-34-169-45.sslip.io; REAL=ururung-test.seoks.app
 [ "$(id -u)" = 0 ] || { echo NEED_ROOT; exit 1; }
@@ -29,7 +29,7 @@ curl -fsS --retry 3 --create-dirs --parallel --parallel-max 8 -K list
 sha256sum -c --quiet server.sha256; (cd app; sha256sum -c --quiet ../app.sha256; [ "$(find . -type f | wc -l)" = "$N" ])
 chown -R root:root app server; find app server -type d -exec chmod 755 {} +; find app server -type f -exec chmod 644 {} +
 id ururung-test >/dev/null 2>&1 || useradd -r -M -d /nonexistent -s /usr/sbin/nologin ururung-test
-echo "TEST $(cd "$T/server" && sudo -u ururung-test node --no-warnings test.js 2>&1 | tail -1)" | tee result; grep -q '54개 가운데 54개' result
+echo "TEST $(cd "$T/server" && sudo -u ururung-test node --no-warnings test.js 2>&1 | tail -1)" | tee result; grep -q '60개 가운데 60개' result
 B=$(date +%m%d-%H%M%S); mkdir -p $K/data; chown -R ururung-test:ururung-test $K/data; chmod 700 $K/data
 if [ -d $K/server ]; then mv $K/server $K/server.bak.$B; fi; mv server $K/server
 sed -e "s#/opt/game/ururung/#/opt/game/ururung-test/#g; s#18410#18411#; s#^User=.*#User=ururung-test#; s#^Group=.*#Group=ururung-test#; s#^ReadWritePaths=.*#ReadWritePaths=$K/data#; s#^Description=.*#Description=우르릉 사냥단 시험판#" $K/server/deploy/ururung.service > /etc/systemd/system/ururung-test.service
