@@ -302,28 +302,32 @@ def pending(led, only=None):
         if not d or not d.get('flows') or only and d['t'] not in only:
             continue
         f, s = d['flows'][0], (d.get('said') or [{}])[-1]
-        if (s.get('now'), s.get('rule'), s.get('v')) != (d['now']['end'], f['rule'], V) and not (d.get('held') == [d['now']['end'], V] and not only):
+        if (s.get('now'), s.get('rule'), s.get('v')) != (d['now']['end'], f['rule'], V) and not (d.get('held') == [d['now']['end'], V] and '답 없음' not in d.get('held_why', '') and not only):
             out.append((d['now']['end'], d))
     return [d for _, d in sorted(out, key=lambda x: x[0], reverse=True)]
 
 
-def neon(text, minutes=15):
-    """네온에게 묻기. 서버의 agy는 경로에 없고 열쇠고리를 함께 띄워야 해서, 서버에서 쓰는 길(core/agents/tasks/run.py)로 바로 부른다"""
+def confirm(text, ask, rid, minutes=15):
+    """쓴 글을 확인한다. 네온이 먼저, 몫이 찼으면 글을 쓴 대화를 모르는 새 아스트라가(1/1 10:36 석스님 "연산 많이 써야 하면 지금 다 아스트라 쪽과 뮤즈 쪽으로 보내, 피클도 좋고", "아스트라가 중심"). 뮤즈와 피클은 나온 글을 묶음으로 따로 본다.
+    서버의 agy는 경로에 없고 열쇠고리를 함께 띄워야 해서, 서버에서 쓰는 길(core/agents/tasks/run.py)로 바로 부른다"""
     sys.path.insert(0, os.path.join(HUB, 'core/agents/tasks'))
     import run as R
     r = R.run_gemini_cli(text, 'json', minutes * 60, R.gemini_model({'model': 'neon'}))
-    if 'quota' in str(r.get('error')).lower():      # 네온 주간 몫이 차면 agy 안의 클로드(몫이 따로)가 확인한다. 글을 쓴 아스트라는 제 글을 확인하지 않는다
-        r = R.run_gemini_cli(text, 'json', minutes * 60, R.claude_model({}), clean_env=True)
     if not isinstance(r.get('data'), dict):
-        raise RuntimeError('네온 답 없음: ' + str(r.get('error'))[:200])
+        print('  네온 답 없음, 새 아스트라가 확인함:', str(r.get('error'))[:120], flush=True)
+        return ask('gpt', rid, text)
     return r['data'], r['model']
 
 
 def write(a):
     sys.path.insert(0, os.path.join(a.ledger, 'future', 'firm'))
     import promises as P
-    ask, fail = P.caller(HUB), 0
+    ask, fail, end = P.caller(HUB), 0, time.time() + a.minutes * 60
+    miss = 0
     for d in pending(a.ledger, set(a.only.split(',')) if a.only else None)[:a.max]:
+        if time.time() > end:
+            print('시간이 다 되어 나머지는 다음 회차에')
+            break
         f, t = d['flows'][0], d['t']
         src, tab = materials(d, f, a.ledger), table(d, f)
         text = f"일감: 이 회사의 이번 실적과 닮은 과거를 견주어 짧은 분석을 쓴다. 미국 주식에 투자하는 사람이 읽는다.\n{RULES}\n\n답은 JSON 하나:\n{SHAPE}\n\n{tab}\n\n" + '\n\n'.join(f'[{k}]\n{v}' for k, v in src.items())
@@ -335,7 +339,7 @@ def write(a):
                 r, by = ask('gpt', f"past-{t.lower()}-{d['now']['end'].replace('-', '')}-{turn}", text + more)
                 bad = faults(r, d, f, src, tab)
                 if not bad:
-                    c, by2 = neon(CHECK + f"\n\n[쓴 글]\n{json.dumps(r, ensure_ascii=False)}\n\n{tab}\n\n" + '\n\n'.join(f'[{k}]\n{v}' for k, v in src.items()))
+                    c, by2 = confirm(CHECK + f"\n\n[쓴 글]\n{json.dumps(r, ensure_ascii=False)}\n\n{tab}\n\n" + '\n\n'.join(f'[{k}]\n{v}' for k, v in src.items()), ask, f"past-{t.lower()}-{d['now']['end'].replace('-', '')}-{turn}-n")
                     bad = [] if c.get('ok') is True else ['확인한 AI: ' + str(c.get('problem'))]
                 if not bad:
                     break
@@ -352,7 +356,8 @@ def write(a):
                 d['held'] = [d['now']['end'], V]
             print(t, '못 함:', str(e)[:400], flush=True)
         save(os.path.join(home(a.ledger), t + '.json'), d)
-        if off:      # AI가 안 불리는 회차에 다른 회사까지 헛돌지 않는다
+        miss = miss + 1 if off else 0
+        if miss == 2:      # AI가 안 불리는 회차에 다른 회사까지 헛돌지 않는다
             break
     return 1 if fail else 0
 
@@ -391,6 +396,7 @@ def main():
     ap.add_argument('--only')
     ap.add_argument('--all', action='store_true', help='바뀌지 않은 회사도 다시 셈')
     ap.add_argument('--max', type=int, default=3)
+    ap.add_argument('--minutes', type=int, default=45, help='이 시간이 지나면 새 회사를 시작하지 않음')
     a = ap.parse_args()
     if a.do == 'todo':
         L = pending(a.ledger)
