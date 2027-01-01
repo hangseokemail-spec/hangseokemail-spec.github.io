@@ -14,6 +14,47 @@
  ],
  "jobs": [
   {
+   "name": "nova-tmp-keep",
+   "label": "노바 임시 사본 정리",
+   "once": "2027-01-01T18:05",
+   "once_until": "2027-01-02T03:00",
+   "lane": "signal",
+   "priority": 9,
+   "nice": 19,
+   "repo": "seoks-ledger",
+   "own_clone": "late",
+   "own_clone_why": "bank-take와 같은 사본이라 둘이 함께 돌지 않음",
+   "where": "server",
+   "where_why": "서버 /tmp의 사본과 드라이브 연결이 서버에만",
+   "env": [
+    "GITHUB_TOKEN"
+   ],
+   "not_during": [
+    [
+     "20:40",
+     "21:25"
+    ]
+   ],
+   "skip_clean": true,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/storage/keep_then_clear.py\" /tmp/api-nova/nova --ledger . --name '노바 폐간 전 만들다 만 호' --what '2027년 1월 1일 00:22에 만들다 만 노바 편집실 issues 폴더의 글과 그림. 깃허브 노바 저장소에 올라가지 않은 것' --use '노바 글을 다시 쓰거나 확인할 때'"
+   ],
+   "commit": {
+    "paths": [
+     "bank"
+    ],
+    "message": "석스뱅크에 넣음 {kst_date} {kst_hm}(서버 nova-tmp-keep)",
+    "always": true
+   },
+   "timeout_min": 40,
+   "mem_mb": 95,
+   "mem_src": "bank-take와 같음",
+   "settle": {
+    "skip": "보관, 굳는 시각 점검 밖"
+   },
+   "note": "1/1 17:58: 깃허브에 없는 216KB만 석스뱅크에 넣고 꺼내 견준 뒤 서버 /tmp의 사본만 지움. 깃허브 저장소는 그대로. 한 번만"
+  },
+  {
    "name": "bank-take",
    "label": "석스뱅크에 넣기",
    "lane": "signal",
@@ -757,26 +798,24 @@
   },
   {
    "name": "daily-map",
-   "lane": "quick",
-   "priority": 9,
+   "lane": "seoks",
+   "priority": 10,
+   "starve_min": 10,
+   "starve_why": "1/1: 까보니 「한눈에」가 21:30 회차로 바뀌어 줄이 밀린 밤에도 나와야 함(daily-soje와 같음)",
    "repo": "seoks-ledger",
    "where": "server",
    "stay_server": "소재함이 읽는 폴더(/var/lib/soje-map)에 놓음",
-   "after": [
-    "daily-ask"
-   ],
    "cron": [
-    "50 21 * * *",
+    "30 21 * * *",
     "50 22,23 * * *",
     "20 0,1,5 * * *"
    ],
-   "cron_why": "21:03~21:12 소재 옮기기와 21:20 Seoks Daily가 먼저라 그 뒤에 물음을 둠. 답은 daily-ask가 00:20부터(core/daily/ask.py LATER)",
+   "cron_why": "21:03~21:12에 소재가 옮겨지고 21:30에 만듦. 구독 아스트라를 쓰지 않아 21:20 Seoks Daily와 겹치지 않음. 뒤의 시각은 막혔을 때 다시 하는 자리이고, 다 됐으면 skip_if에서 끝남",
    "late_ok_min": 60,
    "log_skip": false,
    "skip_if": "[ ! -f daily/map/day.py ] || python3 -B daily/map/day.py todo",
    "skip_on": [
-    "cron",
-    "after"
+    "cron"
    ],
    "cmd": [
     "python3 -B daily/map/day.py"
@@ -789,11 +828,12 @@
     "message": "하루 소재를 한 장의 그림으로 {kst_date} {kst_hm}(서버 daily-map)",
     "always": true
    },
-   "mem_mb": 30,
-   "timeout_min": 3,
-   "own_clone": "map",
-   "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
-   "note": "1/1 15:03 석스님 \"하루 뉴스의 핵심 키워들들이 마인드맵의 구조로 엮어서 보여주면 좋겠어\": 21:12에 온 소재로 daily/ask/에 물음을 두고, daily-ask가 답하면 검사한 뒤 다른 계정의 확인을 거쳐 소재함이 읽는 자리에 놓음. AI는 daily-ask가 부름. 하루 두 번에서 다섯 번. 설명은 비공개 장부 daily/map/README.md"
+   "mem_mb": 40,
+   "timeout_min": 25,
+   "est_min": 5,
+   "own_clone": "dmap",
+   "own_why": "AI 답을 기다리는 동안 daily-soje와 daily-put이 쓰는 사본(map)을 쥐지 않게",
+   "note": "1/1 15:03 석스님 \"하루 뉴스의 핵심 키워들들이 마인드맵의 구조로 엮어서 보여주면 좋겠어\": 소재가 오면 소넷이 무리를 짓고 요약하고(15:47 \"이거 요약하는건 소넷이면 충분할듯\"), 다른 회사의 싼 모델이 사실을 맞춰 본 뒤 소재함이 읽는 자리에 놓음. 서버 AI 통로의 day-map 앱, 하루 0.4달러쯤. 설명은 비공개 장부 daily/map/README.md"
   },
   {
    "name": "edgar-ask",
@@ -1095,7 +1135,7 @@
    "where": "server",
    "stay_server": "서버 자료 폴더(/srv/seoks/state/radar-data)에 Seoks Daily 판을 놓음",
    "cmd": [
-    "D=/srv/seoks/state/radar-data/daily; [ -f daily/latest.json ] || { echo 판이 아직 없음; exit 0; }; mkdir -p $D && python3 -m json.tool daily/latest.json /dev/null && python3 \"$RUNNER_HUB/core/daily/final.py\" daily/latest.json && { python3 \"$RUNNER_HUB/core/daily/flow.py\" --merge daily/latest.json --flow daily/flow.json --out $D/latest.json.tmp || cp daily/latest.json $D/latest.json.tmp; } && mv $D/latest.json.tmp $D/latest.json && echo 놓음"
+    "D=/srv/seoks/state/radar-data/daily; [ -f daily/latest.json ] || { echo 판이 아직 없음; exit 0; }; mkdir -p $D && python3 -m json.tool daily/latest.json /dev/null && python3 \"$RUNNER_HUB/core/daily/final.py\" daily/latest.json && python3 \"$RUNNER_HUB/core/daily/passed.py\" daily/latest.json && { python3 \"$RUNNER_HUB/core/daily/flow.py\" --merge daily/latest.json --flow daily/flow.json --out $D/latest.json.tmp || cp daily/latest.json $D/latest.json.tmp; } && mv $D/latest.json.tmp $D/latest.json && echo 놓음"
    ],
    "watch": [
     {
@@ -1129,7 +1169,8 @@
     "35 7 * * *",
     "10 12,18 * * *",
     "38 14 * * *",
-    "20 15 * * *"
+    "20 15 * * *",
+    "45 7 * * 0"
    ],
    "late_ok_min": 40,
    "env_map": {
@@ -1140,6 +1181,8 @@
    ],
    "mem_mb": 30,
    "timeout_min": 3,
+   "starve_min": 10,
+   "starve_why": "1/1 14:38 회차가 사라짐: 늦으면 그날 글이 제때 안 열리므로 줄이 밀린 날에도 먼저. 몇 초짜리",
    "own_clone": "map",
    "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
    "note": "1/1: 판이 새로 놓이면, 그리고 15:00 앞뒤에 비공개 장부의 daily/after.sh를 돌린다. 무엇을 깨우는지는 그 파일에만 적는다. AI 안 부름"
@@ -2480,6 +2523,113 @@
    "note": "기술적 분석(tech/) 매일 갱신. 석스님 12/29 09:04 \"기술적 분석도 만들어줘\". 실적 레이더와 TOP100 명단 137곳과 지수 둘만 셈함. prices-daily가 꺼져 있어도 돈다. 이미 셈한 날의 예비 회차는 바로 끝남. 마지막 종가를 알파카와 견주어 0.3% 넘게 다른 회사는 앞 값을 두고 tech/data/index.json의 check에 까닭을 적음(12/29). 손 실행 core/runner/kick/tech-build.txt"
   },
   {
+   "name": "soje-digest",
+   "label": "소재함 소재 읽고 정리하기",
+   "lane": "seoks",
+   "repo": "seoks-ledger",
+   "own_clone": "sask",
+   "own_why": "AI 답을 기다리는 동안 공용 사본과 「한눈에」 사본(dmap)을 쥐지 않게. 이 시각에 sask를 쓰는 다른 작업은 쉼",
+   "where": "server",
+   "where_why": "서버 AI 통로(127.0.0.1:8860)가 서버에만",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리로 답만 기다림, 그림 몇 장)",
+   "timeout_min": 20,
+   "est_min": 6,
+   "priority": 10,
+   "starve_min": 10,
+   "starve_why": "21:20 Seoks Daily와 05:40 아침 판이 읽음(daily-soje와 같음)",
+   "cron": [
+    "14 21 * * *",
+    "45 21 * * *",
+    "10 0,3 * * *"
+   ],
+   "cron_why": "21:03~21:12에 소재가 옮겨진 바로 뒤. 뒤의 셋은 막혔을 때 남은 것만 잇는 자리이고, 다 됐으면 skip_if에서 끝남",
+   "late_ok_min": 60,
+   "skip_if": "python3 \"$RUNNER_HUB/core/daily/digest.py\" . todo",
+   "skip_on": [
+    "cron",
+    "watch"
+   ],
+   "cmd": [
+    "rc=0; python3 \"$RUNNER_HUB/core/daily/digest.py\" . || rc=$?; python3 \"$RUNNER_HUB/core/daily/digest.py\" . share || echo 건수 내놓기는 다음 차례에; exit $rc"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "daily/소화"
+     ],
+     "message": "소재함 소재 소화 {kst_date} {kst_hm}(서버 soje-digest)",
+     "always": true
+    }
+   ],
+   "env": [
+    "GITHUB_TOKEN"
+   ],
+   "settle": {
+    "skip": "AI에게 묻는 작업, 굳는 시각 점검 밖"
+   },
+   "note": "1/1 20:49 석스님 \"소재함에 있는 정보들 소화하는거 api 시키자\", 20:50 \"괜찮은건 데일리에서 소화 안되도 다른 곳으로 보낼 수 있을까?\": 소재마다 칸을 채우고 갈 곳을 붙여 비공개 장부 daily/소화/<날짜>.json과 .md에. 달마다 거저 차는 크레딧만, 하루 6달러에서 멈춤. 끄기는 core/ai_gate/apps.json의 digest"
+  },
+  {
+   "name": "fact-neon",
+   "label": "올린 글 사실 다시 찾기",
+   "lane": "seoks",
+   "repo": "seoks-ledger",
+   "own_clone": "sask",
+   "own_why": "credit-work와 같은 폴더를 써서 함께 돌지 않음",
+   "where": "server",
+   "where_why": "서버 AI 통로(127.0.0.1:8860)가 서버에만",
+   "mem_mb": 60,
+   "mem_src": "credit-work와 같은 모양(답만 기다림)",
+   "timeout_min": 35,
+   "est_min": 20,
+   "nice": 15,
+   "priority": 9,
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "command/credit/사실"
+     ]
+    }
+   ],
+   "cron": [
+    "37 10-20,22-23,0-4 * * *"
+   ],
+   "late_ok_min": 30,
+   "not_during": [
+    [
+     "05:10",
+     "08:45"
+    ],
+    [
+     "20:35",
+     "21:45"
+    ]
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/agents/fact_neon.py\" . todo",
+   "skip_on": [
+    "cron",
+    "watch"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/agents/fact_neon.py\" ."
+   ],
+   "commit": [
+    {
+     "paths": [
+      "command/credit"
+     ],
+     "message": "올린 글 사실 다시 찾기 {kst_date} {kst_hm}(서버 fact-neon)",
+     "always": true
+    }
+   ],
+   "settle": {
+    "skip": "AI에게 묻는 작업, 굳는 시각 점검 밖"
+   },
+   "note": "1/1 18:35 구글 크레딧으로 까보니에 올린 글의 숫자와 날짜를 원문에서 한 번 더. 물음이 없으면 아무것도 쓰지 않음. 끄기는 core/ai_gate/apps.json의 fact"
+  },
+  {
    "name": "credit-work",
    "lane": "seoks",
    "repo": "seoks-ledger",
@@ -2904,8 +3054,7 @@
     "python3 core/data/fin.py --hub .",
     "python3 core/data/fin_quick.py --hub .",
     "python3 core/data/fin_next.py --hub . --ledger \"$RUNNER_TMP/ledger\"",
-    "python3 core/data/short_int.py --hub . || true",
-    "python3 tech/screen.py"
+    "python3 core/data/short_int.py --hub . || true"
    ],
    "timeout_min": 25,
    "mem_mb": 160,
@@ -2921,14 +3070,76 @@
      "core/data/fin.json",
      "core/data/fin_quick.json",
      "core/data/fin_next.json",
-     "core/data/short_int.json",
-     "tech/data/screen.json"
+     "core/data/short_int.json"
     ],
     "message": "지난 실적 발표일과 재무 {kst_date}(서버 earn-days, SEC 접수 시각)",
     "theirs": true
    },
    "where_why": "SEC 티커표가 서버에서만 열림. 키와 AI를 쓰지 않음",
    "note": "12/31 10:23 석스님이 카드에서 고르신 보강 2번. 다음 날 아침 tech-build가 읽어 '실적 발표 뒤 첫날'을 셈한다. 손 실행 core/runner/kick/earn-days.txt"
+  },
+  {
+   "name": "tech-screen",
+   "label": "고르기 표",
+   "repo": "seoks-ledger",
+   "own_clone": "map",
+   "own_why": "몇 초짜리라 긴 작업이 쥔 사본을 기다리지 않게",
+   "lane": "quick",
+   "priority": 7,
+   "where": "server",
+   "stay_server": "잠금 API의 자료 폴더(/srv/seoks/state/radar-data/tech)에 표를 놓음",
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "link": "{tmp}/hub",
+     "own": "tech"
+    }
+   ],
+   "after": [
+    "tech-build:changed",
+    "earn-days:changed"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/tech-screen.txt"
+     ]
+    },
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "future/signal/screen/sets.json",
+      "future/signal/screen/past.json"
+     ]
+    }
+   ],
+   "cron": [
+    "40 9 * * 2-6"
+   ],
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "late_ok_min": 600,
+   "settle": {
+    "skip": "받은 자료를 엮기만 함"
+   },
+   "cmd": [
+    "python3 -B \"$RUNNER_TMP/hub/tech/screen.py\" --book future/signal/screen --put /srv/seoks/state/radar-data/tech"
+   ],
+   "commit": {
+    "paths": [
+     "future/signal/screen/table.json"
+    ],
+    "message": "고르기 표 {kst_date}(서버 tech-screen)"
+   },
+   "timeout_min": 4,
+   "mem_mb": 130,
+   "mem_src": "잼(클라우드)",
+   "note": "1/1 17:01 석스님 \"나만 보게\": 조건으로 고르기의 표를 공개 저장소 대신 비공개 장부와 잠금 API 자료 폴더에만 놓는다. 주가(tech-build)나 재무(earn-days)가 바뀐 뒤 돈다. AI 안 부름. 손 실행 core/runner/kick/tech-screen.txt"
   },
   {
    "name": "radar-gap",
@@ -9013,7 +9224,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs earn-days,threads-post,tech-watch,visit-count,pair-review,org-put,dangol-put,results-media,github-tidy,top100-call-key,fin-read,firm-promises,firm-strength,firm-think,report-pick,feed-blogs,feed-industry,index-watch,customs10,pb-board,pb-evo,disk-watch,brain-use-check,brain-pack-research,top100-earn-watch,flow-check,share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch,fund-heard,regime-reports,share-check,share-news,report-claims,freeze,radar-ko,report-global,chart-sig,prices-swap-test,src-ledger,wealth-council-gemini,tg-getfeed,backup-repos,brain-gate-1225-now,brain-gate-1225-days2,brain-gate-1225-shadow1,brain-gate-1225-nobasket --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs daily-after,earn-days,tech-screen,threads-post,tech-watch,visit-count,pair-review,org-put,dangol-put,results-media,github-tidy,top100-call-key,fin-read,firm-promises,firm-strength,firm-think,report-pick,feed-blogs,feed-industry,index-watch,customs10,pb-board,pb-evo,disk-watch,brain-use-check,brain-pack-research,top100-earn-watch,flow-check,share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch,fund-heard,regime-reports,share-check,share-news,report-claims,freeze,radar-ko,report-global,chart-sig,prices-swap-test,src-ledger,wealth-council-gemini,tg-getfeed,backup-repos,brain-gate-1225-now,brain-gate-1225-days2,brain-gate-1225-shadow1,brain-gate-1225-nobasket --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
@@ -10190,7 +10401,7 @@
    "name": "disk-watch",
    "watch": [{"repo": "hangseokemail-spec.github.io", "paths": ["core/runner/kick/disk-watch.txt"]}],
    "cron": [
-    "13 * * * *"
+    "13 1,4,10,13,16,18 * * *"
    ],
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
@@ -13643,7 +13854,7 @@
     "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
     "python3 core/radar/past/build.py count --ledger \"$RUNNER_TMP/ledger\"",
-    "python3 core/radar/past/build.py write --ledger \"$RUNNER_TMP/ledger\" --max 40 --minutes 15"
+    "python3 core/radar/past/build.py write --ledger \"$RUNNER_TMP/ledger\" --max 40 --minutes 15; r=$?; python3 core/radar/past/build.py pub --ledger \"$RUNNER_TMP/ledger\"; exit $r"
    ],
    "finally": [
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
@@ -13658,6 +13869,13 @@
      "always": true
     },
     {
+     "paths": [
+      "radar/past.json"
+     ],
+     "message": "비슷했던 과거 새 글 {kst_date} {kst_hm}(서버 firm-past)",
+     "always": true
+    },
+    {
      "checkout": "{tmp}/nd",
      "paths": [
       "config/codex_auth.enc"
@@ -13666,7 +13884,7 @@
      "always": true
     }
    ],
-   "note": "레이더 회사 모두를 세고, 한 회차에 15분까지 쓴다(1/1 11시: 45분을 쥐어 큰 자리 작업 다섯이 한 시간 밀려 줄이고 회차를 늘림). 화면에는 아직 내지 않는다. 글을 읽어 본 뒤 pub을 더해 두 앱에 싣는다"
+   "note": "레이더 회사 모두를 세고, 한 회차에 15분까지 쓴다(1/1 11시: 45분을 쥐어 큰 자리 작업 다섯이 한 시간 밀려 줄이고 회차를 늘림). 쓴 AI와 확인한 AI가 모두 맞다고 한 글만 radar/past.json으로 내고 레이더와 TOP100이 함께 읽는다(1/1 첫 네 편을 읽어 보고 켬)"
   },
   {
    "name": "firm-think",
@@ -22686,6 +22904,11 @@
      "/city-monster/assets/",
      "/workroom/img/"
     ],
+    "own_only": {
+     "ops": [
+      "/core/"
+     ]
+    },
     "own_full": [
      "deploy"
     ],
@@ -22706,7 +22929,9 @@
     "own_only": {
      "sask": [
       "/future/signal/ask/",
-      "/command/credit/"
+      "/command/credit/",
+      "/daily/inbox/",
+      "/daily/소화/"
      ],
      "spair": [
       "/command/"
@@ -22722,6 +22947,7 @@
       "/daily/",
       "/config/"
      ],
+     "dmap": ["/daily/map/", "/daily/inbox/"],
      "wai": [
       "/wealth/",
       "/daily/ask/"

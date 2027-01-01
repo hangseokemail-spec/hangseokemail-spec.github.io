@@ -48,4 +48,9 @@ with tempfile.TemporaryDirectory() as d:
     w = lambda h: [os.path.basename(b) for b in ask.waiting(d, h)]
     assert w(0) == ['교열', '한눈에-1', 'A-한눈에-1-확인'], w(0)
     assert w(21) == w(6) == ['교열']
-print('통과 5')
+with tempfile.TemporaryDirectory() as d:
+    os.makedirs(d + '/daily/ask')
+    for i, n in enumerate(['acct-1', '견줌', '0103-보안', '크레딧-가', '0102-나']):
+        p = f'{d}/daily/ask/{n}.md'; open(p, 'w').write('x'); os.utime(p, (i, i))
+    assert [os.path.basename(b) for b in ask.waiting(d, 12)] == ['크레딧-가', '0103-보안', '0102-나', 'acct-1', '견줌']
+print('통과 6')

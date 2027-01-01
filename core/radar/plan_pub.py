@@ -2,12 +2,21 @@
 화면이 쓰는 칸만 이름을 적어 두고 나머지는 버린다. 시험 조건의 정확한 글(lit, outer의 cond)과 새로 생긴 칸은 여기 적기 전에는 나가지 않는다."""
 import json, os
 RULE = 'state line gap out outgap rec open'.split()
-LIST = 't ko price chg trust show passed sure rk score off hot more does c rule'.split() + RULE
-FIRM = 't ko date price chg grade show passed rule off hot dip does peers c d er more'.split()
-FRULE = RULE + 'fall days deep far y cases ok show'.split()
+LIST = 't ko price chg trust show ref fz passed sure rk score off hot more does c rule'.split() + RULE
+FIRM = 't ko date price chg grade show ref fz passed rule off hot dip does peers c d er more note'.split()
+FRULE = RULE + 'fall days deep far y cases ok show ref fz'.split()
 OUTER = 'side easy age h w n k any'.split()  # 12/31 23:09 석스님 "누구나 보게". 신호 이름(기준 숫자 없음)과 맞은 횟수만
+VAL = 'line gap out outgap open'.split()
 pick = lambda x, ks: {k: x[k] for k in ks if k in x}
 _c = {}
+
+
+def hide(y):
+    """과거로 확인된 것(show)도, 「약함, 참고만」이라고 적을 것(ref)도 아니면(둘 다 장부 plan.py가 정함) 살 값, 팔 값, 켜짐을 싣지 않는다(1/1 14:49 석스님 "매수 매도는 각 기업별 카드 만들어서 진행하는거야").
+    읽어 가는 앱이 거르는 것을 잊어도 새지 않게 여기서 비운다. 들고 있던 것은 산 날만 남긴다(화면이 까닭을 적는 데 씀)"""
+    if y.get('show') or y.get('ref'):
+        return y
+    return {**{k: v for k, v in y.items() if k not in VAL}, 'state': 'wait', **({'open': {'d': y['open'].get('d')}} if y.get('open') else {})}
 
 
 def _read(p):
@@ -19,13 +28,13 @@ def _read(p):
         if 'co' in w:
             _c[p] = (m, {t: json.dumps({'ok': True, 'firm': firm(x)}, ensure_ascii=False).encode() for t, x in w['co'].items()})
         else:
-            _c[p] = (m, json.dumps({'ok': True, 'asof': w.get('asof'), 'list': [pick(x, LIST) for x in w.get('list', [])]}, ensure_ascii=False).encode())
+            _c[p] = (m, json.dumps({'ok': True, 'asof': w.get('asof'), 'list': [hide(pick(x, LIST)) for x in w.get('list', [])]}, ensure_ascii=False).encode())
     return _c[p][1]
 
 
 def firm(x):
     y = pick(x, FIRM)
-    y['rules'] = {k: pick(r, FRULE) for k, r in x.get('rules', {}).items()}
+    y['rules'] = {k: hide(pick(r, FRULE)) for k, r in x.get('rules', {}).items()}
     y['outer'] = [pick(r, OUTER) for r in x.get('outer', []) if r.get('easy') and '%' not in r['easy']]
     return y
 

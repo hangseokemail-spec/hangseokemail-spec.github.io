@@ -35,6 +35,14 @@ ok('뒤쪽 표시만 떼어 붙여서는 안 열림', not g.ok('radar_auth=' + '
 ok('새 비밀번호는 8자부터', post('/api/radar/passwd', {'pw': '5678'}, '1.1.1.1', CF, ck)[0] == 400 and g.check_pw('1234'))
 st, ck2 = post('/api/radar/passwd', {'pw': 'longer-pass'}, '1.1.1.1', CF, ck)
 ok('바꾸면 앞 기기는 끊기고 바꾼 기기는 열림', st == 200 and not g.ok(ck) and g.ok(ck2) and g.known(ck))
+
+
+def get(p, ck=''):
+    c = http.client.HTTPConnection('127.0.0.1', PORT, timeout=20); c.request('GET', p, headers={'Cookie': ck} if ck else {}); r = c.getresponse(); return r.status, r.read()
+
+
+os.makedirs(os.path.join(D, 'tech')); json.dump({'rows': [[1]], 'mark': 7}, open(os.path.join(D, 'tech', 'screen.json'), 'w')); json.dump({'sets': [1]}, open(os.path.join(D, 'tech', 'screen_sets.json'), 'w'))
+st, b = get('/api/radar/screen', ck2); ok('고르기 표는 연 기기에만(1/1 17:01)', get('/api/radar/screen')[0] == 401 and get('/api/radar/screen', ck)[0] == 401 and st == 200 and json.loads(b)['d']['mark'] == 7 and json.loads(b)['s']['sets'])
 G = os.path.join(D, 'radar', 'gate.json'); os.rename(G, G + '.x'); ok('파일이 잠깐 없어도 그대로', g.ok(ck2) and not g.ok(ck) and not g.ok(old)); os.rename(G + '.x', G)
 ip = lambda said, via, peer='127.0.0.1': m.client_ip({'X-Radar-Client-IP': said, 'X-Forwarded-For': via}, peer)
 ok('주소: Cloudflare만 믿음', ip('1.1.1.1', CF) == '1.1.1.1' and ip('1.1.1.1', '8.8.8.8') == '8.8.8.8' and ip('1.1.1.1', '') == '1.1.1.1' and ip('1.1.1.1', '', '9.9.9.9') == '9.9.9.9'

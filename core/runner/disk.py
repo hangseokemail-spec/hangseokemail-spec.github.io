@@ -1,5 +1,5 @@
 """서버 디스크 살피기·임시 파일 정리·감시 (O-hq-서버공간, 2026-12-03 선생님 "급하게 쓸거 아니면 구글 드라이브에 넣어서 보관해.
-룰을 바꾸고 이 공간을 효율적으로 쓰자"). 서버 실행기 작업 disk-survey-1203(한 번)·disk-watch(매시)가 부른다. 클로드 토큰 0.
+룰을 바꾸고 이 공간을 효율적으로 쓰자"). 서버 실행기 작업 disk-survey-1203(한 번)·disk-watch(하루 여섯 번)가 부른다. 클로드 토큰 0.
 
   disk.py survey --out core/ops/disk_survey.json        df + /tmp·/srv/seoks 큰 것 목록(이름·크기·주인·이름 갈래별 개수)
   disk.py clean  --hours 48 [--dry]                      실행기 사용자 몫 /tmp·<뿌리>/tmp 항목 중 그 시간 넘게 안 바뀐 것 지움
@@ -156,7 +156,38 @@ def peek(out):
         rep['clones'][n] = {'쉰 시간': round((time.time() - t) / 3600, 1) if t else None, '비움': os.listdir(os.path.join(base, n)) == ['.git'],
                              '팩MB': packs(os.path.join(g, 'objects', 'pack'))[0]}
     rep['packs'] = {p: packs(os.path.join(ROOT, p, 'objects', 'pack')) for p in ['hub/.git'] + ['backup/mirror/' + n for n in (sorted(os.listdir(os.path.join(ROOT, 'backup', 'mirror'))) if os.path.isdir(os.path.join(ROOT, 'backup', 'mirror')) else [])]}
+    rep['tmp'] = [tmp_repo(p) for p in tmp_repos()]
     write(out, rep)
+
+
+def tmp_repos():
+    """임시 폴더의 git 사본 자리(내 것만)."""
+    out = []
+    for base in TMP_DIRS:
+        for dp, dns, fns in os.walk(base) if os.path.isdir(base) else []:
+            if '.git' in dns or '.git' in fns:
+                dns[:] = []
+                if os.stat(dp).st_uid == os.getuid():
+                    out.append(dp)
+            elif dp[len(base):].count(os.sep) >= 3:
+                dns[:] = []
+    return out
+
+
+def tmp_repo(p):
+    """누가 언제 만든 임시 사본이고 왜 저절로 안 지워졌나. 파일 이름과 커밋 글은 적지 않는다(공개 저장소)."""
+    def g(*a):
+        r = subprocess.run(['git', '--no-optional-locks', '-C', p, *a], capture_output=True, text=True, timeout=120)
+        return r.stdout.rstrip() if r.returncode == 0 else None
+    n = lambda t: None if t is None else len(t.splitlines())
+    try:
+        return {'path': mask(p), '만든 때': dt.datetime.fromtimestamp(os.stat(os.path.join(p, '.git')).st_ctime, now().tzinfo).strftime('%m-%d %H:%M'), '첫 기록': (g('log', '-g', '--format=%gd', '--date=format:%m-%d %H:%M') or '').splitlines()[-1:],
+                '쉰 시간': round((time.time() - (newest_mtime(p) or time.time())) / 3600, 1), '저장소': (g('config', 'remote.origin.url') or '').split('/')[-1], '가지': g('rev-parse', '--abbrev-ref', 'HEAD'),
+                '커밋 안 한 파일': n(g('status', '--porcelain')), '안 올린 커밋': n(g('log', '--oneline', 'HEAD', '--branches', '--not', '--remotes')), '따로 둔 것': n(g('stash', 'list')),
+                '쓰는 중': any(o == p or o.startswith(p + '/') for o in open_paths()),
+                '남은 것': [{'표시': x[:2], '자리': '/'.join(x[3:].strip('"').split('/')[:2])[:60], '끝': os.path.splitext(x.strip('"'))[1], 'KB': sum(k for k, _ in du_k(os.path.join(p, x[3:].strip('"')), 0)[-1:])} for x in (g('-c', 'core.quotepath=off', 'status', '--porcelain') or '').splitlines()[:5]]}
+    except (OSError, subprocess.SubprocessError) as e:
+        return {'path': mask(p), '못 봄': type(e).__name__}
 
 
 def tree():
@@ -387,6 +418,63 @@ def load_conf(path=None):
 PACKS = (40, 150)   # 거울 팩이 이만큼 넘으면 합침: 백업 앞(01~02시대), 그 밖
 
 
+BANK = ('^refs/heads/claude/bank-*', '^refs/heads/claude/*-bank')   # bank.py send가 잠깐 올리는 짐 가지. 드라이브에 넣고 지우므로 거울에 둘 까닭이 없다
+
+
+def skip_bank(d, g):
+    """석스뱅크로 넘기는 짐 가지는 거울이 받지 않게(1/1: 하루 1.5GB가 거울에 들어와 가지를 지운 뒤에도 남음)."""
+    run = lambda *a, **k: subprocess.run(g + ['-C', d, *a], capture_output=True, text=True, timeout=60, **k)
+    had = run('config', '--get-all', 'remote.origin.fetch').stdout.split()
+    for b in BANK:
+        if b not in had:
+            run('config', '--add', 'remote.origin.fetch', b, check=True)
+    refs = [r for r in run('for-each-ref', '--format=%(refname)', 'refs/heads/claude').stdout.split() if re.fullmatch(r'refs/heads/claude/(bank-.*|[^/]*-bank)', r)]
+    if refs:
+        run('update-ref', '--stdin', input=''.join(f'delete {r}\n' for r in refs), check=True)
+
+
+def drop_bank(d, g, big=5 << 20):
+    """거울에 이미 들어온 짐(어느 가지에서도 안 가리키는 5MB 넘는 tar)만 뺀다. 그 밖의 객체는 안 가리켜도 그대로 둔다. 비운 MB.
+    백업 스냅숏과 함께 쓰는 팩은 다시 써도 두 벌이 될 뿐이라 백업 바로 앞(01~02시대)에만 손댄다."""
+    pack, freed, live = os.path.join(d, 'objects', 'pack'), 0, None
+    for n in sorted(os.listdir(pack)):
+        p = os.path.join(pack, n)
+        if not n.endswith('.pack') or os.path.getsize(p) < big or os.stat(p).st_nlink > 1 and now().hour not in (1, 2):
+            continue
+        with open(p[:-5] + '.idx', 'rb') as f:
+            rows = sorted((int(x.split()[0]), x.split()[1]) for x in subprocess.run(g + ['show-index'], stdin=f, check=True, capture_output=True, text=True, timeout=120).stdout.splitlines())
+        ends = [o for o, _ in rows[1:]] + [os.path.getsize(p)]
+        load = set()
+        for (o, h), e in zip(rows, ends):
+            if e - o < big:
+                continue
+            c = subprocess.Popen(g + ['-C', d, 'cat-file', 'blob', h], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            head = c.stdout.read(262)
+            c.kill(); c.stdout.close(); c.wait()
+            if head[257:262] == b'ustar':
+                load.add(h)
+        if load and live is None:
+            live = {x.split(' ', 1)[0] for x in subprocess.run(g + ['-C', d, 'rev-list', '--objects', '--all'], check=True, capture_output=True, text=True, timeout=600).stdout.splitlines()}
+        load -= live or set()
+        if not load:
+            continue
+        keep = ''.join(h + '\n' for _, h in rows if h not in load)
+        new = subprocess.run(g + ['-C', d, 'pack-objects', '-q', '--delta-base-offset', os.path.join(pack, 'pack')], input=keep, check=True, capture_output=True, text=True, timeout=900).stdout.strip() if keep else ''
+        if keep:   # 새 팩에 다 들어갔는지 세어 본 뒤에만 옛 팩을 지운다
+            with open(os.path.join(pack, f'pack-{new}.idx'), 'rb') as f:
+                got = subprocess.run(g + ['show-index'], stdin=f, check=True, capture_output=True, text=True, timeout=120).stdout.splitlines()
+            if {x.split()[1] for x in got} != set(keep.split()):
+                raise subprocess.SubprocessError('짐을 뺀 팩이 모자람')
+        size = os.path.getsize(p)
+        for ext in ('.idx', '.rev', '.bitmap', '.keep', '.pack'):   # idx부터 지워야 다른 git이 반쪽 팩을 보지 않는다
+            if os.path.exists(p[:-5] + ext):
+                os.remove(p[:-5] + ext)
+        freed += size - (os.path.getsize(os.path.join(pack, f'pack-{new}.pack')) if keep else 0)
+    if freed:
+        print(f'거울 {os.path.basename(d)}: 석스뱅크 짐 {freed >> 20}MB 뺌', flush=True)
+    return freed >> 20
+
+
 def refresh_mirrors(repos):
     """사본이 빌려 쓰는 거울을 매시간 최신으로 — 거울이 하루 묵으면 그날 새 커밋이 사본마다 한 벌씩 쌓인다(12/24: 허브 하루 0.2GB × 사본 11개).
     거울에서는 아무것도 버리지 않는다(기하 묶기는 작은 팩을 합치기만 함). 03시 백업이 도는 때는 건너뜀."""
@@ -402,8 +490,10 @@ def refresh_mirrors(repos):
         try:
             # 낱개로 풀지 않고 팩으로 받아야 사본 쪽 낱개가 덜린다(prune-packed는 팩에 든 것만 봄)
             subprocess.run(g + ['-C', d, 'config', 'fetch.unpackLimit', '1'], check=True, capture_output=True, timeout=30)
+            skip_bank(d, g)
             subprocess.run(g + ['-C', d, 'remote', 'update', '--prune'], check=True, capture_output=True, timeout=300, env={**os.environ, 'GIT_TERMINAL_PROMPT': '0'})
             # 합치면 백업 스냅숏이 붙잡은 옛 팩이 다음 백업까지 두 벌로 남으므로 03시 백업 바로 앞에만 한다. 팩이 아주 많아지면 아무 때나(1/1)
+            drop_bank(d, g)
             packs = sum(n.endswith('.pack') for n in os.listdir(os.path.join(d, 'objects', 'pack')))
             if packs > PACKS[now().hour not in (1, 2)]:
                 subprocess.run(g + ['-C', d, 'repack', '-d', '-q', '--geometric=2'], check=True, capture_output=True, timeout=600)
@@ -443,7 +533,7 @@ def fit_mirror(repo, grow_mb=500, force=False):
             last = json.load(f)['mb']
     except (OSError, ValueError, KeyError):
         last = 0
-    if not force and (before < 600 or before - last < grow_mb) or df('/')['free_gb'] * 1024 < before * 2 + 3072:
+    if not force and (before < 600 or before - last < grow_mb) or df('/')['free_gb'] * 1024 < before * 1.4 + 1536:   # 새로 받는 한 벌과 나머지를 묶을 자리. 2배에 3GB는 디스크가 찰수록 거울을 못 줄이는 고리가 됐다(1/1)
         return None
     g = ['git', '-c', 'pack.threads=1', '-c', 'pack.windowMemory=64m', '-c', 'pack.deltaCacheSize=32m', '-c', 'core.packedGitLimit=128m',
          '-c', 'core.bigFileThreshold=16m', '-c', 'gc.auto=0', '-c', 'maintenance.auto=false']

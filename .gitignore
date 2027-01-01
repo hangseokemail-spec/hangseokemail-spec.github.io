@@ -4,3 +4,8 @@ core/heavy/.paths
 priv/
 
 core/interp/eval/*.key.json
+
+# 조건으로 고르기의 표는 비공개 장부에만(1/1 17:01 석스님 "나만 보게"). tech/README.md
+tech/data/screen.json
+tech/data/screen_past.json
+tech/screen_sets.json

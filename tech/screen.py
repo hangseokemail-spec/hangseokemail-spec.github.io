@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """조건으로 고르기(tech/screen.html)의 표. 회사마다 한 줄. 이미 있는 자료만 읽고 바깥에 묻지 않는다. AI를 부르지 않는다.
-  python3 tech/screen.py      tech/data/screen.json
-tech/engine.py build(장이 끝난 뒤)와 core/data/fin.py를 도는 서버 작업(새 재무)이 끝에 부른다.
+  python3 tech/screen.py [--book 폴더] [--put 폴더]
+석스님만 보시는 표라(1/1 17:01) 공개 저장소에 두지 않는다. 표(table.json), 묶음(sets.json), 묶음의 지난 성적(past.json)은 비공개 장부 future/signal/screen에 있다(--book, 안 적으면 옆에 받아 둔 seoks-ledger).
+--put은 서버가 잠금 API의 자료 폴더에 한 벌 더 놓는 자리. 서버 작업 tech-screen이 주가(tech-build)나 재무(earn-days)가 바뀐 뒤 돈다.
 
 - 주가, 이평선, RSI, 거래량: tech/data/t/<티커>.json
 - 재무: core/data/fin.json(SEC 10-Q, 10-K). 발표한 날의 빠른 숫자: core/data/fin_quick.json. 회사가 준 다음 분기 전망: core/data/fin_next.json
 - 이익 예상: core/data/yf_est*.json. 시가총액: 공동 회사 표의 값을 그날부터 오늘까지의 주가로 옮긴 것
 - 없는 값은 null. 조건을 걸면 빠지고, 화면이 몇 곳이 비었는지 말한다
-- pat: 차트 모양(tech/data/pat.json, 패턴 셈이 만든다). 재서 합격한 것만 names에 넣는다. 비어 있으면 화면에 나오지 않는다. 모양: {"names": [["tri", "삼각형 모으기"]], "by": {"NVDA": ["tri"]}}
 """
 import datetime as dt, json, math, os, statistics as st, sys
 import sector
@@ -16,13 +16,19 @@ HUB = os.path.dirname(HERE)      # 서버에서도 지금 돌고 있는 이 사�
 sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
 import fin_quick  # noqa: E402
 
-OUT = os.path.join(HERE, 'data', 'screen.json')
 SKIP = {'SPY', 'QQQ', 'ANT', 'PSTG', 'BRK-A', 'GOOG', 'FOX', 'NWS'}                # 주식이 두 가지인 회사는 하나만
 
 NOGROSS = {'의료 보험', '건강보험', '약국', '의약품 유통', '병원·의료시설'}      # 원가 줄이 비용의 일부뿐인 업종
 
 
-def jl(*p, d=None):
+def arg(k, d=None):
+    return sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
+
+
+BOOK = os.path.abspath(arg('--book', os.path.join(HUB, '..', 'seoks-ledger', 'future', 'signal', 'screen')))
+
+
+def jl(*p, d=None):      # 절대 경로(BOOK)를 주면 그대로 읽는다
     try:
         with open(os.path.join(HUB, *p), encoding='utf-8') as f:
             return json.load(f)
@@ -195,7 +201,7 @@ def coming(x, f, e):
 def sets(rows):
     """묶음마다 오늘 걸린 곳(in)과, 값이 비어 걸리는지 알 수 없는 곳(un)"""
     o = {'in': {}, 'un': {}, 'f': {}}
-    for b in jl('tech', 'screen_sets.json')['sets']:
+    for b in jl(BOOK, 'sets.json')['sets']:
         o['f'][b['id']] = b['f']
         o['in'][b['id']] = []
         for x in rows:
@@ -224,6 +230,12 @@ def fresh(rows, asof, old):
 TWO = {'GOOGL', 'FOXA', 'NWSA', 'BRK-B', 'BF-B', 'LEN', 'HEI', 'UHAL'}     # 주식 종류가 둘 이상 상장된 곳은 전체 주식과 견줄 수 없어 공매도 비율을 비운다
 
 
+def put(p, s):
+    with open(p + '.tmp', 'w', encoding='utf-8') as f:
+        f.write(s)
+    os.replace(p + '.tmp', p)
+
+
 def build():
     ix = jl('tech', 'data', 'index.json')
     sec, cap = sector.book()
@@ -240,7 +252,7 @@ def build():
         sp = {x['Symbol'].replace('.', '-'): x for x in sector.csv.DictReader(f)}
     spy = jl('tech', 'data', 't', 'SPY.json')
     si = jl('core', 'data', 'short_int.json') or {}
-    old = jl('tech', 'data', 'screen.json') or {}
+    old = jl(BOOK, 'table.json') or {}
     was, anc = old.get('anc') or {}, {}
     ndx = set((jl('core', 'data', 'index_members.json') or {}).get('ndx100', []))
     rows, late = [], []
@@ -286,9 +298,12 @@ def build():
     keys = list(dict.fromkeys(k for x in rows for k in x))
     rows.sort(key=lambda x: -(x.get('cap') or 0))
     day, new = fresh(rows, ix['asof'], old)
-    with open(OUT + '.tmp', 'w', encoding='utf-8') as f:
-        json.dump({'asof': ix['asof'], 'new': new, 'day': day, 'si': si.get('asof'), 'cols': keys, 'rows': [[x.get(k) for k in keys] for x in rows], 'past': (jl('tech', 'data', 'screen_past.json') or {}), 'pat': jl('tech', 'data', 'pat.json') or {'names': [], 'by': {}}, 'anc': anc}, f, ensure_ascii=False, separators=(',', ':'))
-    os.replace(OUT + '.tmp', OUT)
+    out = json.dumps({'asof': ix['asof'], 'new': new, 'day': day, 'si': si.get('asof'), 'cols': keys, 'rows': [[x.get(k) for k in keys] for x in rows], 'past': (jl(BOOK, 'past.json') or {}), 'anc': anc}, ensure_ascii=False, separators=(',', ':'))
+    put(os.path.join(BOOK, 'table.json'), out)
+    if arg('--put'):
+        os.makedirs(arg('--put'), exist_ok=True)
+        put(os.path.join(arg('--put'), 'screen.json'), out)
+        put(os.path.join(arg('--put'), 'screen_sets.json'), json.dumps({'sets': jl(BOOK, 'sets.json')['sets']}, ensure_ascii=False))
     blank = {k: sum(x.get(k) is None for x in rows) for k in keys}
     print('묵어서 비운 곳', len(late), ' '.join(late))
     print('새로 든 곳', {b: len(t) for b, t in new['by'].items()} if new else '앞날 표가 없음')
