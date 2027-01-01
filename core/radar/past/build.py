@@ -312,6 +312,8 @@ def neon(text, minutes=15):
     sys.path.insert(0, os.path.join(HUB, 'core/agents/tasks'))
     import run as R
     r = R.run_gemini_cli(text, 'json', minutes * 60, R.gemini_model({'model': 'neon'}))
+    if 'quota' in str(r.get('error')).lower():      # 네온 주간 몫이 차면 agy 안의 클로드(몫이 따로)가 확인한다. 글을 쓴 아스트라는 제 글을 확인하지 않는다
+        r = R.run_gemini_cli(text, 'json', minutes * 60, R.claude_model({}), clean_env=True)
     if not isinstance(r.get('data'), dict):
         raise RuntimeError('네온 답 없음: ' + str(r.get('error'))[:200])
     return r['data'], r['model']

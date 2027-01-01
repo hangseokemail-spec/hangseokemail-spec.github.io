@@ -416,9 +416,19 @@ def missed(jl, status, checked):
         last = ts(s.get('last_end'))
         if j.get('daily') and last and last.date() == checked.date():
             continue
+        if j.get('daily') and due and done_for(ts(s.get('last_ok')), due, lim):   # 그날 몫을 이미 했으면 뒤의 예비 차례는 늦음이 아니다(1/1 듀엣 점검)
+            continue
         if due and last and last < max(due):   # 돈 기록이 아예 없으면 막 더해진 작업일 수 있다
             out.append({'name': j['name'], 'slot': max(due), 'last': last})
     return out
+
+
+def done_for(ok, due, lim):
+    """마지막 성공이 놓친 차례와 같은 날의 몫인가. 앞날 차례를 줍는 창 안에서 자정 넘어 성공한 것은 앞날 몫이다."""
+    if not ok or ok.date() != max(due).date():
+        return False
+    prev = [t for t in due if t.date() < ok.date()]
+    return not (prev and ok - max(prev) <= dt.timedelta(minutes=lim))
 
 
 def cron_times(expr, start, end):
