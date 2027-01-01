@@ -120,11 +120,11 @@ def timing(t, now, web=_web):
         return None, '지금 사?에 없는 회사'
     if _days(x.get('date'), now) > OLD_D:
         return None, f"지금 사?의 셈이 {x.get('date')}에 멈춰 뺌"
-    # 그 회사 자신의 과거로 확인된 조건만 쓴다(1/1 14:49 석스님). 확인된 것이 없는 회사는 사인이 켜져 있어도 값과 상태를 받지 않는다
-    if not x.get('passed') and not x.get('more'):
+    # 그 회사의 과거로 확인됐고 지금도 통하는 규칙만 쓴다(1/1 14:49 석스님). 보여도 되는지는 「지금 사?」가 규칙마다 show로 정하고, 표시가 없으면 받지 않는다
+    if not x.get('more') and not any((r or {}).get('show') for r in (x.get('rules') or {}).values()):
         return None, '지금 사?에 이 회사의 과거로 확인된 조건이 없음(사지도 팔지도 않음)'
     on = [{k: o.get(k) for k in ('side', 'easy', 'age', 'h', 'n', 'k', 'any')} for o in x.get('outer') or [] if 0 < (o.get('age') or 0) <= min(3, o.get('h') or 3)]      # 시험한 자리는 켜진 첫날. 오래 켜져 있는 것은 이미 지난 신호
-    dip = {n: {'state': r.get('state'), 'line': r.get('line'), 'out': r.get('out'), '지난 1년 [횟수, 오른 횟수, 평균, 아무 날 평균]': (r.get('y') or [None])[0]} for n, r in (x.get('rules') or {}).items() if r and r.get('ok') and (r.get('state') == 'buy' or r.get('open'))}
+    dip = {n: {'state': r.get('state'), 'line': r.get('line'), 'out': r.get('out'), '지난 1년 [횟수, 오른 횟수, 평균, 아무 날 평균]': (r.get('y') or [None])[0]} for n, r in (x.get('rules') or {}).items() if r and r.get('show') and (r.get('state') == 'buy' or r.get('open'))}
     return {'app': '지금 사?', 'at': x['date'], 'root': '주가', '쓰는 곳': '사는 날과 파는 날만. 비중의 근거로 쓰지 않음', '믿을 정도(0 우연과 비슷, 1 약함, 2 보통)': x.get('grade'),
             '켜진 눌림 매수(이 회사의 과거로 확인된 것만)': dip or '없음', '켜진 바깥 신호': on or '없음'}, None
 
@@ -338,6 +338,8 @@ def answer_errors(x, card, traded):
     for r in rows:
         if r.get('moved') not in MOVED or not str(r.get('value') or '').strip() or not str(r.get('at') or '').strip():
             bad.append(f"{a}: 우리 값 줄이 덜 채워짐({r.get('ticker')})")
+        elif r.get('app') == CARD['timing'] and isinstance(((card['stocks'].get(r.get('ticker')) or {}).get('timing') or {}).get('켜진 눌림 매수'), dict):      # 표시가 생기기 전에 굳힌 회의 자료
+            bad.append(f"{a}: {r['ticker']}의 지금 사? 값은 확인된 규칙인지 가리기 전의 것이라 근거로 쓰지 않음")
         else:
             bad += [f"{a}: {r.get('ticker')} {e}" for e in made_up(r, card)]
     want = {t for t in {y.get('ticker') for y in x.get('target') or []} | set(traded) if any(k in card['stocks'].get(t, {}) for k in HAS)}

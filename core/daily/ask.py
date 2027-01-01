@@ -10,17 +10,22 @@ import settle
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-def waiting(led):
-    out = []
+LATER = '한눈에'   # 급하지 않은 물음. 늘 맨 뒤에서 묻고, Seoks Daily를 만드는 20~23시와 05~07시에는 아예 안 묻는다(1/1)
+
+
+def waiting(led, hour=None):
+    out, hour = [], int(time.time() // 3600 + 9) % 24 if hour is None else hour
     for q in sorted(glob.glob(os.path.join(led, 'daily/ask/*.md'))):
         b = q[:-3]
-        if b.endswith('.답') or os.path.exists(b + '.답.md'):
+        if b.endswith('.답') or os.path.exists(b + '.답.md') or LATER in os.path.basename(b) and (20 <= hour or 5 <= hour < 8):
             continue
         no = b + '.못함.txt'
         if os.path.exists(no) and len(open(no, encoding='utf-8').read().splitlines()) >= 2:
             continue
         out.append(b)
-    return sorted(out, key=lambda b: asked(led, b))     # 먼저 올린 물음부터(이름 차례로 하면 한글 이름이 늘 맨 뒤)
+    # 돈으로 묻는 빠른 것, 날짜로 시작하는 Seoks Daily 호의 물음(0103-), 그 밖의 차례. 같은 무리에서는 먼저 올린 물음부터
+    rank = lambda n: 3 if LATER in n else 0 if n.startswith('크레딧-') else 1 if re.match(r'\d{4}-', n) else 2
+    return sorted(out, key=lambda b: (rank(os.path.basename(b)), asked(led, b)))
 
 
 def asked(led, b):
@@ -122,7 +127,18 @@ def one(b, flip=False):
     print(os.path.basename(b), '답 받음', flush=True)
 
 
-def main(led, todo=False, run=None, now=time.monotonic, nap=time.sleep):
+def tight(base='/proc/pressure'):
+    """서버가 눌려 있나. 메모리가 모자라면 codex 둘이 서로의 프로그램 파일을 밀어내 디스크를 끝없이 다시 읽는다(1/1 15:42 디스크 기다림 84%)."""
+    def avg(kind, row):
+        try:
+            with open(f'{base}/{kind}') as f:
+                return next(float(re.search(r'avg60=([\d.]+)', l)[1]) for l in f if l.startswith(row))
+        except (OSError, StopIteration, TypeError):
+            return 0
+    return avg('memory', 'some') >= 10 or avg('io', 'full') >= 40
+
+
+def main(led, todo=False, run=None, now=time.monotonic, nap=time.sleep, tight=tight):
     """계정마다 한 물음씩 둘을 나란히 묻는다(1/1: 차례로만 물어 짧은 물음이 긴 물음 뒤에서 한 시간 넘게 기다림).
     한 계정을 두 프로세스가 함께 쓰면 로그인 갱신이 부딪히므로 둘째 자리는 첫째 계정만 쓴다."""
     if todo:
@@ -136,7 +152,8 @@ def main(led, todo=False, run=None, now=time.monotonic, nap=time.sleep):
         for flip in seats:
             if seats[flip] and seats[flip].poll() is not None:
                 seats[flip] = None
-            if seats[flip] is None and w and now() - t0 < LAST_START:
+            # 둘째 자리는 서버가 한가할 때만. 혼자일 때는 눌려 있어도 묻는다
+            if seats[flip] is None and w and now() - t0 < LAST_START and not (any(seats.values()) and tight()):
                 # 'A-' 물음은 첫째 계정 자리에서만
                 b = next((x for x in w if flip or not os.path.basename(x).startswith('A-')), None)
                 if b:

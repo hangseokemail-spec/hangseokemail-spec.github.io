@@ -11,10 +11,11 @@ tech/engine.py build(장이 끝난 뒤)와 core/data/fin.py를 도는 서버 작
 """
 import datetime as dt, json, math, os, statistics as st, sys
 import sector
-sys.path.insert(0, os.path.join(sector.HUB, 'core', 'data'))
+HERE = sector.HERE
+HUB = os.path.dirname(HERE)      # 서버에서도 지금 돌고 있는 이 사본을 읽는다. RUNNER_HUB는 다른 사본이라 방금 셈한 재무와 주가가 아직 없다(1/1에 새 재무가 표에 안 실린 까닭)
+sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
 import fin_quick  # noqa: E402
 
-HERE, HUB = sector.HERE, sector.HUB
 OUT = os.path.join(HERE, 'data', 'screen.json')
 SKIP = {'SPY', 'QQQ', 'ANT', 'PSTG', 'BRK-A', 'GOOG', 'FOX', 'NWS'}                # 주식이 두 가지인 회사는 하나만
 
