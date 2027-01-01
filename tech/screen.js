@@ -53,7 +53,7 @@
       ['m3', '석 달', sg, '', [[20, null, '20% 위'], [0, null, '오름'], [null, -10, '10% 넘게 내림'], [null, -20, '20% 넘게']]],
       ['y1', '1년', sg, '', [[50, null, '50% 위'], [0, null, '오름'], [null, -20, '20% 넘게 내림']]],
       ['rs3', 'S&P 500보다', pt, '석 달 동안 S&P 500보다 얼마나 더 올랐는지입니다.', [[10, null, '10%p 위'], [0, null, '더 오름'], [null, -10, '10%p 뒤짐']]],
-      ['hip', '1년 고점에서', pc, '지난 1년 가장 높았던 값에서 얼마나 내려왔는지입니다.', [[-5, null, '5% 안'], [null, -20, '20% 넘게 빠짐'], [null, -30, '30% 넘게'], [null, -50, '반 토막']]],
+      ['hip', '1년 고점에서', pc, '지난 1년 가장 높았던 종가에서 얼마나 내려왔는지입니다.', [[-5, null, '5% 안'], [null, -20, '20% 넘게 빠짐'], [null, -30, '30% 넘게'], [null, -50, '반 토막']]],
       ['d50', '50일선에서', sg, '50일 평균 주가에서 얼마나 떨어져 있는지입니다.', [[0, null, '위'], [null, 0, '아래'], [-2, 2, '2% 안']]],
       ['d200', '200일선에서', sg, '200일 평균 주가에서 얼마나 떨어져 있는지입니다.', [[0, null, '위'], [null, 0, '아래'], [-3, 3, '3% 안'], [null, -20, '20% 넘게 아래']]],
       ['x200', '200일선 넘음', v => !v ? '없음' : Math.abs(v) + '일 전 ' + (v > 0 ? '위로' : '아래로'), '최근 20일 안에 200일선을 넘은 곳입니다.', [[1, 20, '위로 올라섬'], [-20, -1, '아래로 깨짐']]],
@@ -66,7 +66,7 @@
       ['beta', '시장 따라 움직임', X2, 'S&P 500이 1% 움직일 때 보통 몇 % 움직였는지입니다(베타).', [[null, .8, '0.8 아래'], [.8, 1.3, '비슷'], [1.3, null, '1.3 위']]],
       ['er1', '지난 실적 다음 날', sg, '', [[5, null, '5% 위로'], [null, -5, '5% 아래로']]]]
   };
-  const DEF = ['px', 'hip', 'sq', 'om', 'pe', 'fpe', 'cap'], KEY = 'seoks.screen.saved';
+  const DEF = ['px', 'sq', 'pe', 'hip', 'om', 'fpe', 'cap'], KEY = 'seoks.screen.saved', LAST = 'seoks.screen.last';
   const ALL = new Map(Object.values(F).flat().map(f => [f[0], f])); ALL.set('px', ['px', '주가', usd, '', []]);
   ALL.set('omq', ['omq', '이번 분기 영업이익률', pc, '최근 분기 하나의 영업이익률입니다.', []]); ALL.set('loss', ['loss', '이익', v => v ? '적자' : '흑자', '최근 네 분기를 더한 이익입니다.', [[null, 0, '흑자']]]);
   let R = [], D, S, on = {}, tab = '회사', sort = ['cap', -1], saved = [];
@@ -76,7 +76,7 @@
   // 거르기. 값이 없는 회사는 그 조건에서 빠지고, 몇 곳이 비었는지 따로 센다
   const pass = (r, k, v) => k === 'sec' || k === 'ind' ? v.includes(r[k]) : k === 'ix' ? !!r[v[0]] : k === 'pat' ? (D.pat.by[r.t] || []).includes(v[0]) : r[k] != null && (v[0] == null || r[k] >= v[0]) && (v[1] == null || r[k] <= v[1]);
   const sift = (o, skip) => R.filter(r => Object.entries(o).every(([k, v]) => k === skip || pass(r, k, v)));
-  const write = () => { const q = Object.entries(on).map(([k, v]) => k + '=' + encodeURIComponent(k === 'sec' || k === 'ind' ? v.join('|') : k === 'ix' || k === 'pat' ? v[0] : `${v[0] ?? ''}~${v[1] ?? ''}`)).join('&'); history.replaceState(null, '', q ? '#' + q : location.pathname) };
+  const write = () => { const q = Object.entries(on).map(([k, v]) => k + '=' + encodeURIComponent(k === 'sec' || k === 'ind' ? v.join('|') : k === 'ix' || k === 'pat' ? v[0] : `${v[0] ?? ''}~${v[1] ?? ''}`)).join('&'); history.replaceState(null, '', q ? '#' + q : location.pathname); try { sessionStorage.setItem(LAST, q) } catch { } };
   const read = () => { on = {}; for (const p of location.hash.slice(1).split('&')) { const i = p.indexOf('='), k = p.slice(0, i); let v; try { v = decodeURIComponent(p.slice(i + 1)) } catch { continue } if (k === 'sec' || k === 'ind') on[k] = v.split('|'); else if (k === 'ix' ? ALL.get(k)[4].some(o => o[0] === v) : k === 'pat' && D.pat.names.some(n => n[0] === v)) on[k] = [v]; else if (ALL.has(k) && v.includes('~')) on[k] = v.split('~').map(a => a === '' || isNaN(a) ? null : +a) } };
 
   const label = (k, v) => { const f = ALL.get(k); if (k === 'sec' || k === 'ind') return v.join(', '); if (k === 'pat') return D.pat.names.find(n => n[0] === v[0])?.[1] || ''; if (k === 'ix') return f[4].find(o => o[0] === v[0])[2]; const o = f[4].find(o => o[0] === v[0] && o[1] === v[1]), w = f[2]; return f[1] + ' ' + (o ? o[2] : v[0] != null && v[1] != null ? `${w(v[0])}~${w(v[1])}` : v[0] != null ? w(v[0]) + ' 위' : w(v[1]) + ' 아래') };
@@ -94,7 +94,8 @@
       if (op === 'sec') return `<div class="f"><b>${name}</b><div>${all.map(s => chip(k, s, s, m.get(s) || 0, have.includes(s))).join('')}</div></div>`;
       return `<div class="f"><b>${name}</b><div><select data-k="ind" aria-label="업종"><option value="">모두</option>${all.sort((a, b) => a.localeCompare(b, 'ko')).map(s => `<option${have.includes(s) ? ' selected' : ''} value="${esc(s)}">${esc(s)} ${m.get(s) || 0}곳</option>`).join('')}</select></div></div>`;
     }
-    return `<div class="f"><b${help ? ` data-h="${k}" role="button" tabindex="0"` : ''}>${esc(name)}</b><div>${op.map(([lo, hi, t]) => { const v = k === 'ix' || k === 'pat' ? [lo] : [lo, hi]; return chip(k, v, t, L.filter(r => pass(r, k, v)).length, same(on[k], v)) }).join('')}</div></div>`;
+    const has = k === 'ix' || k === 'pat' ? R.length : R.filter(r => r[k] != null).length;
+    return `<div class="f"><b${help ? ` data-h="${k}" role="button" tabindex="0"` : ''}>${esc(name)}</b>${has < R.length * .6 && !['x200', 'gx'].includes(k) ? `<em>자료 있는 ${has}곳만</em>` : ''}<div>${op.map(([lo, hi, t]) => { const v = k === 'ix' || k === 'pat' ? [lo] : [lo, hi]; return chip(k, v, t, L.filter(r => pass(r, k, v)).length, same(on[k], v)) }).join('')}</div></div>`;
   }
   function cond() {
     const G = { ...F }; if (D.pat?.names.length) G['모양'] = [['pat', '차트 모양', null, '', D.pat.names.map(n => [n[0], 1, n[1]])]];
@@ -109,17 +110,55 @@
     return t + (p.v === 'up' ? ' 아무 회사나 고른 것보다 나았습니다.' : p.v === 'down' ? ' 아무 회사나 고른 것보다 못했습니다.' : p.v === 'few' ? ' 급하게 빠진 몇몇 시기에 몰려 있어 우연과 가르기 어렵습니다.' : ' 아무 회사나 고른 것과 다르지 않습니다.');
   };
   // 보이는 칸: 고른 조건이 먼저, 남는 자리는 기본 칸
-  const cols = () => { const w = $('#out').clientWidth, ph = innerWidth <= 600, n = Math.max(2, Math.min(11, Math.floor((w - (ph ? 128 : innerWidth <= 1250 ? 206 : 230)) / (ph ? 74 : 100)))), a = active().filter(k => !['sec', 'ind', 'ix', 'pat', 'us', 'netc', 'turn', 'loss'].includes(k)); return [...new Set(ph ? [...a, ...DEF] : ['px', ...a, ...DEF])].slice(0, n) };
+  const cols = () => { const w = $('#out').clientWidth, ph = innerWidth <= 600, n = Math.max(2, Math.min(11, Math.floor((w - (ph ? 128 : w < 700 ? 206 : 330)) / (ph ? 74 : 100)))), a = active().filter(k => !['sec', 'ind', 'ix', 'pat', 'us', 'netc', 'turn', 'loss'].includes(k)); return [...new Set(ph ? [...a, ...DEF] : ['px', ...a, ...DEF])].slice(0, n) };
+  // 점 그림: 회사 하나가 점 하나. 고른 조건 둘이 세로와 가로가 되고, 모자라면 매출 성장과 1년 고점에서로 채운다. 옅은 네모가 고른 범위다
+  const FLAT = ['sec', 'ind', 'ix', 'pat', 'us', 'netc', 'turn', 'loss', 'left', 'ib', 'x200', 'gx', 'nh', 'nl'], LOG = ['cap', 'usd'];
+  const axes = () => { const a = active().filter(k => !FLAT.includes(k)), g = [...new Set([...a.slice(0, 2), 'sq', 'hip'])].slice(0, 2); return g[0] === 'hip' || g[1] === 'sq' ? [g[1], g[0]] : g };
+  function scale(k, a, b) {
+    const f = LOG.includes(k) ? v => Math.log10(Math.max(v, .01)) : v => v, s = R.filter(r => r[k] != null).map(r => f(r[k])).sort((p, q) => p - q), c = (on[k] || []).filter(v => v != null).map(f);
+    let lo = Math.min(s[Math.floor(s.length * .04)], ...c), hi = Math.max(s[Math.floor(s.length * .95)], ...c); const [u, d] = on[k] || [], w = hi - lo; if (u != null && d != null) hi = Math.min(hi, f(d) + 2 * (f(d) - f(u))); else if (d != null) lo = Math.min(lo, f(d) - w / 4); else if (u != null) hi = Math.max(hi, f(u) + w / 4); const pad = (hi - lo || 1) * .06; lo -= pad; hi += pad;
+    const at = v => a + (Math.min(hi, Math.max(lo, f(v))) - lo) / (hi - lo) * (b - a), t = [];
+    if (LOG.includes(k)) for (let e = Math.ceil(lo); e <= hi; e++) t.push(10 ** e);
+    else { const raw = (hi - lo) / 4, p = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 5, 10].find(m => m * p >= raw) * p; for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) t.push(+v.toFixed(4)) }
+    return { at, t, out: v => f(v) < lo || f(v) > hi };
+  }
+  let dots = [], hot = null;
+  function map(L) {
+    const [ky, kx] = axes(), W = $('#out').clientWidth, ph = innerWidth <= 600, H = ph ? 212 : innerWidth >= 2200 ? 330 : 264, x0 = ph ? 46 : 62, x1 = W - 18, y0 = 26, y1 = H - 26;
+    const X = scale(kx, x0 + 4, x1 - 4), Y = scale(ky, y1 - 4, y0 + 4), short = (k, v) => ALL.get(k)[2](v).replace(/\.0+(?=\D|$)/, ''), yes = new Set(L), rad = r => (ph ? 2.6 : 3.2) + Math.min(6, Math.sqrt((r.cap || 0) / 120));
+    const P = R.filter(r => r[kx] != null && r[ky] != null).map(r => ({ r, x: X.at(r[kx]), y: Y.at(r[ky]), s: rad(r), on: yes.has(r) })); dots = P.filter(p => p.on); hot = null;
+    const edge = (k, S, a, b) => { const v = on[k]; return v && !FLAT.includes(k) ? [v[0] == null ? a : S.at(v[0]), v[1] == null ? b : S.at(v[1])] : [a, b] }, [bx, cx] = edge(kx, X, x0, x1), [by, cy] = edge(ky, Y, y1, y0), box = active().some(k => k === kx || k === ky);
+    // 이름은 큰 회사부터, 다른 이름이나 점과 겹치지 않는 자리에만
+    const put = [], names = [], fs = ph ? 12 : 13; let k = 0; for (const p of [...dots].sort((a, b) => (b.r.cap || 0) - (a.r.cap || 0))) {
+      if (names.length >= (ph ? 7 : 16)) break; const w = [...p.r.n].reduce((s, c) => s + (c > '\u1100' ? .95 : .62) * fs, 0) + 2;
+      const ins = a => !box || a[0] > Math.min(bx, cx) - 2 && a[0] + w < Math.max(bx, cx) + 2, free = clean => ([a, b]) => a > x0 && a + w < x1 && b - fs > y0 - 4 && b < y1 && !put.some(q => a < q[2] + 4 && a + w + 4 > q[0] && b - fs < q[3] && b > q[1]) && (!clean || !dots.some(q => q !== p && q.x > a - 2 && q.x < a + w + 2 && q.y > b - fs - 1 && q.y < b + 3));
+      const at = [[p.x + p.s + 3, p.y + 4.5], [p.x - p.s - 3 - w, p.y + 4.5], [p.x - w / 2, p.y - p.s - 4], [p.x - w / 2, p.y + p.s + fs]], good = at.filter(free(1)), o = good.find(ins) || good[0] || (k++ < 3 && at.find(free(0)));
+      if (o) { put.push([o[0], o[1] - fs, o[0] + w, o[1] + 2]); names.push(`<text class="nm" x="${o[0].toFixed(1)}" y="${o[1].toFixed(1)}" font-size="${fs}">${esc(p.r.n)}</text>`) }
+    }
+    const c = p => `<circle${p.on ? ' class="y"' : ''} cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(p.on ? p.s : 2.4).toFixed(1)}"/>`, nx = ALL.get(kx)[1], ny = ALL.get(ky)[1];
+    return `<div class="map"><svg width="${W}" height="${H}" role="img" aria-label="${esc(`가로는 ${nx}, 세로는 ${ny}. 고른 회사 ${dots.length}곳의 자리`)}">${box ? `<rect class="bx" x="${Math.min(bx, cx)}" y="${Math.min(by, cy)}" width="${Math.abs(cx - bx)}" height="${Math.abs(cy - by)}"/>` : ''}
+${Y.t.map(v => `<line x1="${x0}" x2="${x1}" y1="${Y.at(v)}" y2="${Y.at(v)}"${v === 0 ? ' class="z"' : ''}/><text x="${x0 - 7}" y="${Y.at(v) + 4}" text-anchor="end">${short(ky, v)}</text>`).join('')}${X.t.map(v => `<text x="${X.at(v)}" y="${H - 9}" text-anchor="middle">${short(kx, v)}</text>`).join('')}
+${P.filter(p => !p.on).map(c).join('')}${[...dots].sort((a, b) => b.s - a.s).map(c).join('')}<circle id="hot" r="0"/>${names.join('')}${ph ? '' : `<text x="${(x0 + x1) / 2}" y="15" text-anchor="middle">점 하나가 회사 하나, 클수록 큰 회사${box ? '. 색칠한 곳이 고른 범위' : ''}. 가장자리 점은 더 멀리 있음</text>`}<text class="ax" x="${ph ? 14 : 18}" y="15">↑ ${esc(ny)}</text><text class="ax" x="${x1}" y="15" text-anchor="end">${esc(nx)} →</text></svg><a id="tip" hidden></a></div>`;
+  }
+  const near = e => { const b = $('.map svg').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let m = null, d = 24; for (const p of dots) { const q = Math.hypot(p.x - x, p.y - y); if (q < d) { d = q; m = p } } return m };
+  function tip(p) {
+    const t = $('#tip'), h = $('#hot'); hot = p; if (!t) return; if (!p) { t.hidden = true; h.setAttribute('r', 0); return } const ks = axes();
+    h.setAttribute('cx', p.x); h.setAttribute('cy', p.y); h.setAttribute('r', p.s + 3); t.href = './#' + p.r.t; t.innerHTML = `<b>${esc(p.r.n)}</b>${ks.map(k => `${esc(ALL.get(k)[1])} ${ALL.get(k)[2](p.r[k])}`).join('<br>')}<u>회사 보기</u>`; t.hidden = false;
+    const w = t.offsetWidth, W = $('.map').clientWidth, hh = t.offsetHeight; t.style.left = Math.max(8, Math.min(W - w - 8, p.x > W / 2 ? p.x - w - 14 : p.x + 14)) + 'px'; t.style.top = Math.max(4, Math.min($('.map').clientHeight - hh - 4, p.y - hh / 2)) + 'px';
+  }
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && e.target.closest?.('.map svg')) { const p = near(e); if (p !== hot) tip(p) } });
+  const line = r => { if (!r.yr) return '<td class="yr no">짧음</td>'; const v = [...r.yr].map(c => c.charCodeAt(0) - 48); return `<td class="yr"><svg width="92" height="32" aria-hidden="true"><polyline class="${v[51] >= v[0] ? 'u' : 'd'}" points="${v.map((y, i) => `${(2 + i * 88 / 51).toFixed(1)},${(29 - y * .65).toFixed(1)}`).join(' ')}"/></svg></td>` };
   function out() {
     const L = sift(on), C = cols(), A = active(), c = cur();
     if (sort[0] !== 'n' && !C.includes(sort[0]) && sort[0] !== 'cap') sort = ['cap', -1];
     const [k, d] = sort; L.sort((a, b) => k === 'n' ? d * a.n.localeCompare(b.n, 'ko') : a[k] == null ? 1 : b[k] == null ? -1 : d * (a[k] - b[k]));
-    const rest = A.filter(a => !['sec', 'ind', 'ix', 'pat'].includes(a)), blank = rest.length ? sift(Object.fromEntries(Object.entries(on).filter(([a]) => !rest.includes(a)))).filter(r => rest.some(a => r[a] == null)).length : 0;
-    const cell = (r, k) => { const v = r[k]; if (v == null) return `<td class="no">${k === 'pe' && r.loss ? '적자' : '없음'}</td>`; const s = ['chg', 'm1', 'm3', 'y1', 'rs3', 'd50', 'd200', 'sq', 's3', 'eq1', 'eg', 'e90', 'omd', 'ngd', 'ngr', 'nxd', 'tgt', 'er1'].includes(k) ? v > 0 ? 'up' : v < 0 ? 'dn' : '' : ''; return `<td class="${s}">${ALL.get(k)[2](v)}${k === 'ngd' ? `<small>${r.ngk === 'om' ? '영업' : '총이익'} ${pc(r.ng)}</small>` : k === 'nxd' ? `<small>${pc(r.nx)}</small>` : ''}</td>` };
+    const rest = A.filter(a => !['sec', 'ind', 'ix', 'pat'].includes(a)), blank = rest.length ? R.filter(r => rest.some(a => r[a] == null) && A.every(a => r[a] == null && rest.includes(a) || pass(r, a, on[a]))).length : 0, thin = $('#out').clientWidth < 700;
+    const less = L.length ? [] : A.map(k => [k, sift(on, k).length]).filter(z => z[1]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const cell = (r, k) => { const v = r[k]; if (v == null) return `<td class="no">${k === 'pe' && r.loss ? '적자' : '자료 없음'}</td>`; const s = ['chg', 'm1', 'm3', 'y1', 'rs3', 'd50', 'd200', 'sq', 's3', 'eq1', 'eg', 'e90', 'omd', 'ngd', 'ngr', 'nxd', 'tgt', 'er1'].includes(k) ? v > 0 ? 'up' : v < 0 ? 'dn' : '' : ''; return `<td class="${s}">${ALL.get(k)[2](v)}${k === 'ngd' ? `<small>${r.ngk === 'om' ? '영업' : '총이익'} ${pc(r.ng)}</small>` : k === 'nxd' ? `<small>${pc(r.nx)}</small>` : ''}</td>` };
     $('#out').innerHTML = `<div class="sum"><h2>${L.length}곳</h2><div class="on">${A.map(k => `<button type="button" data-off="${k}" aria-label="${esc(label(k, on[k]))} 빼기">${esc(label(k, on[k]))}<i aria-hidden="true">빼기</i></button>`).join('') || '<span>아직 고른 조건이 없습니다. 위의 묶음이나 조건을 누르세요.</span>'}</div><div class="do"><button type="button" id="edit">조건${A.length ? ` ${A.length}개` : ''} 고치기</button>${A.length ? `${c || saved.some(s => same(s.on, on)) ? '' : '<button type="button" id="save">저장</button>'}<button type="button" id="clear">모두 지우기</button>` : ''}</div></div>
-${c ? `<p class="past">${past(c)}</p>` : ''}<div class="tb"><table><thead><tr><th><button type="button" data-sort="n">회사</button></th>${C.map(k => `<th aria-sort="${sort[0] === k ? sort[1] < 0 ? 'descending' : 'ascending' : 'none'}"><button type="button" data-sort="${k}">${esc(ALL.get(k)[1])}${sort[0] === k ? `<i>${sort[1] < 0 ? '큰 것부터' : '작은 것부터'}</i>` : ''}</button></th>`).join('')}</tr></thead>
-<tbody>${L.map(r => `<tr data-t="${esc(r.t)}"><th scope="row"><a href="./#${esc(r.t)}"><b>${esc(r.n)}</b><small>${esc(r.t)}${r.ind ? ` ${esc(r.ind)}` : r.sec ? ` ${esc(r.sec)}` : ''}</small></a></th>${C.map(k => cell(r, k)).join('')}</tr>`).join('')}</tbody></table>${L.length ? '' : '<p class="none">이 조건에 모두 맞는 회사가 없습니다. 조건을 하나 빼 보세요.</p>'}</div>
-<p class="foot">조건에 맞는다는 뜻이고 사라는 뜻은 아닙니다.${blank ? ` 값이 없어 빠진 회사 ${blank}곳.` : ''} 재무는 회사가 SEC에 낸 보고서로 셈합니다. <button type="button" id="how">더 읽기</button></p>`;
+${map(L)}${c ? `<p class="past">${past(c)}</p>` : ''}<div class="tb"><table><thead><tr><th><button type="button" data-sort="n">회사</button></th>${thin ? '' : '<th class="yr">1년 주가</th>'}${C.map(k => `<th aria-sort="${sort[0] === k ? sort[1] < 0 ? 'descending' : 'ascending' : 'none'}"><button type="button" data-sort="${k}">${esc(ALL.get(k)[1])}${sort[0] === k ? `<i>${sort[1] < 0 ? '큰 것부터' : '작은 것부터'}</i>` : ''}</button></th>`).join('')}</tr></thead>
+<tbody>${L.map(r => `<tr data-t="${esc(r.t)}"><th scope="row"><a href="./#${esc(r.t)}"><b>${esc(r.n)}</b><small>${esc(r.t)}${r.ind ? ` ${esc(r.ind)}` : r.sec ? ` ${esc(r.sec)}` : ''}</small></a></th>${thin ? '' : line(r)}${C.map(k => cell(r, k)).join('')}</tr>`).join('')}</tbody></table>${L.length ? '' : `<div class="none"><p>이 조건에 모두 맞는 회사가 없습니다. ${less.length ? '아래에서 하나를 빼면 나옵니다.' : '조건을 둘 넘게 빼야 나옵니다.'}</p>${less.map(([k, n]) => `<button type="button" data-off="${k}">${esc(label(k, on[k]))} 빼기<b>${n}곳</b></button>`).join('')}</div>`}</div>
+<p class="foot">조건에 맞는다는 뜻이고 사라는 뜻은 아닙니다.${blank ? ` 자료가 없어 못 따진 회사 ${blank}곳.` : ''} 재무는 회사가 SEC에 낸 보고서로 셈합니다. <button type="button" id="how">더 읽기</button></p>`;
     $('#see').textContent = `${L.length}곳 보기`;
   }
   const draw = () => { write(); sets(); cond(); out() };
@@ -129,10 +168,12 @@ ${c ? `<p class="past">${past(c)}</p>` : ''}<div class="tb"><table><thead><tr><t
 <p>미국 회사 ${R.length}곳을 하루에 한 번 셈해 둔 표입니다. 주가는 미국 ${md(D.asof)} 종가입니다.</p>
 <p><b>이익과 빚</b>은 회사가 SEC에 낸 분기, 한 해 보고서에서 옵니다. 최근 네 분기를 더한 값이 기본이고, 새 보고서가 나오면 바뀝니다. 은행과 보험은 유동비율, 부채비율, 영업이익률이 뜻이 없어 비웁니다. 분기 보고서를 내지 않는 해외 회사도 비웁니다.</p>
 <p><b>예상</b>은 증권사들의 평균이고, 다음 분기 이익률은 회사가 직접 말한 것만 씁니다.</p>
+<p><b>점 그림</b>은 고른 조건 둘을 세로와 가로로 놓고 회사를 하나씩 찍은 것입니다. 가장자리에 붙은 점은 그보다 더 멀리 있는 회사입니다.</p>
 ${D.si ? `<p><b>공매도</b>는 ${md(D.si)} 기준이고 출처는 FINRA입니다. 한 달에 두 번 바뀝니다.</p>\n` : ''}<p><b>묶음의 성적</b>은 2019년부터 한 달마다, 그날 알 수 있던 숫자로만 골라 석 달 뒤를 같은 섹터의 중간 회사와 견준 것입니다. 50%면 아무나 고른 것과 같습니다. 지금 남아 있는 회사만 세어 사라진 회사는 빠졌습니다.</p><button type="button" id="shut">닫기</button>`;
     d.showModal();
   }
   addEventListener('click', e => {
+    if (e.target.closest('.map svg')) { const p = near(e); if (p && p === hot) location.href = './#' + p.r.t; else tip(p); return }
     const b = e.target.closest('button,[data-h],tr[data-t]'); if (e.target.id === 'help') return $('#help').close(); if (!b || e.target.closest('a')) return; const s = b.dataset;
     if (s.set) { const q = setOf(S.find(x => x.id === s.set)); on = cur()?.id === s.set ? {} : q; sort = ['cap', -1]; const f = Object.keys(on)[0]; if (f) tab = Object.keys(F).find(g => F[g].some(a => a[0] === f)) || tab; draw(); $('#out .tb').scrollTop = 0 }
     else if (s.my) { on = { ...saved[s.my].on }; draw() }
@@ -156,6 +197,6 @@ ${D.si ? `<p><b>공매도</b>는 ${md(D.si)} 기준이고 출처는 FINRA입니�
   const J = u => fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json() });
   Promise.all([J('data/screen.json'), J('screen_sets.json')]).then(([d, s]) => {
     D = d; R = d.rows.map(r => Object.fromEntries(d.cols.map((c, i) => [c, r[i]]))); S = s.sets.filter(b => sift(setOf(b)).length);
-    $('#asof').textContent = `미국 ${md(d.asof)} 종가`; read(); draw();
+    $('#asof').textContent = `미국 ${md(d.asof)} 종가`; try { if (!location.hash) history.replaceState(null, '', '#' + (sessionStorage.getItem(LAST) || '')) } catch { } read(); draw();
   }).catch(() => { $('#out').innerHTML = '<p class="load">자료를 받지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>' });
 })();

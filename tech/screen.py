@@ -81,6 +81,16 @@ def price(o, spy):
             'er1': o['er']['p'][-1][3] if (o.get('er') or {}).get('p') else None}
 
 
+def year(c, n=52):
+    """표의 작은 선. 1년 종가를 52점으로 줄여 한 점을 글자 하나(0에서 40)로 적는다"""
+    c = c[-252:]
+    if len(c) < 60:
+        return None
+    s = [c[round(i * (len(c) - 1) / (n - 1))] for i in range(n)]
+    lo, hi = min(s), max(s)
+    return ''.join(chr(48 + round((x - lo) / ((hi - lo) or 1) * 40)) for x in s)
+
+
 def split(f, d, was, p):
     """보고서 접수일의 종가를 적어 두고, 나중에 그날 종가가 통째로 바뀌어 있으면 그 사이에 주식을 쪼갠 것이다(차트는 쪼갠 뒤 값으로 고쳐 온다)"""
     at = lambda day: next((d['c'][k] for k in range(len(d['t']) - 1, -1, -1) if d['t'][k] <= day), None)
@@ -108,7 +118,7 @@ def payout(f, p, px, at, n):
         if not p.get('div_yield') or not at:
             return 0 if not p.get('div_yield') and not f.get('dps') else c[0] if c else None
         w = p['div_yield'] / 100 * at
-        return min((x for x in c if .74 < x / w < 1.35), key=lambda x: abs(x / w - 1), default=w)
+        return min((x for x in c if .74 < x / w < 1.35), key=lambda x: abs(x / w - 1), default=w if w <= .12 * px else c[0] if c else None)      # 12%가 넘으면 회사 표가 틀렸을 때가 많다
     return c[0] if c else 0 if f.get('nodiv') else None
 
 
@@ -231,6 +241,7 @@ def build():
         row['dy'] = (lambda y: r(y / px * 100, 2) if y is not None else None)(payout(f, p, px, at, None))      # 분기 보고서를 안 내는 해외 회사도 배당은 회사 표로
         if f:
             row.update(money(f, px, c, e, payout(f, p, px, at, c / px if c else None)))
+        row['yr'] = year(o['d']['c'])
         if e:
             row.update(expect(e, px, usd))
         row.update(coming(N.get(t), f, e if usd else None))
