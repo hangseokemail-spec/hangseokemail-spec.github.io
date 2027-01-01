@@ -178,13 +178,14 @@ def tmp_repo(p):
     """누가 언제 만든 임시 사본이고 왜 저절로 안 지워졌나. 파일 이름과 커밋 글은 적지 않는다(공개 저장소)."""
     def g(*a):
         r = subprocess.run(['git', '--no-optional-locks', '-C', p, *a], capture_output=True, text=True, timeout=120)
-        return r.stdout.strip() if r.returncode == 0 else None
+        return r.stdout.rstrip() if r.returncode == 0 else None
     n = lambda t: None if t is None else len(t.splitlines())
     try:
-        return {'path': mask(p), '만든 때': dt.datetime.fromtimestamp(os.stat(os.path.join(p, '.git')).st_ctime).strftime('%m-%d %H:%M'), '첫 기록': (g('log', '-g', '--format=%gd', '--date=format:%m-%d %H:%M') or '').splitlines()[-1:],
+        return {'path': mask(p), '만든 때': dt.datetime.fromtimestamp(os.stat(os.path.join(p, '.git')).st_ctime, now().tzinfo).strftime('%m-%d %H:%M'), '첫 기록': (g('log', '-g', '--format=%gd', '--date=format:%m-%d %H:%M') or '').splitlines()[-1:],
                 '쉰 시간': round((time.time() - (newest_mtime(p) or time.time())) / 3600, 1), '저장소': (g('config', 'remote.origin.url') or '').split('/')[-1], '가지': g('rev-parse', '--abbrev-ref', 'HEAD'),
                 '커밋 안 한 파일': n(g('status', '--porcelain')), '안 올린 커밋': n(g('log', '--oneline', 'HEAD', '--branches', '--not', '--remotes')), '따로 둔 것': n(g('stash', 'list')),
-                '쓰는 중': any(o == p or o.startswith(p + '/') for o in open_paths())}
+                '쓰는 중': any(o == p or o.startswith(p + '/') for o in open_paths()),
+                '남은 것': [{'표시': x[:2], '자리': '/'.join(x[3:].strip('"').split('/')[:2])[:60], '끝': os.path.splitext(x.strip('"'))[1], 'KB': sum(k for k, _ in du_k(os.path.join(p, x[3:].strip('"')), 0)[-1:])} for x in (g('-c', 'core.quotepath=off', 'status', '--porcelain') or '').splitlines()[:5]]}
     except (OSError, subprocess.SubprocessError) as e:
         return {'path': mask(p), '못 봄': type(e).__name__}
 
