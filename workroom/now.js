@@ -2,7 +2,7 @@
    둘 다 서버의 한 줄기(core/workroom/now.py → /api/workroom/tick)에서만 그린다. 사람이나 AI가 손으로 적는 칸은 없다. wr.js renderCards가 부른다.
    줄의 자리를 지키며 달라진 판만 다시 그려, 3초마다 새로 받아도 밀어 둔 자리와 누르던 단추가 그대로다. */
 window.WRNow = (() => {
-  const PART = [['work', '하는 중'], ['ask', '석스님 답을 기다림'], ['line', '서버 차례를 기다림'], ['quiet', '멈춤, 올릴 것이 남음'], ['done', '방금 끝남'], ['unk', '']];
+  const PART = [['work', '하는 중'], ['ask', '석스님 답을 기다림'], ['line', '서버 차례를 기다림'], ['soon', '방금까지 일함'], ['quiet', '멈춤, 올릴 것이 남음'], ['done', '방금 끝남'], ['unk', '']];
   const ago = iso => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 6e4)); return !iso ? '' : m < 1 ? '방금' : m < 60 ? m + '분 전' : m < 1440 ? Math.floor(m / 60) + '시간 전' : Math.floor(m / 1440) + '일 전'; };
   let open = false, old = false, unk = false, last = null;   // 휴대폰에서 하실 일을 펼쳤나, 오래 멈춘 일을 펼쳤나
   const DOWN = new Map();   // 방금 내린 멈춘 일. 서버가 받아 줄에서 뺄 때까지 먼저 숨긴다
@@ -25,7 +25,7 @@ window.WRNow = (() => {
     const live = r => { const m = (Date.now() - Date.parse(r.seen)) / 6e4; return !r.seen ? '' : m < 3 ? ', <i class="on">방금도 일함</i>' : `, ${ago(r.seen)}까지 일함`; };   // 마지막으로 일한 자국
     const stop = bad.map(x => `<div class="nr st-bad"><i class="ex" aria-hidden="true">!</i><p><b>${esc(x.t)}</b><small>${esc([x.why, ago(x.since)].filter(Boolean).join(', '))}</small></p></div>`).join('') + gone.map(r => row(r, `소식 끊김, ${ago(r.since)}`)).join('');
     const pack = L => { const M = new Map(); for (const r of L) { const k = /^이름을 아직 모르는 일$/.test(r.t) ? r.who + r.st : r.id; const o = M.get(k); o ? o.more = (o.more || 1) + 1 : M.set(k, { ...r }); } return [...M.values()]; };
-    const tail = { work: r => dur(r.since), ask: r => ago(r.since), line: r => dur(r.since), quiet: r => `${ago(r.since)} 멈춤`, done: r => ago(r.since), unk: r => `${ago(r.since)}까지 일함` };
+    const tail = { work: r => dur(r.since), ask: r => ago(r.since), line: r => dur(r.since), soon: r => `${ago(r.since)}까지 일함`, quiet: r => `${ago(r.since)} 멈춤`, done: r => ago(r.since), unk: r => `${ago(r.since)}까지 일함` };
     put('#work', `<section class="mc mgoing"><h3>하는 일</h3><div class="cnt"><p class="c-ok"><b>${run}</b>하는 중</p><p class="c-rest${rest ? '' : ' zero'}"><b>${rest}</b>멈춤</p><p class="c-bad${B ? '' : ' zero'}"><b>${B}</b>막힘</p></div><div class="nl">`
       + stop
       + PART.map(([k, t]) => { if (k === 'unk') { const U = work.filter(r => r.st === k); return U.length ? `<button type="button" class="nold nunk" aria-expanded="${unk}">${unk ? '접기' : `멈췄는데 끝났는지 모르는 일 ${U.length}가지 보기`}</button>${unk ? pack(U).map(r => row(r, tail[k](r))).join('') : ''}` : ''; } const A = work.filter(r => r.st === k), O = A.filter(r => r.old), L = old ? A : A.filter(r => !r.old); return A.length ? `${k === 'work' ? '' : `<h4 class="h-${k}">${t} ${A.length}</h4>`}${pack(L).map(r => row(r, tail[k](r))).join('')}${O.length ? `<button type="button" class="nold" aria-expanded="${old}">${old ? '오래된 것 접기' : `세 시간 넘게 멈춘 일 ${O.length}가지 보기`}</button>` : ''}` : k === 'work' ? '<p class="no">지금 하는 일이 없습니다</p>' : ''; }).join('') + '</div></section>');

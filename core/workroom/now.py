@@ -12,6 +12,7 @@
 st는 코드가 정한다
   work   그 컴퓨터나 스레드에서 지금 일한 자국이 있음(live.py)          lost  일하던 컴퓨터의 소식이 끊김
   ask    석스님께 여쭙고 멈춰 있음                                    line  서버 자리를 기다림
+  soon   일한 자국이 10분 안에 있음. 생각 중인지 멈췄는지 컨테이너에서는 알 수 없다
   quiet  조용한데 올려 두고 안 합친 것이 있음(끝나지 않은 것이 확실)      done  스스로 끝났다고 알림
   unk    조용하고 남은 것도 안 보임. 끝났는지 코드가 모르므로 「멈춤」에 세지 않고 접어 둔다
 사람이 읽는 이름은 스레드가 처음 한 번 `todo.py on "제목"`으로 알린 것이다. 알리지 않은 스레드도 빠뜨리지 않고 「이름을 아직 모르는 일」로 세고, 그 스레드가 마지막에 올린 것의 제목을 코드가 찾아 함께 보인다.
@@ -22,9 +23,9 @@ from datetime import datetime, timedelta, timezone
 
 KST = timezone(timedelta(hours=9))
 NONAME = '이름을 아직 모르는 일'
-OLD_H, DONE_H, ASK_H = 3, 2, 72       # 멈춘 일은 끝났다고 알리거나 석스님이 내리실 때까지 남긴다(1/1 디자인팀). 세 시간이 지난 것은 old로 적어 화면이 한 줄로 접는다
+SOON_H, OLD_H, DONE_H, ASK_H = 1 / 6, 3, 2, 72       # 멈춘 일은 끝났다고 알리거나 석스님이 내리실 때까지 남긴다(1/1 디자인팀). 세 시간이 지난 것은 old로 적어 화면이 한 줄로 접는다
 NOJOB = '무슨 일인지 모름'
-ORDER = {'lost': 0, 'work': 1, 'ask': 2, 'line': 3, 'quiet': 4, 'done': 5, 'unk': 6}
+ORDER = {'lost': 0, 'work': 1, 'ask': 2, 'line': 3, 'soon': 4, 'quiet': 5, 'done': 6, 'unk': 7}
 
 
 def ts(x):
@@ -51,19 +52,14 @@ def thread(d, c_run, asked, now, down=None):
         return dict(o, st='ask', since=d.get('st_at') or o['seen'])
     if not ran or down and down >= ran:
         return None
+    if hours < SOON_H:
+        return dict(o, st='soon', since=o['seen'])
     return dict(o, st='quiet' if d.get('prs') else 'unk', since=o['seen'], **({'old': True} if hours >= OLD_H else {}))
-
-
-def resumed(x, scans, run):
-    """여쭌 뒤 그 스레드가 새로 일하기 시작했나. 답을 받은 것이므로 일하는 동안 하실 일에서 뺀다. 답이 아니었으면 멈춘 뒤 다시 나온다."""
-    at = ts(x.get('at'))
-    return any(x.get('sid') and r.get('sid') == x['sid'] and at and ts(r['since']) and ts(r['since']) > at for r in run)
 
 
 def build(c, scans, todo, bad, label, jobwho, now=None, taps=None):
     """c: live.collect의 답, scans: scan-cloud 장들, todo: 하실 일(sid 칸이 있을 수 있음), bad: 막힌 것, taps: 석스님이 누르신 때 {번호: 시각}(멈춘 일을 내린 것은 'thread:번호')."""
     now = now or datetime.now(KST)
-    todo = [x for x in todo if not resumed(x, scans, c['run'])]
     asks, work = {}, []
     for x in todo:
         asks.setdefault(x.get('sid') or '', x)
@@ -117,11 +113,11 @@ def selftest():
     c = {'run': run, 'lost': [], 'wait': [{'job': 'j', 'since': at(3)}], 'links': [{'name': '서버', 'state': 'on', 'at': at(0)}]}
     o = build(c, scans, todo, [], lambda j: '기다리는 작업', lambda j: 'gem', N)
     assert [(r['t'], r['st']) for r in o['work']] == [(NONAME, 'work'), ('표지', 'work'), ('일 a', 'work'), ('일 f', 'ask'), ('기다리는 작업', 'line'), ('일 b', 'quiet'), ('일 c', 'done'), ('일 d', 'unk')], o['work']
-    assert [x['id'] for x in o['todo']] == ['1', '3'] and 'sid' not in o['todo'][0] and o['n']['work'] == 3 and o['n']['noname'] == 1   # 답을 받아 움직이는 물음은 빠짐
+    assert [x['id'] for x in o['todo']] == ['1', '2', '3'] and 'sid' not in o['todo'][0] and o['n']['work'] == 3 and o['n']['noname'] == 1   # 여쭌 스레드가 다른 일로 움직여도 하실 일은 그대로 남는다(1/1 10:28 셋이 모두 사라졌던 까닭)
     later = build(c, scans, todo, [], lambda j: '기다리는 작업', lambda j: 'gem', N + timedelta(seconds=5))
     assert later['v'] == o['v'] and later['at'] != o['at']                                            # 달라진 것이 없으면 지문도 그대로
     assert build({**c, 'run': run[1:]}, scans, todo, [], lambda j: '', lambda j: 'gem', N)['v'] != o['v']
-    assert '2' in [x['id'] for x in build({**c, 'run': run[1:]}, scans, todo, [], lambda j: '', lambda j: 'gem', N)['todo']]   # 다시 멈췄는데 물음이 남아 있으면 다시 보임
+    assert [thread(S('h', ran=at(m), prs=1), [], None, N)['st'] for m in (5, 11)] == ['soon', 'quiet']
     again = [S('c', st='off', st_at=at(5))]
     r = dict(run[0], sid='01AmPJc')
     assert thread(again[0], [dict(r, since=at(9))], None, N)['st'] == 'done' and thread(again[0], [dict(r, since=at(1))], None, N)['st'] == 'work'

@@ -68,6 +68,12 @@ assert one(go(st={'filings-pull': {'last_status': 'oom', 'last_end': now.isoform
 assert one(go(st={'yf-est': old(now)}), 's_earn')['late'] == 1
 assert set(ids(go(turn([j['name'] for j in JL if j['name'].startswith('tech-')], False)))) == {'daily', 'radar', 'top100', 'wealth'}   # 끄면 칸과 길이 함께 사라진다
 assert go(turn(['fusion-score'], True))['jobs']['fusion-score']['at'] == ['core']                # 자리가 없는 금융 작업은 몸통이 맡는다
+# 아침에 보는 전날 예비 차례(1/1): daily는 그날 성공했으면 늦음이 아니고, 자정 넘어 주운 앞날 몫은 그날 성공이 아니다
+at = lambda d, h, mi=0: D.datetime(2026, 12, d, h, mi, tzinfo=X.KST)
+miss = lambda cron, ok: X.missed([{'name': 'a', 'daily': True, 'late_ok_min': 90, 'cron': cron}], {'a': {'last_ok': ok.isoformat(), 'last_end': ok.isoformat()}}, at(31, 9, 40))
+assert not miss(['40 15 * * *', '10 18 * * *'], at(30, 15, 45))          # 그날 성공 뒤의 예비 차례
+assert miss(['40 15 * * *', '10 18 * * *'], at(29, 15, 45))              # 그날 성공이 없으면 늦음
+assert miss(['40 23 * * *'], at(30, 0, 10))                               # 29일 몫을 30일 0시 10분에 함
 assert not go(hours=3)['live']                                                                  # 서버 기록이 끊기면 정상이라고 하지 않는다
 print('통과')
 real = os.path.join(os.environ.get('SEOKS_LEDGER_DIR') or os.path.join(HUB, '..', 'seoks-ledger'), 'finance-map', 'map.json')
