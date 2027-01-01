@@ -25,7 +25,7 @@ curl -fsS --retry 3 --create-dirs --parallel --parallel-max 8 -K list
 sha256sum -c --quiet server.sha256; (cd app; sha256sum -c --quiet ../app.sha256; [ "$(find . -type f | wc -l)" = "$N" ])
 chown -R root:root app server; find app server -type d -exec chmod 755 {} +; find app server -type f -exec chmod 644 {} +
 id ururung >/dev/null 2>&1 || useradd -r -M -d /nonexistent -s /usr/sbin/nologin ururung
-echo "TEST $(cd "$T/server" && sudo -u ururung node --no-warnings test.js 2>&1 | tail -1)" | tee result; grep -q '54개 가운데 54개' result
+echo "TEST $(cd "$T/server" && sudo -u ururung node --no-warnings test.js 2>&1 | tail -1)" | tee result; grep -q '59개 가운데 59개' result
 B=$(date +%m%d-%H%M%S); mkdir -p $K/data; chown -R ururung:ururung $K/data; chmod 700 $K/data
 if [ -d $K/server ]; then mv $K/server $K/server.bak.$B; fi; mv server $K/server
 cp $K/server/deploy/ururung.service $K/server/deploy/ururung-drive.service $K/server/deploy/ururung-drive.timer /etc/systemd/system/

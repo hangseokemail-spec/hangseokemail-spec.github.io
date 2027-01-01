@@ -36,7 +36,9 @@ const brief = u => ({ uid: u.uid, name: u.name });
 function me(d) { const us = d ? sql('SELECT u.* FROM device_users x JOIN users u USING(uid) WHERE x.tok=? ORDER BY u.uid').all(d.tok) : [], c = d ? sql('SELECT cur FROM devices WHERE tok=?').get(d.tok) : null, cur = us.find(u => c && u.uid === c.cur) || null; return { ok: true, ururung: 1, users: us.map(brief), cur: cur && cur.uid, ...(cur ? { grow: grow(cur.uid), pick: JSON.parse(cur.pick) } : {}) }; }
 // 레벨과 스테이지 기록은 저장해 두지 않고 한 판 기록에서 그때그때 센다. 그래서 어긋날 일이 없다
 function grow(uid) { const s = KS.blank(); for (const r of sql('SELECT hero,stage,grade,zones,score,time,df FROM plays WHERE uid=? ORDER BY ts,k').all(uid)) KS.apply(s, r); return s; }
-function mine(q, uid) { const d = device(q); if (!d) throw new Bad(401, '다시 들어와 주세요'); uid = +uid || d.cur; const u = sql('SELECT u.* FROM device_users x JOIN users u USING(uid) WHERE x.tok=? AND u.uid=?').get(d.tok, uid); if (!u) throw new Bad(401, '다시 들어와 주세요'); return { d, u }; }
+// 바꾸는 요청(POST)은 누구 것인지 꼭 적어야 한다. 보기만 할 때만 지금 고른 아이디로 대신한다
+const tx = f => { db.exec('BEGIN IMMEDIATE'); try { const v = f(); db.exec('COMMIT'); return v; } catch (e) { db.exec('ROLLBACK'); throw e; } };
+function mine(q, uid) { const d = device(q); if (!d) throw new Bad(401, '다시 들어와 주세요'); uid = Number(uid); if (!Number.isSafeInteger(uid) || uid < 1) { if (q.method === 'POST') throw new Bad(400, '누구 것인지 알 수 없어요. 다시 해 주세요'); uid = d.cur; } const u = sql('SELECT u.* FROM device_users x JOIN users u USING(uid) WHERE x.tok=? AND u.uid=?').get(d.tok, uid); if (!u) throw new Bad(401, '다시 들어와 주세요'); return { d, u }; }
 
 // ---------- 순위: 영웅마다 따로, 점수 높은 차례나 빨리 깬 차례 ----------
 // 하에서 깬 판은 상대가 느려 「빨리 깬 차례」에는 넣지 않는다
@@ -49,16 +51,21 @@ const API = {
   'GET me': q => me(device(q)),
   async 'POST join'(q, r, b) {
     const ip = ipOf(q), name = nameOf(b.id); checkName(name); checkPw(b.pw); count('join:' + ip, 12, DAY, false); if (sql('SELECT COUNT(*) n FROM users').get().n >= MAX_USERS) throw new Bad(403, '지금은 새 아이디를 더 만들 수 없어요'); const dup = () => { if (sql('SELECT 1 FROM users WHERE nkey=?').get(keyOf(name))) throw new Bad(409, '벌써 있는 아이디예요. 다른 이름으로 지어 볼까요?'); }; dup();
-    count('join:' + ip, 12, DAY); const salt = crypto.randomBytes(16).toString('hex'), pw = (await scrypt(b.pw, salt)).toString('hex'), now = Date.now(); dup(); const t = device(q); if (t && sql('SELECT COUNT(*) n FROM device_users WHERE tok=?').get(t.tok).n >= 8) throw new Bad(400, '이 기기에는 여덟까지예요. 쓰지 않는 아이디를 먼저 내보내 주세요'); const uid = Number(sql('INSERT INTO users(name,nkey,salt,pw,made,last) VALUES(?,?,?,?,?,?)').run(name, keyOf(name), salt, pw, now, now).lastInsertRowid); return me(remember(q, r, uid));
+    count('join:' + ip, 12, DAY); const salt = crypto.randomBytes(16).toString('hex'), pw = (await scrypt(b.pw, salt)).toString('hex'), now = Date.now(); return tx(() => { dup(); if (sql('SELECT COUNT(*) n FROM users').get().n >= MAX_USERS) throw new Bad(403, '지금은 새 아이디를 더 만들 수 없어요'); const t = device(q); if (t && sql('SELECT COUNT(*) n FROM device_users WHERE tok=?').get(t.tok).n >= 8) throw new Bad(400, '이 기기에는 여덟까지예요. 쓰지 않는 아이디를 먼저 내보내 주세요'); const uid = Number(sql('INSERT INTO users(name,nkey,salt,pw,made,last) VALUES(?,?,?,?,?,?)').run(name, keyOf(name), salt, pw, now, now).lastInsertRowid); return me(remember(q, r, uid)); });
   },
   async 'POST login'(q, r, b) {
     const ip = ipOf(q), nk = keyOf(nameOf(b.id)); if (!nk || typeof b.pw !== 'string' || b.pw.length > 40) throw new Bad(400, '아이디와 비밀번호를 적어 주세요'); count('lip:' + ip, 15, 9e5, false); count('lid:' + nk, 30, DAY, false);
-    const u = sql('SELECT * FROM users WHERE nkey=?').get(nk), h = await scrypt(b.pw, u ? u.salt : '00'); if (!u || !crypto.timingSafeEqual(h, Buffer.from(u.pw, 'hex'))) { count('lip:' + ip, 15, 9e5); count('lid:' + nk, 30, DAY); throw new Bad(403, '아이디나 비밀번호가 달라요'); } hits.delete('lid:' + nk); return me(remember(q, r, u.uid));
+    const u = sql('SELECT * FROM users WHERE nkey=?').get(nk), h = await scrypt(b.pw, u ? u.salt : '00'); if (!u || !crypto.timingSafeEqual(h, Buffer.from(u.pw, 'hex'))) { count('lip:' + ip, 15, 9e5); count('lid:' + nk, 30, DAY); throw new Bad(403, '아이디나 비밀번호가 달라요'); } return tx(() => { const v = sql('SELECT salt,pw FROM users WHERE uid=?').get(u.uid); if (!v || v.salt !== u.salt || v.pw !== u.pw) throw new Bad(403, '비밀번호가 방금 바뀌었어요. 다시 적어 주세요'); hits.delete('lid:' + nk); return me(remember(q, r, u.uid)); });
   },
   'POST switch'(q, r, b) { const { d, u } = mine(q, b.uid); sql('UPDATE devices SET cur=?,last=? WHERE tok=?').run(u.uid, Date.now(), d.tok); setCookie(r, d.raw); return me(d); },
-  'POST out'(q, r, b) { const { d, u } = mine(q, b.uid); sql('DELETE FROM device_users WHERE tok=? AND uid=?').run(d.tok, u.uid); sql('UPDATE devices SET cur=(SELECT MIN(uid) FROM device_users WHERE tok=?1) WHERE tok=?1').run(d.tok); return me(d); },
+  'POST out'(q, r, b) { const { d, u } = mine(q, b.uid); sql('DELETE FROM device_users WHERE tok=? AND uid=?').run(d.tok, u.uid); sql('UPDATE devices SET cur=NULL WHERE tok=? AND cur=?').run(d.tok, u.uid); return me(d); },
   'POST name'(q, r, b) { const { d, u } = mine(q, b.uid), name = nameOf(b.id); checkName(name); count('name:' + u.uid, 10, 36e5); const o = sql('SELECT uid FROM users WHERE nkey=?').get(keyOf(name)); if (o && o.uid !== u.uid) throw new Bad(409, '벌써 있는 아이디예요. 다른 이름으로 지어 볼까요?'); sql('UPDATE users SET name=?,nkey=? WHERE uid=?').run(name, keyOf(name), u.uid); return me(d); },
-  async 'POST pw'(q, r, b) { const { u } = mine(q, b.uid); checkPw(b.pw); count('pw:' + u.uid, 10, 36e5); const salt = crypto.randomBytes(16).toString('hex'), pw = (await scrypt(b.pw, salt)).toString('hex'); sql('UPDATE users SET salt=?,pw=? WHERE uid=?').run(salt, pw, u.uid); return { ok: true }; },
+  // 지금 비밀번호(old)를 맞혀야 바꾼다. 바꾸면 다른 기기에서는 나간다
+  async 'POST pw'(q, r, b) {
+    const { d, u } = mine(q, b.uid); checkPw(b.pw); count('pw:' + u.uid, 10, 36e5); if (typeof b.old !== 'string' || b.old.length > 40) throw new Bad(400, '지금 비밀번호를 먼저 적어 주세요');
+    if (!crypto.timingSafeEqual(await scrypt(b.old, u.salt), Buffer.from(u.pw, 'hex'))) throw new Bad(403, '지금 비밀번호가 달라요'); const salt = crypto.randomBytes(16).toString('hex'), pw = (await scrypt(b.pw, salt)).toString('hex');
+    return tx(() => { const v = mine(q, u.uid).u; if (v.salt !== u.salt || v.pw !== u.pw) throw new Bad(409, '비밀번호가 방금 바뀌었어요. 다시 해 주세요'); sql('UPDATE users SET salt=?,pw=? WHERE uid=?').run(salt, pw, u.uid); sql('UPDATE devices SET cur=NULL WHERE cur=? AND tok<>?').run(u.uid, d.tok); sql('DELETE FROM device_users WHERE uid=? AND tok<>?').run(u.uid, d.tok); return { ok: true }; });
+  },
   'POST save'(q, r, b) {
     const { d, u } = mine(q, b.uid), now = Date.now(); count('save:' + u.uid, 400, 36e5); setCookie(r, d.raw); const ps = (Array.isArray(b.plays) ? b.plays.slice(0, 60) : []).map(KS.play).filter(Boolean);
     db.exec('BEGIN IMMEDIATE'); try {

@@ -10,7 +10,7 @@
 | 쿠키 | `ururung_s` (400일), 브라우저 저장 이름은 모두 `ururung_`로 시작 |
 | 드라이브 | `AI/Seoks App/우르릉 기록` 시트 셋, 10분마다, 바뀐 것이 있을 때만 |
 
-설치는 `install.sh` 하나로 끝난다(root). 파일을 받은 뒤 지문을 맞춰 보고, 서버 시험 54개가 모두 맞아야 다음으로 간다. Caddy는 다른 주소들의 응답이 앞뒤로 똑같을 때만 남기고, 다르면 되돌린다.
+설치는 `install.sh` 하나로 끝난다(root). 파일을 받은 뒤 지문을 맞춰 보고, 서버 시험 59개가 모두 맞아야 다음으로 간다. Caddy는 다른 주소들의 응답이 앞뒤로 똑같을 때만 남기고, 다르면 되돌린다.
 
 ## 기록과 레벨
 - 저장하는 것은 아이디(별명), 비밀번호(scrypt), 한 판 기록, 고른 갈래와 꾸미기뿐이다. 진짜 이름이나 메일은 받지 않는다.
@@ -22,7 +22,8 @@
 - 순위: 스테이지와 영웅마다 점수, 빨리 깨기(이번 주와 지금까지), 그리고 모두 더한 점수.
 
 ## 어른이 쓰는 도구
-`sudo -u ururung node --no-warnings /opt/game/ururung/server/admin.js /opt/game/ururung/data list | reset <아이디> | delete <아이디>`
+`sudo -u ururung node --no-warnings /opt/game/ururung/server/admin.js /opt/game/ururung/data list | reset <아이디> | delete <아이디> [지울 판 수]`
+`delete`는 판 수를 적기 전에는 지우지 않고 몇 판이 지워지는지 알려 준다. 지우기 바로 앞에 `data/backup/before-delete-…db`를 남긴다. `reset`은 모든 기기에서 내보낸다.
 
 ## 되돌리기
 화면은 `mv www www.bad && mv www.bak.<때> www`, 서버는 `server.bak.<때>`를 같은 방법으로 돌리고 `systemctl restart ururung`. 주소는 `/etc/caddy/Caddyfile.bak.<때>-ururung`을 되돌리고 `systemctl reload caddy`. 
