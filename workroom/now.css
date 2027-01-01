@@ -76,3 +76,5 @@ body.cut .map,body.cut .mgoing .nl{filter:grayscale(.85);opacity:.6}
 /* 디자인팀 1/1: 휴대폰 방 창의 글이 반쪽으로 눌리던 것, 하실 일 줄의 누르는 높이 */
 .mlog{overflow:auto}.mlog .lg{flex:none}
 .ntx{min-height:44px}
+/* 옛 노선도가 좁은 아이패드에서 보기 단추에 가리던 것. 새 노선도(PR 1063)가 들어오면 이 줄을 지운다 */
+@media (min-width:641px) and (max-width:1250px){body.rail .mapbox #rail{margin-top:40px}}
