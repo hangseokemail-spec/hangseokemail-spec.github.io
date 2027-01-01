@@ -9952,8 +9952,8 @@
   },
   {
    "name": "disk-survey-1203",
-   "once": "2026-12-24T20:40",
-   "once_until": "2026-12-24T23:00",
+   "once": "2027-01-01T14:20",
+   "once_until": "2027-01-01T17:30",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
@@ -10011,6 +10011,7 @@
   },
   {
    "name": "disk-watch",
+   "watch": [{"repo": "hangseokemail-spec.github.io", "paths": ["core/runner/kick/disk-watch.txt"]}],
    "cron": [
     "13 * * * *"
    ],
