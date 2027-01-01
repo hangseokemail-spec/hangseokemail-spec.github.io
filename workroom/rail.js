@@ -58,7 +58,7 @@ window.WRRail = (() => {
     // 들어오는 노선: 위, 왼쪽, 아래에서 와서 풀 앞에서 나란히 묶인다
     const tp = Math.round(nS / 3), lf = nS - 2 * tp;
     S.forEach((s, i) => { const top = i < tp, bot = i >= nS - tp, k = top ? tp - 1 - i : bot ? i - (nS - tp) : 0, far = bot ? k : top ? i : 0, lane = Q / 2 + (i - (nS - 1) / 2) * g, rk = Math.min(i, nS - 1 - i), X = pa - ha - w * 1.6 - rk * .414 * g;
-      const col = far === undefined ? 0 : (top ? tp - 1 - i : k), a = top || bot ? (ph ? 0 : P * .012) + col * (ph ? P * .235 : P * .175) : 0, b = top ? 0 : bot ? Q : lf < 2 ? Q / 2 : lerp(ph ? Q / 3 : Q * .35, ph ? Q * 2 / 3 : Q * .65, (i - tp) / (lf - 1)), dy = lane - b, c = Math.min(Math.abs(dy), Math.max(w, X - a)), sg = Math.sign(dy) || 1;
+      const col = far === undefined ? 0 : (top ? tp - 1 - i : k), a = top || bot ? (ph ? 0 : P * .012) + col * (ph ? P * .235 : P * .175) : 0, b = top ? 0 : bot ? Q : lf < 2 ? Q / 2 : lerp(ph ? Q / (lf + 1) : lf > 2 ? Q * .3 : Q * .35, ph ? Q * lf / (lf + 1) : lf > 2 ? Q * .7 : Q * .65, (i - tp) / (lf - 1)), dy = lane - b, c = Math.min(Math.abs(dy), Math.max(w, X - a)), sg = Math.sign(dy) || 1;
       const V = top || bot ? [[a, b], [a, lane - sg * c], [a + c, lane], [pa, lane]] : [[a, b], [X - c, b], [X, lane], [pa, lane]], R = way(V.filter((v, i) => !i || Math.hypot(v[0] - V[i - 1][0], v[1] - V[i - 1][1]) > 1)), [x, y] = put([a, b]);
       G.N[s.id] = { ...s, x, y, up: ph ? true : top || (!bot && i >= nS / 2), P: R, len: (R.length - 1) * 3, c: HUE.src[i % HUE.src.length], arms: [] }; });
     // 순환선: 풀에서 나가 앱을 차례로 돌고 풀로 돌아온다
