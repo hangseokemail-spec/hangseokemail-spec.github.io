@@ -2513,8 +2513,8 @@
    "name": "tech-watch",
    "lane": "signal",
    "repo": "seoks-ledger",
-   "own_clone": "map",
-   "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
+   "own_clone": "long",
+   "own_why": "1/1: 20분까지 걸려, 몇 초짜리 작업 열넷이 함께 쓰는 map 사본을 막음. 긴 작업끼리 쓰는 사본으로",
    "where": "server",
    "where_why": "비공개 장부에 적고, FRED 열쇠와 SEC 접속 이름이 서버에 있음",
    "env_opt": [
@@ -8177,8 +8177,8 @@
    "lane": "quick",
    "priority": 9,
    "repo": "seoks-ledger",
-   "own_clone": "map",
-   "own_why": "공용 사본 잠금을 기다리지 않게(org-put과 같음)",
+   "own_clone": "watch",
+   "own_why": "1/1: map 사본이 긴 작업에 막히면 글 올리기도 멈춤. 거의 비어 있는 사본으로",
    "where": "server",
    "where_why": "키가 서버에만",
    "env": [
