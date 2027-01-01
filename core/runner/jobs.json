@@ -13646,7 +13646,7 @@
     "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
     "python3 core/radar/past/build.py count --ledger \"$RUNNER_TMP/ledger\"",
-    "python3 core/radar/past/build.py write --ledger \"$RUNNER_TMP/ledger\" --max 40 --minutes 15"
+    "python3 core/radar/past/build.py write --ledger \"$RUNNER_TMP/ledger\" --max 40 --minutes 15; r=$?; python3 core/radar/past/build.py pub --ledger \"$RUNNER_TMP/ledger\"; exit $r"
    ],
    "finally": [
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
@@ -13661,6 +13661,13 @@
      "always": true
     },
     {
+     "paths": [
+      "radar/past.json"
+     ],
+     "message": "비슷했던 과거 새 글 {kst_date} {kst_hm}(서버 firm-past)",
+     "always": true
+    },
+    {
      "checkout": "{tmp}/nd",
      "paths": [
       "config/codex_auth.enc"
@@ -13669,7 +13676,7 @@
      "always": true
     }
    ],
-   "note": "레이더 회사 모두를 세고, 한 회차에 15분까지 쓴다(1/1 11시: 45분을 쥐어 큰 자리 작업 다섯이 한 시간 밀려 줄이고 회차를 늘림). 화면에는 아직 내지 않는다. 글을 읽어 본 뒤 pub을 더해 두 앱에 싣는다"
+   "note": "레이더 회사 모두를 세고, 한 회차에 15분까지 쓴다(1/1 11시: 45분을 쥐어 큰 자리 작업 다섯이 한 시간 밀려 줄이고 회차를 늘림). 쓴 AI와 확인한 AI가 모두 맞다고 한 글만 radar/past.json으로 내고 레이더와 TOP100이 함께 읽는다(1/1 첫 네 편을 읽어 보고 켬)"
   },
   {
    "name": "firm-think",
