@@ -1,15 +1,15 @@
 {
- "at": "2027-01-01T10:59+09:00",
+ "at": "2027-01-01T11:00+09:00",
  "state": "늦음",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 5,
+ "waiting": 6,
  "late": [
   {
    "job": "finance-map-daily",
    "why": "watch",
    "since": "2027-01-01T10:22+09:00",
-   "min": 36
+   "min": 37
   }
  ],
  "letter_at": "2027-01-01T10:05+09:00"
