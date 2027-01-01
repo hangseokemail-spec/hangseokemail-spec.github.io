@@ -53,7 +53,8 @@ const measure = () => {
   const T = window.__tab || [], bar = T[0] ? T.map(e => e.getBoundingClientRect()).reduce((a, r) => [Math.min(a[0], r.left), Math.min(a[1], r.top), Math.max(a[2], r.right), Math.max(a[3], r.bottom)], [1e6, 1e6, 0, 0]).map(Math.round) : null;
   const barFix = !!(T[0] && (clip(T[0]).fix || cs(T[0]).position === 'fixed')), end = box.reduce((m, q) => Math.max(m, q[3]), 0);
   const no = /(읽지|불러오지|받지) 못했|불러오는 중|자료가 아직 없|자료 없음/.test(document.body.innerText);
-  return { VW, VH, no, end, page: Math.max(se.scrollHeight, VH) + more, bar, barFix, ink, lost: lost.sort((a, b) => b[1] - a[1]) };
+  const read = document.documentElement.hasAttribute('data-read'); // 탭을 누르면 목록 없이 긴 글이 바로 열린 화면. 글의 끝은 글마다 다르므로 길이와 쪽 끝 빈자리는 견주지 않는다
+  return { VW, VH, no, read, end, page: Math.max(se.scrollHeight, VH) + more, bar, barFix, ink, lost: lost.sort((a, b) => b[1] - a[1]) };
 };
 
 /* 가장 큰 빈 네모. 글줄과 그림의 둘레 12px은 찬 것으로 친다 */
@@ -70,7 +71,7 @@ const judge = L => {
   if (L.length < 2) return []; const out = [], { VW, VH } = L[0].m, wide = VW >= LIM.wide, add = (k, x, t, px, box, t2) => out.push({ lv: '알림', k, a: '탭 ' + x.name, b: '', t, t2: t2 || '', px: Math.round(px), box, i: L.indexOf(x), no: x.m.no });
   if (wide) { // 끝선: 가장 많은 탭이 함께 쓰는 길이가 기준이다. 비기면 화면 높이에 가까운 쪽
     const near = v => L.filter(x => Math.abs(x.m.end - v) <= LIM.same).length, base = [...L].sort((a, b) => near(b.m.end) - near(a.m.end) || Math.abs(a.m.end - VH) - Math.abs(b.m.end - VH))[0].m.end;
-    for (const x of L) { const d = x.m.end - base; if (Math.abs(d) > LIM.same) add('탭의 세로 길이가 다름', x, `${x.m.end}px, 다른 탭은 ${base}px`, Math.abs(d), [0, Math.min(x.m.end, base), VW, Math.abs(d)]); }
+    for (const x of L) { const d = x.m.end - base; if (Math.abs(d) > LIM.same && !(x.m.read && d > 0)) add('탭의 세로 길이가 다름', x, `${x.m.end}px, 다른 탭은 ${base}px`, Math.abs(d), [0, Math.min(x.m.end, base), VW, Math.abs(d)]); }
   }
   const head = m => m.bar && m.bar[3] < VH * .4 ? m.bar[3] : 0;
   /* 좌우 끝: 탭 줄 아래 내용에서 정하고 양쪽 여백을 같게 본다. 넓은 창의 바깥 여백은 빈칸이 아니지만 한쪽으로 몰린 내용의 반대쪽은 빈칸이다 */
@@ -79,7 +80,7 @@ const judge = L => {
   for (const x of L) {
     const m = x.m, top = head(m), [l, r] = side(m), z = blank(m.ink, { l, t: top, r, b: Math.max(m.end, m.barFix && m.bar[1] > VH * .6 ? m.bar[1] - 16 : VH - 16) }, ...(wide ? [] : [(r - l) * LIM.phone, LIM.ph])); x.blank = z;
     /* 긴 페이지에서는 몫이 작아지므로 화면 한 장에 견준 몫도 함께 본다 */
-    const part = z ? Math.max(z.part, z.box[2] * z.box[3] / ((r - l) * VH)) : 0; if (z) z.view = part; if (part > LIM.blank) add('큰 빈칸', x, `${m.no ? '자료를 못 받은 채 잼, ' : ''}화면 한 장의 ${Math.round(part * 100)}%, ${Math.round(z.box[2])}×${Math.round(z.box[3])}px`, part * 100, z.box);
+    const part = z ? Math.max(z.part, z.box[2] * z.box[3] / ((r - l) * VH)) : 0; if (z) z.view = part; if (part > LIM.blank && !m.read) add('큰 빈칸', x, `${m.no ? '자료를 못 받은 채 잼, ' : ''}화면 한 장의 ${Math.round(part * 100)}%, ${Math.round(z.box[2])}×${Math.round(z.box[3])}px`, part * 100, z.box);
     if (m.lost.length) add('높이에 맞추느라 글이 사라짐', x, m.lost[0][0], m.lost[0][1], null, `${m.lost.length}줄`);
   }
   return out;

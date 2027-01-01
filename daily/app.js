@@ -45,7 +45,7 @@ function draw(box) {
     s = `<line class="base" x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}"/>` + s;
   } else {
     // 끝 숫자는 점 오른쪽 빈 자리에 쓴다. 선이 글자를 지나지 않는다
-    const r = mini ? 4 : 6, n = P.length - 1, tw = (t, z) => [...t].reduce((a, c) => a + (/[.,\s]/.test(c) ? .3 : c > '~' ? .92 : .64), 0) * z, Rs = [f.rule || []].flat().filter(q => q.v > lo && q.v < hi), R = Rs[0], room = mini ? (R ? tw(R.t, 14) + r + 6 : r * 2) : Math.max(tw(say(v[n]), fs), R ? tw(R.t, fs) : 0) + r * 2 + 6, x = i => r + i / n * (W - r - room), z = mini ? 14 : fs;
+    const r = mini ? 4 : 6, n = P.length - 1, tw = (t, z) => [...t].reduce((a, c) => a + (/[.,\s]/.test(c) ? .3 : c > '~' ? .92 : .64), 0) * z, Rs = [f.rule || []].flat().filter(q => q.v > lo && q.v < hi), R = Rs[0], room = mini ? 36 : Math.max(tw(say(v[n]), fs), R ? tw(R.t, fs) : 0) + r * 2 + 6, x = i => r + i / n * (W - r - room), z = mini ? 14 : fs;
     const rs = mini ? 14 : fs;
     s = `<line class="base" x1="0" x2="${W}" y1="${H - bot + 4}" y2="${H - bot + 4}"/>`;
     let was = H - bot + 8 + rs * .4;   // 납작한 그림에서도 기준선 이름끼리, 바닥선과 겹치지 않게 위로 민다
@@ -62,7 +62,7 @@ function draw(box) {
 /* 짝 막대: 이름마다 두 값을 나란히(옅은 것, 짙은 것). 이름은 바닥에, 값은 막대 끝에 */
 const wide = t => [...t].reduce((n, c) => n + (c > '~' ? .92 : c === ' ' ? .28 : .62), 0);
 function pair(box, f, W, H) {
-  const P = f.pts, v = P.flatMap(p => [p[1], p[2]]), w = W / P.length, b = Math.min(w * .3, 62), say = x => (x > 0 ? '+' : '') + x.toFixed(f.dp ?? 0).replace('-', '−') + (f.unit || '');
+  const P = f.pts, v = P.flatMap(p => [p[1], p[2]]), w = W / P.length, b = Math.min(w * .3, 62), say = x => (x > 0 && Math.min(...v) < 0 ? '+' : '') + x.toFixed(f.dp ?? 0).replace('-', '−') + (f.unit || '');
   const fs = Math.max(W < 320 ? 11 : 13, Math.min(18, H / 13, (b * 1.2) / Math.max(...v.map(x => wide(say(x)))))), two = P.some(p => p[0].includes(' ')), ls = Math.max(12, Math.min(17, (w - 4) / Math.max(...P.flatMap(p => p[0].split(' ').map(wide))))), bot = ls * (two ? 2.5 : 1.5) + (Math.min(...v) < 0 ? fs * 1.3 : 0), top = fs * 1.5;
   const lo = Math.min(0, ...v), hi = Math.max(0, ...v), y = x => top + (hi - x) / (hi - lo || 1) * (H - top - bot);
   box.innerHTML = `<svg class="fig" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(f.t || '')}"><line class="base" x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}"/>${P.map((p, i) => { const c = w * (i + .5), L = p[0].split(' ');
@@ -138,7 +138,7 @@ const V = {
   flow: () => window.DailyFlow(D.flow),
   ind() {
     const x = D.ind, d = c => c.chg == null ? '' : `<span class="${c.chg > 0 ? 'up' : c.chg < 0 ? 'down' : ''}">${c.chg > 0 ? '▲ ' : c.chg < 0 ? '▼ ' : ''}${Math.abs(c.chg).toFixed(c.dp ?? 2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${e(c.cu || '')}</span>`;
-    const hl = c => { const v = c.hist.map(p => p[1]), f = x => x.toFixed(c.dp ?? 2).replace('-', '−').replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ','); return `${f(Math.min(...v))}~${f(Math.max(...v))}`; };
+    const hl = c => { const v = c.hist.map(p => p[1]), f = x => x.toFixed(c.dp ?? 2).replace('-', '−').replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ','); return `최저 ${f(Math.min(...v))} 최고 ${f(Math.max(...v))}`; };
     // 그림이 언제부터인가. 다달이 나오는 것은 해와 달로
     const from = c => { const t = c.hist[0][0]; return c.per === '달' || c.per === '분기' ? `${t.slice(0, 4)}년 ${+t.slice(5, 7)}월부터` : `${md(t)}부터`; };
     // 이름표: 나누는 기준은 core/daily/indic.py의 side()에 있다
@@ -151,16 +151,19 @@ const V = {
 // 차례를 누르면 그 소제목으로 가고, 읽고 있는 소제목을 짙게 한다. 넓은 화면은 글 칸 안에서, 좁은 화면은 화면 전체가 내려간다
 const inner = () => innerWidth > 1000 ? $('.story .text') : null, calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth';
 /* 쪽 나누기: 문단이나 그림이 칸 바닥에서 잘리지 않게, 넘치는 덩이 앞에 빈칸을 넣어 다음 쪽 첫머리로 보낸다. 그래서 한 쪽에는 늘 온전한 문단만 보인다 */
-let PG = [0], pick = null, later = 0, spot = 0, wide0 = 0;
+let PG = [0], CUT = {}, pick = null, later = 0, spot = 0, wide0 = 0, hand = false;   // hand: 마지막으로 쪽을 옮긴 것이 손인가. 기기를 돌려 저절로 옮겨진 자리는 기억하지 않는다
+['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(k => addEventListener(k, () => { hand = true; }, { passive: true, capture: true }));
 // 읽던 자리: 지금 칸 위쪽에 걸린 덩이의 번호. 기기를 돌리거나 글꼴이 늦게 와 쪽이 다시 나뉘어도 그 문단이 있는 쪽을 연다
-const bits = () => [...document.querySelectorAll('.story .text>section>:not(.pb)')], top0 = () => { const t = inner(), y = t ? t.getBoundingClientRect().top : innerHeight * .15, L = bits(), i = L.findIndex(x => x.getBoundingClientRect().bottom > y + 6); return i < 0 ? L.length : i; };
+const bits = () => [...document.querySelectorAll('.story .text>section>:not(.pb)')], top0 = () => { const t = inner(), y = t ? t.getBoundingClientRect().top : innerHeight * .15, L = bits(), i = L.findIndex(x => x.getBoundingClientRect().bottom > y + 6); return i < 0 ? L.length : t && L[i + 1] && L[i].getBoundingClientRect().top < y - 6 ? i + 1 : i; };   // 앞쪽에서 이어진 문단이면 그다음 덩이를 기억한다
 function pages() {
-  const t = inner(); PG = [0]; document.querySelectorAll('.pb').forEach(x => x.remove()); document.querySelectorAll('.inset').forEach(x => { if (x._p) { x._p.before(x); x._p = null; } }); if (!t) return;
+  const t = inner(); PG = [0]; CUT = {}; if (t) t.style.clipPath = ''; document.querySelectorAll('.pb').forEach(x => x.remove()); document.querySelectorAll('.inset').forEach(x => { if (x._p) { x._p.before(x); x._p = null; } }); if (!t) return;
   const H = t.clientHeight, keep = t.scrollTop, T = () => t.getBoundingClientRect().top - t.scrollTop, put = (x, y) => { const d = document.createElement('div'); d.className = 'pb'; x.before(d); x.dataset.pg = ''; for (let n = 0, v = 0; n < 3; n++) { v += y - (x.getBoundingClientRect().top - T()); d.style.height = Math.max(0, v) + 'px'; d.style.marginTop = Math.min(0, v) + 'px'; } PG.push(y); };
   const L = [...t.querySelectorAll(':scope>section>*,:scope>.hop')]; t.querySelectorAll('[data-pg]').forEach(x => delete x.dataset.pg); let y0 = 0;
   for (let i = 0; i < L.length; i++) {
     const x = L[i], r = x.getBoundingClientRect(), b = r.bottom - T(); if (b <= y0 + H + 1 || !r.height) continue;
     const q = L[i + 1]; if (x.matches('.inset') && !x._p && q?.matches('p') && q.parentNode === x.parentNode && r.top - T() + q.getBoundingClientRect().height <= y0 + H && r.top - T() > y0 + 1) { x._p = q; q.after(x); L[i] = q; L[i + 1] = x; i--; continue; }   // 그림이 안 들어가면 다음 문단을 먼저 당겨 쪽 끝을 채운다
+    // 문단이 안 들어가면 두 줄 넘게 남기고 넘길 수 있을 때 줄 사이에서 나눈다. 다음 쪽은 그 줄에서 시작하고, 이 쪽에 반쯤 걸린 줄은 mark가 가린다
+    if (x.matches('section>p:not(.cap):not(.how)') && !x.closest('.say')) { const lh = parseFloat(getComputedStyle(x).lineHeight), a = r.top - T(), n = Math.round(r.height / lh), m = Math.min(n - 2, Math.floor((y0 + H - a + 1) / lh)), y = a + m * lh; if (m >= 2 && y > y0 + H * .5) { CUT[PG.length - 1] = Math.max(0, y0 + H - y); const d = document.createElement('div'); d.className = 'pb at'; d.style.top = y + 'px'; t.append(d); y0 = y; PG.push(y); i--; continue; } }
     let k = i; while (k > 0 && /^H[23]$/.test(L[k - 1].tagName) && L[k - 1].parentNode === L[k].parentNode) k--;
     const P = L[k].parentNode, X = P.tagName === 'SECTION' && P.firstElementChild === L[k] ? P : L[k], top = X.getBoundingClientRect().top - T();
     if (top <= y0 + 1) { while (b > y0 + H + 1) { y0 += H; PG.push(y0); } continue; } y0 += H; put(X, y0);
@@ -168,7 +171,9 @@ function pages() {
   const end = document.createElement('div'); end.className = 'pb'; t.append(end); end.style.height = Math.max(0, y0 + H - t.scrollHeight) + 'px';
   t.scrollTop = PG.reduce((a, p) => Math.abs(p - keep) < Math.abs(a - keep) ? p : a, 0);
 }
-const size = new ResizeObserver(() => { clearTimeout(later); later = setTimeout(() => { if (!$('.say form:not([hidden])')) pages(); mark(); }, 60); });
+// 기억한 덩이가 있는 쪽으로
+const hold = () => { const x = bits()[spot], t = inner(); if (x && t) t.scrollTop = PG.filter(p => p <= x.getBoundingClientRect().top - t.getBoundingClientRect().top + t.scrollTop + 2).at(-1) || 0; else if (x) x.scrollIntoView({ block: 'start' }); };
+const size = new ResizeObserver(() => { clearTimeout(later); later = setTimeout(() => { if (!$('.say form:not([hidden])')) { pages(); if (spot && !hand && inner()) hold(); } mark(); }, 60); });
 const turn = y => { const t = inner(); t.scrollTo({ top: y, behavior: calm() }); };
 $('#page').addEventListener('click', v => { const b = v.target.closest('[data-to]'); if (!b) return; const x = $('#s' + b.dataset.to), t = inner(); if (!t) return x.scrollIntoView({ block: 'start', behavior: calm() }); const y = x.querySelector('h2').getBoundingClientRect().top - t.getBoundingClientRect().top + t.scrollTop; pick = +b.dataset.to; turn(PG.filter(p => p <= y + 2).at(-1)); mark(); });
 const step = d => { const t = inner(); if (!t) return; const y = d > 0 ? PG.find(p => p > t.scrollTop + 8) : PG.filter(p => p < t.scrollTop - 8).at(-1); pick = null; if (y != null) turn(y); };
@@ -179,20 +184,22 @@ $('#page').addEventListener('scroll', () => mark(), { passive: true, capture: tr
 $('#page').addEventListener('click', v => { const b = v.target.closest('.say [data-op]'); if (!b) return; const box = b.closest('.say'); if (b.dataset.op !== 'open') return tell(box, b.dataset.op); const f = box.querySelector('form'); f.hidden = !f.hidden; if (!f.hidden) { f.querySelector('textarea').focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest' }); } });
 $('#page').addEventListener('input', v => { const b = v.target.closest('.say'); if (b) keep.set(b.dataset.id, v.target.value); });
 $('#page').addEventListener('submit', v => { v.preventDefault(); const t = v.target.querySelector('textarea').value.trim(); if (t) tell(v.target.closest('.say'), 'fix', t); });
-const mark = () => { const L = [...document.querySelectorAll('.toc button')]; if (!L.length) return; const t = inner(), y = t ? t.getBoundingClientRect().top + t.clientHeight * .4 : innerHeight * .4; let k = 0; L.forEach((b, i) => { if ($('#s' + i).querySelector('h2').getBoundingClientRect().top < y) k = i; }); if (t && pick != null) k = pick; L.forEach((b, i) => b.toggleAttribute('data-on', i === k)); if (t) { const n = PG.filter(p => p <= t.scrollTop + t.clientHeight * .5).length; $('.pgdn').disabled = n >= PG.length; $('.pgup').disabled = n < 2; $('.foot').toggleAttribute('data-one', PG.length < 2); if (innerWidth === wide0) spot = top0(); $('.pg').textContent = PG.length > 1 ? `${n} / ${PG.length}` : ''; } };
+const mark = () => { const L = [...document.querySelectorAll('.toc button')]; if (!L.length) return; const t = inner(), y = t ? t.getBoundingClientRect().top + t.clientHeight * .4 : innerHeight * .4; let k = 0; L.forEach((b, i) => { if ($('#s' + i).querySelector('h2').getBoundingClientRect().top < y) k = i; }); if (t && pick != null) k = pick; L.forEach((b, i) => b.toggleAttribute('data-on', i === k)); if (t) { const c = CUT[PG.findIndex(p => Math.abs(p - t.scrollTop) < 2)]; t.style.clipPath = c ? `inset(0 0 ${c}px 0)` : ''; const n = PG.filter(p => p <= t.scrollTop + t.clientHeight * .5).length; $('.pgdn').disabled = n >= PG.length; $('.pgup').disabled = n < 2; $('.foot').toggleAttribute('data-one', PG.length < 2); if (innerWidth === wide0 && hand) spot = top0(); $('.pg').textContent = PG.length > 1 ? `${n} / ${PG.length}` : ''; } };
 addEventListener('scroll', mark, { passive: true });
 let at = null, wait = 0; const again = () => { clearTimeout(wait); wait = setTimeout(go, 200); };
 addEventListener('resize', again); document.fonts?.addEventListener('loadingdone', again);   // 글꼴이 늦게 오면 줄 수가 달라진다
+// 리서치가 한 편인 날은 목록을 거치지 않고 바로 글을 연다
+const at0 = () => { const h = location.hash.slice(1); return h === 'res' && D.res?.length === 1 ? 'r1' : h; };
 function go() {
   if (!D) return;
-  if ($('.say form:not([hidden])') && at === location.hash.slice(1)) return;   // 적는 중에 화면을 새로 그려 글을 잃지 않게
-  const h = location.hash.slice(1), L = h[0] === 'r' ? D.res || [] : D.articles, i = /^[ar][1-9]$/.test(h) && L[h[1] - 1] ? h[1] - 1 : -1, t = h === 'flow' && D.flow && window.DailyFlow ? 'flow' : h === 'ind' && D.ind ? 'ind' : D.res?.length && (h === 'res' || i >= 0 && h[0] === 'r') ? 'res' : 'front';
-  const back = at === h ? spot : 0; wide0 = 0; figs = []; size.disconnect(); if (at !== h) pick = null; seen.disconnect(); document.documentElement.classList.toggle('long', i >= 0);   // 좁은 화면의 긴 글은 화면 전체를 내려 읽는다
+  if ($('.say form:not([hidden])') && at === at0()) return;   // 적는 중에 화면을 새로 그려 글을 잃지 않게
+  const h = at0(), L = h[0] === 'r' ? D.res || [] : D.articles, i = /^[ar][1-9]$/.test(h) && L[h[1] - 1] ? h[1] - 1 : -1, t = h === 'flow' && D.flow && window.DailyFlow ? 'flow' : h === 'ind' && D.ind ? 'ind' : D.res?.length && (h === 'res' || i >= 0 && h[0] === 'r') ? 'res' : 'front';
+  if (at !== h) spot = 0; const back = spot; hand = false; wide0 = 0; figs = []; size.disconnect(); if (at !== h) pick = null; seen.disconnect(); document.documentElement.classList.toggle('long', i >= 0); document.documentElement.toggleAttribute('data-read', i >= 0);   // 좁은 화면의 긴 글은 화면 전체를 내려 읽는다
   $('#page').innerHTML = i >= 0 ? V.read(L, i, h[0]) : V[t]();
   snug();
   document.querySelectorAll('.pic[data-f]').forEach(b => { b._f = figs[+b.dataset.f]; draw(b); seen.observe(b); });
   document.querySelectorAll('#tabs a').forEach(a => a.setAttribute('aria-selected', a.hash === '#' + t));
-  if (at !== h) scrollTo(0, 0); pages(); if (back && i >= 0) { const x = bits()[back], t = inner(); if (x && t) t.scrollTop = PG.filter(p => p <= x.getBoundingClientRect().top - t.getBoundingClientRect().top + t.scrollTop + 2).at(-1) || 0; else if (x) x.scrollIntoView({ block: 'start' }); } wide0 = innerWidth; if (i >= 0) { size.observe($('.text')); document.querySelectorAll('.text>section>*:not(.pic)').forEach(x => size.observe(x)); } at = h; mark();
+  if (at !== h) scrollTo(0, 0); pages(); if (back && i >= 0) hold(); wide0 = innerWidth; if (i >= 0) { size.observe($('.text')); document.querySelectorAll('.text>section>*:not(.pic)').forEach(x => size.observe(x)); } at = h; mark();
 }
 function show(o) { D = o; $('#gate').hidden = true; $('#app').hidden = false; $('#date').textContent = day(o.date) + (o.sample ? ', 견본' : ''); $('#date').dateTime = o.date; pub();
   $('#tabs a[href="#ind"]').hidden = !o.ind; $('#tabs a[href="#flow"]').hidden = !o.flow; $('#tabs a[href="#res"]').hidden = !o.res?.length; go(); }
