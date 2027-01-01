@@ -8,7 +8,7 @@ srv.listen(0, async () => {
   const size = async ([w, h]) => {
     const p = await (await b.newContext({ viewport: { width: w, height: h } })).newPage(), small = w <= 1000, n = () => p.locator('.sum h2').textContent().then(parseFloat); p.on('pageerror', e => bad.push(w + e.message));
     const fit = async s => assert.deepEqual(await p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight, document.querySelector('.tb').scrollWidth - document.querySelector('.tb').clientWidth]), [0, 0, 0], `${w} ${s}`);
-    if (w !== 1440) await p.route('**/api/radar/plan', r => r.fulfill({ json: { list: [{ t: R[0].t }, { t: R[2].t }] } }));     // 1440은 카드를 못 받은 날
+    if (w !== 1440) await p.route('**/api/radar/plan', r => r.fulfill({ json: { list: [{ t: R[0].t, show: true }, { t: R[1].t, passed: 2, trust: '약함', show: false }, { t: R[2].t, show: true }, { t: R[3].t, passed: 1 }] } }));     // 1440은 카드를 못 받은 날
     await p.goto(at); await p.waitForSelector('tbody tr'); assert.equal(await n(), R.length); await fit('처음'); assert.equal(await p.locator('tbody small u').count(), w === 1440 ? 0 : 2, '카드 표시');
     if (w !== 1440) { await p.click('#only'); assert.equal(await n(), 2, '카드 있는 곳만'); await fit('카드만'); await p.click('[data-off=card]'); assert.equal(await n(), R.length) }
     await p.click('[data-set=growcheap]'); const want = R.filter(r => r.sq >= 15 && r.pe != null && r.pe >= 0 && r.pe <= 20).length; assert.equal(await n(), want); await fit('묶음'); assert.match(await p.locator('.past').textContent(), /같은 섹터의 중간보다/);

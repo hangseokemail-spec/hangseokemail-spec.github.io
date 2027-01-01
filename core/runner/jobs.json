@@ -756,6 +756,46 @@
    "starve_why": "12/31: 줄이 90분 밀린 날에도 Seoks Daily의 소재 옮기기(21:03), 물음, 판 놓기(07:00 전)는 맨 앞에서"
   },
   {
+   "name": "daily-map",
+   "lane": "quick",
+   "priority": 9,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "stay_server": "소재함이 읽는 폴더(/var/lib/soje-map)에 놓음",
+   "after": [
+    "daily-ask"
+   ],
+   "cron": [
+    "50 21 * * *",
+    "50 22,23 * * *",
+    "20 0,1,5 * * *"
+   ],
+   "cron_why": "21:03~21:12 소재 옮기기와 21:20 Seoks Daily가 먼저라 그 뒤에 물음을 둠. 답은 daily-ask가 00:20부터(core/daily/ask.py LATER)",
+   "late_ok_min": 60,
+   "log_skip": false,
+   "skip_if": "[ ! -f daily/map/day.py ] || python3 -B daily/map/day.py todo",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "cmd": [
+    "python3 -B daily/map/day.py"
+   ],
+   "commit": {
+    "paths": [
+     "daily/map",
+     "daily/ask"
+    ],
+    "message": "하루 소재를 한 장의 그림으로 {kst_date} {kst_hm}(서버 daily-map)",
+    "always": true
+   },
+   "mem_mb": 30,
+   "timeout_min": 3,
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
+   "note": "1/1 15:03 석스님 \"하루 뉴스의 핵심 키워들들이 마인드맵의 구조로 엮어서 보여주면 좋겠어\": 21:12에 온 소재로 daily/ask/에 물음을 두고, daily-ask가 답하면 검사한 뒤 다른 계정의 확인을 거쳐 소재함이 읽는 자리에 놓음. AI는 daily-ask가 부름. 하루 두 번에서 다섯 번. 설명은 비공개 장부 daily/map/README.md"
+  },
+  {
    "name": "edgar-ask",
    "lane": "signal",
    "priority": 8,
@@ -803,6 +843,118 @@
     "SEC_UA"
    ],
    "note": "12/31 23:13 석스님 \"1,2번 가져오고\": 바깥 도구 EdgarTools(MIT)로 임원 매매, 큰손 보유 변화, 주석, 위험 문단 변화, 낱말 찾기를 어느 계정이든 글 한 장으로 묻는다. AI와 새 열쇠를 쓰지 않는다. 물음이 없으면 돌지 않는다"
+  },
+  {
+   "name": "mag-move",
+   "lane": "quick",
+   "priority": 8,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "stay_server": "소재함 잡지 탭의 폴더(/var/lib/soje-magazine)를 서버에서만 읽고 씀",
+   "cron": [
+    "*/5 * * * *"
+   ],
+   "late_ok_min": 10,
+   "after": [
+    "mag-research"
+   ],
+   "log_skip": false,
+   "skip_clean": true,
+   "skip_if": "python3 \"$RUNNER_HUB/core/magazine/move.py\" /var/lib/soje-magazine . todo",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/magazine/move.py\" /var/lib/soje-magazine ."
+   ],
+   "commit": {
+    "paths": [
+     "magazine/in",
+     "magazine/sent.json",
+     "magazine/received.json"
+    ],
+    "message": "잡지 글감과 답 옮기기 {kst_date} {kst_hm}(서버 mag-move)"
+   },
+   "mem_mb": 20,
+   "timeout_min": 3,
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
+   "note": "1/1 15:05 석스님 \"소재함에 탭을 하나 더 만들어줘\": 소재함 잡지 탭의 글감을 비공개 장부 magazine/in으로, 조사한 답을 소재함으로 옮기기만. 바뀐 것이 없거나 폴더가 없으면 건너뜀. AI 안 부름"
+  },
+  {
+   "name": "mag-research",
+   "lane": "codex",
+   "priority": 6,
+   "nice": 15,
+   "repo": "seoks-ledger",
+   "own_clone": "mask",
+   "own_why": "한 시간까지 걸리는 조사가 공용 사본 잠금을 쥐지 않게",
+   "where": "server",
+   "where_why": "Codex CLI 로그인이 서버에 있음(daily-ask와 같음)",
+   "mem_mb": 350,
+   "mem_src": "Codex CLI 300MB(daily-ask와 같음)",
+   "timeout_min": 100,
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "magazine/in"
+     ]
+    }
+   ],
+   "cron": [
+    "40 7-20 * * *"
+   ],
+   "cron_why": "놓친 글감과 못한 조사를 줍는 예비. 할 일이 없으면 AI를 부르지 않음",
+   "late_ok_min": 50,
+   "not_during": [
+    [
+     "20:50",
+     "07:30"
+    ]
+   ],
+   "not_during_why": "밤에는 아스트라 줄을 Seoks Daily에 비움",
+   "skip_if": "python3 \"$RUNNER_HUB/core/magazine/research.py\" . todo",
+   "skip_on": [
+    "cron",
+    "watch"
+   ],
+   "log_skip": false,
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
+    "python3 \"$RUNNER_HUB/core/magazine/research.py\" ."
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "magazine/out"
+     ],
+     "message": "잡지 글감 조사 {kst_date} {kst_hm}(서버 mag-research)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(잡지 글감) {kst_date}",
+     "always": true
+    }
+   ],
+   "note": "1/1 15:05 석스님 \"여기 소재 후보가 될 수 있는 것들 올려주면 그것도 조사해서 알려주면 좋겠는데\": 소재함 잡지 탭의 글감을 아스트라2가 조사하고 아스트라 A가 원문과 대조해 비공개 장부 magazine/out에 답을 둔다",
+   "starve_min": 240,
+   "starve_why": "하루 안에 답하기로 함"
   },
   {
    "name": "daily-ask",
@@ -977,7 +1129,8 @@
     "35 7 * * *",
     "10 12,18 * * *",
     "38 14 * * *",
-    "20 15 * * *"
+    "20 15 * * *",
+    "45 7 * * 0"
    ],
    "late_ok_min": 40,
    "env_map": {
@@ -988,6 +1141,8 @@
    ],
    "mem_mb": 30,
    "timeout_min": 3,
+   "starve_min": 10,
+   "starve_why": "1/1 14:38 회차가 사라짐: 늦으면 그날 글이 제때 안 열리므로 줄이 밀린 날에도 먼저. 몇 초짜리",
    "own_clone": "map",
    "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
    "note": "1/1: 판이 새로 놓이면, 그리고 15:00 앞뒤에 비공개 장부의 daily/after.sh를 돌린다. 무엇을 깨우는지는 그 파일에만 적는다. AI 안 부름"
@@ -2554,6 +2709,8 @@
   },
   {
    "name": "tech-watch",
+   "starve_min": 20,
+   "starve_why": "1/1: 하루 세 번뿐인데 줄이 밀리면 한두 시간 늦어 「지금 사?」 값이 묵음",
    "light_if": {
     "big_busy_min": 10,
     "stale_min": 180,
@@ -8859,7 +9016,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs threads-post,tech-watch,visit-count,pair-review,org-put,dangol-put,results-media,github-tidy,top100-call-key,fin-read,firm-promises,firm-strength,firm-think,report-pick,feed-blogs,feed-industry,index-watch,customs10,pb-board,pb-evo,disk-watch,brain-use-check,brain-pack-research,top100-earn-watch,flow-check,share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch,fund-heard,regime-reports,share-check,share-news,report-claims,freeze,radar-ko,report-global,chart-sig,prices-swap-test,src-ledger,wealth-council-gemini,tg-getfeed,backup-repos,brain-gate-1225-now,brain-gate-1225-days2,brain-gate-1225-shadow1,brain-gate-1225-nobasket --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs daily-after,earn-days,threads-post,tech-watch,visit-count,pair-review,org-put,dangol-put,results-media,github-tidy,top100-call-key,fin-read,firm-promises,firm-strength,firm-think,report-pick,feed-blogs,feed-industry,index-watch,customs10,pb-board,pb-evo,disk-watch,brain-use-check,brain-pack-research,top100-earn-watch,flow-check,share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch,fund-heard,regime-reports,share-check,share-news,report-claims,freeze,radar-ko,report-global,chart-sig,prices-swap-test,src-ledger,wealth-council-gemini,tg-getfeed,backup-repos,brain-gate-1225-now,brain-gate-1225-days2,brain-gate-1225-shadow1,brain-gate-1225-nobasket --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
@@ -10063,6 +10220,7 @@
    "nice": 15,
    "commit": {
     "paths": [
+     "core/ops/disk_now.json",
      "core/ops/disk.json",
      "core/signal/hq/inbox",
      "core/ops/disk_survey.json",

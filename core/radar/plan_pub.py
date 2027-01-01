@@ -2,9 +2,9 @@
 화면이 쓰는 칸만 이름을 적어 두고 나머지는 버린다. 시험 조건의 정확한 글(lit, outer의 cond)과 새로 생긴 칸은 여기 적기 전에는 나가지 않는다."""
 import json, os
 RULE = 'state line gap out outgap rec open'.split()
-LIST = 't ko price chg trust passed sure rk score off hot more does c rule'.split() + RULE
-FIRM = 't ko date price chg grade passed rule off hot dip does peers c d er more'.split()
-FRULE = RULE + 'fall days deep far y cases ok'.split()
+LIST = 't ko price chg trust show passed sure rk score off hot more does c rule'.split() + RULE
+FIRM = 't ko date price chg grade show passed rule off hot dip does peers c d er more'.split()
+FRULE = RULE + 'fall days deep far y cases ok show'.split()
 OUTER = 'side easy age h w n k any'.split()  # 12/31 23:09 석스님 "누구나 보게". 신호 이름(기준 숫자 없음)과 맞은 횟수만
 pick = lambda x, ks: {k: x[k] for k in ks if k in x}
 _c = {}
