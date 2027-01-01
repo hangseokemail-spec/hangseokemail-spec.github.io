@@ -743,7 +743,7 @@ def ask_review(L, hub, m, dec, now):
     sha, rid = digest(ch), f"acct-{m['key'].lower()}-review{n}"
     B.write(p(L, 'meet', m['key'], f'draft-r{n}.json'), dec, mode=0o644)
     request(L, rid, 'gpt', f'아래는 네가 의견을 낸 회의의 최종안 초안이다. 바뀌는 계좌마다 이 비중과 이유에 구멍이 있는지 반박하라. 숫자가 틀렸거나 규칙을 어기거나 더 나은 답이 분명하면 반대, 아니면 찬성. 초안의 계좌마다 하나씩 빠짐없이 답한다.\n{RULES}\n답은 JSON 하나로만: '
-            f'{json.dumps({"sha": sha, **REVIEW}, ensure_ascii=False)}\nsha는 그대로 돌려준다.\n\n# 초안\n{json.dumps([x for x in dec["accounts"] if x["account"] in ch], ensure_ascii=False)}\n\n# 자료\n{json.dumps(B.load(p(L, "meet", m["key"], "dossier.json")), ensure_ascii=False)}')
+            f'{json.dumps({"sha": sha, **REVIEW}, ensure_ascii=False)}\nsha는 그대로 돌려준다.\n\n# 초안\n{json.dumps([x for x in dec["accounts"] if x["account"] in ch], ensure_ascii=False)}\n\n# 자료\n{json.dumps(B.load(p(L, "meet", m["key"], "dossier.json")), ensure_ascii=False)}\n\n# 밖에서 확인한 것(회사 공시와 발표)\n{(B.load(p(L, "meet", m["key"], "web.json"), {}) or {}).get("text") or "없음"}')
     step(L, m, '검토', now, ids={**m['ids'], 'gpt': rid}, old={}, again={}, asked={'gpt': B.stamp(now)}, round=n, review_sha=sha, used=digest(dec))
     return m['step']
 
