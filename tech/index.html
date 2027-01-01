@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">
 <link rel="stylesheet" href="/core/ui/tokens.css">
 <link rel="stylesheet" href="app.css?v=20">
-<link rel="stylesheet" href="plan.css?v=14">
+<link rel="stylesheet" href="plan.css?v=13">
 <script>window.PLAN0 = fetch('/api/radar/plan', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)</script>
 </head>
 <body class="planned">
@@ -43,9 +43,9 @@
 <section id="candidates" hidden aria-label="후보" data-source="data/signals.json">
   <h2>후보</h2><ul></ul>
 </section>
+<script src="/core/ui/from-daily.js?v=1"></script>
 <script src="guides.js?v=15"></script>
 <script src="app.js?v=27"></script>
-<script src="/core/ui/from-daily.js?v=1"></script>
 <script src="plan.js?v=21"></script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=17" data-engine="even" data-words data-all data-skip="#plan,#side,#chart,.tile,#notes,#help" defer></script>

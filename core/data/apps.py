@@ -71,9 +71,9 @@ def daily(page, know, old, now):
     if not d.get('date') or not isinstance(d.get('articles'), list):
         raise SystemExit('공개된 판이 비어 있음')
     cut = cuts(old)
-    new = [item(a, d['date'], k, know) for k, L in (('기사', d['articles']), ('리서치', d.get('res') or [])) for a in L]   # 그날 글을 모두 내리면 그날 것도 비운다
+    new = [{**item(a, d['date'], k, know), 'at': f'{h}{i}'} for k, h, L in (('기사', 'a', d['articles']), ('리서치', 'r', d.get('res') or [])) for i, a in enumerate(L, 1)]   # 그날 글을 모두 내리면 그날 것도 비운다
     last = (dt.date.fromisoformat(d['date']) - dt.timedelta(days=KEEP)).isoformat()
-    items = [x for x in new + [x for x in (old or {}).get('items', []) if last < x['day'] and x['day'] != d['date']] if x['id'] not in cut]
+    items = [x for x in new + [{k: v for k, v in x.items() if k != 'at'} for x in (old or {}).get('items', []) if last < x['day'] and x['day'] != d['date']] if x['id'] not in cut]
     for x in items:
         x['facts'] = [f for f in x['facts'] if f['id'] not in cut]
         x['firms'] = sorted({t for y in x['facts'] + x['next'] for t in y['firms']})
@@ -192,7 +192,7 @@ def test():
     assert daily({'daily': {'date': '2027-01-01', 'articles': []}}, know, a, 'T')['items'] == []
     assert x['id'] in daily({'daily': {'date': '2027-01-01', 'articles': []}}, know, a, 'T')['off']   # 그날 내린 글은 거둔 목록에 남는다
     nxt = {'daily': {**page['daily'], 'date': '2027-01-02'}}
-    b = daily(nxt, know, a, 'T3'); assert len(b['items']) == 4
+    b = daily(nxt, know, a, 'T3'); assert [x.get('at') for x in b['items']] == ['a1', 'a2', None, None]   # 글로 바로 가는 자리(/daily/#a1)는 그날 호에만
     c = daily(nxt, know, {**b, 'cut': [x['id'], b['items'][0]['facts'][0]['id']]}, 'T4')   # 거둔 글과 사실은 다음 판에서도 돌아오지 않는다
     assert len(c['items']) == 3 and len(c['items'][0]['facts']) == 0 and x['id'] in c['off'] and c['at'] == 'T4'
     try:
