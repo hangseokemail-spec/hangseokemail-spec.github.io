@@ -1,5 +1,5 @@
 {
- "checked_at": "2027-01-01T14:23:06+09:00",
+ "checked_at": "2027-01-01T14:26:40+09:00",
  "secrets_present": {
   "ALPACA_API_KEY_ID": true,
   "ALPACA_API_SECRET": true,
@@ -570,9 +570,9 @@
    }
   },
   "firm-fill": {
-   "last_status": "ok",
-   "last_ok": "2027-01-01T10:44:04.306740+09:00",
-   "last_end": "2027-01-01T10:44:04.306740+09:00",
+   "last_status": "skip",
+   "last_ok": "2027-01-01T14:24:23.077248+09:00",
+   "last_end": "2027-01-01T14:24:23.077248+09:00",
    "fail_streak": 0,
    "mem": {
     "used_mb": 98,
@@ -617,14 +617,15 @@
   },
   "daily-ask": {
    "last_status": "ok",
-   "last_ok": "2027-01-01T13:58:13.440624+09:00",
-   "last_end": "2027-01-01T13:58:13.440624+09:00",
+   "last_ok": "2027-01-01T14:23:23.481729+09:00",
+   "last_end": "2027-01-01T14:23:23.481729+09:00",
    "fail_streak": 0,
    "mem": {
-    "used_mb": 117,
-    "rss_mb": 132,
-    "cpu_s": 48.2,
-    "cg_mb": 371
+    "used_mb": 156,
+    "paused_s": 16,
+    "rss_mb": 137,
+    "cpu_s": 30.2,
+    "cg_mb": 360
    },
    "mem_peak": {
     "rss_mb": 145,
@@ -2499,14 +2500,14 @@
   },
   "workroom-state": {
    "last_status": "ok",
-   "last_ok": "2027-01-01T13:56:59.617833+09:00",
-   "last_end": "2027-01-01T13:56:59.617833+09:00",
+   "last_ok": "2027-01-01T14:23:31.687348+09:00",
+   "last_end": "2027-01-01T14:23:31.687348+09:00",
    "fail_streak": 0,
    "mem": {
     "used_mb": 46,
-    "rss_mb": 25,
-    "cpu_s": 1.0,
-    "cg_mb": 490
+    "rss_mb": 37,
+    "cpu_s": 1.2,
+    "cg_mb": 102
    },
    "mem_peak": {
     "rss_mb": 39,
@@ -2604,14 +2605,14 @@
   },
   "signal-watch": {
    "last_status": "ok",
-   "last_ok": "2027-01-01T14:12:24.915325+09:00",
-   "last_end": "2027-01-01T14:12:24.915325+09:00",
+   "last_ok": "2027-01-01T14:24:38.373311+09:00",
+   "last_end": "2027-01-01T14:24:38.373311+09:00",
    "fail_streak": 0,
    "mem": {
-    "used_mb": 31,
-    "rss_mb": 49,
+    "used_mb": 34,
+    "rss_mb": 52,
     "cpu_s": 0.3,
-    "cg_mb": 70
+    "cg_mb": 63
    },
    "mem_peak": {
     "rss_mb": 53,
@@ -3584,15 +3585,15 @@
    }
   },
   "wealth-acct-ai": {
-   "last_status": "skip",
-   "last_ok": "2027-01-01T14:05:32.731132+09:00",
-   "last_end": "2027-01-01T14:05:32.731132+09:00",
+   "last_status": "ok",
+   "last_ok": "2027-01-01T14:24:57.480239+09:00",
+   "last_end": "2027-01-01T14:24:57.480239+09:00",
    "fail_streak": 0,
    "mem": {
-    "used_mb": 46,
-    "rss_mb": 36,
+    "used_mb": 34,
+    "rss_mb": 33,
     "cpu_s": 0.2,
-    "cg_mb": 470
+    "cg_mb": 127
    },
    "mem_peak": {
     "rss_mb": 36,
@@ -3662,14 +3663,14 @@
   },
   "runner-log": {
    "last_status": "ok",
-   "last_ok": "2027-01-01T14:16:09.469615+09:00",
-   "last_end": "2027-01-01T14:16:09.469615+09:00",
+   "last_ok": "2027-01-01T14:25:08.713744+09:00",
+   "last_end": "2027-01-01T14:25:08.713744+09:00",
    "fail_streak": 0,
    "mem": {
-    "used_mb": 62,
+    "used_mb": 56,
     "rss_mb": 54,
-    "cpu_s": 0.9,
-    "cg_mb": 434
+    "cpu_s": 0.8,
+    "cg_mb": 102
    },
    "mem_peak": {
     "rss_mb": 95,
@@ -7566,14 +7567,14 @@
   },
   "outage-watch": {
    "last_status": "ok",
-   "last_ok": "2027-01-01T14:10:41.989492+09:00",
-   "last_end": "2027-01-01T14:10:41.989492+09:00",
+   "last_ok": "2027-01-01T14:24:47.586576+09:00",
+   "last_end": "2027-01-01T14:24:47.586576+09:00",
    "fail_streak": 0,
    "mem": {
-    "used_mb": 33,
-    "rss_mb": 49,
+    "used_mb": 39,
+    "rss_mb": 45,
     "cpu_s": 0.8,
-    "cg_mb": 42
+    "cg_mb": 191
    },
    "mem_peak": {
     "rss_mb": 53,
