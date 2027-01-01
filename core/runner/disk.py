@@ -908,7 +908,8 @@ def watch(a):
     t = now()
     DEADLINE[0] = time.time() + WATCH_S
     # 디스크가 막혀 다른 작업이 밀릴 때는 급하지 않은 훑기(같은 객체 합치기, 전체 조사)를 다음 회차로(12/31 11:25 디스크 기다림 82%, 줄 19건)
-    busy = io_full() >= 50 and df('/')['pct'] < 80
+    # 1/1: 80%를 넘으면 막혀 있어도 다 훑게 돼 있어, 하필 가장 막힌 때 매시간 13~40분씩 디스크를 더 읽었다. 90% 아래면 막혔을 때는 쉬는 사본만 치운다
+    busy = io_full() >= 50 and df('/')['pct'] < 90
     if busy:
         print(f'디스크가 막혀 있어(최근 5분 {io_full():.0f}%) 합치기와 전체 조사는 다음 회차에')
     gb = dead_bundles()
@@ -916,7 +917,9 @@ def watch(a):
     conf = load_conf()
     old = old_versions(conf)
     linked, shared, rested = {'gb': 0}, {'gb': 0, 'bad': []}, {'n': 0}
-    if not busy and not 5 <= t.hour < 9 or df('/')['pct'] >= 85:   # 아침 발행 때는 작은 자리를 오래 쥐지 않는다(급할 때만)
+    if busy and not 5 <= t.hour < 9 and df('/')['pct'] >= conf['start_pct']:
+        rested = rest_clones(conf)
+    elif not busy and (not 5 <= t.hour < 9 or df('/')['pct'] >= 85):   # 아침 발행 때는 작은 자리를 오래 쥐지 않는다(급할 때만)
         refresh_mirrors(conf['mirror_hourly'])
         if t.hour in (10, 16, 22) or df('/')['pct'] >= 85:   # 모든 사본의 객체를 다 읽는데 한 번에 0.01~0.1GB뿐(12/30 기록) — 하루 세 번만
             linked = dedupe_clones()

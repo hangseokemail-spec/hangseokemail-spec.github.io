@@ -30,7 +30,9 @@
    "cron": [
     "*/10 * * * *"
    ],
-   "late_ok_min": 10,
+   "late_ok_min": 120,
+   "late_why": "1/1: 줄이 10분 넘게 밀리면 그 회차가 통째로 사라져 12:34 뒤로 한 시간 넘게 못 가져감",
+   "starve_min": 60,
    "not_during": [
     [
      "04:00",
@@ -293,6 +295,7 @@
   },
   {
    "name": "finance-map",
+   "tidy": true,
    "lane": "quick",
    "priority": 8,
    "nice": 10,
@@ -629,6 +632,7 @@
   },
   {
    "name": "finance-map-put",
+   "tidy": true,
    "lane": "quick",
    "priority": 8,
    "repo": "seoks-ledger",
@@ -657,6 +661,7 @@
   },
   {
    "name": "visit-count",
+   "tidy": true,
    "label": "방문 세기",
    "lane": "quick",
    "priority": 6,
@@ -694,6 +699,7 @@
   },
   {
    "name": "org-put",
+   "tidy": true,
    "lane": "quick",
    "priority": 8,
    "repo": "seoks-ledger",
@@ -929,6 +935,7 @@
   },
   {
    "name": "daily-put",
+   "tidy": true,
    "lane": "quick",
    "priority": 10,
    "repo": "seoks-ledger",
@@ -986,6 +993,7 @@
   },
   {
    "name": "dangol-put",
+   "tidy": true,
    "lane": "quick",
    "priority": 8,
    "repo": "seoks-ledger",
@@ -8267,6 +8275,7 @@
   },
   {
    "name": "todo-tell",
+   "tidy": true,
    "lane": "quick",
    "priority": 9,
    "repo": "seoks-ledger",
@@ -8287,7 +8296,7 @@
     }
    ],
    "cron": [
-    "8,38 * * * *"
+    "0,15,30,45 * * * *"
    ],
    "late_ok_min": 20,
    "cmd": [
@@ -8301,6 +8310,7 @@
   },
   {
    "name": "wealth-tell",
+   "tidy": true,
    "lane": "quick",
    "priority": 9,
    "repo": "seoks-ledger",
@@ -18323,6 +18333,7 @@
   },
   {
    "name": "workroom-todo",
+   "tidy": true,
    "lane": "quick",
    "priority": 3,
    "repo": "seoks-ledger",
@@ -18472,6 +18483,7 @@
   },
   {
    "name": "workroom-state",
+   "tidy": true,
    "lane": "quick",
    "priority": 0,
    "repo": "hangseokemail-spec.github.io",
@@ -21385,6 +21397,7 @@
   },
   {
    "name": "seat-lag",
+   "tidy": true,
    "lane": "quick",
    "priority": 10,
    "nice": 5,
@@ -21506,6 +21519,7 @@
   },
   {
    "name": "fresh-map",
+   "tidy": true,
    "lane": "quick",
    "priority": 10,
    "nice": 5,
@@ -22522,6 +22536,10 @@
      "dask": [
       "/daily/",
       "/config/"
+     ],
+     "wai": [
+      "/wealth/",
+      "/daily/ask/"
      ]
     },
     "own_only_about": "1/1 수신기 판정(PR #1012 뒤): signal-ask와 credit-work가 함께 쓰는 sask 사본은 두 작업이 읽고 쓰는 폴더(물음·답 future/signal/ask, 크레딧 일감·쓴 것 command/credit)와 맨 위 파일만 펼침. 두 작업이 올리는 폴더도 이 둘뿐. 크레딧 일감의 folder를 다른 곳에 두려면 여기에 더함. 1/1 12:30: 자주 도는 spair, spair2(올리기 전 검토), relay(중계, 할 일, 승인 물음), dask(Daily 물음)도 그 작업들이 읽고 쓰는 폴더만. 새 작업이 이 사본을 쓰면 폴더를 여기에 더함",

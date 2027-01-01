@@ -1,6 +1,6 @@
 {
  "v": 1,
- "made": "2027-01-01T07:41+09:00",
+ "made": "2027-01-01T13:28+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
   {
@@ -32,6 +32,20 @@
    "tickers": [],
    "rerun_of": "ix:160176ada371",
    "pub_seen": "2026-12-31T15:50+09:00"
+  },
+  {
+   "id": "ix:bd3d9196a105",
+   "index": "S&P MidCap 400",
+   "indexes": [
+    "S&P MidCap 400"
+   ],
+   "tier": "minor",
+   "kind": "편입",
+   "title": "IonQ Joins the S&P MidCap 400 on January 4: What It Means for IONQ Stock",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPZzdrVEhBYmo1YXA4LXowTEVxMnJtRFVlVTh2OFNabTN2Z1YwbFFwMVZ2NVJKTVNDY0xTVE00NFdmN3liZHBrTU9sYm1mUFpad3FDVWRIc1M1MTlsZU5HcllpbS1EcXV1c3pPVmNDbUU3WEI2cXpFTENCT3FRZHJ0a1htNXdPamtxTUVGTWxPc2JNd2NhQ1E?oc=5",
+   "src": "MEXC",
+   "pub": "2026-12-31T13:17+09:00",
+   "tickers": []
   },
   {
    "id": "ix:364e5b0528c2",
@@ -227,6 +241,20 @@
    ]
   },
   {
+   "id": "ix:7c40ea1b82e2",
+   "index": "S&P 500",
+   "indexes": [
+    "S&P 500"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Flex Spinoff to Join S&P 500 as IonQ Enters Midcap Index",
+   "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOWWhCZVF6RHNKVGxqR1RVUHp6N3ljeE1FTjhiZDVfUUtzWHl3S1Q4N2FOWWZsNC1FbG1na0I1VUdMdGI3YXVLZkpwQ2dSTFRlVW5jaFpLLXlUUFZscXdMZTkteGY0UW9vU1JCS0lUV1hEdVA3Qko3MlVXSHhpTU9mX3NraXk?oc=5",
+   "src": "Barron's",
+   "pub": "2026-12-29T19:50+09:00",
+   "tickers": []
+  },
+  {
    "id": "ix:d5a3619e7a35",
    "index": "S&P MidCap 400",
    "indexes": [
@@ -350,20 +378,6 @@
    "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE42eERrNnJVTEdtSm1xZjZPRGxRWlkteUdfT0VZNXVLbkVMVHZFRU5XSnNuNW5FYmhDdGYxb2hZMTJxWmhpVkw2cTN3aThuUHBmLWRMSFV1Q1c5eURNelJJOEJMN3B3NHotVWVIZGF3dUJ6LW1aT2o0NnRlSQ?oc=5",
    "src": "Techi",
    "pub": "2026-12-29T09:39+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:7c40ea1b82e2",
-   "index": "S&P 500",
-   "indexes": [
-    "S&P 500"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Flex Spinoff to Join S&P 500 as IonQ Enters Midcap Index",
-   "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOWWhCZVF6RHNKVGxqR1RVUHp6N3ljeE1FTjhiZDVfUUtzWHl3S1Q4N2FOWWZsNC1FbG1na0I1VUdMdGI3YXVLZkpwQ2dSTFRlVW5jaFpLLXlUUFZscXdMZTkteGY0UW9vU1JCS0lUV1hEdVA3Qko3MlVXSHhpTU9mX3NraXk?oc=5",
-   "src": "Barron's",
-   "pub": "2026-12-29T09:34+09:00",
    "tickers": []
   },
   {
@@ -1965,27 +1979,38 @@
     "posts"
    ],
    "pub": "2027-01-01T02:50+09:00"
+  },
+  {
+   "id": "ix:bd3d9196a105",
+   "index": "S&P MidCap 400",
+   "sig": [
+    "ionq",
+    "january",
+    "means",
+    "what"
+   ],
+   "pub": "2026-12-31T13:17+09:00"
   }
  ],
  "status": {
-  "at": "2027-01-01T07:41+09:00",
+  "at": "2027-01-01T13:28+09:00",
   "ok": true,
-  "raw": 286,
+  "raw": 294,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
    "GlobeNewswire": 1
   },
   "src": {
-   "gn:\"set to join S&P 500\"": 15,
-   "gn:\"S&P 500\" index changes": 42,
-   "gn:\"join the S&P 500\"": 23,
-   "gn:\"Nasdaq-100\" annual reconstitution": 7,
-   "gn:\"added to the Nasdaq-100\"": 7,
+   "gn:\"set to join S&P 500\"": 16,
+   "gn:\"S&P 500\" index changes": 44,
+   "gn:\"join the S&P 500\"": 22,
+   "gn:\"Nasdaq-100\" annual reconstitution": 6,
+   "gn:\"added to the Nasdaq-100\"": 8,
    "gn:\"join the Nasdaq-100\"": 10,
-   "gn:\"Dow Jones Industrial Average\" change join replace": 4,
-   "gn:Russell reconstitution": 9,
-   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 25,
+   "gn:\"Dow Jones Industrial Average\" change join replace": 7,
+   "gn:Russell reconstitution": 10,
+   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 27,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 4,
    "gn:Nasdaq-100 site:globenewswire.com": 100,
    "PR Newswire": 20,
