@@ -13,13 +13,17 @@ with tempfile.TemporaryDirectory() as d:
     put(L + '/radar/v3/pool/AAA/FY1.json', {'call_date': '2026-05-01', 'verdict': {'why': ['옛']}}); put(L + '/radar/v3/pool/AAA/FY2.json', {'call_date': '2026-11-01', 'verdict': {'why': ['새']}})
     put(L + '/radar/v3/pool/OLD/FY1.json', {'call_date': '2026-05-01', 'verdict': {'why': ['옛']}})
     out = lambda age: {'side': 'up', 'easy': 'x', 'age': age, 'h': 5}
-    web = lambda p: {'firm': {'date': '2026-12-30', 'grade': 1, 'rules': {'R': {'state': 'wait'}}, 'outer': [out(0), out(1), out(8)]}} if 'plan?t=AAA' in p else None if 'plan?t=NEG' in p else {}
+    web = lambda p: {'firm': {'date': '2026-12-30', 'grade': 1, 'passed': 1, 'rules': {'R': {'state': 'wait'}}, 'outer': [out(0), out(1), out(8)]}} if 'plan?t=AAA' in p else None if 'plan?t=NEG' in p else {}
     o, lost = U.ours(H, L, ['AAA', 'OLD', 'NEG'], now, web); s = o['stocks']
     assert s['AAA']['radar']['verdict'] == ['새'] and '조심' in s['AAA']['est'], s['AAA']
     assert 'radar' not in s['OLD'] and 'est' not in s['OLD'] and len([x for x in s['OLD']['없는 것'] if '뺌' in x]) == 2
     assert '한 달 변화%' not in s['NEG']['est'], '적자가 낀 비율'
     assert any('읽지 못함' in x for x in lost) and not any('AAA: 읽지' in x for x in lost), lost
     assert [x['age'] for x in s['AAA']['timing']['켜진 바깥 신호']] == [1], '오래 켜진 신호와 꺼진 신호는 뺌'
+    firm = lambda **k: U.timing('AAA', now, lambda p: {'firm': {'date': '2026-12-31', 'rules': {'R': {'state': 'buy', 'ok': False, 'line': 1, 'out': 2}, 'B': {'state': 'buy', 'ok': True, 'line': 3}, 'C': None}, **k}})
+    assert firm(passed=0)[0] is None and '확인된 조건이 없음' in firm(passed=0)[1] and firm()[0] is None, '확인되지 않은 회사의 값은 받지 않음'
+    assert list(firm(passed=1)[0]['켜진 눌림 매수(이 회사의 과거로 확인된 것만)']) == ['B'], '확인된 회사라도 확인되지 않은 규칙은 뺌'
+    assert U.timing('AAA', now, lambda p: {'firm': {'date': '2026-12-31', 'passed': 1, 'rules': None}})[0], '값이 비어도 멈추지 않음'
     row = {'ticker': 'AAA', 'app': '이익 전망(실적 레이더)', 'value': '9', 'at': '2026-12-31', 'moved': '줄이는 쪽'}
     ok = {'account': 'z', 'target': [{'ticker': 'AAA'}], 'ours': [row], 'trades': [{'ticker': 'AAA', 'better': '추천이 낫다', 'why': '까닭'}]}
     assert not U.answer_errors(ok, o, ['AAA'])

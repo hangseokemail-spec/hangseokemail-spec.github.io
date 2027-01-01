@@ -120,10 +120,13 @@ def timing(t, now, web=_web):
         return None, '지금 사?에 없는 회사'
     if _days(x.get('date'), now) > OLD_D:
         return None, f"지금 사?의 셈이 {x.get('date')}에 멈춰 뺌"
+    # 그 회사 자신의 과거로 확인된 조건만 쓴다(1/1 14:49 석스님). 확인된 것이 없는 회사는 사인이 켜져 있어도 값과 상태를 받지 않는다
+    if not x.get('passed') and not x.get('more'):
+        return None, '지금 사?에 이 회사의 과거로 확인된 조건이 없음(사지도 팔지도 않음)'
     on = [{k: o.get(k) for k in ('side', 'easy', 'age', 'h', 'n', 'k', 'any')} for o in x.get('outer') or [] if 0 < (o.get('age') or 0) <= min(3, o.get('h') or 3)]      # 시험한 자리는 켜진 첫날. 오래 켜져 있는 것은 이미 지난 신호
-    dip = {n: {'state': r.get('state'), 'line': r.get('line'), 'out': r.get('out'), '지난 1년 [횟수, 오른 횟수, 평균, 아무 날 평균]': (r.get('y') or [None])[0]} for n, r in (x.get('rules') or {}).items() if r.get('state') == 'buy' or r.get('open')}
+    dip = {n: {'state': r.get('state'), 'line': r.get('line'), 'out': r.get('out'), '지난 1년 [횟수, 오른 횟수, 평균, 아무 날 평균]': (r.get('y') or [None])[0]} for n, r in (x.get('rules') or {}).items() if r and r.get('ok') and (r.get('state') == 'buy' or r.get('open'))}
     return {'app': '지금 사?', 'at': x['date'], 'root': '주가', '쓰는 곳': '사는 날과 파는 날만. 비중의 근거로 쓰지 않음', '믿을 정도(0 우연과 비슷, 1 약함, 2 보통)': x.get('grade'),
-            '켜진 눌림 매수': dip or '없음', '켜진 바깥 신호': on or '없음'}, None
+            '켜진 눌림 매수(이 회사의 과거로 확인된 것만)': dip or '없음', '켜진 바깥 신호': on or '없음'}, None
 
 
 def chart(hub, t, now):
