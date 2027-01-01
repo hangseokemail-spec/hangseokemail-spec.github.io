@@ -10063,6 +10063,7 @@
    "nice": 15,
    "commit": {
     "paths": [
+     "core/ops/disk_now.json",
      "core/ops/disk.json",
      "core/signal/hq/inbox",
      "core/ops/disk_survey.json",
