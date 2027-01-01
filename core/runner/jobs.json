@@ -13288,7 +13288,7 @@
    "mem_src": "Codex CLI 300MB(firm-think와 같음)",
    "timeout_min": 80,
    "cron": [
-    "35 13,20 * * *"
+    "35 10,13,16,19,22 * * *"
    ],
    "late_ok_min": 600,
    "late_why": "새 분기 보고서가 나온 회사만 하므로 늦어도 같음",
@@ -13316,8 +13316,8 @@
    "cmd": [
     "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
-    "python3 core/radar/past/build.py count --ledger \"$RUNNER_TMP/ledger\" --only MRVL,DE,CSCO",
-    "python3 core/radar/past/build.py write --ledger \"$RUNNER_TMP/ledger\" --only MRVL,DE,CSCO --max 3"
+    "python3 core/radar/past/build.py count --ledger \"$RUNNER_TMP/ledger\"",
+    "python3 core/radar/past/build.py write --ledger \"$RUNNER_TMP/ledger\" --max 40 --minutes 45"
    ],
    "finally": [
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
@@ -13340,7 +13340,7 @@
      "always": true
     }
    ],
-   "note": "견본 세 곳만 장부에 쓰고 화면에는 내지 않는다. 디자인팀 확인 뒤 --only를 빼고 pub을 더해 두 앱에 싣는다"
+   "note": "레이더 회사 모두를 세고, 한 회차에 45분까지 쓴다. 화면에는 아직 내지 않는다. 글을 읽어 본 뒤 pub을 더해 두 앱에 싣는다"
   },
   {
    "name": "firm-think",
