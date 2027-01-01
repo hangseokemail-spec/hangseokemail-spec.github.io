@@ -19,7 +19,7 @@ window.WRRail = (() => {
   const took = x => { const s = Math.max(0, Math.round((clock() - Date.parse(x)) / 1e3)); return s < 10 ? '방금 시작' : s < 60 ? `${s}초째` : s < 3600 ? `${Math.floor(s / 60)}분째` : `${Math.floor(s / 3600)}시간째`; };
   // 기기가 글자를 키워도 가운데 글은 환승역 안에, 칸 이름은 서로 안 겹치게 줄인다
   const fit = L => {
-    const c = L.querySelector('.core'), t = c.firstChild, k = Math.min(1, (c.clientWidth - 14) / t.offsetWidth, (c.clientHeight - 16) / t.offsetHeight); if (k < 1) t.style.transform = `scale(${k.toFixed(3)})`;
+    const c = L.querySelector('.core'), t = c.firstChild, k = Math.min(1, (c.clientWidth - 36) / t.offsetWidth, (c.clientHeight - 16) / t.offsetHeight); if (k < 1) t.style.transform = `scale(${k.toFixed(3)})`;
     const T = [...L.querySelectorAll('.stn')].map(e => [e.classList.contains('inn'), e.querySelector('.tx')]), cross = () => { const B = T.map(([, e]) => [...e.children].map(k => k.getBoundingClientRect())); B.push(...['.wkey', '#seg', '#r-cap'].map(q => $(q)?.getBoundingClientRect()).filter(q => q?.width).map(q => [{ left: q.left, right: q.right, top: q.top - 6, bottom: q.bottom + 8 }])); return B.some((a, i) => i < T.length && B.slice(i + 1).some(b => a.some(p => b.some(q => p.left < q.right + 4 && q.left < p.right + 4 && p.top < q.bottom - 3 && q.top < p.bottom - 3)))); };
     const out = T.filter(x => !x[0]).map(x => x[1].querySelector('.nm')), tall = Math.max(...out.map(e => e.offsetHeight)); out.forEach(e => e.style.minHeight = tall + 'px');   // 이름이 두 줄인 역이 있으면 상태 글의 높이를 함께 맞춘다
     for (let k = .95; k > .7 && cross(); k -= .05) for (const [up, e] of T) { e.style.transformOrigin = up ? '50% 100%' : '50% 0'; e.style.scale = k; }
@@ -60,7 +60,7 @@ window.WRRail = (() => {
     S.forEach((s, i) => { const top = i < hf, mid = nS % 2 && i === hf, m = top ? i : nS - 1 - i, kind = m === 0 ? 'near' : m === 1 && hf > 2 ? 'far' : 'left', lane = (i - (nS - 1) / 2) * g, flip = V => top ? V : V.map(([a, b]) => [a, Q - b]);
       let V = [[0, Q / 2], [pa, Q / 2]];
       if (!mid) { const o = g - m * g, x = Xv + o, l = top ? Q / 2 + lane : Q / 2 - lane, c = c0 - o * .414, tail = [[x, l - c], [x + c, l], [pa, l]];
-        const y1 = ph ? d + w * 1.4 : Q * .1, k = hf > 2 ? m - 2 : m - 1, b = ph ? lerp(Q / 3, Q * .42, left > 1 ? k / (left - 1) : 0) - (nS % 2 ? Q * .08 : 0) : lerp(Q * (left > 1 || nS % 2 ? .29 : .36), Q * .42, left > 1 ? k / (left - 1) : 0), e = Math.min(c0, x - d - w);
+        const y1 = ph ? d + w * 1.4 : Q * .1, k = hf > 2 ? m - 2 : m - 1, b = ph ? lerp(Q / 3, Q * .42, left > 1 ? k / (left - 1) : 0) - (nS % 2 ? Q * .08 : 0) : lerp(Q * (left > 1 || nS % 2 ? .28 : .335), Q * .42, left > 1 ? k / (left - 1) : 0), e = Math.min(c0, x - d - w);
         V = flip(kind === 'near' ? [[x, 0], ...tail] : kind === 'far' ? [[0, 0], [0, y1], [x, y1 + x], ...tail] : [[0, b], [x - e, b], [x, b + e], ...tail]); }
       const R = way(V), [x, y] = put(V[0]);
       G.N[s.id] = { ...s, x, y, up: ph ? true : mid || (kind === 'left' ? !top : top), P: R, len: (R.length - 1) * 3, c: HUE.src[i % HUE.src.length], arms: [] }; });
