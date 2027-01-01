@@ -1,0 +1,40 @@
+{
+ "at": "2027-01-01T22:21:22+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-01-13-WFC",
+ "usd": 0.0,
+ "sec": 25.9,
+ "tokens_in": 12280,
+ "tokens_out": 1976,
+ "tokens": {
+  "in": 12280,
+  "out": 1976,
+  "cache_write": 0,
+  "cache_read": 0
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "WFC 추출",
+   "model": "gpt-6.3-astra",
+   "in": 10936,
+   "out": 1769,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  },
+  {
+   "label": "WFC 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 1344,
+   "out": 207,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  }
+ ]
+}

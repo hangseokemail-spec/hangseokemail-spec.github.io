@@ -596,3 +596,10 @@
 {"rel": "core/signal/hq/inbox/20270101-2020-감시-외부자리-일감통로.md", "at": "2027-01-01T21:28:37+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20270101-1920-A한도-twin.md", "at": "2027-01-01T21:28:37+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20270101-2117-A한도-order-exec.md", "at": "2027-01-01T21:28:37+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20270101-2003-a-takeover-안전망.md", "at": "2027-01-01T21:50:48+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20270101-2141-A한도-gmail-daily.md", "at": "2027-01-01T21:50:48+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20270101-1920-안끝남-twin.md", "at": "2027-01-01T21:56:52+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20270101-2157-A한도-command-pickup.md", "at": "2027-01-01T22:02:42+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20270101-1937-안끝남-command-pickup.md", "at": "2027-01-01T22:15:57+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20270101-2045-a-takeover-안전망.md", "at": "2027-01-01T22:30:33+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20270101-2220-A한도-twin.md", "at": "2027-01-01T22:30:33+09:00", "app": "b", "status": "fired", "http": 200}
