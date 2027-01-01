@@ -268,7 +268,12 @@ if __name__ == '__main__':
                 raw = f.read()
         else:
             raw = subprocess.run(['curl', '-fsS', '-m', '10', '-A', 'Mozilla/5.0 seoks-apps', PAGE], check=True, capture_output=True, text=True).stdout
-        new = daily(json.loads(raw), names(o.hub), old, now)
+        raw = json.loads(raw)
+        new = daily(raw, names(o.hub), old, now)
+        import pool   # 글이 가져다 쓴 정보의 번호(from). 공개 창구에 있는 번호만 옮긴다. 비공개 번호는 그것만으로 샌다
+        known = {i for d, _ in pool.files(o.hub) for x in d['items'] if not pool.faults(x) for i in pool.ids(x)}
+        use = {clean(a['h']): sorted(known & {i for i in a['from'] if isinstance(i, str)}) for a in [*(raw['daily'].get('articles') or []), *(raw['daily'].get('res') or [])] if isinstance(a.get('from'), list)}
+        new['items'] = [{**x, 'from': use[x['h']]} if x['day'] == raw['daily']['date'] and use.get(x['h']) else x for x in new['items']]
     if new is old:
         print(app, '새것 없음')
     else:
