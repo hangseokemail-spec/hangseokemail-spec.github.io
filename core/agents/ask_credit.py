@@ -140,7 +140,10 @@ def tripped(led, it, engine):
     except OSError:
         return False
     for x in rs:
-        a, b = map(int, re.match(r'(\d+)/(\d+)', x['got']).groups())
+        m = re.match(r'(\d+)/(\d+)', str(x.get('got')))      # 네온 사실 확인은 다른 모양의 줄을 남긴다(1/1 여기서 멈춰 아무것도 못 물음)
+        if not m:
+            continue
+        a, b = map(int, m.groups())
         if x['at'][:10] == f'{now():%Y-%m-%d}' and x['what'].startswith(it['name'] + ' ') and who in x['ai'] and a < b * 0.6 and x['usd'] > 0.1:
             return True
     return False

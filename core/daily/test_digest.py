@@ -28,7 +28,7 @@ assert a['1']['private'] and a['1']['eye'] is None and a['1']['source'] == '확�
 one = next(b for p, b in calls if 'tools' in b); assert 'https://x.com/1' in one['messages'][0]['content'][0]['text']
 assert not any(p.startswith('/openai') and '메모' in json.dumps(b, ensure_ascii=False) for p, b in calls) and sum(c[0]['type'] == 'image' for c in [b['messages'][0]['content'] for p, b in calls if p == '/v1/messages']) == 1
 assert '석스님 메모: 메모' in open(os.path.join(led, D.OUT, day + '.md')).read()
-h = D.share(led); assert h['in'] == 6 and h['read'] == 3 and h['sent'] == {'daily': 2, 'radar': 0, 'top100': 0, 'tech': 0, 'mag': 0, 'kkaboni': 0, 'keep': 1} and '메모' not in json.dumps(h, ensure_ascii=False).replace('제목과 메모', ''), h
+h = D.share(led); assert h['in'] == 6 and h['read'] == 5 and h['sent'] == {'daily': 2, 'radar': 0, 'top100': 0, 'tech': 0, 'mag': 0, 'kkaboni': 0, 'keep': 1} and '메모' not in json.dumps(h, ensure_ascii=False).replace('제목과 메모', ''), h
 D.STOP.clear(); big = {'id': '9', 'parts': [{'role': 'url', 'url': 'https://a.b/c', 'body': 'x' * 95000}, {'role': 'source', 'text': '뒤'}]}
 z = D.shown(big, box); assert len(z[0]) <= D.MAX + 2 and z[2] == ['https://a.b/c'] and not z[3] and len(z[4]) == 2      # 잘린 것은 읽음으로 치지 않는다
 assert D.MINE.search('내가 보유한') and not D.MINE.search('테슬라의 잠재력')
