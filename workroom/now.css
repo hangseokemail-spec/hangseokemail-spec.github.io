@@ -62,7 +62,7 @@ body.cut .map,body.cut .mgoing .nl{filter:grayscale(.85);opacity:.6}
   .mgoing:not(.cutoff){display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr);gap:4px 10px}.mgoing .nl{grid-column:1/-1}.cnt{margin:0;gap:5px}.cnt p{display:flex;align-items:center;justify-content:center;gap:4px;padding:5px 2px;font-size:12.5px;white-space:nowrap}.cnt b{font-size:18px}
   .nmore{display:block;margin:-8px 10px -8px auto;padding:0 6px;min-height:44px;border:0;background:none;font:700 14px var(--F);color:#b8482c;cursor:pointer}
   #mapbox #seg{left:8px;top:8px}#mapbox #seg button{position:relative;height:32px;padding:0 10px;font-size:13px}#seg button::after{content:"";position:absolute;inset:-7px 0}
-  .clock,#demo{display:none}
+  .clock,#demo{display:none}#bell .ts{display:none}#bell{min-width:0;width:auto}.topr{gap:6px}.topr .pill{padding:0 11px}   /* 「방문」이 들어온 만큼 「실시간」이 눌리지 않게 */
 }
 /* 지도 이름표와 되돌리기 줄 */
 .ch.w1:not(.me) .hand,.ch.w2:not(.me) .hand,.ch.w3:not(.me) .hand{left:112%;top:14px}
