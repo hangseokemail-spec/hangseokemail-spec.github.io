@@ -285,6 +285,9 @@ def flat(o, k=''):
     return f"{k} {o}{'%' if k.endswith('%') and isinstance(o, (int, float)) else ''}"
 
 
+INSIDE = {'radar': '실적 레이더', 'est': '이익 전망(실적 레이더)'}      # ETF 안에 든 회사의 값은 앱 이름 없이 이 칸에 있다
+
+
 def part(o, app):
     """자료 안에서 그 앱의 값 [한 건씩]. 리포트처럼 여러 건이면 한 건마다 나눈다."""
     if isinstance(o, list):
@@ -293,7 +296,7 @@ def part(o, app):
         return []
     if o.get('app') == app:
         return o['rows'] if isinstance(o.get('rows'), list) else [o]
-    return [y for k, v in o.items() for y in ((list(v.values()) if isinstance(v, dict) else [v]) if k == app else part(v, app))]
+    return [y for k, v in o.items() for y in ((list(v.values()) if isinstance(v, dict) else [v]) if k == app else [v] if INSIDE.get(k) == app and isinstance(v, dict) and 'app' not in v else part(v, app))]
 
 
 def mismatch(r, src):
