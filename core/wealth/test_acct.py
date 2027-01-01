@@ -177,7 +177,8 @@ def blocked(name, word, *a, **k):
     ok(name, any(word in x for x in e), e)
 
 
-blocked('Fable이 아니면 막힘', 'Fable', J(W5, judge='Claude Opus 5.6'))
+blocked('페이블이나 오퍼스가 아니면 막힘', '오퍼스', J(W5, judge='Claude Sonnet 5.6'))
+ok('오퍼스가 정한 판단을 받음', not [e for e in A.seats_errors(J(W5, judge='Claude Opus 5.6')) if '오퍼스' in e])
 blocked('아스트라가 없으면 막힘', '아스트라', J(W5, council=[{'seat': '네온', 'verdict': '찬성'}]))
 only_ = [{'seat': '아스트라', 'model': 'gpt-6.3-astra', 'verdict': '찬성', 'answered': '2026-12-01T08:00:00+09:00'}]
 blocked('네온이 없는데 말하지 않으면 막힘', '네온의 의견이 없음', J(W5, council=only_))
@@ -204,7 +205,7 @@ for x_ in (None, '', True, '2020-12-01T08:00:00+09:00', '2026-12-01', '2026-12-0
     blocked(f'네온의 답을 받은 때가 없거나 판단보다 늦으면 막힘 {x_}', '받은 때', J(W5, council=only_ + [{**NEON, 'verdict': '찬성. 비중에 동의함', 'answered': x_}]))
 for s_, m_ in (('네온', 'gpt-6.3-astra'), ('아스트라', '네온'), ('아스트라·네온', '')):
     blocked(f'한 줄로 두 자리를 채우지 못함 {s_}', '의견이 없음', J(W5, council=[{**NEON, 'seat': s_, 'model': m_}]))
-blocked('회의에서도 네온 불참은 의견이 아님', '네온 자리', J(W5, council=only_ + [{**NEON, 'verdict': '불참'}], meet='m'))
+ok('회의는 오퍼스와 아스트라 두 자리로 정함', not A.seats_errors(J(W5, judge='Claude Opus', council=only_, meet='m')))
 blocked('회의에서 정한 것은 잠정이 될 수 없음', '잠정', J(W5, council=only_, pending='네온', meet='m'))
 blocked('아스트라 불참이면 막힘', '아스트라', J(W5, council=[{'seat': '아스트라', 'verdict': '불참'}]))
 blocked('S&P 500 밖은 막힘', 'S&P 500 밖', J({**W5, 'EEE': 10, 'ZZZ': 10}))

@@ -98,3 +98,7 @@
 .pt em{background:#fff}.pt.k2 em{background:#fff5c2}
 @media (min-width:801px) and (max-width:1000px){.fact>div{grid-template-columns:136px minmax(0,1fr)}}
 .flow.low .next{display:none}.flow.low .fname b{display:none}
+/* 1/1 은행 여윳돈: 휴대폰의 좁은 칸에서는 왼쪽 이름이 세 줄이 되지 않게 앞말을 접는다. 바로 아래 축에 같은 말이 있다 */
+.fname i{font-style:normal}@media (max-width:800px){.fname i{display:none}}
+/* 점이 맨 아래나 맨 위일 때 옆 이름표가 축의 글을 덮지 않게 안쪽으로 */
+.pt.lo.e em,.pt.lo.w em{transform:translateY(-75%)}.pt.hi.e em,.pt.hi.w em{transform:translateY(-25%)}

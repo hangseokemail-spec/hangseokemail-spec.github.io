@@ -197,3 +197,35 @@ body.planned #help{--bg:#fff;--bg-on:#EDF1F4;--line:#D5DDE3;--hair:#E6ECF0;--ink
 @media(min-width:1000px){body.planned #help.pick{margin-top:56px;height:calc(100dvh - 56px)}}
 @media(max-width:600px){#plan .low{display:contents}#plan .why{order:1}#plan .plan{order:2}#plan .past{order:3}#plan .low .card:last-child{order:4}}
 #plan .cx{margin-top:7px;font-size:13px;font-weight:700;line-height:1.4}
+/* 1/1 석스님: 열 때 옛 화면이 먼저 보이지 않게, 누르면 바로 */
+#plan .wait0{padding:28px 24px;color:var(--sub);font-size:15px}#plan .px .dt{font-size:13px!important;font-weight:500!important;color:var(--sub)!important;display:inline!important;margin-left:8px}
+#plan .late{background:#FFF4DC;color:#6B4500;border-radius:10px;padding:7px 14px;font-size:14px;font-weight:600}#plan .late[hidden]{display:none}#plan main{grid-template-rows:auto auto minmax(320px,1fr) auto auto!important}#plan main>.top{grid-row:1}#plan main>.late{grid-row:2}#plan main>.big{grid-row:3}#plan main>.plan{grid-row:4}#plan main>.low{grid-row:5}
+#plan main.wide{grid-template-rows:auto auto minmax(0,1fr)!important}#plan main:has(>.late[hidden]){row-gap:0}#plan main:has(>.late[hidden])>*+*:not(.late){margin-top:10px}
+#plan .sk .st{min-height:88px;border-top-color:var(--line)}#plan .low.sk .card{min-height:250px}
+/* 1/1 석스님: 샀던 12번이 잘리지 않게, 제목 밑줄이 옆 글자에 걸치지 않게 */
+#plan .past .mn svg{flex:1 1 0;height:0!important;min-height:26px!important}#plan .card>h3.vs{flex-wrap:nowrap;align-items:center;gap:0 12px}#plan .vs .vw{flex:none}#plan .vs .vw button{margin:-6px 0;line-height:30px}#plan .vs .vt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#plan .past{container-type:inline-size}@container (max-width:270px){#plan .vs .vt{display:none}}
+@media(min-width:1700px){#plan .past .cs{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:1fr 1fr}#plan .past .mn svg{min-height:34px!important}}
+@media(max-width:900px){#plan .past .mn svg{flex:none;height:46px!important}}
+@media(min-width:1301px) and (max-height:980px){#plan main:not(.wide){grid-template-rows:auto auto minmax(250px,1fr) auto auto!important}#plan main:not(.wide) .big #chart{min-height:180px}}
+/* 1/1 석스님: 회사 화면 왼쪽에 보조지표 이름이 늘 보이게. 넓은 화면은 차트와 계획 옆 세로 줄, 좁으면 차트 위 가로 줄 */
+#plan .rail{padding:8px 6px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}#plan .rail h3{font-size:14px;padding:0 8px 4px;font-weight:800}#plan .rail h4{font-size:12px;font-weight:600;color:var(--sub);padding:8px 8px 2px}
+#plan .rail div{display:flex;margin-top:2px}#plan .rail [data-r]{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:8px;font-size:13px;line-height:1.25;color:var(--wait)}#plan .rail [data-r] i{flex:none;width:12px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1.5px #8A99A3}
+#plan .rail [aria-pressed=true]{background:#E3EBF0;color:var(--ink);font-weight:700}#plan .rail [aria-pressed=true] i{background:var(--c);box-shadow:none}#plan .rail .q{width:40px;min-height:44px;text-align:center;color:var(--sub);font-weight:700}
+@media(min-width:901px){#plan main{grid-template-columns:148px minmax(0,1fr)}#plan main>*{grid-column:1/-1}#plan main>.rail{grid-column:1;grid-row:3/5;height:0;min-height:100%}#plan main>.big,#plan main>.plan{grid-column:2}#plan main.wide{grid-template-columns:212px minmax(0,1fr)}#plan main.wide>.rail{grid-row:3}}
+@media(min-width:901px) and (max-width:1300px){#plan main{grid-template-columns:132px minmax(0,1fr)}#plan main>.rail{grid-row:3}#plan main>.plan{grid-column:1/-1}}
+@media(max-width:900px){#plan #wide{display:block}#plan .rail{display:flex;gap:6px;padding:4px 8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;flex:none}#plan .rail h3,#plan .rail h4{display:none}#plan .rail div{flex:none}#plan .rail [data-r]{white-space:nowrap}#plan .rail .q{width:44px}}
+#plan .foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}#plan .foot .more{padding:0 16px;color:var(--sub);white-space:nowrap}@media(max-width:900px){#plan .foot{grid-template-columns:minmax(0,1fr);gap:10px}#plan .foot .more{order:-1}}#plan .rest p{font-size:14px;color:var(--sub);margin:0 0 8px}#plan .rest div{display:flex;flex-wrap:wrap;gap:8px}#plan .rest div button{min-height:44px;padding:0 14px;border:1px solid #B9C6CE;border-radius:10px;font-size:15px;font-weight:600}
+#plan .plan.one{grid-template-columns:1fr!important}
+@media(max-width:344px){#plan header{gap:8px;padding:0 8px}#plan header [data-chart]{font-size:13px;letter-spacing:-.04em}}
+#plan .find{position:relative}#plan .find input{width:210px;height:40px;padding:0 12px;border:0;border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:16px}#plan .hits{position:absolute;z-index:9;top:46px;right:0;width:330px;max-height:60vh;overflow:auto;border-radius:12px;background:#fff;color:var(--ink);box-shadow:0 10px 30px rgba(18,34,44,.3)}#plan header .hits button{width:100%;color:var(--ink);line-height:1.4;text-decoration:none;white-space:normal}#plan header .hits span{display:inline;color:var(--sub)}#plan .hits>.s{padding:16px;margin:0}#plan .ls .more{width:calc(100% - 32px);min-height:44px;margin:12px 16px;border:1px solid #B9C6CE;border-radius:10px;text-align:center;font-size:14px;font-weight:600;color:var(--sub)}
+@media(max-width:900px){#plan header:has(.find){height:auto;flex-wrap:wrap;gap:0 12px;padding-bottom:8px}#plan .find{order:9;width:100%}#plan .find input{width:100%;height:44px}#plan .hits{left:0;right:0;width:auto}}
+@media(max-width:600px){#plan header:has(.find)>i{flex:1 1 60px;min-width:0;text-align:left;white-space:normal}}
+#plan .rest p.g{margin-top:14px;height:auto}#plan .rest small{margin-left:6px;font-size:13px;font-weight:500;color:var(--sub)}
+/* 1/1 약함, 참고만: 확인된 회사가 없을 때는 사는 색과 파는 색을 쓰지 않는다 */
+#plan .wk{display:inline-block;font-style:normal;font-size:13px;font-weight:700;line-height:1.5;color:#6B4A00;background:#FFF1CC;border-radius:6px;padding:0 8px;white-space:nowrap}#plan .cd strong:has(.wk){display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}#plan .ev .wk{font-size:15px;padding:2px 10px}
+#plan .tell{margin:0;padding:10px 16px;border-radius:12px;background:#FFF6DF;font-size:15px;line-height:1.55;text-align:justify}
+#plan .tell~.cols section h2,#plan .tell~.cols section.sell h2{background:#4A606D}
+#plan main:has(.ev .wk){--buy:#4A606D}
+#plan .tell~.cols .more{color:var(--ink)}#plan nav:has(+main .ev .wk) .sw [aria-pressed=true]{background:#4A606D}
+@media(min-width:901px){#plan .tell~.cols .cd svg{min-height:24px;height:0}#plan .tell~.cols .cd{padding-bottom:8px}#plan .tell{padding:7px 14px;line-height:1.45}#plan .tell~.cols .cd .w{min-height:0}}

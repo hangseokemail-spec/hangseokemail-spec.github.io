@@ -25,6 +25,18 @@ assert [(Q[i]['end'], z['g'], ok) for i, z, ok in C] == [('2012-12-31', 15, True
 assert 'faster' in K.now(Q), '지금 시작된 것을 잡아야 함'
 assert all(Q.index(z) - i == 4 for i, z, _ in C), '1년 뒤는 네 분기 뒤'
 
+# 1년 뒤 보고서가 옛 매출을 크게 고쳐 실었으면 이익률을 견주지 않는다
+a = {'end': '2018-12-31', 'rev': 100, 'om': 30}
+pair = lambda r: [a] + [{'end': e, 'rev': 100, 'rev0': r, 'om': 20} for e in ('2019-03-31', '2019-06-30', '2019-09-30', '2019-12-31')]      # noqa: E731
+assert K.outcome(pair(97), 0, 'peak') and K.outcome(pair(270), 0, 'peak') is None
+
+# 세금까지 넣은 매출은 다른 매출이 있으면 쓰지 않는다(필립 모리스)
+import quarters as QS      # noqa: E402
+U = lambda v, s, e, a: {'start': s, 'end': e, 'val': v, 'accn': a, 'form': '10-Q', 'filed': '2021-04-28'}      # noqa: E731
+two = lambda x, y: {'units': {'USD': [U(x, '2021-01-01', '2021-03-31', 'z'), U(y, '2020-01-01', '2020-03-31', 'z')]}}      # noqa: E731
+pm = QS.series([{'facts': {'us-gaap': {'RevenueFromContractWithCustomerExcludingAssessedTax': two(76, 72), 'RevenueFromContractWithCustomerIncludingAssessedTax': two(197, 186)}}}])
+assert (pm[0]['rev'], pm[0]['rev0']) == (76, 72), pm
+
 # 글: 지어낸 숫자, 원문에 없는 글귀, 주가 이야기를 막는다
 L = tempfile.mkdtemp()
 os.makedirs(B.home(L) + '/words')
@@ -35,15 +47,24 @@ B.save(B.home(L) + '/TT.json', d)
 SAY = 'Revenue increased primarily due to higher demand for servers'
 for o in Q:
     B.save(f"{B.home(L)}/words/{o['accn']}.json", {'url': 'https://example.com/' + o['accn'], 'lines': [SAY]})
-good = {'head': '시험의 매출은 더 늘 가능성이 크다고 본다', 'so': '주문을 확인한 뒤 판단하는 것이 좋다고 생각한다.', 'watch': '매출 증가율이 12%보다 낮아지면 생각을 바꾸겠다.', 'lean': 'same',
+good = {'head': '시험의 매출은 더 늘 가능성이 크다고 본다', 'so': '주문을 확인한 뒤 판단하는 것이 좋다고 생각한다.', 'watch': '매출 증가율이 두 자릿수를 못 지키면 생각을 바꾸겠다.', 'lean': 'same',
         'cases': [{'end': c['end'], 'why': '서버 수요가 늘었다.', 'src': '보고서 ' + c['then']['end'], 'find': SAY} for c in cs],
         'diff': [{'kind': '닮음', 't': '매출', 'x': '매출이 12% 늘었다.', 'src': '표', 'find': ''}, {'kind': '다름', 't': '수요', 'x': '서버 수요가 늘었다.', 'src': '보고서 ' + Q[-1]['end'], 'find': SAY}, {'kind': '닮음', 't': '재고', 'x': '재고가 5% 늘었다.', 'src': '표', 'find': ''}]}
 src, tab = B.materials(d, d['flows'][0], L), B.table(d, d['flows'][0])
 assert B.faults(good, d, d['flows'][0], src, tab) == []
+for k, x in (('head', '과거 세 번과 닮았다'), ('watch', '매출 증가율이 12%보다 낮아지면 생각을 바꾸겠다.'), ('so', '인수 효과는 따로 보는 것이 좋다고 생각한다.')):
+    assert B.faults({**good, k: x}, d, d['flows'][0], src, tab), k
 for k, v, word in (('so', '매출이 777% 늘 것으로 본다.', '777'), ('so', '주가가 오를 것으로 본다.', '주가'), ('lean', 'up', 'lean')):
     assert any(word in b for b in B.faults({**good, k: v}, d, d['flows'][0], src, tab)), k
 bad = json.loads(json.dumps(good)); bad['cases'][0]['find'] = 'Revenue fell because of weak demand'
 assert any('그대로 없음' in b for b in B.faults(bad, d, d['flows'][0], src, tab))
+
+# 다른 AI의 귀띔은 물음에만 붙고 숫자 검사의 자료에는 들지 않는다
+assert B.hint(d, d['flows'][0], L) == ''
+B.save(B.home(L) + '/조사.json', {'글': {'TT': {Q[C[0][0]]['end'][:7]: '소송 비용 777억 달러'}}})
+assert '777' in B.hint(d, d['flows'][0], L) and not any('777' in v for v in B.materials(d, d['flows'][0], L).values())
+
+assert B.bare('그 1년 뒤인 2021년 7월엔 서버가 늘었다.') == '서버가 늘었다.' and B.bare('1년 뒤인 2026년 1월까지 늘었다.').startswith('1년')
 
 # 첫 글이 막히면 고쳐 쓰고, 확인한 AI가 막으면 싣지 않는다
 asked = []
