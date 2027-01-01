@@ -20,9 +20,10 @@ with tempfile.TemporaryDirectory() as d:
     assert '한 달 변화%' not in s['NEG']['est'], '적자가 낀 비율'
     assert any('읽지 못함' in x for x in lost) and not any('AAA: 읽지' in x for x in lost), lost
     assert [x['age'] for x in s['AAA']['timing']['켜진 바깥 신호']] == [1], '오래 켜진 신호와 꺼진 신호는 뺌'
-    firm = lambda **k: U.timing('AAA', now, lambda p: {'firm': {'date': '2026-12-31', 'rules': {'R': {'state': 'buy', 'ok': False, 'line': 1, 'out': 2}, 'B': {'state': 'buy', 'ok': True, 'line': 3}, 'C': None}, **k}})
+    firm = lambda **k: U.timing('AAA', now, lambda p: {'firm': {'date': '2026-12-31', 'grade': 1, 'rules': {'R': {'state': 'buy', 'ok': False, 'line': 1, 'out': 2}, 'B': {'state': 'buy', 'ok': True, 'line': 3}, 'C': None}, **k}})
     assert firm(passed=0)[0] is None and '확인된 조건이 없음' in firm(passed=0)[1] and firm()[0] is None, '확인되지 않은 회사의 값은 받지 않음'
     assert list(firm(passed=1)[0]['켜진 눌림 매수(이 회사의 과거로 확인된 것만)']) == ['B'], '확인된 회사라도 확인되지 않은 규칙은 뺌'
+    assert firm(passed=1, grade=0)[0]['켜진 눌림 매수(이 회사의 과거로 확인된 것만)'] == '없음', '최근에 약해진 회사의 값은 받지 않음'
     assert U.timing('AAA', now, lambda p: {'firm': {'date': '2026-12-31', 'passed': 1, 'rules': None}})[0], '값이 비어도 멈추지 않음'
     row = {'ticker': 'AAA', 'app': '이익 전망(실적 레이더)', 'value': '9', 'at': '2026-12-31', 'moved': '줄이는 쪽'}
     ok = {'account': 'z', 'target': [{'ticker': 'AAA'}], 'ours': [row], 'trades': [{'ticker': 'AAA', 'better': '추천이 낫다', 'why': '까닭'}]}
