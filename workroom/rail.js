@@ -110,10 +110,11 @@ window.WRRail = (() => {
     for (const [id, t] of once) { const n = G.N[id], k = Math.min(1, (ms - t) / last(n)); paint(Y, n, n.c, 0, Math.max(0, Math.min(1, k * 20, (1 - k) * 6))); }
     for (const [id, t] of once) if (!still) ride(Y, G.N[id], (ms - t) / 1e3 * pace());   // 짧은 일은 열차가 한 번 지나간다
     for (const k of slots.keys()) if (!ids.has(k)) slots.delete(k);
-    const P = w * 52;
-    for (const id of ids) { const n = G.N[id], T = trip(n); if (!slots.has(id)) { const u = [...slots.values()]; slots.set(id, [...Array(SLOT).keys()].find(i => !u.includes(i)) ?? slots.size % SLOT); }
+    for (const id of ids) if (!slots.has(id)) { const u = [...slots.values()]; slots.set(id, [...Array(u.length + 1).keys()].find(i => !u.includes(i))); }
+    const Q = Math.max(SLOT, 1 + Math.max(0, ...slots.values())), P = w * 52 / SLOT * Q;   // 일곱 이상이 함께 돌면 자리를 그만큼 늘린다
+    for (const id of ids) { const n = G.N[id], T = trip(n);
       if (still) { if (T.L0) ride(Y, n, T.L0 * .6); for (const i of T.D) train(Y, G.N[i], G.N[i].len * (.35 + .5 * (slots.get(id) % 3) / 3), n.c, 1); continue; }
-      const go = ms / 1e3 * pace() + T.L0 + (T.L0 ? w * STOP : 0) + slots.get(id) * P / SLOT; for (let s = go % P; s < T.all; s += P) ride(Y, n, s); }   // 풀을 떠나는 때를 서로 어긋나게 해 같은 줄에서 겹치지 않는다
+      const go = ms / 1e3 * pace() + T.L0 + (T.L0 ? w * STOP : 0) + slots.get(id) * P / Q; for (let s = go % P; s < T.all; s += P) ride(Y, n, s); }   // 풀을 떠나는 때를 서로 어긋나게 해 같은 줄에서 겹치지 않는다
     if ((ids.size && !still) || (flash.length && !off)) raf = requestAnimationFrame(live);   // 도는 것이 없으면 그리기도 멈춘다
   }
   const kick = () => { if (!raf && on) raf = requestAnimationFrame(live); };
