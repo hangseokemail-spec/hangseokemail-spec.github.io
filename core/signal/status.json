@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-02T00:54:01+09:00",
+ "updated": "2027-01-02T01:01:55+09:00",
  "letters": {
   "core/b/inbox/20261231-1937-A한도-nova-plan.md": {
    "app": "b",
@@ -483,6 +483,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2027-01-02T00:07:58+09:00",
+   "again": "2027-01-02T01:01:55+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20270101-2351-API사용량-경보.md": {
