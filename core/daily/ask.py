@@ -24,7 +24,7 @@ def waiting(led, hour=None):
             continue
         out.append(b)
     # 돈으로 묻는 빠른 것, 날짜로 시작하는 Seoks Daily 호의 물음(0103-), 그 밖의 차례. 같은 무리에서는 먼저 올린 물음부터
-    rank = lambda n: 3 if LATER in n else 0 if n.startswith('크레딧-') else 1 if re.match(r'\d{4}-', n) else 2
+    rank = lambda n: 3 if LATER in n else 0 if n.startswith(('크레딧-', '네온-')) else 1 if re.match(r'\d{4}-', n) else 2
     return sorted(out, key=lambda b: (rank(os.path.basename(b)), asked(led, b)))
 
 
@@ -54,6 +54,8 @@ def ask(b, minutes=25):
 
 def first(b, ask=ask, flip=False):
     """둘째 계정부터, 안 되면 바로 첫째 계정으로(12/31 18:42 석스님 "아스트라2는 한달만 쓰는 계정이라 일단 갸부터 써야해")."""
+    if os.path.basename(b).startswith('네온-'):        # 코드 검토. agy가 막힌 동안만(1/1 20:52 석스님 "네온, 아스트라 불러서 검증 받아가면서 짜")
+        return '<!-- 답한 AI: 네온(구글 크레딧) -->\n' + neon(b)
     if os.path.basename(b).startswith('크레딧-'):      # 이 길이 사는지 시험할 때
         return '<!-- 답한 계정: 아스트라(오픈AI 크레딧) -->\n' + credit(b)
     two = os.path.expanduser('~/.codex-b')
@@ -83,6 +85,38 @@ def credit(b):
     note = ('이번에는 웹을 찾을 수 없다. 아래 글에 붙은 자료만으로 대조하고, 거기서 확인되지 않는 사실과 숫자는 맞다고 하지 말고 문장마다 「확인 못 함」이라고 적어라. '
             '답 맨 끝에 「확인 못 함」 문장을 한데 모아 적어라. 없으면 없다고 적어라.\n\n')
     return '**웹 찾기 없이 한 대조입니다. 「확인 못 함」 문장은 사람이나 웹이 되는 AI가 다시 봐야 합니다.**\n\n' + ask_credit.ask('openai', note + open(b + '.md', encoding='utf-8').read())
+
+
+def agy(p=os.path.join(HUB, 'core/ops/agy_usage.json'), now=None):
+    """구독(agy)의 네온을 쓸 수 있나. 쓸 수 있으면 크레딧 길은 저절로 닫힌다. 재지 못했으면 막힌 것으로 본다(달 몫이 그 위에서 막음)."""
+    import calendar
+    try:
+        with open(p, encoding='utf-8') as f:
+            r = next(x for x in json.load(f)['rows'] if x['group'].startswith('Gemini') and x['window'].startswith('Weekly'))
+        back = calendar.timegm(time.strptime(r['reset_utc'], '%Y-%m-%dT%H:%M:%SZ')) if r.get('reset_utc') else 9e12
+        return r['left_pct'] > 3 or (now or time.time()) > back
+    except (OSError, ValueError, KeyError, StopIteration, TypeError):
+        return False
+
+
+def neon(b):
+    """구글이 달마다 주는 크레딧으로. 서버 통로의 review 앱이라 달 몫(apps.json)을 넘지 못한다. 검색은 켜지 않는다. 키는 통로에만 있다."""
+    import urllib.error, urllib.request
+    if agy():
+        raise RuntimeError('agy의 네온 주간 연산이 돌아왔으니 agy로 물을 것')
+    q = {'contents': [{'role': 'user', 'parts': [{'text': open(b + '.md', encoding='utf-8').read()}]}], 'generationConfig': {'maxOutputTokens': 24000}}
+    if len(q['contents'][0]['parts'][0]['text']) > 120000:
+        raise RuntimeError('물음이 너무 긺(12만 자까지)')
+    u = os.environ.get('SEOKS_AI_GATE', 'http://127.0.0.1:8860') + '/google/v1beta/models/gemini-4-neon:generateContent'
+    try:
+        with urllib.request.urlopen(urllib.request.Request(u, json.dumps(q).encode(), {'content-type': 'application/json', 'x-seoks-app': 'review'}), timeout=320) as f:
+            c = (json.loads(f.read()).get('candidates') or [{}])[0]
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f'통로 {e.code} {e.read(200).decode("utf-8", "replace")}')
+    t = ''.join(p.get('text', '') for p in (c.get('content') or {}).get('parts') or [] if not p.get('thought'))
+    if c.get('finishReason') != 'STOP' or not t.strip():      # 끊긴 검토를 통과로 읽지 않게
+        raise RuntimeError(f'답이 덜 옴({c.get("finishReason")})')
+    return t
 
 
 NOW = '/srv/seoks/state/radar-data/workroom-beats/asking.json'
