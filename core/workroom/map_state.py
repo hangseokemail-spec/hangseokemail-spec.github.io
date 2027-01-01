@@ -11,7 +11,8 @@ CORE = 'core'   # 가운데 몸통: 자료를 모아 두고 살피는 일
 NAME = [('tech', '지금 사?')]   # 화면 이름이 지도와 다른 앱. 이 줄은 tech/name.py가 고친다
 OWN = [('daily-', 'daily'), ('brief-', 'brief'), ('radar-', 'radar'), ('tech-', 'tech'), ('top100-', 'top100'), ('firm-', 'top100'), ('wealth-', 'wealth'), ('pb-', 'wealth')]
 SEAT = {'index-watch': 's_big', 'customs10': 's_mac'}   # 지도에서 접힌 앱에만 적힌 재료 작업
-KEEP = {'finance-map': '노선도 새로 그리기', 'finance-map-daily': '노선도의 설명 고치기', 'finance-map-put': '노선도 올리기', 'fresh-map': '자료마다 기준일 살피기', 'dup-check': '겹쳐 받은 자료 찾기'}
+KEEP = {'finance-map': '노선도 새로 그리기', 'finance-map-daily': '노선도의 설명 고치기', 'finance-map-put': '노선도 올리기', 'fresh-map': '자료마다 기준일 살피기', 'dup-check': '겹쳐 받은 자료 찾기',
+        'rise-relay': 'RISE ETF가 담은 종목 받기', 'daily-say': '기사 의견 정리하기', 'radar-gap': '이익 예상과 주가가 엇갈린 회사 찾기', 'tech-watch': '매수와 매도 사인 적고 채점하기'}   # 지도의 글보다 먼저 쓰는 쉬운 이름
 BROKEN = ('fail', 'oom')   # oom = 메모리 부족으로 끊김. 고장으로 센다
 BACKUP = {'top100-daily-late': 'top100-daily'}   # 예비 작업: 놓친 차례 뒤에 본 작업이 성공했으면 늦음으로 세지 않는다
 
@@ -66,7 +67,7 @@ def build(m, jl, rs, now_files, now, missed, times, fin=()):
             st, end = b['phase'], b['end']
             late.discard(n)
         nx = min((t for e in j.get('cron') or [] for t in times(e, now, now + D.timedelta(days=8)) if t > now), default=None)
-        say = (words.get(n) or KEEP.get(n) or j.get('label') or ('모은 자료 살피기' if own[n] == [CORE] else '새로 켠 일')).rstrip('.')
+        say = (KEEP.get(n) or words.get(n) or j.get('label') or ('모은 자료 살피기' if own[n] == [CORE] else '새로 더한 일(설명 쓰는 중)')).rstrip('.')
         J[n] = {'t': say, 'at': own[n], 's': 'run' if t0 else 'bad' if st in BROKEN else 'late' if n in late else 'rest',
                 'start': t0, 'end': end, 'skip': st == 'skip', 'next': nx.isoformat(timespec='minutes') if nx else None}
 
