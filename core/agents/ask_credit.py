@@ -113,6 +113,8 @@ def spent_after(p):
 def questions(led, it):
     """아직 답이 없는 물음 파일들. 뒤에서부터 꺼내 구독 아스트라(앞에서부터)와 만나지 않게 한다."""
     out = []
+    if not os.path.isdir(os.path.join(led, it['folder'])):   # 1/1: 서버 sask 사본은 jobs.json repos.seoks-ledger.own_only 폴더만 펼친다
+        print(it.get('name'), f"폴더 {it['folder']} 가 사본에 없음 — 서버면 jobs.json own_only의 sask 목록에 더할 것")
     for q in sorted(glob.glob(os.path.join(led, it['folder'], '*.md')), reverse=True):
         b = q[:-3]
         if not b.endswith('.답') and not os.path.exists(b + '.답.md') and not os.path.exists(b + '.크레딧못함.txt'):

@@ -760,12 +760,21 @@ def lost_alternate(d):
 
 
 def own_sparse(d, repo, own):
-    """작업용 따로 사본(own_clone)에는 큰 그림 파일을 펼치지 않는다(12/24 디스크 90%). own_full 에 적힌 사본(배포)은 전부 펼침."""
+    """작업용 따로 사본(own_clone)에는 큰 그림 파일을 펼치지 않는다(12/24 디스크 90%). own_full 에 적힌 사본(배포)은 전부 펼침.
+    own_only[<사본>]이 있으면 그 폴더들만 펼친다(1/1 — 장부 sask 사본은 물음 폴더와 크레딧 일감만)."""
     conf = (SERVER.get('repos') or {}).get(repo) or {}
-    ex = conf.get('own_sparse_exclude')
-    if not ex or own in conf.get('own_full', []):
+    ex, base = conf.get('own_sparse_exclude') or [], conf.get('sparse_exclude') or []
+    only = (conf.get('own_only') or {}).get(own)
+    if only:   # 1/1 수신기 판정: 자주 도는 작업의 사본은 그 작업이 읽고 쓰는 폴더만(맨 위 파일은 둠)
+        want = ['/*', '!/*/'] + list(only) + ['!' + x for x in base + ex]
+    elif ex and own not in conf.get('own_full', []):
+        want = ['/*'] + ['!' + x for x in base + ex]
+    elif base:
+        want = ['/*'] + ['!' + x for x in base]
+    else:   # 목록에서 빠졌으면 다시 다 펼친다(펼치지 않은 채 남으면 작업이 파일을 못 찾음)
+        if (git(['config', '--get', 'core.sparseCheckout'], cwd=d, check=False).stdout or '').strip() == 'true':
+            git(['sparse-checkout', 'disable'], cwd=d, timeout=1800)
         return
-    want = ['/*'] + ['!' + x for x in (conf.get('sparse_exclude') or []) + ex]
     try:
         with open(os.path.join(d, '.git', 'info', 'sparse-checkout'), encoding='utf-8') as f:
             if f.read().split() == want:

@@ -98,7 +98,22 @@ try:
     R.SERVER['repos'] = {'seoks-ledger': {'own_sparse_exclude': ['/b.bin']}}   # 쉬는 사이 안 펼칠 목록이 바뀌어도
     R.ensure_repo('', 'seoks-ledger', own='y')
     assert sorted(os.listdir(y)) == ['.git', 'a.bin', 'c.bin', 'd.bin'] and not sh('status', '--porcelain', cwd=y)
+    # own_only(1/1): 그 사본은 적힌 폴더와 맨 위 파일만 펼치고, 적힌 폴더 안 새 파일은 그대로 올라간다
+    os.makedirs(os.path.join(dev, 'q', 'ask')); os.makedirs(os.path.join(dev, 'big'))
+    for n in ('q/ask/x.md', 'big/y.bin', 'q/z.bin'):
+        with open(os.path.join(dev, n), 'w') as f:
+            f.write(n)
+    sh('add', '-A', cwd=dev); sh('commit', '-qm', 'only', cwd=dev); sh('push', '-q', 'origin', 'main', cwd=dev)
+    R.SERVER['repos'] = {'seoks-ledger': {'own_sparse_exclude': ['/b.bin'], 'own_only': {'y': ['/q/ask/']}}}
+    R.ensure_repo('', 'seoks-ledger', own='y')
+    assert sorted(os.listdir(y)) == ['.git', 'a.bin', 'c.bin', 'd.bin', 'q'] and os.listdir(os.path.join(y, 'q')) == ['ask'], os.listdir(y)
+    with open(os.path.join(y, 'q', 'ask', 'x.답.md'), 'w') as f:
+        f.write('답')
+    sh('add', 'q/ask', cwd=y); sh('commit', '-qm', 'ans', cwd=y); sh('push', '-q', 'origin', 'HEAD:main', cwd=y)
+    R.ensure_repo('', 'seoks-ledger', own='y'); assert not sh('status', '--porcelain', cwd=y) and not os.path.exists(os.path.join(y, 'big'))
     R.SERVER['repos'] = {}
+    R.ensure_repo('', 'seoks-ledger', own='y'); assert os.path.exists(os.path.join(y, 'big', 'y.bin')), '목록을 빼면 다시 다 펼침'
+    sh('pull', '-q', 'origin', 'main', cwd=dev)
     commit(y, 'mine.bin'); age(y, 30); assert D.rest_clones(conf)['n'] == 0 and os.path.exists(os.path.join(y, 'mine.bin')), '못 올린 커밋'
     # 거울 갈아 끼우기: 깃허브 팩 하나로 바뀌고, 지운 갈래의 객체도 남고, 빌려 쓰는 사본은 그대로 읽힌다
     sh('checkout', '-q', '-b', 'side', cwd=dev); commit(dev, 'side.bin', 300_000); side = sh('rev-parse', 'HEAD', cwd=dev).strip()
