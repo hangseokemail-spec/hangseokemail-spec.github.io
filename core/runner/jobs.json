@@ -2503,11 +2503,13 @@
    "late_ok_min": 300,
    "timeout_min": 10,
    "cmd": [
-    "python3 tech/engine.py build"
+    "python3 tech/engine.py build",
+    "timeout 20 python3 core/data/apps.py tech || echo \"Seoks Call을 풀에 내놓지 못함, 다음 회차에\""
    ],
    "commit": {
     "paths": [
-     "tech/data"
+     "tech/data",
+     "core/data/apps/tech.json"
     ],
     "message": "기술적 분석: 매일 갱신 {utc}"
    },
@@ -13792,7 +13794,9 @@
     }
    ],
    "cmd": [
-    "python3 core/radar/rebuild.py --hub . --ledger \"$RUNNER_TMP/ledger\" --site \"$RUNNER_TMP/t100\""
+    "python3 core/radar/rebuild.py --hub . --ledger \"$RUNNER_TMP/ledger\" --site \"$RUNNER_TMP/t100\"",
+    "timeout 20 python3 core/data/apps.py radar || echo \"실적 레이더를 풀에 내놓지 못함, 다음 회차에\"",
+    "timeout 20 python3 core/data/apps.py top100 --site \"$RUNNER_TMP/t100\" || echo \"기업 TOP100을 풀에 내놓지 못함, 다음 회차에\""
    ],
    "timeout_min": 20,
    "nice": 10,
@@ -13821,6 +13825,8 @@
       "radar/crosscheck.json",
       "core/signal/hq/inbox",
       "radar/coverage.json",
+      "core/data/apps/radar.json",
+      "core/data/apps/top100.json",
       "radar/v3",
       "core/publish/log.jsonl"
      ],
@@ -21632,6 +21638,7 @@
     "ANTHROPIC_API_KEY_B"
    ],
    "cmd": [
+    "timeout 20 python3 core/data/apps.py daily || echo \"Seoks Daily를 풀에 내놓지 못함, 다음 회차에\"",
     "python3 core/share/news.py run --ledger \"$RUNNER_TMP/ledger\""
    ],
    "commit": [
@@ -21646,9 +21653,10 @@
     },
     {
      "paths": [
-      "core/ops/ask/ledger"
+      "core/ops/ask/ledger",
+      "core/data/apps/daily.json"
      ],
-     "message": "API 장부 — 회사별 큰 소식 {kst_date} {kst_hm}"
+     "message": "API 장부, 풀에 내놓은 것 — 회사별 큰 소식 {kst_date} {kst_hm}"
     }
    ],
    "watch": [
