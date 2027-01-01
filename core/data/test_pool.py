@@ -55,6 +55,15 @@ def run():
         pool.put(os.path.join(t, 'radar/kick.json'), {'changes': [{'id': 'k', 'date': NOW, 'title': '변화', 'tag': None, 'so': '그래서', 'win': [{'t': 'NV'}], 'lose': [{'t': 'MU'}, {'t': 'NV'}]}]})
         assert pool.find('NV', topic='없음', hub=h, now=NOW)['views'] == [] and {v['item']: v['side'] for v in pool.find('NV', hub=h, now=NOW)['views']}[f'kick-k-{NOW}'] == 'mixed'
 
+    with tempfile.TemporaryDirectory() as t, tempfile.TemporaryDirectory() as led:   # 1/2 아스트라 2와 네온이 깬 입력들
+        bad = [item('x1', **{'from': [{}]}), item('x2', facts=[fact('x2-x', src=1)]), item('x3', day='9999-12-31'), item('x4', next=['2027-01-10 실적']), item('x5', next=[{'d': NOW, 't': 'x', 'secret': True}]), item('x6', facts=[fact('x6-x', src=[{'u': 'https://'}])])]
+        h = hub(t, {'a': {'items': [item('a1', facts=[fact('a1-x')]), *bad], 'off': ['a1']}, 'b': {'items': [item('b1', day='2027-13-40', **{'from': ['a1']}), item('b2', **{'from': ['a1-x']})]}, 'c': {'items': [item('c1', view='v', **{'from': ['b1']})]}})
+        pool.put(os.path.join(t, 'radar/kick.json'), {'changes': [{'id': 'k', 'date': NOW, 'title': '비밀', 'so': 'x', 'secret': True, 'win': [{'t': 'NV'}]}]})
+        assert all(pool.faults(x) for x in bad) and pool.rows(pool.files(h), h, NOW)[0] == []
+        pool.put(os.path.join(led, 'pool/s.json'), {'app': 's', 'items': [item('s1', facts=[fact('s1-x', secret=False)], next=[{'d': NOW, 't': 'x', 'firms': ['NV'], 'secret': False}])]})
+        r = pool.find('NV', hub=h, ledger=led, now=NOW)
+        assert r['facts'][0]['secret'] and r['next'][0]['secret']                       # 장부에서 온 것은 안에 무어라 적혀 있어도 비공개다
+
     sc = {'잘한 눈': [40, 36], '못한 눈': [40, 4], '새 눈': [3, 3]}
     got = lambda L, n: [x['id'] for x in pool.choose(L, sc, n, 'NV', NOW)]
     assert got([V(f'm{i}', '못한 눈', day=NOW) for i in range(3)] + [V('g', '잘한 눈')], 2)[0] == 'g'          # 하루 늦어도 잘 맞은 눈이 먼저
@@ -64,6 +73,9 @@ def run():
     assert set(got([V('x', '잘한 눈', 'mixed'), V('u', '잘한 눈', 'up'), V('d', '못한 눈', 'down')], 2)) == {'u', 'd'}
     assert set(got([V(f'a{i}', '잘한 눈') for i in range(4)] + [V('b', '못한 눈')], 2)) == {'a3', 'b'}         # 한 눈이 자리를 모두 차지하지 않는다
     assert pool.rate('새 눈', sc) is None and pool.rate('없는 눈', sc) is None           # 표본이 적으면 순위가 없다
+
+    assert got([V('y', '새 눈', day=NOW), V('g', '잘한 눈', day=NOW)], 1) == ['g']       # 한 자리면 잘 맞은 눈
+    assert 'z' in got([V(f'y{i}', '새 눈', day=NOW) for i in range(9)] + [V(f'g{i}', '잘한 눈', day=NOW) for i in range(9)] + [V('z', '또 새 눈', day='2026-12-01')], 10)   # 새 눈의 몫도 눈마다 나눈다
 
     with tempfile.TemporaryDirectory() as t:
         P = {'projects': [{'id': 'new', 'name': '새 앱', 'tab': 'market'}, {'id': 'game', 'name': '게임', 'tab': 'play'}, {'id': 'hid', 'name': '숨김', 'tab': 'market', 'hidden': True}]}

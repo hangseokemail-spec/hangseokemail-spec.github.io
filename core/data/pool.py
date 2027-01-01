@@ -54,6 +54,8 @@ def kick(hub):
     """레이더 kick: 변화 하나가 여러 회사에 미친 영향. 이기는 쪽과 지는 쪽, 반대 근거가 이미 나뉘어 있어 그대로 옮긴다"""
     d, out = load(hub, 'radar/kick.json') or {}, []
     for c in d.get('changes') or []:
+        if c.get('secret') or c.get('pub') is False:
+            continue
         win, lose = ({x['t'] for x in c.get(k) or []} for k in ('win', 'lose'))
         who = {t: 'mixed' if t in win & lose else 'up' if t in win else 'down' for t in win | lose}
         out.append({'id': f"kick-{c['id']}-{c['date']}", 'day': c['date'], 'kind': '변화', 'h': c['title'], 'firms': sorted(set(who) | set(c.get('say') or [])), 'topic': [c['tag']] if c.get('tag') else [],
@@ -82,7 +84,7 @@ def files(hub, ledger=None):
 
 def day(v):
     try:
-        return bool(re.fullmatch(r'\d{4}-\d\d-\d\d', v) and dt.date.fromisoformat(v))
+        return bool(re.fullmatch(r'20\d\d-\d\d-\d\d', v) and dt.date.fromisoformat(v))
     except (TypeError, ValueError):
         return False
 
@@ -94,14 +96,18 @@ def faults(x, secret=False):
     bad = [f'{k}가 없음' for k in ('id', 'kind', 'h') if not isinstance(x.get(k), str) or not x[k]]
     bad += [f'{k}의 날짜가 틀림' for k in ('day', 'until') if (k == 'day' or x.get(k)) and not day(x.get(k))]
     bad += [f'{k}가 목록이 아님' for k in ('facts', 'firms', 'topic', 'next', 'from') if not isinstance(x.get(k) or [], list)]
+    bad += [f'{k} 안에 글자가 아닌 것' for k in ('firms', 'topic', 'from') if isinstance(x.get(k), list) and any(not isinstance(i, str) for i in x[k])]
+    bad += ['볼 날의 꼴이 틀림'] if isinstance(x.get('next'), list) and any(not isinstance(n, dict) or not isinstance(n.get('firms') or [], list) for n in x['next']) else []
     if bad:
         return bad
     for f in x.get('facts') or []:
-        if not isinstance(f, dict) or not f.get('id') or not f.get('t'):
+        if not isinstance(f, dict) or not isinstance(f.get('id'), str) or not f['id'] or not f.get('t'):
             bad.append('번호나 문장이 빈 사실')
-        elif not any(isinstance(s, dict) and re.match('https?://', str(s.get('u'))) for s in f.get('src') or []):
+        elif not isinstance(f.get('firms') or [], list) or not isinstance(f.get('num') or {}, dict):
+            bad.append(f"꼴이 틀린 사실 {f['id']}")
+        elif not isinstance(f.get('src'), list) or not any(isinstance(s, dict) and re.match(r'https?://[^\s/?#]+\.[^\s/?#]+', str(s.get('u'))) for s in f['src']):
             bad.append(f"출처가 없는 사실 {f['id']}")
-    if not secret and any(y.get('secret') or y.get('pub') is False for y in [x, *(x.get('facts') or [])] if isinstance(y, dict)):
+    if not secret and any(y.get('secret') or y.get('pub') is False for y in [x, *(x.get('facts') or []), *(x.get('next') or [])] if isinstance(y, dict)):
         bad.append('비공개 정보가 공개 자리에 있음')
     return bad
 
@@ -112,8 +118,17 @@ def ids(x):
 
 def rows(D, hub, now=None):
     """낸 정보를 한 줄기로. 거둔 것과, 거둔 것을 가져다 쓴 것(from)은 몇 다리를 건넜어도 빠진다. (남은 것, 그 때문에 빠진 것)"""
-    now, sec, good = now or today(), sectors(hub), []
+    now, sec, good, fix = now or today(), sectors(hub), [], []
     gone = {i for d, _ in D for i in [*(d.get('off') or []), *(d.get('cut') or [])]}
+    # 꼴이 틀려 안 나오는 정보도 다리가 된다. 그래서 꼴을 보기 전에 먼저 퍼뜨린다
+    raw = [(x, d['app'], s) for d, s in D for x in d['items'] if isinstance(x, dict) and isinstance(x.get('id'), str)]
+    arr = lambda x, k: x[k] if isinstance(x.get(k), list) else []
+    own = lambda x: {x['id'], *(f['id'] for f in arr(x, 'facts') if isinstance(f, dict) and isinstance(f.get('id'), str))}
+    use = lambda x: {i for i in arr(x, 'from') if isinstance(i, str)}
+    gone |= {i for x, _, _ in raw if x['id'] in gone for i in own(x)}
+    while hit := [(x, a, s) for x, a, s in raw if x['id'] not in gone and gone & use(x)]:
+        fix += [{'id': x['id'], 'app': a, 'from': sorted(gone & use(x)), 'secret': s} for x, a, s in hit]
+        gone |= {i for x, _, _ in hit for i in own(x)}
     for d, secret in D:
         for x in d['items']:
             if faults(x, secret) or x['id'] in gone:
@@ -122,11 +137,6 @@ def rows(D, hub, now=None):
             good.append({**x, 'app': d['app'], 'name': name, 'url': d.get('url') or '', 'facts': [f for f in x.get('facts') or [] if f['id'] not in gone], 'firms': x.get('firms') or [], 'view': x.get('view') or '',
                          'topic': x.get('topic') or sorted({s for t in x.get('firms') or [] for s in sec.get(t, [])}), 'until': x.get('until') or plus(x['day'], LIFE.get(x['kind'], 30)),
                          'by': x.get('by') or f"{name} {x['kind']}", 'secret': secret})
-    fix = []
-    while hit := [x for x in good if gone & set(x.get('from') or [])]:
-        fix += [{'id': x['id'], 'app': x['app'], 'from': sorted(gone & set(x['from'])), 'secret': x['secret']} for x in hit]
-        gone |= {i for x in hit for i in ids(x)}
-        good = [x for x in good if x not in hit]
     return [{**x, 'old': x['until'] < now} for x in good], fix
 
 
@@ -157,9 +167,10 @@ def choose(L, sc, limit, firm=None, now=None):
     got = [next((x for x in L if side(x, firm) == s), None) for s in ('up', 'down')]
     got = got if limit > 1 and all(got) else []
     young = [x for x in L if rate(x['by'], sc) is None]
-    for x in young:
-        if len(got) < limit and sum(y in young for y in got) < max(1, limit // SPARE) and x not in got:
-            got.append(x)
+    for once in (True, False):   # 이 몫도 서로 다른 눈부터
+        for x in young:
+            if len(got) < limit and sum(y in young for y in got) < limit // SPARE and x not in got and not (once and x['by'] in {y['by'] for y in got}):
+                got.append(x)
     for once in (True, False):   # 먼저 눈마다 하나씩, 그다음 나머지
         for x in L:
             if len(got) < limit and x not in got and not (once and x['by'] in {y['by'] for y in got}):
@@ -175,11 +186,11 @@ def find(firm=None, topic=None, since=None, kind=None, app=None, limit=10, old=F
                 and (not since or x['day'] >= since) and (not kind or x['kind'] == kind))
     L, sc = [x for x in rows(files(hub, ledger), hub, now)[0] if ok(x)], {**(load(hub, 'core/data/pool/score.json') or {}), **(score(ledger) if ledger else {})}
     tag = lambda x: {'item': x['id'], **{k: x[k] for k in ('app', 'name', 'day', 'until', 'kind', 'secret')}}
-    flat = sorted(({**tag(x), **f} for x in L for f in x['facts'] if not firm or not f.get('firms') or firm in f['firms']), key=lambda f: (f['day'], f['id']), reverse=True)
+    flat = sorted(({**f, **tag(x)} for x in L for f in x['facts'] if not firm or not f.get('firms') or firm in f['firms']), key=lambda f: (f['day'], f['id']), reverse=True)
     real = lambda f: (f.get('num') or {}).get('kind', '실제') == '실제'
     V = [x for x in L if x['view']]
     views = [{**tag(x), 'h': x['h'], 'by': x['by'], 'score': sc.get(x['by']), 'side': side(x, firm), 'view': x['view'], 'against': x.get('against') or ''} for x in choose(V, sc, limit, firm, now)]
-    nxt = sorted(({**tag(x), **n} for x in L for n in x.get('next') or [] if not firm or firm in (n.get('firms') or [])), key=lambda n: str(n.get('d')))
+    nxt = sorted(({**n, **tag(x)} for x in L for n in x.get('next') or [] if not firm or firm in (n.get('firms') or [])), key=lambda n: str(n.get('d')))
     return {'facts': [f for f in flat if real(f)][:limit or None], 'guess': [f for f in flat if not real(f)][:limit or None], 'views': views, 'next': nxt, 'sides': {s: sum(side(x, firm) == s for x in V) for s in SIDES}}
 
 
