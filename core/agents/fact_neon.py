@@ -21,6 +21,10 @@ FORM = '''
 '''
 
 
+class Free(RuntimeError):
+    """통로나 구글이 받지 않아 돈이 안 나간 것이 분명한 실패."""
+
+
 def ask(text):
     b = {'contents': [{'role': 'user', 'parts': [{'text': text}]}], 'tools': [{'google_search': {}}, {'url_context': {}}],
          'generationConfig': {'maxOutputTokens': LONG}}
@@ -29,7 +33,10 @@ def ask(text):
         with urllib.request.urlopen(q, timeout=320) as r:
             d = json.loads(r.read())
     except urllib.error.HTTPError as e:
-        raise RuntimeError(f'통로 {e.code} {e.read(300).decode("utf-8", "replace")[:200]}')
+        why = f'통로 {e.code} {e.read(300).decode("utf-8", "replace")[:200]}'
+        if 400 <= e.code < 500:
+            raise Free(why)
+        raise RuntimeError(why)
     except (OSError, ValueError) as e:
         raise RuntimeError(f'통로에 닿지 못함({type(e).__name__})')
     c, u = (d.get('candidates') or [{}])[0], d.get('usageMetadata') or {}
@@ -83,21 +90,46 @@ def note(led, name, usd, got, seek):
         f.write(json.dumps({'at': dt.datetime.now(KST).isoformat(timespec='seconds'), 'what': '올린 글 사실 확인 ' + name, 'ai': WHO, 'usd': round(usd, 4), 'got': got, 'left': '문장마다의 판정과 원문 주소', 'search': seek}, ensure_ascii=False) + '\n')
 
 
-def put(p, t):
-    with open(p + '.tmp', 'w', encoding='utf-8') as f:
-        f.write(t)
+def put(p, t, over=True):
+    """새 임시 파일에 다 쓴 뒤 이름만 바꾼다. over가 아니면 이미 있는 것을 덮지 않는다."""
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(p), prefix='.쓰는중-')
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            f.write(t)
+        os.chmod(tmp, 0o644)
+        if over:
+            os.replace(tmp, p)
+        else:
+            os.link(tmp, p)
+    except FileExistsError:
+        pass
+    finally:
+        if os.path.lexists(tmp):
+            os.remove(tmp)
+
+
+def take(p):
+    """바로가기를 따라가지 않고 읽는다."""
+    with os.fdopen(os.open(p, os.O_RDONLY | os.O_NOFOLLOW), encoding='utf-8') as f:
+        return f.read()
 
 
 def one(led, q, end):
     """한 장. 다 물었으면 답을 쓰고 True, 도중에 멈췄으면 받은 것을 두고 False."""
     name, mid, out = os.path.basename(q)[:-3], q[:-3] + '.중간.json', q[:-3] + '.답.md'
-    with open(q, encoding='utf-8') as f:
-        text = f.read()
-    head, ss, src = read(text)
+    try:
+        text = take(q)
+        head, ss, src = read(text)
+    except (OSError, ValueError):
+        ss = {}
+    if not ss:
+        print(name, '물음 모양이 틀려 건너뜀(--- 줄과 번호 붙은 문장이 있어야 함)')
+        return True
     key, st = hashlib.sha256(text.encode()).hexdigest()[:16], {}
-    if os.path.isfile(mid) and not os.path.islink(mid):
-        with open(mid, encoding='utf-8') as f:
-            st = json.load(f)
+    try:
+        st = json.loads(take(mid))
+    except (OSError, ValueError):
+        pass
     if st.get('key') != key:          # 물음이 바뀌었으면 처음부터
         st = {'key': key, 'asked': [], 'got': {}, 'usd': 0, 'search': 0}
     whole, err = '\n'.join(f'{n}. {s}' for n, s in ss.items()), None
@@ -109,18 +141,20 @@ def one(led, q, end):
             err = '이번 회차 시간이 다 됨'
         if err:
             break
+        note(led, name, MOST, '보내기 전에 잡아 둔 가장 큰 값', 0)      # 답을 못 받아 얼마인지 모르면 이대로 둔다
         try:
             t, usd, seek = ask(f'{head}\n{FORM}\n---\n글 전체\n{whole}\n\n출처\n{src}\n\n이번에 볼 문장: {", ".join(map(str, p))}\n')
         except RuntimeError as e:
             err = str(e)
+            if isinstance(e, Free):
+                note(led, name, -MOST, '돈이 안 나가 되돌림', 0)
             break
         new = rows(t, {n: ss[n] for n in p})
-        note(led, name, usd, f'{len(new)}/{len(p)}곳의 답', seek)
         st['asked'] += p
         st['got'].update({str(n): r for n, r in new.items()})
         st['usd'], st['search'] = st['usd'] + usd, st['search'] + seek
         put(mid, json.dumps(st, ensure_ascii=False))
-        os.replace(mid + '.tmp', mid)
+        note(led, name, usd - MOST, f'{len(new)}/{len(p)}곳의 답. 실제 {usd:.2f}달러로 맞춤', seek)
     if err:
         print(name, f"{len(st['asked'])}/{len(ss)}문장에서 멈춤: {err}")
         return False
@@ -128,12 +162,7 @@ def one(led, q, end):
     c = {k: sum(r['got'] == k for r in got.values()) for k in GOT}
     put(out, f"<!-- 답한 AI: {WHO}, {st['usd']:.2f}달러, 검색 {st['search']}번 -->\n" + ', '.join(f'{k} {v}' for k, v in c.items()) + '\n\n'
         + '\n'.join(json.dumps(got[n], ensure_ascii=False) for n in ss if got[n]['got'] != '맞음')
-        + '\n\n## 맞다고 본 문장의 원문\n' + '\n'.join(f"- {n}번 {got[n].get('src', '')} {got[n].get('why', '')}" for n in ss if got[n]['got'] == '맞음') + '\n')
-    try:
-        os.link(out + '.tmp', out)       # 이미 있는 답은 덮지 않는다
-    except FileExistsError:
-        pass
-    os.remove(out + '.tmp')
+        + '\n\n## 맞다고 본 문장의 원문\n' + '\n'.join(f"- {n}번 {got[n].get('src', '')} {got[n].get('why', '')}" for n in ss if got[n]['got'] == '맞음') + '\n', over=False)
     if os.path.exists(mid):
         os.remove(mid)
     print(name, c, f"{st['usd']:.2f}달러", f"검색 {st['search']}번")
