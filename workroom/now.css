@@ -1,6 +1,12 @@
 /* 상황실의 두 판과 화면 짜임(1/1 석스님 "상황실 화면이 좀 더 커지면 좋긴 하겠네"). 색과 모서리는 wr.css의 것을 쓴다. */
 .mc{background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px #6b4f3a12;display:flex;flex-direction:column;gap:6px;min-height:0}
 .mc h3{flex:none;font-size:16px;font-weight:800;line-height:1.3;display:flex;align-items:center;justify-content:space-between}
+.cnt{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 4px}.cnt p{padding:5px 4px 6px;border-radius:12px;font-size:13.5px;font-weight:700;line-height:1.25;text-align:center;word-break:keep-all}.cnt b{display:block;font-size:23px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.c-ok{background:#e0f2e7;color:#1b5e3c}.c-rest{background:#fbeccb;color:#7a4c00}.c-bad{background:#fde0db;color:#a3200f}.cnt .zero{background:#f4eee4;color:#75685d}
+.ex{flex:none;width:30px;height:30px;margin:0 2px;border-radius:50%;background:#b3200f;color:#fff;font:900 18px/30px var(--F);text-align:center}
+.nr small .on{font-style:normal;font-weight:700;color:#1b6b43}.mc .h-quiet{color:#7a4c00}
+.nd{flex:none;min-width:44px;height:44px;padding:0 4px;border:0;background:none;color:#75685d;font:500 13px var(--F);cursor:pointer}.nold{display:block;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;color:#7a4c00;font:700 14px var(--F);text-align:left;cursor:pointer}
+#seg [data-bad]:not([data-bad=""])::before{content:attr(data-bad);display:inline-block;margin-right:7px;padding:2px 7px;border-radius:99px;background:#b3200f;color:#fff;font-size:12.5px;line-height:1.3}
 .mc h3 em{font-style:normal;font-size:26px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
 .mc h4{margin:12px 0 2px;font-size:13.5px;font-weight:700;color:#75685d}.mc .hb{margin-top:0;color:#a3321f}.nl>h4:first-child{margin-top:0}
 .mdo.on{box-shadow:inset 0 0 0 2.5px var(--acc),0 4px 14px #6b4f3a12}.mdo h3 em{color:#c9492c}
@@ -31,7 +37,13 @@ body.cut .map,body.cut .mgoing .nl{filter:grayscale(.85);opacity:.6}
   .col{grid-area:todo;max-height:44vh}.mapbox{grid-area:map}.side{grid-area:work}
 }
 @media (min-width:1500px) and (min-aspect-ratio:3/2){
-  .main{grid-template:minmax(0,1fr)/300px minmax(0,1fr) 360px;grid-template-areas:"todo map work"}.col{max-height:none}
+  /* 넓은 창: 남은 사용량을 왼쪽 아래 빈 곳으로 올려 집이 창 바닥까지 커진다(1/1 디자인팀) */
+  #app{grid-template:44px auto minmax(0,1fr)/300px minmax(0,1fr) 360px;grid-template-areas:"top top top" "todo map work" "fuel map work";gap:8px 10px}
+  .top{grid-area:top}.main{display:contents}.col{max-height:46vh}
+  .bar:has(#fuel){grid-area:fuel;display:block;height:auto;padding:12px 14px;border-radius:16px;overflow:auto;flex-wrap:wrap;scrollbar-width:thin}.bar:has(#fuel) .connect{display:none}.bar:has(#fuel) .bsky{display:block;margin-top:10px;white-space:normal}
+  .bar:has(#fuel) .bteams{display:block;overflow:visible}#fuel{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;width:100%;padding:0}#fuel>b{font-size:16px;font-weight:800;margin-bottom:2px}
+  #fuel .fu,#fuel .fu:is(.low,.soon,.duo,.none,.api){width:100%;min-height:42px;gap:8px;padding:5px 10px 5px 6px}#fuel .fu .slot{flex:1;min-width:0}#fuel .fu.duo,#fuel .fu.api{display:grid;grid-template-columns:auto minmax(0,1fr)}#fuel .fu.duo .mav{grid-row:span 2}#fuel .fu.api .apl{display:none}#fuel .fu.api .slot,#fuel .fu.duo .slot{grid-column:2;margin:0;border-left:0}
+  #fuel .slot>b{font-size:13.5px}#fuel .slot small,#fuel .funum{font-size:12.5px}
 }
 @media (max-aspect-ratio:1/1){
   html,body{overflow:hidden}#app{position:fixed;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;gap:8px}
@@ -43,6 +55,7 @@ body.cut .map,body.cut .mgoing .nl{filter:grayscale(.85);opacity:.6}
   .main{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"todo" "map" "work";gap:8px}.mapbox{aspect-ratio:1.17!important}
   .mc{padding:9px 12px;gap:2px}.mdo h3{font-size:14px}.mdo h3 em{font-size:20px}.nr{min-height:48px}.nt b{font-size:15.5px}
   .mdo:not(.open) .nr:nth-child(n+2){display:none}.mdo .nl{max-height:34vh}.mdo .no{padding:2px 0}
+  .mgoing:not(.cutoff){display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr);gap:4px 10px}.mgoing .nl{grid-column:1/-1}.cnt{margin:0;gap:5px}.cnt p{display:flex;align-items:center;justify-content:center;gap:4px;padding:5px 2px;font-size:12.5px;white-space:nowrap}.cnt b{font-size:18px}
   .nmore{display:block;margin:-8px 10px -8px auto;padding:0 6px;min-height:44px;border:0;background:none;font:700 14px var(--F);color:#b8482c;cursor:pointer}
   #mapbox #seg{left:8px;top:8px}#mapbox #seg button{position:relative;height:32px;padding:0 10px;font-size:13px}#seg button::after{content:"";position:absolute;inset:-7px 0}
   .clock,#demo{display:none}

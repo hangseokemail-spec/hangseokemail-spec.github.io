@@ -172,7 +172,7 @@ RULES = [('workroom-order', 'lead'), ('codex', 'astra'), ('gpt', 'astra'), ('agy
          ('gemini', 'gem'), ('grok', 'grok'), ('muse', 'muse'), ('agent-post', 'muse')]
 NOW_SKIP = {'workroom-state'}
 LABEL = {'radar-api-card': '실적 레이더 카드 쓰기', 'firm-fill': 'TOP100 회사 설명 채우기', 'firm-about': 'TOP100 회사 설명 쓰기', 'firm-think': 'TOP100 회사 생각 다시 쓰기',
-         'firm-strength': '이익의 튼튼함 확인하기', 'firm-promises': '회사가 한 약속 뽑기', 'report-pick': '증권사 리포트 고르기',
+         'firm-replay': '새 실적이 화면까지 오는 시간 재기', 'hint-day': '10배 힌트 뽑기', 'daily-ask': '스레드가 보낸 물음에 답하기', 'firm-strength': '이익의 튼튼함 확인하기', 'firm-promises': '회사가 한 약속 뽑기', 'report-pick': '증권사 리포트 고르기',
          'agent-tasks': '일감 통로 — 맡긴 일 처리', 'radar-ko': '실적 레이더 한글 풀이', 'gemchat-push': '제미나이 채팅으로 일 보내기',
          'gemchat-pull': '제미나이 채팅 답 받기', 'gemchat-daily-late': '제미나이 아침 일 챙기기', 'wealth-council-gemini': '자산관리사 협의체 자리',
          'agent-post-sync': '뮤즈 통로 주고받기', 'grok-x-pull': 'X 글 읽어 오기', 'grok-main-pull': '그록 아침 수집',
@@ -1270,7 +1270,7 @@ def stream(L):
     jm = _jobmap()
     for r in c['run'] + c['lost']:
         r['task'] = live.plain(str(r['task']))
-    o = _board('now').build(c, live.clouds(L), x.todo_now(L, me), x.bad_now(L, me), lambda j: live.plain(_label(j)), lambda j: (jm.get(j) or {}).get('who'))
+    o = _board('now').build(c, live.clouds(L), x.todo_now(L, me), x.bad_now(L, me), lambda j: live.plain(_label(j)), lambda j: (jm.get(j) or {}).get('who'), taps=x.load(os.path.join(L, 'workroom-beats', x.TODO_DONE), {}))
     o['jobs'] = live.beats(L, datetime.now(KST))   # 지문(v)에는 넣지 않는다: 몇 초마다 달라져 무거운 /state를 부르게 된다
     return o
 

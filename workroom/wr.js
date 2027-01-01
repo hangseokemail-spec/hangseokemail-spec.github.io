@@ -897,8 +897,10 @@ function nowRows() {
   return W;
 }
 function renderCards() {
-  const all = REAL(), ctx = { todo: visibleTodos(), asks: (data?.asks || []).filter(a => a.state === 'open' && !ANSWERED.has(a.id)), work: nowRows(), bad: data?.now?.bad || [], lost: !demo && !!data && !data.now, name: r => tagOf(r) || NM(r.who), all, av, NM, esc, dur };
+  const all = REAL(), ctx = { todo: visibleTodos(), asks: (data?.asks || []).filter(a => a.state === 'open' && !ANSWERED.has(a.id)), work: nowRows(), bad: data?.now?.bad || [], lost: !demo && !!data && !data.now, name: r => tagOf(r) || NM(r.who), all, av, NM, esc, dur, toast, down: id => demo ? 0 : saveTodo({ id: 'thread:' + id }) };
   WRNow.render(ctx);
+  const fail = (data?.map?.stops || []).flatMap(s => s.apps || []).filter(a => a.s === 'bad').length, rb = document.querySelector('#seg [data-v=rail]');   // 금융 노선도를 안 열어도 고장이 보이게
+  if (rb) { rb.dataset.bad = fail ? '고장 ' + fail : ''; }
   for (const r of ROOMS) r.el.classList.toggle('alarm', inRoom(r.id).some(c => waitLv(c.st) === 3));
 }
 // 단순 대기와 석스님께 드린 물음은 막힌 것에서 뺀다.

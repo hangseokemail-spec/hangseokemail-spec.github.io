@@ -2,7 +2,7 @@
 """Seoks Daily의 대조와 교열을 서버의 아스트라에게 묻는다. 물음과 답은 비공개 장부 daily/ask/에만 있다.
   python3 ask.py <장부 폴더> [todo]    물음 daily/ask/<이름>.md, 답 <이름>.답.md. 답이 있으면 다시 묻지 않는다.
 실패는 두 번까지 다시 해 보고 <이름>.못함.txt에 까닭을 남긴다. todo는 할 일이 있으면 1, 없으면 0으로 끝난다(실행기 skip_if)."""
-import glob, json, os, re, sys, tempfile
+import glob, json, os, re, sys, tempfile, time
 
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -72,11 +72,29 @@ def credit(b):
     return '**웹 찾기 없이 한 대조입니다. 「확인 못 함」 문장은 사람이나 웹이 되는 AI가 다시 봐야 합니다.**\n\n' + ask_credit.ask('openai', note + open(b + '.md', encoding='utf-8').read())
 
 
+NOW = '/srv/seoks/state/radar-data/workroom-beats/asking.json'
+
+
+def tell(b=''):
+    """상황실에 지금 답하는 물음의 이름을 알린다. 못 적어도 답하기는 그대로 한다."""
+    try:
+        if not b:
+            os.remove(NOW)
+            return
+        with open(NOW + '.tmp', 'w', encoding='utf-8') as f:
+            json.dump({'t': os.path.basename(b).replace('-', ' '), 'at': time.strftime('%Y-%m-%dT%H:%M:%S%z')[:-2] + ':' + time.strftime('%z')[-2:]}, f, ensure_ascii=False)
+        os.chmod(NOW + '.tmp', 0o644)
+        os.replace(NOW + '.tmp', NOW)
+    except OSError:
+        pass
+
+
 def main(led, todo=False):
     w = waiting(led)
     if todo:
         return 1 if w else 0
     for b in w:
+        tell(b)
         try:
             t = first(b)
         except Exception as e:  # 하나가 막혀도 다음 물음은 묻는다
@@ -87,6 +105,7 @@ def main(led, todo=False):
         with open(b + '.답.md', 'w', encoding='utf-8') as f:
             f.write(t.strip() + '\n')
         print(os.path.basename(b), '답 받음')
+    tell()
     return 0
 
 

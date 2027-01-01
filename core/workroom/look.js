@@ -22,11 +22,11 @@ const CASES = { '지금': mk(WORK, { todo }), '물음과 낮은 한도': mk(WORK
   '막힘과 많음': mk([R('lost-1', 'ca', '열어 둔 대화에서 일하는 중', 'lost', -.3, '노트북'), ...many], { todo: todo.slice(2, 3), bad: [{ id: 'b1', t: '국내 종가 받기', why: '세 번 이어서 실패', since: at(-2), who: 'gem' }] }) };
 /* 노선도: 지금 작업표로 만든 것, 고장과 늦음을 섞은 것, 자산관리가 켜져 여섯이 된 것을 경우마다 돌려 쓴다 */
 const mapOf = k => JSON.parse(require('child_process').execFileSync('python3', [path.join(__dirname, 'test_map_state.py'), 'show', String(k)], { encoding: 'utf8' }));
-const SIZES = [['넓은 PC', 1920, 911], ['아이패드', 1366, 1024], ['낮은 아이패드', 1180, 820], ['세로 아이패드', 1024, 1366], ['휴대폰', 390, 844], ['작은 휴대폰', 360, 740]];
+const SIZES = [['넓은 PC', 1920, 911], ['아이패드', 1366, 1024], ['낮은 아이패드', 1180, 820], ['세로 아이패드', 1024, 1366], ['휴대폰', 390, 844], ['작은 휴대폰', 360, 740]].filter(s => !opt('size') || opt('size').split(',').includes(s[0]));
 const see = () => {
   const bad = [], vis = e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().width > 0, t = e => e.innerText.replace(/\s+/g, ' ').slice(0, 30), g = document.createRange();
   if (document.documentElement.scrollWidth > innerWidth + 1) bad.push(`옆으로 넘침 ${document.documentElement.scrollWidth - innerWidth}px`);
-  const active = document.querySelectorAll('.map .ch.k-work:not(.dying)').length, said = Number(document.querySelector('.mgoing > h3 em')?.textContent);
+  const active = document.querySelectorAll('.map .ch.k-work:not(.dying)').length, said = Number(document.querySelector('.mgoing .c-ok b')?.textContent);
   if (said !== active) bad.push(`하는 일 ${said}, 지도 ${active}`);
   const D = document.documentElement; if (D.scrollHeight > innerHeight + 1) bad.push(`아래로 넘침 ${D.scrollHeight - innerHeight}px`);
   const MB = document.querySelector('#mapbox').getBoundingClientRect(); if (innerWidth > innerHeight && MB.width < innerWidth / 2) bad.push('집이 화면 가로의 절반이 안 됨');
