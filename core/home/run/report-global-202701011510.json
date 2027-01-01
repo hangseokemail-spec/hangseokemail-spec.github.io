@@ -1,0 +1,8 @@
+{
+ "job": "report-global",
+ "why": "cron",
+ "slot": "13:20",
+ "slot_date": "2027-01-01",
+ "changed": [],
+ "at": "2027-01-01T15:10:18+09:00"
+}
