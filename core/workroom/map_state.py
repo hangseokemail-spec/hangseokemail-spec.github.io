@@ -1,88 +1,89 @@
 #!/usr/bin/env python3
-"""상황실 금융 노선도 칸(map). 서버 작업표(core/runner/jobs.json)와 돈 기록(core/ops/runner_status.json), 지금 도는 작업(workroom/now)에서 바로 만든다.
+"""상황실 금융 노선도(map). 칸과 이어진 길은 비공개 장부 finance-map/map.json에서, 도는지는 작업표(core/runner/jobs.json)와 실행기에서 읽는다.
 
-앱의 켜짐과 꺼짐을 글로 적어 두지 않는다. 작업을 켜거나 끄면 정거장과 길이 저절로 바뀐다(12/30 석스님 "금융노선도는 언제 붙여?").
+map.json은 코드가 바뀌면 서버 작업 finance-map-daily가 스스로 고친다. 그래서 앱이나 작업이 늘거나 줄면 여기를 손대지 않아도 그림이 따라 바뀐다(12/31 석스님 "우리가 뭔가를 바꾸면 로직도 알아서 바뀌어서 들어가게").
 보여 주기만 한다. 여기서 작업을 켜거나 끄지 않는다. 종목, 비중, 금액은 읽지도 쓰지도 않는다.
-상태: run 도는 중, rest 켜져 있고 다음 시각을 기다림, late 정해진 차례에 안 돎, bad 마지막에 실패함, off 쉼
-새 작업은 이름 앞말(OWN)로 정거장을 찾고, 못 찾은 금융 작업은 재료의 '그 밖의 자료'로 보인다. 시험: python3 core/workroom/test_map_state.py
+상태: run 도는 중, rest 켜져 있고 다음 시각을 기다림, late 정해진 차례에 안 돎, bad 마지막에 실패함. 시험: python3 core/workroom/test_map_state.py
 """
 import datetime as D
-import re
 
-# 정거장: (이름표, 화면 이름, 그림, 도는 중에 보일 말, 여는 주소, 꺼져도 보이나, [(앱 이름, 작업들)])
-# 첫째가 가운데, 나머지는 왼쪽 위, 오른쪽 위, 왼쪽 아래, 오른쪽 아래, 가운데 아래 차례로 놓인다
-STOPS = [
-    ('data', '재료', 'archive', '받는 중', '', True, [
-        ('텔레그램과 블로그', 'nd-telegram feed-blogs'), ('증권사 리포트', 'report-pick'), ('공시', 'filings-pull'), ('실적 발표와 어닝콜', 'fh-earnings radar-call-chase radar-new-calls'),
-        ('시장 예상', 'yf-est radar-consensus'), ('산업과 수출 숫자', 'feed-industry customs10'), ('지수 편입과 임원 매매', 'index-watch fh-weekly'), ('모은 글 읽기', 'fin-read')]),
-    ('daily', 'Seoks Daily', 'write', '내는 중', '/daily/', True, [   # 화면 자리는 여섯. 멈춘 브리프 작업은 따로 칸을 두지 않고 여기에 두며, 켜면 '브리프' 줄로 나타난다
-        ('소재 받기', 'daily-soje'), ('대조와 교열', 'daily-ask'), ('유동성과 심리', 'daily-flow'), ('판 놓기', 'daily-put'), ('올리기와 답', 'daily-say'),
-        ('브리프', 'brief-precheck brief-lock brief-release brief-live-check')]),
-    ('radar', '실적 레이더', 'research', '계산 중', '/radar/', True, [('새 실적 읽기', 'radar-api-card'), ('문답 풀이', 'radar-ko'), ('분기 숫자', 'radar-numbers'), ('화면 만들기', 'radar-rebuild')]),
-    ('tech', '지금 사?', 'chart', '계산 중', '/tech/', True, [('주가 흐름 계산', 'tech-build'), ('지난 실적 발표일', 'earn-days'), ('사고파는 계획', 'tech-watch')]),
-    ('top100', '기업 TOP100', 'desk', '계산 중', '/top100/', True, [
-        ('회사 설명', 'firm-story firm-fill firm-about'), ('약속과 결과', 'firm-promises'), ('이익의 튼튼함', 'firm-strength'), ('회사 기록', 'firm-think firm-front'), ('최근 어닝콜', 'top100-call-key'), ('화면 재기', 'radar-onepage'), ('회사별 지표 묻기', 'signal-ask')]),
-    ('wealth', '자산관리', 'broadcast', '계산 중', '', False, []),   # 작업이 하나라도 켜지면 저절로 나타난다
-]
-OWN = [('daily-', 'daily'), ('brief-', 'daily'), ('radar-', 'radar'), ('tech-', 'tech'), ('top100-', 'top100'), ('firm-', 'top100'), ('wealth-', 'wealth'), ('pb-', 'wealth')]
-READS = [('data', 'daily'), ('data', 'wealth')]   # 작업표의 after에 없는 길. Daily는 소재와 지표를, 자산관리는 시세와 재료를 읽는다. 나머지 길은 after에서 저절로 읽는다
+CORE = 'core'   # 가운데 몸통: 자료를 모아 두고 살피는 일
+NAME = [('tech', '지금 사?')]   # 화면 이름이 지도와 다른 앱. 이 줄은 tech/name.py가 고친다
+OWN = [('daily-', 'daily'), ('brief-', 'brief'), ('radar-', 'radar'), ('tech-', 'tech'), ('top100-', 'top100'), ('firm-', 'top100'), ('wealth-', 'wealth'), ('pb-', 'wealth')]
+SEAT = {'index-watch': 's_big', 'customs10': 's_mac'}   # 지도에서 접힌 앱에만 적힌 재료 작업
+KEEP = {'finance-map': '노선도 새로 그리기', 'finance-map-daily': '노선도의 설명 고치기', 'finance-map-put': '노선도 올리기', 'fresh-map': '자료마다 기준일 살피기', 'dup-check': '겹쳐 받은 자료 찾기'}
 BROKEN = ('fail', 'oom')   # oom = 메모리 부족으로 끊김. 고장으로 센다
 BACKUP = {'top100-daily-late': 'top100-daily'}   # 예비 작업: 놓친 차례 뒤에 본 작업이 성공했으면 늦음으로 세지 않는다
 
 
-def home(name, fin=()):
-    """작업 → (정거장, 앱 이름). 금융 작업이 아니면 None."""
-    for s in STOPS:
-        for an, jobs in s[6]:
-            if name in jobs.split():
-                return s[0], an
-    for pre, sid in OWN:
-        if name.startswith(pre):
-            return sid, '그 밖의 일'
-    return ('data', '그 밖의 자료') if name in fin else None
+def kin(name):
+    return next((s for p, s in OWN if name.startswith(p)), None)
 
 
-def app(name, jobs, status, late, run, now, times):
-    S = [status.get(j['name']) or {} for j in jobs]
-    names = {j['name'] for j in jobs}
-    st = 'run' if names & run else 'bad' if any(s.get('last_status') in BROKEN for s in S) else 'late' if names & late else 'rest'
-    last = max((s['last_ok'] for s in S if s.get('last_ok')), default=None)
-    nx = min((t for j in jobs for e in j.get('cron') or [] for t in times(e, now, now + D.timedelta(days=8)) if t > now), default=None)
-    return {'name': name, 's': st, 'last': last, 'next': nx.isoformat(timespec='minutes') if nx else None}
+def owners(m, jl):
+    """작업 → 그림의 자리. 재료에 적힌 작업은 재료(둘에 적혔으면 둘 다), 나머지는 이름 앞말, 그다음 지도에 적힌 앱."""
+    F, N = m['frame'], {n['id']: n for n in m['nodes']}
+    mats, apps, own, words = F['mats'], [a['id'] for a in F['apps']], {}, {}
+    for i in mats + apps:
+        for r in N.get(i, {}).get('run') or []:
+            own.setdefault(r[0], []).append(i)
+            words.setdefault(r[0], r[1])
+    out = {}
+    for j in jl:
+        n, L = j['name'], own.get(j['name'], [])
+        src = [i for i in L if i in mats]
+        got = src or ([SEAT[n]] if n in SEAT else []) or [i for i in (kin(n),) if i in apps] or [i for i in L if i in apps][:1]
+        if got:
+            out[n] = got
+    return out, words
 
 
-def build(jl, rs, run, now, missed, times, fin=()):
+def build(m, jl, rs, now_files, now, missed, times, fin=()):
+    """그림 한 장의 자료. now_files = {작업: {phase, start, end}}(실행기가 시작과 끝마다 적는 것). 기록(rs)보다 새것이면 그것을 따른다."""
     checked = D.datetime.fromisoformat(rs['checked_at'])
-    jl = [j for j in jl if j.get('enabled', True) and (j.get('cron') or j.get('after') or j.get('watch'))]   # once만 있는 한 번짜리 작업은 뺀다
-    at = {j['name']: h for j in jl if (h := home(j['name'], fin))}
-    seen = [{k: v for k, v in j.items() if k not in ('skip_if', 'skip_if_pre', 'once')} for j in jl]   # 할 일이 없어 건너뛴 차례도 기록에 남으므로(12/30 작업 19개로 확인) 건너뛰는 작업의 늦음도 본다
-    run, status = set(run), rs.get('jobs') or {}
+    T = lambda x: D.datetime.fromisoformat(x) if x else None  # noqa: E731
+    all_ = jl
+    jl = [j for j in jl if j.get('enabled', True) and (j.get('cron') or j.get('after') or j.get('watch'))]
+    own, words = owners(m, jl)
+    for j in jl:
+        if j['name'] not in own and j['name'] in fin:
+            own[j['name']] = [CORE]   # 지도 만들기, 겹침 검사처럼 자료를 살피는 일
+    status = rs.get('jobs') or {}
+    seen = [{k: v for k, v in j.items() if k not in ('skip_if', 'skip_if_pre', 'once')} for j in jl if j['name'] in own]
     done = lambda n: (status.get(n) or {}).get('last_ok')  # noqa: E731
-    late = {m['name'] for m in missed(seen, status, checked)
-            if not (m['name'] in BACKUP and done(BACKUP[m['name']]) and D.datetime.fromisoformat(done(BACKUP[m['name']])) > m['slot'])}
-    stops = []
-    for sid, name, pic, ing, url, always, apps in STOPS:
-        order, A = [a for a, _ in apps] + ['그 밖의 일', '그 밖의 자료'], []
-        for an in order:
-            J = [j for j in jl if at.get(j['name']) == (sid, an)]
-            if J:
-                A.append(app(an, J, status, late, run, now, times))
-        if A or always:
-            stops.append({'id': sid, 'name': name, 'pic': pic, 'ing': ing, 'url': url, 'apps': A or [{'name': name, 's': 'off', 'last': None, 'next': None}]})
-    have, ways = {s['id']: {a['s'] for a in s['apps']} for s in stops}, set(READS)
-    for j in jl:   # 앞 작업이 끝나면 도는 작업: 앞 작업의 정거장 → 이 작업의 정거장
-        for p in j.get('after') or []:
-            a, b = at.get(p.split(':')[0]), at.get(j['name'])
-            if a and b and a[0] != b[0]:
-                ways.add((a[0], b[0]))
-        if at.get(j['name'], ('',))[0] == 'wealth' and any((c.get('repo') if isinstance(c, dict) else c) == 'top100' for c in j.get('checkouts') or []):
-            ways.add(('top100', 'wealth'))   # 자산관리 작업이 TOP100 자료를 받아 쓸 때(wealth-co-need). 꺼져 있으면 길도 없다
-    ids = [s['id'] for s in stops]
-    ways = sorted((w for w in ways if w[0] in ids and w[1] in ids and 'off' not in have[w[0]] | have[w[1]]), key=lambda w: (ids.index(w[0]), ids.index(w[1])))
-    links, bad = [], {a: {n for n, h in at.items() if h[0] == a and (status.get(n) or {}).get('last_status') in BROKEN} for a in ids}
-    for a, b in ways:
-        if (b, a) in ways and ids.index(a) > ids.index(b):
-            continue   # 오가는 길은 한 줄로
-        feeds = {p.split(':')[0] for j in jl if at.get(j['name'], ('',))[0] == b for p in j.get('after') or []}   # 받는 쪽이 실제로 기다리는 작업
-        links.append([a, b, 'bad' if feeds & bad[a] else 'late' if feeds & late and any(at.get(n, ('',))[0] == a for n in feeds & late) else 'on', (b, a) in ways])
-    return {'built': now.isoformat(timespec='minutes'), 'live': now - checked < D.timedelta(minutes=90), 'map_last': rs['checked_at'], 'stops': stops, 'links': links}
+    late = {x['name'] for x in missed(seen, status, checked)
+            if not (x['name'] in BACKUP and done(BACKUP[x['name']]) and T(done(BACKUP[x['name']])) > x['slot'])}
+    F, N, J = m['frame'], {n['id']: n for n in m['nodes']}, {}
+    for j in jl:
+        n = j['name']
+        if n not in own:
+            continue
+        s, b = status.get(n) or {}, now_files.get(n) or {}
+        st, end, t0 = s.get('last_status'), s.get('last_end') or s.get('last_ok'), None
+        if b.get('phase') == 'run':
+            t0 = b['start']
+        elif b.get('end') and (not end or T(b['end']) > T(end)):
+            st, end = b['phase'], b['end']
+            late.discard(n)
+        nx = min((t for e in j.get('cron') or [] for t in times(e, now, now + D.timedelta(days=8)) if t > now), default=None)
+        say = (words.get(n) or KEEP.get(n) or j.get('label') or ('모은 자료 살피기' if own[n] == [CORE] else '새로 켠 일')).rstrip('.')
+        J[n] = {'t': say, 'at': own[n], 's': 'run' if t0 else 'bad' if st in BROKEN else 'late' if n in late else 'rest',
+                'start': t0, 'end': end, 'skip': st == 'skip', 'next': nx.isoformat(timespec='minutes') if nx else None}
+
+    def node(i, name, **k):
+        L = [v for v in J.values() if i in v['at']]
+        g = lambda s: [v for v in L if v['s'] == s]  # noqa: E731
+        return {'id': i, 'name': name, 's': 'run' if g('run') else 'bad' if g('bad') else 'late' if g('late') else 'rest' if L else 'off',
+                'n': len(L), 'bad': len(g('bad')), 'late': len(g('late')),
+                'end': max((v['end'] for v in L if v['end'] and not v['skip'] and v['s'] != 'bad'), default=None),
+                'next': min((v['next'] for v in L if v['next']), default=None), **k}
+    src = [node(i, N[i]['name']) for i in F['mats'] if i in N]
+    app = [node(a['id'], dict(NAME).get(a['id'], a['name']), url=N.get(a['id'], {}).get('url') or '', q=a.get('q') or '') for a in F['apps']]
+    src, app = [s for s in src if s['n']], [a for a in app if a['n']]   # 작업이 모두 꺼진 칸은 그리지 않는다
+    fam = {a['id']: {j['name'] for j in all_ if kin(j['name']) == a['id']} for a in app}
+    app = [a for a in app if not fam[a['id']] or fam[a['id']] & set(J)]   # 제 이름의 작업이 모두 꺼진 앱(지금의 브리프)은 멈춘 앱이다
+    ids = {x['id'] for x in src + app}
+    edges = [[e['f'], e['t'], e.get('w') or ''] for e in m['edges'] if e['f'] in ids and e['t'] in ids and not e.get('aside') and e.get('st', 'ok') == 'ok']
+    J = {n: v for n, v in J.items() if set(v['at']) & (ids | {CORE})}
+    return {'at': now.isoformat(timespec='seconds'), 'live': now - checked < D.timedelta(minutes=90), 'map_last': rs['checked_at'],
+            'core': node(CORE, '석스 서버'), 'src': src, 'app': app, 'edges': edges, 'jobs': J}

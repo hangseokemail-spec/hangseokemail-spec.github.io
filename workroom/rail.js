@@ -1,64 +1,151 @@
-/* 상황실 지도의 둘째 장, 금융 노선도. 자료는 state.map(core/workroom/map_state.py가 서버 작업표에서 만든다). 하늘과 산과 들은 작업실 것을 그대로 쓴다. */
+/* 상황실 지도의 둘째 장, 금융 노선도(1/1 석스님 "세련된 과학 잡지 느낌으로", "지금 어떤 과정이 일어나고 있는지 색이나 움직이는 도형, 화살표로").
+   신경세포 한 그림: 위쪽 가지 = 들어오는 자료, 몸통 = 서버, 아래 가지 = 앱. 가지에 달린 돌기 하나가 서버 작업 하나다.
+   칸, 가지, 돌기의 수는 자료(state.map, core/workroom/map_state.py)가 정한다. 여기에 앱이나 작업 이름을 적지 않는다(ICON은 그림만, 없으면 이름 첫 글자).
+   움직이는 것은 지금 실제로 도는 작업의 화살표뿐이다. 도는 것이 없으면 그림도 멈춘다. 꾸미는 움직임을 더하지 않는다(12/29 석스님 "뭐가 날라다니는데 그건 별로"). */
 window.WRRail = (() => {
-  const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const AT4 = { data: [25, 22], view: [75, 22], news: [25, 76], acct: [75, 76] }, FIVE = [[50, 45.5], [20, 15], [80, 15], [20, 76], [80, 76], [50, 76]], SIX = [[50, 41], ...FIVE.slice(1)];
-  let AT = AT4;   // 정거장이 다섯부터는 첫째(재료)가 가운데, 나머지 네 앱이 네 모서리(왼쪽 위, 오른쪽 위, 왼쪽 아래, 오른쪽 아래), 여섯째는 가운데 아래
-  const W = { run: '도는 중', rest: '대기', late: '늦음', bad: '고장', off: '쉼' };
-  let M = null, on = false, sig = '';
-  const kst = o => iso => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', ...o }).format(new Date(iso));
-  const day = x => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(x);
-  function when(iso, short) { if (!iso) return ''; const d = new Date(iso), n = Math.round((Date.parse(day(d)) - Date.parse(day(Date.now()))) / 864e5), [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(d).split(':').map(Number);
-    const dd = { '-1': '어제', 0: '오늘', 1: '내일', 2: '모레' }[n] || kst({ month: 'long', day: 'numeric' })(iso);
-    if (short) return `${n ? dd + ' ' : ''}${h}:${String(m).padStart(2, '0')}`;   // 휴대폰 이름표: 7:49, 내일 7:49
-    return `${dd} ${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${m ? ` ${m}분` : ''}`; }
-  const stateOf = s => { const A = s.apps.map(a => a.s), live = A.filter(x => x !== 'off'); return A.includes('bad') ? 'bad' : A.includes('late') ? 'late' : A.includes('run') ? 'run' : live.length ? 'rest' : 'off'; };
-  const soon = s => s.apps.filter(a => Date.parse(a.next) > Date.now()).sort((a, b) => Date.parse(a.next) - Date.parse(b.next))[0];
-  const say = s => s.apps.length && s.apps.every(a => a.s === 'off') && s.apps.find(a => a.say)?.say || '';   // 쉼 대신 할 말(예: 아직 만들지 않음)
-  const part = s => ['bad', 'late'].includes(stateOf(s)) && s.apps.some(a => a.s !== 'off' && a.s !== stateOf(s));   // 여러 재료 가운데 몇만 고장이거나 늦음
-  function line(s, short) {
-    const st = stateOf(s), one = s.apps.length === 1, L = s.apps.filter(a => a.s === st).map(a => a.name), n = soon(s), ing = s.ing || (s.id === 'data' ? '받는 중' : '도는 중'), at = x => when(x, short).replace(/^오늘 /, '');
-    if (st === 'off') return say(s);   // 쉼은 이름 옆 표시 하나로 충분하다
-    if (st === 'run') return one || s.id !== 'data' ? ing : `${L.join(', ')} ${ing}`;
-    if (short && !one && (st === 'bad' || st === 'late')) { const T = s.apps.filter(a => a.s === 'bad' || a.s === 'late'); return `${L[0]} ${W[st]}${T.length > 1 ? ` 외 ${T.length - 1}` : ''}`; }
-    if (st === 'bad' || st === 'late') return !one ? [st, st === 'bad' ? 'late' : ''].map(k => [k, s.apps.filter(a => a.s === k).map(a => a.name)]).filter(x => x[1].length).map(([k, v]) => `${v[0]}${v.length > 1 ? ` 외 ${v.length - 1}곳` : ''} ${W[k]}`).join(', ') : s.apps[0].last ? `마지막 ${at(s.apps[0].last)}` : '';
-    return n ? `${at(n.next)} 시작` : '';
+  const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), lerp = (a, b, t) => a + (b - a) * t;
+  const INK = '38,40,74', IN = '226,74,34', OUT = '0,132,120', BAD = '190,18,32', LATE = '#b9770a', AFTER = 30;   // 들어옴 주홍, 만듦 청록, 실패 빨강. 끝난 자국은 AFTER분에 걸쳐 옅어진다
+  const ICON = {   // 24칸 선 그림
+    s_text: 'M4 5h16v11H10l-4 4v-4H4zM8 9h8M8 12h5', s_rep: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7', s_earn: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4M8 21h8', s_px: 'M7 4v4M7 16v4M5 8h4v8H5zM17 3v3M17 13v5M15 6h4v7h-4z',
+    s_mac: 'M4 19 20 5M7.5 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM16.5 14a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z', s_big: 'M3 13c0-5 4-8 9-8 4 0 6 3 6 6 1 0 2-1 3-3 0 6-3 10-9 10-5 0-9-1-9-5zM8 11h.01M6 15c2 1 4 1 6 0',
+    daily: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12h7M7 15h4', brief: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5', radar: 'M12 12 18 6M12 3a9 9 0 1 0 9 9M12 7.500a4.500 4.500 0 1 0 4.500 4.500', top100: 'M4 20h16M5 20v-7h4v7M10 20V5h4v15M15 20v-10h4v10', tech: 'M4 4v16h16M7 15l4-5 3 3 5-7',
+    wealth: 'M4 8h15v11H4zM4 8l11-4v4M15 13h5v3h-5z' };
+  let M = null, on = false, G = null, sig = '', raf = 0, jobs = new Map(), pick = null, link = { at: 0, ok: null }, lastTick = 0, flash = [];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const hm = x => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit', hour12: false }).format(new Date(x)), day = x => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date(x));
+  const clock = () => window.WR_FIXED || Date.now();
+  const when = x => { const n = Math.round((Date.parse(day(x)) - Date.parse(day(clock()))) / 864e5); return `${{ '-1': '어제 ', 0: '', 1: '내일 ' }[n] ?? new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric' }).format(new Date(x)) + ' '}${hm(x)}`; };
+  const took = x => { const s = Math.max(0, Math.round((clock() - Date.parse(x)) / 1e3)); return s < 60 ? `${s}초째` : s < 3600 ? `${Math.floor(s / 60)}분째` : `${Math.floor(s / 3600)}시간째`; };
+  const rnd = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619); return () => { h = Math.imul(h ^ h >>> 15, 2246822507); h ^= h >>> 13; return (h >>> 0) / 4294967296; }; };   // 이름이 씨앗: 같은 칸은 늘 같은 모양으로 자란다
+  const all = () => M ? [...M.src.map(x => ({ ...x, side: 'src' })), ...M.app.map(x => ({ ...x, side: 'app' }))] : [];
+  const mine = id => [...jobs].filter(([, v]) => v.at.includes(id)).map(([n, v]) => ({ n, ...v }));
+  const dead = () => !M || !M.live || link.ok === false;
+  const stateOf = J => J.some(j => j.s === 'run') ? 'run' : J.some(j => j.s === 'bad') ? 'bad' : J.some(j => j.s === 'late') ? 'late' : 'rest';
+  const next = J => J.map(j => j.next).filter(x => Date.parse(x) > clock()).sort((a, b) => Date.parse(a) - Date.parse(b))[0];
+
+  /* ---------- 모양 ---------- */
+  function curve(a, b, c, d, n, r, amp) { const L = [], f = r() * 6, g = r() * 6; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t, e = Math.sin(Math.PI * t) * amp, q = k => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]; L.push([q(0) + Math.sin(t * 9 + f) * e + Math.sin(t * 21 + g) * e * .35, q(1) + Math.cos(t * 8 + g) * e + Math.sin(t * 19 + f) * e * .35]); } return L; }
+  function tube(c, P, w0, w1, fill, pw = 1, ox = 0, oy = 0, k = 1) {   // 몸통 쪽(w0)에서 끝(w1)으로 가늘어지는 관
+    const A = [], B = [], n = P.length - 1;
+    P.forEach((p, i) => { const q = P[Math.min(i + 1, n)], o = P[Math.max(i - 1, 0)], dx = q[0] - o[0], dy = q[1] - o[1], l = Math.hypot(dx, dy) || 1, w = lerp(w0, w1, (i / n) ** pw), x = p[0] + ox * w, y = p[1] + oy * w, h = w * k / 2; A.push([x - dy / l * h, y + dx / l * h]); B.push([x + dy / l * h, y - dx / l * h]); });
+    c.beginPath(); A.concat(B.reverse()).forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fillStyle = fill; c.fill();
   }
-  function draw() {
-    const box = $('#rail'); if (!box || !M) return;
-    const bw = box.clientWidth, bh = box.clientHeight, k = JSON.stringify(M) + bw + ',' + bh + day(Date.now()) + Math.floor(Date.now() / 6e4) + (document.querySelector('#map')?.dataset.season || '') + Math.round(($('#ground')?.getBoundingClientRect().top || 0) - $('#mapbox').getBoundingClientRect().top); if (k === sig) return;
-    const five = M.stops.length > 4; AT = five ? Object.fromEntries(M.stops.map((s, i) => [s.id, (M.stops.length > 5 ? SIX : FIVE)[i]])) : AT4; box.classList.toggle('five', five); box.classList.toggle('six', M.stops.length > 5);
-    const by = Object.fromEntries(M.stops.map(s => [s.id, s])), way = (a, b) => { const A = stateOf(by[a]), B = stateOf(by[b]), sent = M.links.find(l => l[0] === a && l[1] === b)?.[2], c = A === 'off' || B === 'off' ? 'no' : sent || (A === 'bad' || A === 'late' ? A : 'on'); return c === 'on' && by[a].apps.some(x => x.s === 'run') && B === 'run' ? 'on go' : c; };   // 노선도 앱(/map/)과 같은 뜻: 실선은 이어진 길, 점선은 쉬거나 아직 없는 길, 굵은 빨간 줄은 고장으로 막힌 길, 검은 테두리의 노란 줄은 늦은 길. links의 셋째 값(on, late, bad, no)이 있으면 그것을 따른다. 초록은 양쪽이 모두 도는 중이라 지금 흐르는 길
-    const KEY = { go: '흐르는 중', on: '이어짐', late: '늦음', bad: '고장', no: '쉼·만들기 전' }, has = M.links.map(([a, b]) => way(a, b).split(' ').pop());
-    const hit = id => stateOf(by[id]) !== 'off' && M.links.some(([a, b]) => b === id && way(a, b) === 'bad');   // 고장 난 길이 닿는 앱
-    const tight = innerWidth <= 640 || $('#mapbox').clientHeight <= 720;   // 좁거나 낮은 지도: 이름표가 길을 덮지 않게 짧은 글
-    const G = $('#ground'); sig = G ? k : '';
-    if (G && innerWidth > 640) { const m = $('#mapbox').getBoundingClientRect(), y = G.getBoundingClientRect().top - m.top; if (y > 0 && y < m.height * .5) box.style.top = y + 'px'; }   // 작업실과 같은 지평선에서 들이 시작한다
-    box.innerHTML = `<span class="fen" style="background-image:${G ? getComputedStyle(G).backgroundImage.replace(/"/g, "'") : 'none'}"></span><svg viewBox="0 0 100 100" preserveAspectRatio="none">${M.links.map(([a, b]) => { const [x, y] = AT[a], [X, Y] = AT[b]; return `<path class="bed${way(a, b) === 'no' ? ' cut' : ''}" d="M${x} ${y}L${X} ${Y}"/>${way(a, b) === 'late' ? `<path class="edge" d="M${x} ${y}L${X} ${Y}"/>` : ''}<path class="${way(a, b)}" d="M${x} ${y}L${X} ${Y}"/>`; }).join('')}</svg>`
-      + M.links.map(([a, b, , both]) => { const [x, y] = AT[a], [X, Y] = AT[b]; return `<i class="way ${way(a, b)}${both ? ' both' : ''}" style="left:${(x + X) / 2}%;top:${(y + Y) / 2}%;rotate:${Math.round(Math.atan2((Y - y) * bh, (X - x) * bw) * 180 / Math.PI)}deg"></i>`; }).join('')
-      + M.stops.map(s => { const st = stateOf(s), [x, y] = AT[s.id], h = hit(s.id), ln = h && (tight || st === 'bad' || st === 'late') ? '' : line(s, tight); return `<button type="button" class="stn s-${st}${h ? ' hit' : ''}" data-stop="${esc(s.id)}" style="left:${x}%;top:${y}%"><span class="pic" style="background-image:url(img/top/${esc(s.pic)}.webp?v=3)"></span><span class="nm">${esc(s.name)}${say(s) ? '' : `<em>${part(s) ? '일부 ' : ''}${W[st]}</em>`}</span>${ln || h ? `<span class="ln">${h ? `<b>영향 받음</b>${ln ? ', ' : ''}` : ''}${esc(ln)}</span>` : ''}</button>`; }).join('')
-      + `<p class="wkey" data-textfit="off" aria-label="길의 뜻">${Object.keys(KEY).filter(k => has.includes(k)).map(k => `<span><i class="${k}"></i>${KEY[k]}</span>`).join('')}</p>`;
-    { const R = box.getBoundingClientRect(), T = [...box.querySelectorAll('.stn .nm,.stn .ln')].map(e => [e, e.getBoundingClientRect()]); for (const [e, r] of T) { const d = Math.max(R.left + 6 - r.left, 0) - Math.max(r.right - R.right + 6, 0); if (d) e.style.translate = `${Math.round(d)}px`; } }   // 이름이 길어도 이름표는 지도 안에. 방 자리는 그대로 두고 이름표만 안으로 민다
-    const dead = !M.live || (!window.WR_FIXED && Date.now() - Date.parse(M.built) > 90 * 6e4);   // 자료가 한 시간 반 넘게 안 오면 브라우저가 스스로 멈춤을 알린다
-    $('#stale').className = dead ? 'dead' : ''; $('#stale').innerHTML = `${dead ? '<b>갱신 멈춤</b>' : ''}${M.map_last ? `${when(M.map_last, innerWidth <= 640)} ${dead ? '상태' : '갱신'}` : ''}`;
+  function shadow(c, u, on) { c.shadowColor = on ? 'rgba(92,62,34,.34)' : 'transparent'; c.shadowBlur = on ? 9 * u * G.D : 0; c.shadowOffsetX = on ? 3 * u * G.D : 0; c.shadowOffsetY = on ? 7 * u * G.D : 0; }
+  function limb(c, P, w0, w1, pw) {   // 가지 하나: 그림자, 몸, 왼쪽 위에서 드는 빛
+    const u = G.u, g = c.createLinearGradient(P[0][0], P[0][1], P.at(-1)[0], P.at(-1)[1]); g.addColorStop(0, '#353a6b'); g.addColorStop(1, '#6b639f');
+    shadow(c, u, true); tube(c, P, w0, w1, g, pw); shadow(c, u, false);
+    for (const [k, o, a] of [[.72, .07, .16], [.5, .13, .22], [.26, .19, .42]]) tube(c, P, w0, w1, `rgba(216,210,248,${a})`, pw, -o * .7, -o, k);
   }
+  function grow() {   // 자료의 칸 수와 자리 크기로 세포를 한 번 키운다(칸이 바뀌거나 창 크기가 바뀔 때만)
+    const box = $('#rail'), W = box.clientWidth, H = box.clientHeight; if (!W || !H || !M) return false;
+    const D = Math.min(2, devicePixelRatio || 1), ph = W < 640, u = Math.min(W / 900, H / 818) * (ph ? 1.12 : 1), C = [W * .5, H * (ph ? .497 : .486)], R = 92 * u, N = all(), top = ph ? 74 : 66, lab = ph ? 42 : 44, d = ph ? 17 : 27 * Math.max(u, .8);
+    G = { W, H, D, u, C, R, ph, d, N: {}, buds: [] };
+    for (const id of ['cell', 'bead', 'live']) { const c = $('#r-' + id); c.width = W * D; c.height = H * D; c.getContext('2d').setTransform(D, 0, 0, D, 0, 0); }
+    const X = $('#r-cell').getContext('2d'); X.clearRect(0, 0, W, H);
+    { const g = X.createRadialGradient(C[0], C[1], 0, C[0], C[1], Math.max(W, H) * .6); g.addColorStop(0, '#fffbf2'); g.addColorStop(1, 'rgba(255,251,242,0)'); X.fillStyle = g; X.fillRect(0, 0, W, H); const r = rnd('종이'); for (let k = 0; k < W * H / 300; k++) { X.fillStyle = r() < .5 ? `rgba(120,90,50,${r() * .07})` : `rgba(255,255,255,${r() * .4})`; X.fillRect(r() * W, r() * H, 1 + r() * 1.5, 1); } }
+    const arc = (L, y0, dip) => L.forEach((s, i) => { const n = L.length, m = Math.max(.5 / n, ph ? .088 : .09), t = n < 2 ? .5 : lerp(m, 1 - m, i / (n - 1)), k = Math.abs(t - .5) * 2; G.N[s.id] = { ...s, x: W * t, y: y0 + dip * k * k }; });
+    arc(N.filter(n => n.side === 'src'), top + lab + d, H * (ph ? .1 : .115)); arc(N.filter(n => n.side === 'app'), H - (ph ? 42 : 74) - lab - d, -H * (ph ? .085 : .1));
+    for (const n of Object.values(G.N)) {
+      const r = rnd(n.id), src = n.side === 'src', dx = n.x - C[0], sg = src ? 1 : -1, tip = [n.x + (dx > 0 ? -1 : 1) * d * .25 * Math.min(1, Math.abs(dx) / 200), n.y + sg * d * .92], a = src ? Math.atan2(tip[1] - C[1], dx * 1.05) : Math.PI / 2 - dx / W * 1.5, s0 = [C[0] + Math.cos(a) * R * .8, C[1] + Math.sin(a) * R * .8];
+      const P = src ? curve(s0, [lerp(s0[0], tip[0], .5), lerp(s0[1], tip[1], .42)], [tip[0], tip[1] + H * .085], tip, 90, r, 5 * u) : curve(s0, [lerp(C[0], n.x, .18), C[1] + R + H * .07], [n.x, C[1] + R + H * .055], tip, 90, r, 5 * u);
+      n.P = P; limb(X, P, (src ? 32 : 25) * u, 5.5 * u, .5);
+      const J = mine(n.id).sort((p, q) => p.n < q.n ? -1 : 1), lo = Math.max(J.length > 12 ? .3 : .44, P.findIndex(p => Math.hypot(p[0] - C[0], p[1] - C[1]) > R * 1.3) / 90), hi = .95, big = ph ? 1.35 : 1;
+      J.forEach((j, i) => { const t = lerp(hi, lo, J.length < 2 ? .3 : i / (J.length - 1)), k = Math.round(t * 90), p = P[k], q = P[Math.min(k + 1, 90)], o = P[Math.max(k - 1, 0)], an = Math.atan2(q[1] - o[1], q[0] - o[0]) + (i % 2 ? 1 : -1) * (1.05 + r() * .3), l = ([19, 31, 25, 37][(i >> 1) % 4] + r() * 5) * u * (ph ? 1.15 : 1), e = [Math.max(8, Math.min(W - 8, p[0] + Math.cos(an) * l)), p[1] + Math.sin(an) * l];
+        const Q = curve(p, [lerp(p[0], e[0], .35), lerp(p[1], e[1], .3)], [lerp(p[0], e[0], .7) + (r() - .5) * 5 * u, lerp(p[1], e[1], .6)], e, 10, r, 1.4 * u); limb(X, Q, 5 * u, 2.2 * u, 1); G.buds.push({ job: j.n, id: n.id, src, e, Q, k, r: 5.2 * u * big }); });
+    }
+    const r = rnd('몸통'), pts = Array.from({ length: 72 }, (_, i) => { const a = i / 72 * 2 * Math.PI; return [C[0] + Math.cos(a) * R * (1 + .045 * Math.sin(a * 3 + 1) + .025 * Math.sin(a * 7)), C[1] + Math.sin(a) * R * (1.02 + .04 * Math.cos(a * 2 + 2))]; }), shape = () => { X.beginPath(); pts.forEach((p, i) => i ? X.lineTo(p[0], p[1]) : X.moveTo(p[0], p[1])); X.closePath(); };
+    const g = X.createRadialGradient(C[0] - R * .4, C[1] - R * .45, R * .1, C[0], C[1], R * 1.15); g.addColorStop(0, '#aaa4da'); g.addColorStop(.5, '#5c5a9b'); g.addColorStop(1, '#31355f'); shadow(X, u * 1.6, true); X.fillStyle = g; shape(); X.fill(); shadow(X, u, false);
+    X.save(); shape(); X.clip(); for (let i = 0; i < 300; i++) { const a = r() * 6.28, q = R * (.68 + r() * .36), l = (4 + r() * 9) * u; X.strokeStyle = r() < .55 ? `rgba(232,226,255,${.1 + r() * .22})` : `rgba(26,26,58,${.1 + r() * .25})`; X.lineWidth = 1.1 * u; X.beginPath(); X.arc(C[0], C[1], q, a, a + l / q); X.stroke(); } X.restore();
+    const nu = X.createRadialGradient(C[0] - R * .2, C[1] - R * .25, 2, C[0], C[1], R * .68); nu.addColorStop(0, '#fffdf7'); nu.addColorStop(.7, '#f4eaf4'); nu.addColorStop(1, '#cdbfe2'); X.fillStyle = nu; X.beginPath(); X.arc(C[0], C[1], R * .64, 0, 7); X.fill(); X.strokeStyle = '#31355f'; X.lineWidth = 1.6 * u; X.stroke();
+    for (const b of G.buds) { const P = G.N[b.id].P; b.path = b.src ? [...P].reverse() : P; const L = b.len = [0]; for (let i = 1; i < b.path.length; i++) L.push(L[i - 1] + Math.hypot(b.path[i][0] - b.path[i - 1][0], b.path[i][1] - b.path[i - 1][1])); }
+    return true;
+  }
+
+  /* ---------- 상태 ---------- */
+  function beads() {   // 돌기마다 상태. 작업이 시작되거나 끝날 때와 1분마다 다시 칠한다
+    const { W, H, u } = G, X = $('#r-bead').getContext('2d'), off = dead(); X.clearRect(0, 0, W, H);
+    if (pick && G.N[pick]) {   // 누른 칸과 실제로 이어진 가지만 물든다
+      const n = G.N[pick], lit = new Set([pick, ...M.edges.filter(e => n.side === 'app' ? e[1] === pick : e[0] === pick).map(e => n.side === 'app' ? e[0] : e[1])]);
+      for (const id of lit) if (G.N[id]) { const s = G.N[id].side === 'src'; tube(X, G.N[id].P, (s ? 32 : 25) * u, 5.5 * u, `rgba(${s ? IN : OUT},.62)`, .5); }
+    }
+    for (const b of G.buds) {
+      const j = jobs.get(b.job); if (!j) continue; const h = b.src ? IN : OUT, [x, y] = b.e, run = j.s === 'run' && !off, bad = j.s === 'bad', age = j.end && !j.skip && !bad ? (clock() - Date.parse(j.end)) / 6e4 : 1e9, a = age < AFTER ? 1 - age / AFTER : 0;
+      const halo = (k, al, q) => { X.fillStyle = `rgba(${q},${al})`; X.beginPath(); X.arc(x, y, b.r * k, 0, 7); X.fill(); };
+      if (run) { halo(3.1, .2, h); tube(X, [...b.Q], 5 * u, 3 * u, `rgba(${h},1)`); } else if (bad) { halo(2.7, .2, BAD); tube(X, b.Q, 5 * u, 3 * u, `rgba(${BAD},1)`); } else if (a) halo(2, .1 + .2 * a, h);
+      const g = X.createRadialGradient(x - b.r * .35, y - b.r * .4, 0, x, y, b.r), q = bad ? BAD : run ? h : '137,130,190'; g.addColorStop(0, '#fff'); g.addColorStop(.42, `rgb(${q})`); g.addColorStop(1, `rgb(${q})`); X.globalAlpha = 1; X.fillStyle = g; X.beginPath(); X.arc(x, y, b.r, 0, 7); X.fill();
+      if (a && !run) { X.fillStyle = `rgba(${h},${.35 + .65 * a})`; X.beginPath(); X.arc(x, y, b.r, 0, 7); X.fill(); X.fillStyle = 'rgba(255,255,255,.75)'; X.beginPath(); X.arc(x - b.r * .35, y - b.r * .35, b.r * .28, 0, 7); X.fill(); }
+      if (bad) { X.strokeStyle = '#fff'; X.lineWidth = 1.8 * u; const z = b.r * .42; X.beginPath(); X.moveTo(x - z, y - z); X.lineTo(x + z, y + z); X.moveTo(x + z, y - z); X.lineTo(x - z, y + z); X.stroke(); }
+      if (j.s === 'late') { X.strokeStyle = LATE; X.lineWidth = 2 * u; X.beginPath(); X.arc(x, y, b.r + 3.4 * u, 0, 7); X.stroke(); }
+    }
+  }
+  function words() {   // 글: 칸 이름, 상태 한마디, 몸통의 수, 맨 아래 풀이
+    const { ph, d, C, R } = G, off = dead(), runs = [...jobs].filter(([, v]) => v.s === 'run' && v.at.some(i => G.N[i])), L = $('#r-word');
+    const say = (n, J) => { const st = off ? 'rest' : stateOf(J), run = J.filter(j => j.s === 'run').sort((a, b) => Date.parse(a.start) - Date.parse(b.start))[0], t = next(J); return st === 'run' ? `${n.side === 'src' ? '받는 중' : '만드는 중'}${ph ? '' : ` ${took(run.start)}`}` : st === 'bad' ? `${J.filter(j => j.s === 'bad').length}개 실패` : off ? '' : t ? `${day(t) === day(clock()) ? '다음 ' : ''}${when(t)}` : ''; };
+    L.innerHTML = Object.values(G.N).map(n => { const J = mine(n.id), st = off ? 'rest' : stateOf(J), src = n.side === 'src';
+      return `<button type="button" class="stn ${src ? 'inn' : 'outt'} s-${st}${pick ? pick === n.id ? ' on' : ' dim' : ''}" data-stop="${esc(n.id)}" style="left:${n.x}px;top:${n.y}px;--d:${d * 2}px;--w:${Math.floor(G.W / Math.max(src ? M.src.length : M.app.length, 3)) - 2}px"><span class="disc">${ICON[n.id] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n.id]}"/></svg>` : `<b>${esc([...n.name][0])}</b>`}</span><span class="tx"><span class="nm">${esc(n.name).replace(/·/g, '·<wbr>')}</span><span class="ln">${esc(say(n, J))}</span></span></button>`; }).join('')
+      + `<button type="button" class="core" data-stop="core" style="left:${C[0]}px;top:${C[1]}px;width:${R * 1.3}px;height:${R * 1.3}px">${off ? '<em>끊김</em>' : runs.length ? `<b>${runs.length}</b><em>${ph ? '도는 일' : '지금 도는 일'}</em>` : [...jobs.values()].some(j => j.s === 'run') ? '<em>받은 자료<br>살피는 중</em>' : '<em>지금은<br>쉬는 중</em>'}</button>`;
+    const first = runs.sort((a, b) => Date.parse(b[1].start) - Date.parse(a[1].start)), nx = next([...jobs.values()].filter(j => j.at.some(i => G.N[i]))), nj = nx && [...jobs.values()].find(j => j.next === nx && j.at.some(i => G.N[i]));
+    const name = j => G.N[j.at.find(i => G.N[i])]?.name, line = j => `<b class="${G.N[j.at.find(i => G.N[i])]?.side === 'src' ? 'inn' : 'outt'}">${esc(name(j))}</b> ${esc(j.t)}`;
+    $('#r-cap').innerHTML = off ? `<p><b class="bad">소식이 끊겼습니다.</b> ${M.at ? `${when(link.at || M.at)}의 모습입니다` : ''}</p>` : first.length ? first.slice(0, ph ? 1 : 2).map(([, j], i, L) => `<p>${line(j)}${i === L.length - 1 && first.length > L.length ? ` <em>외 ${first.length - L.length}가지</em>` : ''}</p>`).join('') : nj ? `<p>다음은 ${when(nx)}, ${line(nj)}</p>` : '';
+    const J = [...jobs.values()], key = [['in', G.ph ? '받는 중' : '들어오는 자료'], ['out', G.ph ? '만드는 중' : '만들어지는 앱']], seen = [['done', '방금 끝남', J.some(j => j.end && !j.skip && j.s !== 'bad' && clock() - Date.parse(j.end) < AFTER * 6e4)], ['late', '늦음', J.some(j => j.s === 'late')], ['bad', '실패', J.some(j => j.s === 'bad')]].filter(x => x[2]);
+    $('#r-key').innerHTML = `<p>${key.map(([k, t]) => `<span><i class="${k}"></i>${t}</span>`).join('')}</p><p>${seen.map(([k, t]) => `<span><i class="${k}"></i>${t}</span>`).join('')}</p>`; $('#rail').classList.toggle('dead', off);
+  }
+
+  /* ---------- 움직임: 도는 작업의 길만 ---------- */
+  function live(ms) {
+    raf = 0; if (!on || !G) return; const { W, H, u, ph } = G, Y = $('#r-live').getContext('2d'); Y.clearRect(0, 0, W, H);
+    flash = flash.filter(f => ms - f.t < 2600);
+    const B = dead() || document.hidden ? [] : G.buds.filter(b => jobs.get(b.job)?.s === 'run').concat(flash.flatMap(f => G.buds.filter(b => b.job === f.job).map(b => ({ ...b, once: f.t })))), still = reduce.matches;
+    for (const b of B) {
+      const P = b.path, L = b.len, T = L.at(-1), h = b.src ? IN : OUT, at = s => { let i = 1; while (i < L.length - 1 && L[i] < s) i++; const t = (s - L[i - 1]) / (L[i] - L[i - 1] || 1); return [lerp(P[i - 1][0], P[i][0], t), lerp(P[i - 1][1], P[i][1], t)]; };
+      Y.lineCap = Y.lineJoin = 'round'; Y.strokeStyle = `rgba(${h},.34)`; Y.lineWidth = 5 * u; Y.beginPath(); P.forEach((p, i) => i ? Y.lineTo(p[0], p[1]) : Y.moveTo(p[0], p[1])); Y.stroke();
+      const gap = (ph ? 78 : 104) * u, v = 120 * u, z = (ph ? 15 : 12.5) * u, len = gap * .62, go = still ? gap * .5 : ms / 1e3 * v, list = b.once ? [(ms - b.once) / 1e3 * v * 1.6] : Array.from({ length: Math.ceil(T / gap) + 1 }, (_, i) => go % gap + i * gap);
+      for (const s of list) { if (s > T || s < z) continue; const fade = Math.min(1, s / (30 * u), (T - s) / (16 * u) + .25), p = at(s), q = at(Math.max(0, s - 7 * u)), a = Math.atan2(p[1] - q[1], p[0] - q[0]);
+        for (let i = 9; i > 0; i--) { const t0 = at(Math.max(0, s - z * .6 - len * i / 9)), t1 = at(Math.max(0, s - z * .6 - len * (i - 1) / 9)); Y.strokeStyle = `rgba(${h},${fade * (1 - i / 10)})`; Y.lineWidth = lerp(8, 2, i / 9) * u; Y.beginPath(); Y.moveTo(t0[0], t0[1]); Y.lineTo(t1[0], t1[1]); Y.stroke(); }
+        Y.save(); Y.translate(p[0], p[1]); Y.rotate(a); Y.globalAlpha = Math.max(0, fade); Y.fillStyle = `rgb(${h})`; Y.strokeStyle = '#fffaf0'; Y.lineWidth = 2.2 * u; Y.beginPath(); Y.moveTo(z, 0); Y.lineTo(-z * .8, -z * .86); Y.lineTo(-z * .38, 0); Y.lineTo(-z * .8, z * .86); Y.closePath(); Y.stroke(); Y.fill(); Y.restore(); }
+    }
+    if (B.length && !(still && !flash.length)) raf = requestAnimationFrame(live);   // 도는 것이 없으면 그리기도 멈춘다
+  }
+  const kick = () => { if (!raf && on) raf = requestAnimationFrame(live); };
+
+  function draw(force) {
+    const box = $('#rail'); if (!box || !on) return; if (!M) { $('#r-cap').innerHTML = '<p>노선도 자료를 기다리고 있습니다</p>'; return; }
+    const shape = [box.clientWidth, box.clientHeight, devicePixelRatio, ...all().map(n => n.id + mine(n.id).map(j => j.n).sort()), ...all().map(n => n.name)].join('|');
+    if (shape !== sig) { if (!grow()) return; sig = shape; force = true; }
+    if (force || Date.now() - lastTick > (M && [...jobs.values()].some(j => j.s === 'run') ? 1000 : 20000)) { lastTick = Date.now(); beads(); const f = document.activeElement?.dataset?.stop; words(); if (f) $(`#r-word [data-stop="${CSS.escape(f)}"]`)?.focus({ preventScroll: true }); }
+    kick();
+  }
+
+  /* ---------- 받는 자료 ---------- */
+  function set(m) { if (!m?.jobs || !m.src) return; M = m; const old = jobs; jobs = new Map(Object.entries(m.jobs)); for (const [n, o] of old) { const j = jobs.get(n); if (j && o.seen && (!j.end || Date.parse(o.seen) > Date.parse(j.end))) jobs.set(n, { ...j, s: o.s, start: o.start, end: o.end, skip: o.skip, seen: o.seen }); } if (pick && !all().some(n => n.id === pick)) pick = null; if (on) draw(true); }   // 3초 소식이 지도 자료보다 새것이면 소식을 지킨다
+  function beat(list) {   // [{job, phase: run|ok|skip|fail|oom, start, end}] 지금 도는 것과 방금 끝난 것. 목록에서 빠진 것은 끝난 지 오래된 것
+    let hit = false;
+    for (const x of list || []) { const j = jobs.get(x.job); if (!j) continue; const s = x.phase === 'run' ? 'run' : ['fail', 'oom'].includes(x.phase) ? 'bad' : 'rest', at = s === 'run' ? x.start : x.end;
+      if (j.s === s && (s === 'run' ? j.start === x.start : j.end === x.end)) continue; if (s !== 'run' && j.end && Date.parse(x.end) < Date.parse(j.end)) continue;
+      if (s !== 'run' && j.s !== 'run' && clock() - Date.parse(x.end) < 15e3) flash.push({ job: x.job, t: performance.now() });   // 소식 사이에 시작해서 끝난 짧은 일은 화살표 하나가 한 번 지나간다
+      jobs.set(x.job, { ...j, s, start: s === 'run' ? x.start : null, end: x.end || j.end, skip: x.phase === 'skip', seen: at }); hit = true; }
+    if (hit && on) draw(true);
+  }
+  function conn(at, ok) { const was = link.ok; link = { at, ok }; if (was !== ok && on) draw(true); }
+
+  /* ---------- 누르면 ---------- */
   function open(id) {
-    const s = M.stops.find(x => x.id === id); if (!s) return; const act = s.apps.filter(a => a.s !== 'off'), off = s.apps.filter(a => a.s === 'off'), row = a => `<li class="${a.s}"><i class="${a.s}"></i><b>${esc(a.name)}</b><em>${W[a.s]}</em><span>${a.last ? `마지막 ${when(a.last).replace(/^오늘 /, '')}` : '기록 없음'}</span><span>${Date.parse(a.next) > Date.now() ? `다음 ${when(a.next).replace(/^오늘 /, '')}` : ''}</span></li>`; let d = $('#stopm');
-    if (!d) { d = document.createElement('div'); d.id = 'stopm'; d.className = 'mon'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('.mx')) d.hidden = true; }); addEventListener('keydown', e => { if (e.key === 'Escape') d.hidden = true; }); }
-    d.innerHTML = `<div class="mcard2 stopc" role="dialog" aria-modal="true" aria-labelledby="stoph"><div class="mhead"><div class="monpic" style="background-image:url(img/top/${esc(s.pic)}.webp?v=3)"></div><div class="mht"><h2 id="stoph">${esc(s.name)}</h2><p class="msub">${M.links.some(l => l[1] === id && l[2] === 'bad') ? '영향 받음, ' : ''}${esc(line(s) || W[stateOf(s)])}</p></div>${s.url ? `<a class="go" href="${esc(s.url)}">앱 열기</a>` : ''}<button type="button" class="mx">닫기</button></div>
-      ${act.length ? `<ul>${act.map(row).join('')}</ul><p class="dn" hidden>아래로 더 보기</p>` : ''}${off.length && !say(s) ? `<details${act.length ? '' : ' open'}><summary>쉬는 앱 ${off.length}개</summary><p>${off.map(a => esc(a.name) + (a.say ? ` (${esc(a.say)})` : '')).join(', ')}</p></details>` : ''}</div>`;
-    d.hidden = false; d.querySelector('.mx').focus();
-    WRends(d, 'li');
+    const n = all().find(x => x.id === id) || (id === 'core' && M?.core); if (!n) return; const J = mine(id).sort((a, b) => ({ run: 0, bad: 1, late: 2, rest: 3 }[a.s] - { run: 0, bad: 1, late: 2, rest: 3 }[b.s]) || (Date.parse(b.end) || 0) - (Date.parse(a.end) || 0)), nm = i => all().find(x => x.id === i)?.name;
+    const from = M.edges.filter(e => e[1] === id).map(e => nm(e[0])), to = M.edges.filter(e => e[0] === id).map(e => nm(e[1])), W = { run: n.side === 'app' ? '만드는 중' : '도는 중', bad: '실패', late: '늦음', rest: '' };
+    pick = id === 'core' ? null : id; draw(true); let d = $('#stopm'); const shut = () => { d.hidden = true; pick = null; draw(true); $(`#r-word [data-stop="${CSS.escape(id)}"]`)?.focus(); };
+    if (d) d.remove(); d = document.createElement('div'); d.id = 'stopm'; d.className = 'mon'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('.mx')) shut(); }); d.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+    d.innerHTML = `<div class="mcard2 stopc" role="dialog" aria-modal="true" aria-labelledby="stoph"><div class="mhead"><div class="mht"><h2 id="stoph">${esc(n.name)}</h2><p class="msub">${esc(id === 'core' ? '받은 자료를 모아 두고 살피는 곳' : n.q || (n.side === 'src' ? '들어오는 자료' : ''))}</p></div>${n.url ? `<a class="go" href="${esc(n.url)}">앱 열기</a>` : ''}<button type="button" class="mx">닫기</button></div>
+      ${from.length || to.length ? `<div class="ways">${from.length ? `<p><i class="in"></i><span>${from.map(esc).join(', ')}에서 받음</span></p>` : ''}${to.length ? `<p><i class="out"></i><span>${to.map(esc).join(', ')}에 넘김</span></p>` : ''}</div>` : ''}
+      <ul>${J.map(j => `<li class="${j.s}"><i class="${j.s}"></i><b>${esc(j.t)}</b><span>${j.s === 'run' ? `${W.run} ${took(j.start)}` : [W[j.s], j.end ? `마지막 ${when(j.end)}` : '', Date.parse(j.next) > clock() ? `다음 ${when(j.next)}` : ''].filter(Boolean).join(', ')}</span></li>`).join('')}</ul><p class="dn" hidden>아래로 더 보기</p></div>`;
+    d.querySelector('.mx').focus(); window.WRends?.(d, 'li');
   }
-  function show(v) { on = v; document.body.classList.toggle('rail', v); document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === 'rail') === v)); if (v) draw(); }
-  function set(m) { if (m) { M = m; if (on) draw(); } }
+  function show(v) { on = v; document.body.classList.toggle('rail', v); document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === 'rail') === v)); if (v) draw(true); }
   document.addEventListener('DOMContentLoaded', () => {
-    const box = $('#mapbox');
-    box.insertAdjacentHTML('beforeend', '<div id="rail" aria-label="금융 노선도"></div><p id="stale" role="status"></p><div id="seg" role="group" aria-label="지도 고르기"><button type="button" data-v="home" aria-pressed="true">상황실</button><button type="button" data-v="rail" aria-pressed="false">금융 노선도</button></div>');
+    $('#mapbox').insertAdjacentHTML('beforeend', '<div id="rail" aria-label="금융 노선도"><canvas id="r-cell"></canvas><canvas id="r-bead"></canvas><canvas id="r-live"></canvas><div id="r-key" class="wkey" data-textfit="off"></div><div id="r-word"></div><div id="r-cap" role="status" data-textfit="off"></div></div><div id="seg" role="group" aria-label="지도 고르기"><button type="button" data-v="home" aria-pressed="true">상황실</button><button type="button" data-v="rail" aria-pressed="false">금융 노선도</button></div>');
     $('#seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v === 'rail'); });
     $('#rail').addEventListener('click', e => { const b = e.target.closest('[data-stop]'); if (b) open(b.dataset.stop); });
-    document.fonts?.ready.then(() => { sig = ''; });   // 글꼴이 오면 글자 폭이 달라져 이름표 자리를 다시 잰다
-    setInterval(() => { if (on) draw(); }, 500);
+    setInterval(() => { if (on && !document.hidden) draw(); }, 500); document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(true); });
     if (/[?&#]rail/.test(location.href)) show(true);
   });
-  return { set, show };
+  return { set, show, beat, live: conn };
 })();
