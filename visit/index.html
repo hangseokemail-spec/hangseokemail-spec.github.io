@@ -6,7 +6,7 @@
 <!-- 잠금 화면만 있다. 본문은 비공개 장부에서 서버가 만들고, 비밀번호를 확인한 기기에만 준다(/api/radar/visit). 본문을 이 저장소에 두지 않는다 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#edf1f2,#10191d);--sf:light-dark(#fff,#18242a);--ink:light-dark(#14232e,#e8eff1);--mute:light-dark(#52626c,#a3b3ba);--line:light-dark(#7d8d95,#6b7f88);--pri:#1f6f6a;--err:light-dark(#b3261e,#ff9d94)}
+:root{color-scheme:light dark;--bg:light-dark(#edf1f2,#10191d);--sf:light-dark(#fff,#18242a);--ink:light-dark(#14232e,#e8eff1);--mute:light-dark(#52626c,#a3b3ba);--line:light-dark(#7d8d95,#6b7f88);--pri:#0b62c4;--err:light-dark(#b3261e,#ff9d94)}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
 form{width:100%;max-width:400px;display:grid;gap:16px}
@@ -18,7 +18,7 @@ input,button{width:100%;height:48px;font:inherit;border-radius:8px}
 input{border:1px solid var(--line);background:var(--sf);color:var(--ink);padding:0 12px}
 button{border:0;background:var(--pri);color:#fff;font-weight:700;cursor:pointer}
 button:disabled{opacity:.6}
-input:focus-visible,button:focus-visible{outline:3px solid light-dark(#1f6f6a,#7fcac3);outline-offset:2px}
+input:focus-visible,button:focus-visible{outline:3px solid light-dark(#0b62c4,#5aa2f5);outline-offset:2px}
 #gate.busy #pw{display:none}
 #how{white-space:pre-line}
 #msg{color:var(--err)}
