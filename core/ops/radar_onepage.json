@@ -1,26 +1,26 @@
 {
- "at": "2026-12-31T15:03+09:00",
+ "at": "2027-01-01T16:40+09:00",
  "companies": [
+  "CGNX",
+  "GEV",
+  "NOW",
+  "SHOP",
   "ALNY",
   "CAT",
-  "CGNX",
   "COHR",
-  "GEV",
   "HTFL",
-  "NOW",
   "NTRA",
-  "PODD",
-  "SHOP"
+  "PODD"
  ],
  "companies_100": [
-  "ABBV",
-  "AMAT",
-  "AMD",
-  "AMGN"
+  "AMZN",
+  "ANET",
+  "ANT",
+  "APH"
  ],
- "pages": 590,
- "last": "SHOP",
- "last_co": "AMGN",
+ "pages": 574,
+ "last": "PODD",
+ "last_co": "APH",
  "bad": [
   {
    "t": "CGNX",
