@@ -49,7 +49,9 @@ async function load() {
   let r; try { r = await fetch('/api/radar/visit', { cache: 'no-store', signal: AbortSignal.timeout(12000) }); } catch { return door.at(navigator.onLine === false ? 'net' : 'busy'); }
   if (r.status === 401) return door.at('lock');
   if (!r.ok) return door.at('busy');
-  const t = (await r.json()).html; document.open(); document.write(t); document.close();
+  let t; try { t = (await r.json()).html; } catch { return door.at(navigator.onLine === false ? 'net' : 'busy'); }
+  if (typeof t !== 'string' || !t) return door.at('busy');
+  document.open(); document.write(t); document.close();
 }
 $('#gate').addEventListener('submit', async (e) => { e.preventDefault(); const b = $('#go'); b.disabled = true; await door.push($('#pw').value); b.disabled = false; });
 load();
