@@ -618,3 +618,6 @@
 {"rel": "core/b/inbox/20270101-2157-A한도-command-pickup.md", "at": "2027-01-01T23:54:51+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20270101-2351-API사용량-경보.md", "at": "2027-01-02T00:01:00+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20270101-2220-A한도-twin.md", "at": "2027-01-02T00:07:19+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20270101-2141-안끝남-gmail-daily.md", "at": "2027-01-02T01:22:59+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20270101-2157-안끝남-command-pickup.md", "at": "2027-01-02T02:03:19+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20270101-2351-API사용량-경보.md", "at": "2027-01-02T03:16:15+09:00", "app": "hq", "status": "fired", "http": 200}
