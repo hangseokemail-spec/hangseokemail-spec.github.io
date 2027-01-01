@@ -60,12 +60,12 @@ window.WRRail = (() => {
     S.forEach((s, i) => { const top = i < hf, mid = nS % 2 && i === hf, m = top ? i : nS - 1 - i, kind = m === 0 ? 'near' : m === 1 && hf > 2 ? 'far' : 'left', lane = (i - (nS - 1) / 2) * g, flip = V => top ? V : V.map(([a, b]) => [a, Q - b]);
       let V = [[0, Q / 2], [pa, Q / 2]];
       if (!mid) { const o = g - m * g, x = Xv + o, l = top ? Q / 2 + lane : Q / 2 - lane, c = c0 - o * .414, tail = [[x, l - c], [x + c, l], [pa, l]];
-        const y1 = ph ? d + w * 1.4 : Q * .1, k = hf > 2 ? m - 2 : m - 1, b = ph ? lerp(Q / 3, Q * .42, left > 1 ? k / (left - 1) : 0) - (nS % 2 ? Q * .08 : 0) : lerp(Q * (left > 1 || nS % 2 ? .28 : .335), Q * .42, left > 1 ? k / (left - 1) : 0), e = Math.min(c0, x - d - w);
-        V = flip(kind === 'near' ? [[x, 0], ...tail] : kind === 'far' ? [[0, 0], [0, y1], [x, y1 + x], ...tail] : [[0, b], [x - e, b], [x, b + e], ...tail]); }
+        const k = hf > 2 ? m - 2 : m - 1, b0 = ph ? Q / 3 - (nS % 2 ? Q * .08 : 0) : Q * (left > 1 || nS % 2 ? .28 : .335), b = lerp(b0, ph ? Q * .42 - (nS % 2 ? Q * .08 : 0) : Q * .42, left > 1 ? k / (left - 1) : 0), low = Math.min(b0, l - c) - g * 2, y1 = ph ? Math.min(46, low - c0) : low - x > d * 1.3 ? low - x : Math.max(d * 1.6, Math.min(Q * .1, low - c0)), E = Math.min(x, Math.max(c0, low - y1)), e = Math.min(c0, x - d - w);
+        V = flip(kind === 'near' ? [[x, 0], ...tail] : kind === 'far' ? [[0, 0], [0, y1], ...(E < x ? [[x - E, y1]] : []), [x, y1 + E], ...tail] : [[0, b], [x - e, b], [x, b + e], ...tail]); }
       const R = way(V), [x, y] = put(V[0]);
       G.N[s.id] = { ...s, x, y, up: ph ? true : mid || (kind === 'left' ? !top : top), P: R, len: (R.length - 1) * 3, c: HUE.src[i % HUE.src.length], arms: [] }; });
     // 순환선: 풀에서 나가 앱을 차례로 돌고 풀로 돌아온다
-    const lx = pa - Math.min(ha * .62, (nS - 1) / 2 * g), T = e, B = Q - e, R = P, q = Math.min(Math.max(ph ? 22 : 62 * u, (nS + 1) * g * .7), (B - T) / 4), loopV = [[lx, Q / 2], [lx, T + q], [lx + q, T], [R - q, T], [R, T + q], [R, B - q], [R - q, B], [lx + q, B], [lx, B - q], [lx, Q / 2]], loop = G.loop = way(loopV); G.round = (loop.length - 1) * 3;
+    const lx = pa - Math.min(ha * .62, (nS - 1) / 2 * g), T = e, B = Q - e, R = P, q = Math.min(Math.max(ph ? 22 : 62 * u, (nS + 1) * g * .7), (B - T) / 4), loopV = [[lx, Q / 2], [lx, T + q], [lx + q, T], [R - q, T], [R, T + q], [R, B - q], [R - q, B], [lx + q, B], [lx, B - q], [lx, Q / 2]], loop = G.loop = way(loopV); G.round = (loop.length - 1) * 3; G.out = loop.findIndex(p => Math.abs(p[0] - C[0]) > HW / 2 + w || Math.abs(p[1] - C[1]) > HH / 2 + w) * 3 + w * 8;   // 순환선이 풀 밖으로 나오는 자리
     const rt = nA % 2 ? 1 : Math.min(2, nA), tn = (nA - rt) / 2;
     A.forEach((s, i) => { const top = i < tn, bot = i >= nA - tn, f = top ? (i + (ph ? .2 : .42)) / (tn - (ph ? .3 : .16)) : bot ? (nA - 1 - i + (ph ? .2 : .42)) / (tn - (ph ? .3 : .16)) : (i - tn + 1) / (rt + 1), on = top || bot ? [lerp(Math.max(lx + q, pa + ha + w * (ph ? 2 : 0)), R - q, f), top ? T : B] : [R, lerp(T, B, f)], at0 = put(on), out = put(top ? [on[0], 0] : bot ? [on[0], Q] : [R + er, on[1]]), k = near(loop, at0);
       G.N[s.id] = { ...s, x: out[0], y: out[1], on: at0, up: ph ? top || bot : !bot, k, s: k * 3, head: i < nA / 2, c: HUE.app[i % HUE.app.length], to: M.back?.includes(s.id) ? M.edges.filter(e => e[0] === s.id && M.app.some(a => a.id === e[1])).map(e => e[1]) : [], stops: [], runs: [] }; });
@@ -149,9 +149,9 @@ window.WRRail = (() => {
     for (const [id, t] of once) if (!still) ride(Y, G.N[id], (ms - t) / 1e3 * pace());   // 짧은 일은 열차가 한 번 지나간다
     for (const k of slots.keys()) if (!ids.has(k)) slots.delete(k);
     for (const id of ids) if (G.N[id].side === 'app' && !slots.has(id)) { const u = [...slots.values()]; slots.set(id, [...Array(u.length + 1).keys()].find(i => !u.includes(i))); }
-    const P = G.round / Math.max(1, Math.floor(G.round / (w * 52))), Q = Math.max(Math.min(SLOT, Math.floor(P / (w * 8.6))), 1 + Math.max(0, ...slots.values()));   // 간격이 순환선 한 바퀴를 똑 나누게 해서, 한 바퀴를 돌아온 열차가 다른 열차와 겹치지 않는다
+    const Q = Math.max(SLOT, 1 + Math.max(0, ...slots.values())), P = G.round / Math.max(1, Math.min(Math.floor(G.round / (w * 52)), Math.floor(G.round / (Q * w * 8.6))));   // 간격이 순환선 한 바퀴를 똑 나누게 해서, 한 바퀴를 돌아온 열차가 다른 열차와 겹치지 않는다
     for (const id of ids) { const n = G.N[id], T = trip(n); n.t0 ??= ms;
-      if (still) { if (n.side === 'src') { ride(Y, n, n.len * .6); ride(Y, n, n.len + w * STOP + T.far * .7); } else train(Y, G.loop, G.round, n.s + w * (n.s < G.round / 2 ? 9 : -2), n.c); continue; }
+      if (still) { if (n.side === 'src') { ride(Y, n, n.len * .6); ride(Y, n, n.len + w * STOP + T.far * .7); } else train(Y, G.loop, G.round, G.out + slots.get(id) * (G.round - G.out * 2 + w * 8) / (Q - 1), n.c); continue; }
       if (n.side === 'src') { for (let s = (ms - n.t0) / 1e3 * pace() % T.every; s < T.all; s += T.every) ride(Y, n, s); continue; }
       const go = ms / 1e3 * pace() + slots.get(id) * P / Q, a = n.to.length ? n.s : 0; for (let x = a + ((go - a) % P + P) % P; x < a + T.all; x += P) ride(Y, n, x - a); }   // 순환선의 열차는 모두 같은 빠르기로 자리를 나눠 달려 서로 겹치지 않는다
     if ((ids.size && !still) || (flash.length && !off)) raf = requestAnimationFrame(live);   // 도는 것이 없으면 그리기도 멈춘다
@@ -163,7 +163,7 @@ window.WRRail = (() => {
     let fresh = false; const shape = [M.back, M.edges.map(e => e[0] + e[1]), box.clientWidth, box.clientHeight, devicePixelRatio, ...all().map(n => n.id + mine(n.id).map(j => j.n).sort()), ...all().map(n => n.name)].join('|');
     if (shape !== sig) { if (!lay()) return; sig = shape; force = fresh = true; }
     if (force || Date.now() - lastTick > (M && [...jobs.values()].some(j => j.s === 'run') ? 1000 : 20000)) { lastTick = Date.now(); beads(); const f = document.activeElement?.dataset?.stop; words(); if (f) $(`#r-word [data-stop="${CSS.escape(f)}"]`)?.focus({ preventScroll: true }); }
-    if (fresh) { cancelAnimationFrame(raf); live(performance.now()); } else if (force || flash.length || (!reduce.matches && !dead() && [...jobs.values()].some(j => j.s === 'run'))) kick();   // 새로 놓으면 그림판이 비므로 열차를 그 자리에서 바로 그린다
+    if (fresh) { cancelAnimationFrame(raf); live(performance.now()); } else if (force || (!dead() && !document.hidden && (flash.length || (!reduce.matches && G.buds.some(b => jobs.get(b.job)?.s === 'run'))))) kick();   // 새로 놓으면 그림판이 비므로 열차를 그 자리에서 바로 그린다
   }
 
   /* ---------- 받는 자료 ---------- */
