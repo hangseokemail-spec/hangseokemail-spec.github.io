@@ -14,6 +14,47 @@
  ],
  "jobs": [
   {
+   "name": "nova-tmp-keep",
+   "label": "노바 임시 사본 정리",
+   "once": "2027-01-01T18:05",
+   "once_until": "2027-01-02T03:00",
+   "lane": "signal",
+   "priority": 9,
+   "nice": 19,
+   "repo": "seoks-ledger",
+   "own_clone": "late",
+   "own_clone_why": "bank-take와 같은 사본이라 둘이 함께 돌지 않음",
+   "where": "server",
+   "where_why": "서버 /tmp의 사본과 드라이브 연결이 서버에만",
+   "env": [
+    "GITHUB_TOKEN"
+   ],
+   "not_during": [
+    [
+     "20:40",
+     "21:25"
+    ]
+   ],
+   "skip_clean": true,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/storage/keep_then_clear.py\" /tmp/api-nova/nova --ledger . --name '노바 폐간 전 만들다 만 호' --what '2027년 1월 1일 00:22에 만들다 만 노바 편집실 issues 폴더의 글과 그림. 깃허브 노바 저장소에 올라가지 않은 것' --use '노바 글을 다시 쓰거나 확인할 때'"
+   ],
+   "commit": {
+    "paths": [
+     "bank"
+    ],
+    "message": "석스뱅크에 넣음 {kst_date} {kst_hm}(서버 nova-tmp-keep)",
+    "always": true
+   },
+   "timeout_min": 40,
+   "mem_mb": 95,
+   "mem_src": "bank-take와 같음",
+   "settle": {
+    "skip": "보관, 굳는 시각 점검 밖"
+   },
+   "note": "1/1 17:58: 깃허브에 없는 216KB만 석스뱅크에 넣고 꺼내 견준 뒤 서버 /tmp의 사본만 지움. 깃허브 저장소는 그대로. 한 번만"
+  },
+  {
    "name": "bank-take",
    "label": "석스뱅크에 넣기",
    "lane": "signal",
