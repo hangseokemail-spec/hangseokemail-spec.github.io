@@ -9,7 +9,7 @@
   초안: draft.json · 검토: 아스트라 · 결정: decision-rN.json · 반영: 판단 파일 wealth/judgments/<계좌>/<때>.json(뼈대는 그대로 두고 화면 글만 채움)
 오퍼스는 서버 AI 통로의 credit 앱(크레딧), 아스트라는 서버 작업 daily-ask(구독 둘째 계정 → 첫째 → 크레딧)로 부른다. 쓴 돈은 장부 wealth/acct/ai.jsonl에 적고 한도를 넘으면 멈춘다.
 """
-import argparse, concurrent.futures as cf, copy, http.client, datetime as dt, fcntl, glob, json, os, re, sys, tempfile, threading, time, urllib.error, urllib.request, uuid
+import argparse, concurrent.futures as cf, copy, http.client, datetime as dt, fcntl, glob, json, os, re, socket, sys, tempfile, threading, time, urllib.error, urllib.request, uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -77,10 +77,11 @@ def opus(system, data, turns, web=0, top=24000):
                 if d.get('type') == 'text_delta':
                     txt[e['index']] = txt.get(e['index'], '') + d['text']
     except urllib.error.HTTPError as e:
-        raise No(f"통로 {e.code} {e.read(300).decode('utf-8', 'replace')[:160]}")
+        why = f"통로 {e.code} {e.read(300).decode('utf-8', 'replace')[:160]}"
+        raise No(why, lost()) if e.code >= 500 and e.code not in (503, 529) else No(why)      # 502와 504는 회사가 이미 답을 만들었을 수 있음
     except (OSError, ValueError, http.client.HTTPException, KeyError, TypeError) as e:
         why = f'통로에 닿지 못함({type(e).__name__})'
-        raise No(why, lost()) if sure or isinstance(e, TimeoutError) else No(why)
+        raise No(why, lost()) if sure or not isinstance(getattr(e, 'reason', None), (ConnectionRefusedError, socket.gaierror)) else No(why)
     if not last or not all(k in use for k in PRICE):
         raise No('쓴 양을 알려 주지 않음', lost())
     usd = sum(p * (use.get(k) or 0) for k, p in PRICE.items()) / 1e6 + SEARCH_USD * ((use.get('server_tool_use') or {}).get('web_search_requests') or 0)
@@ -209,15 +210,23 @@ def astra_jobs(L, m):
             continue
         n = max((i for i in range(3) if os.path.exists(q_path(L, rid, i))), default=-1)
         if n < 0:
-            out.append(('묻기', rid, 0))
+            if rid == m['ids']['gpt']:      # 옛 번호는 늦게 온 답을 받는 데만 쓴다
+                out.append(('묻기', rid, 0))
         elif os.path.exists(q_path(L, rid, n)[:-3] + '.답.md') and not os.path.exists(q_path(L, rid, n)[:-3] + '.버림.txt'):
             out.append(('받기', rid, n))
-        elif n < 2 and os.path.exists(q_path(L, rid, n)[:-3] + '.버림.txt'):      # 돌려보냈는데 아직 다시 묻지 못함
+        elif rid == m['ids']['gpt'] and n < 2 and os.path.exists(q_path(L, rid, n)[:-3] + '.버림.txt'):      # 돌려보냈는데 아직 다시 묻지 못함
             out.append(('다시', rid, n))
     return out
 
 
+def late(now):
+    """한 차례가 자정을 넘기면 다음 날 쓴 돈이 오늘 돈으로 적히니, 자정 앞 30분에는 시작하지 않는다."""
+    return now.hour == 23 and now.minute >= 30
+
+
 def todo(L, now):
+    if late(now):
+        return []
     return [m for m in A.meetings(L) if m.get('sha') and m.get('ids') and (astra_jobs(L, m) and ready(L, m, now, 'ai_astra.json') or needs(L, m) and ready(L, m, now))]
 
 
@@ -287,7 +296,7 @@ def astra(L, m, now):
         else:
             with open(f + '.버림.txt', encoding='utf-8') as h:
                 bad = h.read().strip().split('\n')
-        if n < 2 and prompt:
+        if rid == m['ids']['gpt'] and n < 2 and prompt:
             send(L, m, rid, n + 1, f"{NO_WEB}\n앞서 낸 답이 아래 까닭으로 받아들여지지 않았다. 판단은 네 것 그대로 두고 빠진 것을 채워 전체를 다시 낸다.\n- " + '\n- '.join(bad) + f"\n\n# 앞서 낸 답\n{json.dumps(j, ensure_ascii=False) if j else t[:20000]}\n\n# 물음\n{prompt}\n", now)
 
 
@@ -466,6 +475,8 @@ def page_errors(j, sk, L, hub, a):
         bad.append('stocks의 종목이 추천 종목과 다름: ' + ', '.join(sorted(want ^ set(got))))
     bad += [f"{t}: {k}가 비었음" for t, x in got.items() for k in ('name', 'call', 'line', 'me', 'next_check') if not str(x.get(k) or '').strip()]
     bad += [f'{k}에 비중 숫자를 쓰지 않음(화면이 정해진 추천에서 따로 보여 줌)' for k, v in [('headline', j.get('headline')), *((f'{t}의 me', x.get('me')) for t, x in got.items())] if re.search(PCT, str(v))]
+    say = [('changed', j.get('changed')), *((f'{t}의 {k}', x.get(k)) for t, x in got.items() for k in ('line', 'next_check'))]
+    bad += [f'{k}에 얼마를 담는지 숫자로 쓰지 않음(화면이 정해진 추천에서 따로 보여 줌)' for k, v in say if re.search(PCT + r'\s*(?:까지|씩|만큼|를 담|을 담|로 늘|로 줄|로 맞|으로 늘|으로 줄|으로 맞)|비중\S*\s*' + PCT, str(v))]
     return bad or JL.check(copy.deepcopy(merged(j, sk)), a, None, L, hub=hub)[1]
 
 
@@ -509,6 +520,8 @@ def _run(L, hub, now):
     t = now or B.now()
     if A.paused(hub):
         print('멈춤 칸이 켜져 있어 부르지 않음')
+        return
+    if late(t):
         return
     for m in todo(L, t):
         try:

@@ -202,7 +202,8 @@ def reports(L, t, now, etf=None):
     """석스뱅크의 읽은 리포트 카드(reports/cards). 그 회사를 깊이 다룬(다룬 회사가 적은) 새 카드 넷. 남의 의견이라 사실과 숫자만 쓴다."""
     want = {t} | set((etf or {}).get('big') or [])
     got = [x for x in ((_read(os.path.join(L, 'reports', 'cards', 'index.json')) or {}).get('cards') or {}).values() if x.get('ok') and _days(x.get('date'), now) <= 30 and want & set(x.get('tickers') or [])]
-    got.sort(key=lambda x: (-len(want & set(x['tickers'])) / len(x['tickers']), str(x['date'])))
+    got.sort(key=lambda x: str(x['date']), reverse=True)
+    got.sort(key=lambda x: -len(want & set(x['tickers'])) / len(x['tickers']))
     return [{k: x.get(k) for k in ('date', 'broker', 'title', 'thesis')} for x in got[:4]]
 
 
@@ -264,42 +265,62 @@ TRADED = ('추천이 낫다', '실제가 낫다', '가릴 수 없다')
 
 
 HAS = ('radar', 'est', 'top100', '안에 든 회사', 'timing', 'chart', 'hints', 'reports', 'claims')
-NUM = re.compile(r'(?<![\w.])([+\-−]?)(\d[\d,]*(?:\.\d+)?)')
+NUM = re.compile(r'(?<![\w.])([+\-−]?)(\d[\d,]*(?:\.\d+)?)\s*(%|퍼센트)?')
 DOWN = re.compile('내리|내림|내려|줄|낮|감소|떨어|아래|밑|적자|하향|깎|느려|빠|손실|마이너스')
 
 
 def nums(s):
-    """글 안의 숫자 → [(부호, 크기, 소수 자리)]. 날짜와 연도는 뺀다."""
+    """글 안의 숫자 → [(부호, 크기, 소수 자리, 퍼센트인가)]. 날짜와 연도는 뺀다."""
     s = re.sub(r'\d{4}-\d{2}(?:-\d{2})?|\b20\d\d\b', ' ', s)
-    return [(-1 if g in '-−' and g else 1 if g else 0, float(n.replace(',', '')), len(n.split('.')[1]) if '.' in n else 0) for g, n in NUM.findall(s)]
+    return [(-1 if g and g in '-−' else 1 if g else 0, float(n.replace(',', '')), len(n.split('.')[1]) if '.' in n else 0, bool(u)) for g, n, u in NUM.findall(s)]
+
+
+def flat(o, k=''):
+    """자료 한 건을 글로. 이름이 %로 끝나는 칸의 숫자에는 %를 붙인다."""
+    if isinstance(o, dict):
+        return ' | '.join(flat(v, n) for n, v in o.items())
+    if isinstance(o, list):
+        return ' | '.join(flat(v, k) for v in o)
+    return f"{k} {o}{'%' if k.endswith('%') and isinstance(o, (int, float)) else ''}"
 
 
 def part(o, app):
-    """자료 안에서 그 앱의 값만."""
+    """자료 안에서 그 앱의 값 [한 건씩]. 리포트처럼 여러 건이면 한 건마다 나눈다."""
     if isinstance(o, list):
         return [y for x in o for y in part(x, app)]
     if not isinstance(o, dict):
         return []
-    return [o] if o.get('app') == app else [y for k, v in o.items() for y in ([v] if k == app else part(v, app))]
+    if o.get('app') == app:
+        return o['rows'] if isinstance(o.get('rows'), list) else [o]
+    return [y for k, v in o.items() for y in ((list(v.values()) if isinstance(v, dict) else [v]) if k == app else part(v, app))]
+
+
+def mismatch(r, src):
+    """답 한 줄이 자료 한 건과 맞나 → 까닭들. 반올림은 봐주고, 기간을 말하는 수(3개월)는 보지 않는다."""
+    val, have, out = str(r['value']), nums(src), []
+    day, soft = re.findall(r'\d{4}-\d{2}-\d{2}', str(r['at'])), bool(DOWN.search(val))
+    if not day or not all(x in src for x in day):
+        out.append(f"의 at({str(r['at'])[:30]})이 그 자료에 있는 날(YYYY-MM-DD)이 아님")
+
+    def same(g, n, d, u):
+        for s, h, _, v in have:
+            k = 1 if u == v or not u else 100 if h < 1.5 and not v else 0      # 답이 퍼센트면 자료도 퍼센트이거나 0.2처럼 비율로 적힌 것
+            if k and abs(h * k - n) <= 0.5 * 10 ** -d + 1e-9 and ((g < 0) == (s < 0) or not g and soft):      # 빼기를 글로 풀어 쓴 것(3% 줄었다)은 받음
+                return True
+        return False
+    for g, n, d, u in nums(re.sub(r'\d+\s*(?:개월|달|주|일|년|분기|월|거래일)', ' ', val)):
+        if not same(g, n, d, u):
+            out.append(f"의 value에 그 자료에 없는 숫자(부호와 단위까지) {'-' if g < 0 else ''}{n:g}{'%' if u else ''}이 있음")
+    bare = lambda x: re.sub(r'\W', '', x)      # noqa: E731
+    if not nums(val) and not any(bare(val)[i:i + 5] in bare(src) for i in range(max(1, len(bare(val)) - 4))):
+        out.append('의 value가 자료의 숫자나 글을 그대로 옮긴 것이 아님')
+    return out
 
 
 def made_up(r, card):
-    """답에 적은 값과 날이 그 종목(또는 시장)의 그 앱 자료에 정말 있나 → 까닭들. 반올림은 봐주고, 기간을 말하는 수(3개월)는 보지 않는다."""
-    got = part([card['stocks'].get(r.get('ticker')), card.get('market')], r.get('app'))
-    if not got:
-        return [f"의 app({str(r.get('app'))[:30]})이 이 종목의 자료에 없음"]
-    src, val = json.dumps(got, ensure_ascii=False), str(r['value'])
-    have, day, out = nums(src), re.findall(r'\d{4}-\d{2}-\d{2}', str(r['at'])), []
-    if not day or not all(x in src for x in day):
-        out.append(f"의 at({str(r['at'])[:30]})이 그 자료에 있는 날(YYYY-MM-DD)이 아님")
-    same = lambda g, n, d, soft: any(abs(h * k - n) <= 0.5 * 10 ** -d + 1e-9 and (g == s or not (g or s > 0) and soft or g >= 0 and s >= 0) for s, h, _ in have for k in (1, 100))      # noqa: E731 부호까지. 빼기를 글로 풀어 쓴 것(3% 줄었다)은 받음
-    for g, n, d in nums(re.sub(r'\d+\s*(?:개월|달|주|일|년|분기|월|곳|개|명|번|가지|거래일)', ' ', val)):
-        if not same(g, n, d, bool(DOWN.search(val))):
-            out.append(f"의 value에 그 자료에 없는 숫자(부호까지) {'-' if g < 0 else ''}{n:g}이 있음")
-    flat = lambda x: re.sub(r'\W', '', x)      # noqa: E731
-    if not nums(val) and not any(flat(val)[i:i + 5] in flat(src) for i in range(max(1, len(flat(val)) - 4))):
-        out.append('의 value가 자료의 숫자나 글을 그대로 옮긴 것이 아님')
-    return out
+    """답에 적은 값과 날이 그 종목(또는 시장)의 그 앱 자료 한 건에 정말 함께 있나 → 까닭들."""
+    got = part([card['stocks'].get(r.get('ticker')), card.get('market')], r['app']) if r.get('app') else []
+    return min((mismatch(r, flat(x)) for x in got), key=len) if got else [f"의 app({str(r.get('app'))[:30]})이 이 종목의 자료에 없음"]
 
 
 def answer_errors(x, card, traded):
