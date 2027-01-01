@@ -124,6 +124,7 @@ window.WRRail = (() => {
       if (j.s === s && (s === 'run' ? j.start === x.start : j.end === x.end)) continue; if (s !== 'run' && j.end && Date.parse(x.end) < Date.parse(j.end)) continue;
       if (s !== 'run' && j.s !== 'run' && clock() - Date.parse(x.end) < 15e3) flash.push({ job: x.job, t: performance.now() });   // 소식 사이에 시작해서 끝난 짧은 일은 화살표 하나가 한 번 지나간다
       jobs.set(x.job, { ...j, s, start: s === 'run' ? x.start : null, end: x.end || j.end, skip: x.phase === 'skip', seen: at }); hit = true; }
+    const now = new Set((list || []).map(x => x.job)); for (const [n, j] of jobs) if (j.s === 'run' && j.seen && !now.has(n)) { jobs.set(n, { ...j, s: 'rest', start: null, seen: null }); hit = true; }   // 할 일이 없어 그냥 끝난 작업은 소식에서 빠진다
     if (hit && on) draw(true);
   }
   function conn(at, ok) { const was = link.ok; link = { at, ok }; if (was !== ok && on) draw(true); }
