@@ -60,4 +60,4 @@ r = pool.find(firm='NVDA', app='radar', limit=10)   # topic=, since=, kind=, led
 `python3 core/data/apps.py drop <번호>`. 그것을 `from`에 적은 정보는 몇 다리를 건넜어도 함께 빠지고, 목록의 `fix[]`에 어느 앱이 무엇을 다시 만들어야 하는지 나온다. 꼴이 틀린 정보와 출처 없는 사실은 나오지 않고 `bad`에 센다.
 
 ## 새 앱
-가판대(`projects.json`)의 금융 앱은 `core/data/pool/apps.json`에 `gives`(내는 파일)와 `reads`(`{"읽는 앱": "읽는 줄이 있는 파일"}`)를 적는다. 없거나, 적기만 하고 실제로 내거나 읽지 않으면 `python3 core/data/pool.py check`가 멈춘다. 낼 것이나 읽을 것이 없는 앱은 `none`에 까닭을 적는다. 아직 옮기는 중이면 `wait`에 까닭과 날짜를 적고, 그날이 지나면 걸린다. `direct`는 창구를 거치지 않고 다른 앱의 파일을 바로 읽는, 앞으로 옮길 길이다.
+가판대(`projects.json`)의 금융 앱은 `core/data/pool/apps.json`에 `gives`(내는 파일)와 `reads`(`{"읽는 앱": "읽는 줄이 있는 파일"}`)를 적는다. 없거나, 적기만 하고 실제로 내거나 읽지 않으면 `python3 core/data/pool.py check`가 멈춘다. 낼 것이나 읽을 것이 없는 앱은 `none`에 이유을 적는다. 아직 옮기는 중이면 `wait`에 이유과 날짜를 적고, 그날이 지나면 걸린다. `direct`는 창구를 거치지 않고 다른 앱의 파일을 바로 읽는, 앞으로 옮길 길이다.
