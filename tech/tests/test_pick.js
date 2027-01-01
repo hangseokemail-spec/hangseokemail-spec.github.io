@@ -2,7 +2,8 @@
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const ROOT = path.resolve(__dirname, '../..'), T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(b) }) });
-const D = JSON.parse(fs.readFileSync(path.join(ROOT, 'tech/data/screen.json'))), S0 = JSON.parse(fs.readFileSync(path.join(ROOT, 'tech/screen_sets.json'))), R = D.rows.map(r => Object.fromEntries(D.cols.map((c, i) => [c, r[i]])));
+const BOOK = process.env.SCREEN_BOOK || path.join(ROOT, '../seoks-ledger/future/signal/screen');     // 표는 비공개 장부에만 있다
+const D = JSON.parse(fs.readFileSync(path.join(BOOK, 'table.json'))), S0 = JSON.parse(fs.readFileSync(path.join(BOOK, 'sets.json'))), R = D.rows.map(r => Object.fromEntries(D.cols.map((c, i) => [c, r[i]])));
 srv.listen(0, async () => {
   const at = `http://localhost:${srv.address().port}/tech/screen.html`, b = await chromium.launch(), bad = [];
   const size = async ([w, h]) => {
