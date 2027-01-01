@@ -514,7 +514,7 @@ def get(L, api, keep=10):
     folders = (os.environ.get('GATE_LEDGER') or os.path.join(os.path.dirname(GATE), 'ledger'), core('ops', 'ask', 'ledger'))
     for k, f in (('usage', lambda: usage([load(p) for p in glob.glob(core('ops', 'ai_usage*.json')) + glob.glob(os.path.join(L, 'workroom-beats', 'usage-*.json'))] + ledger_usage(), now)),
                  ('credits', lambda: credits(gate, now, (load(os.path.join(api._LEDGER, 'command', 'credit', '일감.json')) or {}).get('credits') or [], folders)),
-                 ('map', lambda: mod('map_state').build(load(os.path.join(api._LEDGER, 'finance-map', 'map.json')), jobs, rs, now_files(os.path.join(L, 'workroom', 'now'), now), now, missed, cron_times, {x['name'] for x in (load(core('ops', 'fin_stop', '20261228.json')) or {}).get('server') or []})),
+                 ('map', lambda: mod('map_state').build(load(os.path.join(api._LEDGER, 'finance-map', 'map.json')), jobs, rs, now_files(os.path.join(L, 'workroom', 'now'), now), now, missed, cron_times, {x['name'] for x in (load(core('ops', 'fin_stop', '20261228.json')) or {}).get('server') or []}, load(core('data', 'apps', 'soje.json')))),
                  ('relay', lambda: relay([d for d in (load(p) for p in glob.glob(core('design', 'desk', 'box', '*.json'))) if isinstance(d, dict)], now)),
                  ('todo', lambda: todo(load(todo_file(L, api)), now, L, gate)),
                  ('next', lambda: upcoming(b, now)),

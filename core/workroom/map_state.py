@@ -17,6 +17,26 @@ BROKEN = ('fail', 'oom')   # oom = 메모리 부족으로 끊김. 고장으로 �
 BACKUP = {'top100-daily-late': 'top100-daily'}   # 예비 작업: 놓친 차례 뒤에 본 작업이 성공했으면 늦음으로 세지 않는다
 
 
+# 소재함(1/1 20:51 석스님 "그거 노선도에도 공유해서"). 지도는 코드가 있는 금융 자료만 알아서 여기서 더한다. 지금 소화를 읽는 금융 앱은 Seoks Daily뿐이라 길도 하나다(장부 daily/매일.md). 다른 앱이 읽기 시작하면 to에 더한다
+BOX = {'id': 's_box', 'name': '소재함', 'run': [['daily-soje', '모은 소재 받기'], ['soje-digest', '소재 읽고 정리하기']], 'to': [('daily', '그날의 소재')]}
+
+
+def boxed(m):
+    if any(n['id'] == BOX['id'] for n in m['nodes']):
+        return m
+    return {**m, 'frame': {**m['frame'], 'mats': [*m['frame']['mats'], BOX['id']]}, 'nodes': [*m['nodes'], {k: BOX[k] for k in ('id', 'name', 'run')}],
+            'edges': [*m['edges'], *({'f': BOX['id'], 't': t, 'w': w, 'st': 'ok'} for t, w in BOX['to'])]}
+
+
+def count(b):
+    """소재함의 건수 한 줄. core/data/apps/soje.json(날짜와 건수만 든 공개 파일)에서 센다."""
+    try:
+        d, n = D.date.fromisoformat(b['day']), (b.get('sent') or {}).get('daily')
+        return f"{d.month}월 {d.day}일 소재 {int(b['in'])}건, 읽은 것 {int(b['read'])}건" + (f", Seoks Daily로 갈 것 {int(n)}건" if n is not None else '')
+    except (TypeError, KeyError, ValueError):
+        return ''
+
+
 def kin(name):
     return next((s for p, s in OWN if name.startswith(p)), None)
 
@@ -39,8 +59,9 @@ def owners(m, jl):
     return out, words
 
 
-def build(m, jl, rs, now_files, now, missed, times, fin=()):
+def build(m, jl, rs, now_files, now, missed, times, fin=(), box=None):
     """그림 한 장의 자료. now_files = {작업: {phase, start, end}}(실행기가 시작과 끝마다 적는 것). 기록(rs)보다 새것이면 그것을 따른다."""
+    m = boxed(m)
     checked = D.datetime.fromisoformat(rs['checked_at'])
     T = lambda x: D.datetime.fromisoformat(x) if x else None  # noqa: E731
     all_ = jl
@@ -78,7 +99,7 @@ def build(m, jl, rs, now_files, now, missed, times, fin=()):
                 'n': len(L), 'bad': len(g('bad')), 'late': len(g('late')),
                 'end': max((v['end'] for v in L if v['end'] and not v['skip'] and v['s'] != 'bad'), default=None),
                 'next': min((v['next'] for v in L if v['next']), default=None), **k}
-    src = [node(i, N[i]['name']) for i in F['mats'] if i in N]
+    src = [node(i, N[i]['name'], **({'q': count(box)} if i == BOX['id'] else {})) for i in F['mats'] if i in N]
     app = [node(a['id'], dict(NAME).get(a['id'], a['name']), url=N.get(a['id'], {}).get('url') or '', q=a.get('q') or '') for a in F['apps']]
     src, app = [s for s in src if s['n']], [a for a in app if a['n']]   # 작업이 모두 꺼진 칸은 그리지 않는다
     fam = {a['id']: {j['name'] for j in all_ if kin(j['name']) == a['id']} for a in app}

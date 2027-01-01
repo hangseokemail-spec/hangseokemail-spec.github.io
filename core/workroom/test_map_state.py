@@ -19,7 +19,10 @@ MAP = {'frame': {'mats': ['s_text', 's_rep', 's_earn', 's_px', 's_mac', 's_big']
                  n_('tech', '기술적 분석', ('tech-build', '주가 흐름 계산')), n_('wealth', '자산관리사', ('wealth-book', '기록 옮기기'))],
        'edges': [{'f': a, 't': b, 'w': '', 'st': 'ok'} for a, b in (('s_text', 'daily'), ('s_mac', 'daily'), ('s_earn', 'radar'), ('s_px', 'radar'), ('s_earn', 'top100'), ('s_rep', 'top100'), ('s_px', 'tech'), ('s_px', 'wealth'), ('radar', 'wealth'), ('s_rep', 'brief'))]}
 mine = {r[0] for n in MAP['nodes'] for r in n['run']}
+mine |= {r[0] for r in M.BOX['run']}
 assert mine <= {j['name'] for j in JL}, mine - {j['name'] for j in JL}
+
+SOJE = {'day': '2026-12-29', 'in': 31, 'read': 23, 'sent': {'daily': 18, 'radar': 7}}
 
 
 def turn(names, on, base=None):
@@ -39,7 +42,7 @@ def go(jobs=None, st=None, live=None, hours=0, m=MAP, at=None):
     t = at or now
     s = {n: {'last_status': 'ok', 'last_ok': (t - D.timedelta(minutes=5)).isoformat(), 'last_end': (t - D.timedelta(minutes=5)).isoformat()} for n in mine}
     s.update(st or {})
-    return M.build(m, jobs or BASE, {'checked_at': (t - D.timedelta(hours=hours)).isoformat(), 'jobs': s}, live or {}, t, X.missed, X.cron_times, FIN)
+    return M.build(m, jobs or BASE, {'checked_at': (t - D.timedelta(hours=hours)).isoformat(), 'jobs': s}, live or {}, t, X.missed, X.cron_times, FIN, SOJE)
 
 
 old = lambda t, s='ok': {'last_status': s, 'last_ok': (t - D.timedelta(days=5)).isoformat(), 'last_end': (t - D.timedelta(days=5)).isoformat()}  # noqa: E731
@@ -53,7 +56,10 @@ if sys.argv[1:2] == ['show']:   # look.js가 쓰는 보기 자료: 0 셋이 도�
 ids = lambda m: [x['id'] for x in m['app']]  # noqa: E731
 one = lambda m, i: next(x for x in m['src'] + m['app'] + [m['core']] if x['id'] == i)  # noqa: E731
 m = go()
-assert [x['id'] for x in m['src']] == MAP['frame']['mats'] and m['live']
+assert [x['id'] for x in m['src']] == MAP['frame']['mats'] + ['s_box'] and m['live']
+assert [e[:2] for e in m['edges'] if 's_box' in e] == [['s_box', 'daily']] and m['jobs']['daily-soje']['at'] == ['s_box']   # 소재함: 실제로 읽는 앱만, 작업은 소재함 자리
+assert one(m, 's_box')['q'] == '12월 29일 소재 31건, 읽은 것 23건, Seoks Daily로 갈 것 18건' and M.count(None) == M.count({'day': 'x'}) == ''
+assert 's_box' not in [x['id'] for x in go(turn(['daily-soje', 'soje-digest'], False))['src']] and M.boxed(M.boxed(MAP)) == M.boxed(MAP)   # 끄면 사라지고, 지도에 생기면 두 번 그리지 않는다
 assert ids(m) == ['daily', 'radar', 'top100', 'tech', 'wealth'], ids(m)                          # 제 작업이 모두 꺼진 브리프는 그리지 않는다
 assert 'brief' not in {t for _, t, _ in m['edges']} and 'brief' in ids(go(turn(['brief-lock'], True)))   # 켜면 저절로 나타난다
 assert m['jobs']['filings-pull']['at'] == ['s_earn'] and m['jobs']['radar-rebuild']['at'] == ['radar']   # 앱 칸에도 적힌 재료 작업은 재료가 맡는다
@@ -78,5 +84,5 @@ assert not go(hours=3)['live']                                                  
 print('통과')
 real = os.path.join(os.environ.get('SEOKS_LEDGER_DIR') or os.path.join(HUB, '..', 'seoks-ledger'), 'finance-map', 'map.json')
 if os.path.exists(real):
-    g = M.build(json.load(open(real, encoding='utf-8')), JL, read('ops', 'runner_status.json'), {}, D.datetime.now(X.KST), X.missed, X.cron_times, FIN)
+    g = M.build(json.load(open(real, encoding='utf-8')), JL, read('ops', 'runner_status.json'), {}, D.datetime.now(X.KST), X.missed, X.cron_times, FIN, read('data', 'apps', 'soje.json'))
     print('지금:', ', '.join(f"{x['name']} {x['n']}" for x in g['src'] + g['app'] + [g['core']]), '| 길', len(g['edges']))
