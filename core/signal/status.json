@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-02T02:04:12+09:00",
+ "updated": "2027-01-02T03:12:10+09:00",
  "letters": {
-  "core/b/inbox/20261231-2117-A한도-order-exec.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2027-01-01T00:14:39+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
   "core/b/inbox/20261231-2141-A한도-gmail-daily.md": {
    "app": "b",
    "status": "fired",
@@ -511,6 +505,12 @@
    "status": "fired",
    "at": "2027-01-02T01:45:44+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk5yzYGCVJQPuJahwLv"
+  },
+  "core/signal/hq/inbox/20270101-2155-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2027-01-02T03:12:10+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk68L6DJqjLj4bZ5TsH"
   }
  }
 }
