@@ -8136,6 +8136,60 @@
    "note": "12/31 석스님 \"고장은 당연히 알려야지\": 앱이 안 열림, 그날 나올 것이 안 나옴, 백업 같은 작업이 오래 멈춤, 서버 자리 95%를 찾아 텔레그램에 한 번, 풀리면 한 번. 볼 것은 core/notify/outages.json. 서버가 통째로 멈춘 것은 .github/workflows/core-heartbeat.yml. AI 안 부름"
   },
   {
+   "name": "threads-post",
+   "label": "글이 열리면 스레드에도 함께",
+   "lane": "quick",
+   "priority": 9,
+   "repo": "seoks-ledger",
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(org-put과 같음)",
+   "where": "server",
+   "where_why": "키가 서버에만",
+   "env": [
+    "THREADS_TOKEN"
+   ],
+   "env_opt": [
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_CHAT_ID"
+   ],
+   "cron": [
+    "*/5 9-22 * * *"
+   ],
+   "late_ok_min": 30,
+   "skip_if": "python3 threads/post.py idle",
+   "skip_on": [
+    "cron"
+   ],
+   "log_skip": false,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/threads-post.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 threads/post.py"
+   ],
+   "commit": {
+    "paths": [
+     "threads"
+    ],
+    "message": "스레드에 올린 기록 {kst_date} {kst_hm}(서버 threads-post)",
+    "always": true
+   },
+   "timeout_min": 6,
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리만)",
+   "starve_min": 10,
+   "starve_why": "1/1 10:42 석스님 \"홈페이지 올릴 때 스레드에도 한방에\". 줄이 밀린 날에도 먼저",
+   "settle": {
+    "skip": "글 올리기, 굳는 시각 점검 밖"
+   },
+   "note": "1/1 석스님 말씀: 허락하신 글이 열리면 스레드 글도 5분 안에 함께. 키가 없으면 skip-secret. 못 올리면 스스로 고장으로 알림. 읽는 법은 장부 threads/README.md. AI 안 부름"
+  },
+  {
    "name": "todo-tell",
    "lane": "quick",
    "priority": 9,
