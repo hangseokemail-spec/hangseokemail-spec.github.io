@@ -85,36 +85,6 @@ try:
     json.dump({'days': {day(20): {'전체': 1}, day(5): {'전체': 15.0, '문서': 0}}}, open(g, 'w'))
     over = D.growth(c, g); j = json.load(open(g))
     assert len(over) == 1 and over[0].startswith('문서') and j['per_day_gb']['전체'] == 1.0 and j['days_to_start'] == 20 and len(j['days']) == 3, j
-    # 1/2 하루만 두기: 목록(keep)에 적힌 것과 목록 뒤에 온 것은 남기고, 끝난 대화의 데이터베이스는 그 자리에만 허락, 남긴 키 파일은 이름을 적음
-    D.df = lambda p='/': {'pct': 75}
-    with open(conf, 'w') as f:
-        json.dump({'start_pct': 70, 'urgent_pct': 90, 'goal_pct': 50, 'dest': 'd:보관', 'caches': [], 'move': [
-            {'path': 'rp', 'days': 1, 'urgent_days': 1, 'keep': 'state/k.json', 'days_no_keep': 21}, {'path': 'chat', 'pack': True, 'db': True, 'days': 1, 'urgent_days': 1}]}, f)
-    a1, a2 = put('rp/old.pdf', 9), put('rp/pool.pdf', 9)
-    c1, c2, c3 = put('chat/a.db', 2), put('chat/b.db', .5), put('chat/k.txt', 3, b'gh' + b'p_' + b'A' * 36)
-    D.offload(conf_path=conf)
-    assert os.path.exists(a1) and not os.path.exists(c1) and os.path.exists(c2) and os.path.exists(c3), '목록이 없으면 예전 기한대로'
-    assert json.load(open(os.path.join(S, 'state/offload_held.json'))) == sorted(json.load(open(os.path.join(S, 'state/offload_held.json')))) and 'chat/k.txt' in json.load(open(os.path.join(S, 'state/offload_held.json')))
-    real = time.time
-    D.write(os.path.join(S, 'state/k.json'), {'at': real(), 'files': a2})
-    D.time.time = lambda: real() + 2 * 86400
-    D.offload(conf_path=conf)
-    D.time.time = real
-    assert os.path.exists(a1) and os.path.exists(a2), '목록의 모양이 상했으면 예전 기한대로'
-    D.write(os.path.join(S, 'state/k.json'), {'at': time.time() + 60, 'files': [a2]})
-    D.offload(conf_path=conf)
-    assert os.path.exists(a1), '서버에 놓인 지 하루가 안 됨'
-    real = time.time
-    D.time.time = lambda: real() + 2 * 86400
-    try:
-        D.offload(conf_path=conf)
-        assert not os.path.exists(a1) and os.path.exists(a2)
-        a3 = put('rp/new.pdf', 9)
-        D.write(os.path.join(S, 'state/k.json'), {'at': real() - 3600, 'files': []})
-        D.offload(conf_path=conf)
-        assert os.path.exists(a3), '목록을 적은 뒤에 온 것은 아직 안 본 것'
-    finally:
-        D.time.time = real
     print('통과: 대조된 것만 지움 · 키·DB·새 파일·목록 밖 남김 · 70/90/50 기준 · 시험은 안 지움')
 finally:
     shutil.rmtree(T, ignore_errors=True)

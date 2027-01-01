@@ -150,7 +150,7 @@ def neon(pages):
     c = (d.get('candidates') or [{}])[0]
     t = re.split(r'^\s*\[\[\s*(\d+)\s*(?:쪽)?\s*\]\]\s*$', ''.join(p.get('text', '') for p in (c.get('content') or {}).get('parts') or [] if not p.get('thought')), flags=re.M)
     got = {int(n): x.strip() for n, x in zip(t[1::2], t[2::2]) if int(n) in pages and x.strip()}
-    if c.get('finishReason') != 'STOP' and got: got.pop(max(got))              # 도중에 끊긴 마지막 쪽은 다시 읽는다
+    if c.get('finishReason') != 'STOP' and len(t) > 2: got.pop(int(t[-2]), None)              # 도중에 끊긴 마지막 쪽은 다시 읽는다
     return got
 
 
@@ -174,6 +174,7 @@ def long(f, n):
         if left:
             with cf.ThreadPoolExecutor(3) as ex: list(ex.map(part, [left[i:i + CHUNK] for i in range(0, len(left), CHUNK)]))
     left = [k for k in range(1, n + 1) if k not in got]
+    if sum(x.startswith('(글 없음)') for x in got.values()) * 2 > end: left = sorted({*left, *(k for k, x in got.items() if x.startswith('(글 없음)'))})      # 절반 넘게 비면 그림만 있는 쪽이 아니라 못 읽은 것으로 본다
     if [k for k in left if k <= end] and not KEEP['last']: raise Shut(f'PDF {len(left)}쪽이 남음')
     return '\n\n'.join(f'[{k}쪽]\n{got[k]}' for k in sorted(got)), left
 
@@ -187,8 +188,12 @@ def paper(f, n):
         if n and out and (n > PAGES or sum(map(len, out.values())) >= 11_000_000):
             b, left = long(f, n)
             if b: return COPIED + b, [], left
-        pics = [('image/jpeg', out[k]) for k in sorted(out)]
-        return ('', pics, [k for k in range(1, (n or 0) + 1) if k not in out]) if pics and sum(len(b) for _, b in pics) < 11_000_000 else ('', [], [])
+        fit_, size = [], 0
+        for k in sorted(out):                                                  # 한 번에 보낼 수 있는 데까지만 그림으로
+            size += len(out[k])
+            if size > 11_000_000: break
+            fit_.append(k)
+        return '', [('image/jpeg', out[k]) for k in fit_], [k for k in range(1, (n or 0) + 1) if k not in fit_]
     except (OSError, subprocess.SubprocessError) as e: print('PDF를 못 읽음:', type(e).__name__); return '', [], []
 
 
@@ -230,7 +235,7 @@ def shown(g, folder):
             else: miss.append({'url': name, 'why': '그림을 보내지 못함(크기, 개수, 모양)'}); t = f'[보지 못한 그림] 기계가 읽은 글자(틀릴 수 있음):\n{p.get("body") or ""}'
         if p['role'] == 'file' and name.lower().endswith('.pdf'):
             f, ok = where(folder, name); many = count(f) if ok else None
-            if len(p.get('body') or '') < max(300, 100 * min(many or 0, 80)):
+            if len(p.get('body') or '') < max(300, 100 * (many or 0)):
                 b, page, left = paper(f, many) if ok else ('', [], [])
                 if b: t = f'[PDF {name}]\n{b}'
                 elif page and len(pics) <= 6:
@@ -241,7 +246,7 @@ def shown(g, folder):
                     elif left: miss.append({'url': name, 'why': f'모두 {many}쪽 가운데 {span(left)}쪽은 못 읽음'})
         whole = n + len(t) <= MAX
         if p.get('url'): (read if whole and len(p.get('body') or '') > 200 and not p.get('caution') else shut).append(p['url'])
-        if not whole: miss.append({'url': p.get('url') or name or '붙여 넣은 글', 'why': '길어서 뒤를 자름'}); t = t[:max(0, MAX - n)]
+        if not whole: miss.append({'url': p.get('url') or name or '붙여 넣은 글', 'why': '길어서 뒤를 자름' + (f'({cut}쪽까지만 봄)' if (cut := ''.join(re.findall(r'^\[(\d+)쪽\]$', t[:max(0, MAX - n)], re.M)[-1:])) else '')}); t = t[:max(0, MAX - n)]
         n += len(t); say.append(t)
     return '\n\n'.join(say), pics, list(dict.fromkeys(shut)), list(dict.fromkeys(read)), miss
 
@@ -432,7 +437,8 @@ def main(a):
     only = a[a.index('--day') + 1] if '--day' in a else None
     todo = list(days(a[0], only))
     if 'todo' in a: return 1 if todo else 0
-    trial(a[0])
+    try: trial(a[0])
+    except Exception as e: print('쪽 옮기기 시험 오류:', type(e).__name__)     # 시험이 그날 정리를 멈추지 않게
     return 0 if all([run(a[0], d, s) for d, s in todo]) else 1
 
 

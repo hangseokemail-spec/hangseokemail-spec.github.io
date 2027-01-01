@@ -29,7 +29,7 @@ assert run('run') == 1 and not book()['2027-01-01']['됨'] and run('todo') == 1
 Y.B.listing = listing
 assert run('run') == 0 and run('todo') == 0
 r = book()['2027-01-01']; d = drive + '/' + Y.OPEN + '/2027/01/01'; m = drive + '/' + Y.MINE + '/2027/01/01'
-assert open(d + '/소재 소화/daily/소화/2027-01-01.md').read() == '밤', '그날 끝의 내용'
+assert open(m + '/소재 소화/daily/소화/2027-01-01.md').read() == '밤', '그날 끝의 내용'
 allp = '\n'.join(os.path.join(a, f) for a, _, fs in os.walk(drive) for f in fs)
 assert 'old.md' not in allp and 'snap' not in allp and '2027-01-02' not in allp and 'bank' not in allp
 assert os.path.exists(m + '/wealth/wealth/acct/a.json') and 'wealth' not in '\n'.join(x for x in allp.split('\n') if x.startswith(d)) and 'wealth' not in open(d + '/설명.md').read()

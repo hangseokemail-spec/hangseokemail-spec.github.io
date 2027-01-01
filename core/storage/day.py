@@ -23,6 +23,7 @@ GROUPS = [          # 먼저 맞는 것. (갈래, 장부 자리, 무엇)
     ('시장 숫자', r'snap/', '증권사 창구의 수급, 순위, 환율 같은 그날의 값'),
     ('글과 원고', r'(tistory|polish|threads)/', '까보니와 스레드에 쓴 글과 기록'),
 ]
+PRIV = re.compile(r'(magazine|daily/(소화|inbox|map|답))/')      # 석스님 메모와 학교, 가족 이야기가 섞일 수 있는 갈래는 이름과 상관없이 석스님만 보는 곳으로
 OWN = re.compile(r'가족|학생|학교|계좌|보유|잔고|진료|건강|아이들|family|school|student|wealth|private|비공개', re.I)      # 아는 갈래 안이라도 이름에 이것이 있으면 석스님만 보는 곳으로
 SKIP = re.compile(r'^bank/|(^|/)(\.|__pycache__/|node_modules/)|\.(tmp|lock)$')
 
@@ -47,7 +48,7 @@ def after(day):
 def group(p):
     for name, rx, what in GROUPS:
         if re.match(rx, p) and not OWN.search(p):
-            return OPEN, name, what
+            return MINE if PRIV.match(p) else OPEN, name, what
     return MINE, p.split('/')[0] if '/' in p else '그 밖', ''
 
 
@@ -88,7 +89,7 @@ def up(stage, dest):
 
 def one(day):
     rev, paths, off = files_of(day)
-    rec = {'커밋': rev, '갈래': {}, '키로 보여 뺌': [], '빈 파일': 0, '석스뱅크 장부와 숨은 파일이라 뺌': off[:50]}
+    rec = {'커밋': rev, '갈래': {}, '키로 보여 뺌': [], '빈 파일': 0, '석스뱅크 장부와 숨은 파일이라 뺌': off[:50], '그렇게 뺀 수': len(off)}
     with tempfile.TemporaryDirectory(prefix='day-') as tmp:
         raw = os.path.join(tmp, 'raw')
         os.makedirs(raw)
@@ -139,9 +140,10 @@ def main():
     B.only_private(a.ledger)
     p = os.path.join(a.ledger, 'bank/하루.json')
     tip, bad = int(git('log', '-1', '--format=%ct', 'refs/heads/main')), 0
-    for day in days[:a.max]:
-        if tip < dt.datetime.fromisoformat(after(day) + 'T00:00:00+09:00').timestamp():
-            print(day, '거울이 아직 그날 끝까지 안 옴. 다음 회차에'); break
+    here = [x for x in days if tip >= dt.datetime.fromisoformat(after(x) + 'T00:00:00+09:00').timestamp()]
+    if len(here) < len(days):
+        print('거울이 아직 안 온 날은 다음 회차에:', ', '.join(x for x in days if x not in here))
+    for day in here[:a.max]:
         book = B.load(p, {'날': {}})
         try:
             rec = dict(one(day), 됨=True, 때=B.stamp())

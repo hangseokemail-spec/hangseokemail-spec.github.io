@@ -22,6 +22,8 @@ import sys
 HUB = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 KST = dt.timezone(dt.timedelta(hours=9))
 SRC, DST = 'core/b/inbox', 'core/signal/a-takeover/inbox'
+SOON = dt.datetime(2027, 1, 4, 20, 0, tzinfo=KST)   # 정기 줍기를 끈 뒤(1/2 석스님): 이때부터 온 일감은 5분 안에 안 잡히면 B를 부른다. 그 전 것은 예전 규칙
+WAIT = dt.timedelta(minutes=5)
 AUTO = re.compile(r'-A한도-(?!대행)|wealth-질문|wealth-행동알림|판단요청')
 IDENT = ['-c', 'user.name=hangseokemail-spec', '-c', 'user.email=hangseokemail-spec@users.noreply.github.com']
 
@@ -122,9 +124,18 @@ def deadline(txt, name=''):
     return None
 
 
+def when(txt):
+    m = re.search(r'(\d{4})-(\d{2})-(\d{2})(?:\s*\([^)]*\))?\s+(\d{1,2}):(\d{2})', field(txt, '할 때'))
+    try:
+        return dt.datetime(*map(int, m.groups()), tzinfo=KST) if m else None
+    except ValueError:
+        return None
+
+
 def scan(t=None):
     """a-takeover 편지함에서 처리 줄도 살아 있는 선점도 없는 것 → (늦음, 묵음).
     늦음 = 마감이 1시간 안이거나 지남, 또는 마감 없는 '즉시'가 3시간 넘음 — B가 대신 한다.
+    SOON 뒤에 온 것은 급함과 상관없이 5분 동안 아무도 안 잡으면 늦음(정기 줍기가 없어 받을 곳이 비지 않게, 1/2).
     묵음 = 그 밖에 24시간 넘은 것(급하지 않은 일감·공지) — 목록만. 대신 하지 않는다(12/20 석스님 "그쪽에서 일괄 처리").
     12/22: 예전엔 '넘김:'으로 시작하는 편지만 봐서, 규칙대로 이 편지함에 바로 쓴 편지는 마감이 지나도 안 걸렸다(23장 중 22장)."""
     t, out, stale = t or now(), [], []
@@ -135,7 +146,11 @@ def scan(t=None):
             continue
         d, s = deadline(txt, n), stamp(n)
         notice = '공지' in n or '공지' in field(txt, '종류')
-        if not notice and d is None and s and field(txt, '급함').startswith('즉시') and t - s >= dt.timedelta(hours=3):
+        if not notice and s and s >= SOON:
+            at = max(s + WAIT, when(txt) or s)   # '할 때'가 앞날이면 그때
+            if at <= t:
+                out.append((n, d or at))
+        elif not notice and d is None and s and field(txt, '급함').startswith('즉시') and t - s >= dt.timedelta(hours=3):
             out.append((n, s + dt.timedelta(hours=3)))
         elif not notice and d and d - t <= dt.timedelta(hours=1):
             out.append((n, d))
@@ -150,7 +165,7 @@ def late(t=None):
 
 def net(t=None):
     """서버 안전망(작업 a-late, 15분마다·토큰 0): 새로 늦은 일감이 있으면 목록 한 장을 core/b/inbox에 써서 B 실행기를 깨운다.
-    같은 일감은 24시간에 한 번만 올리고, 하루 4장까지."""
+    같은 일감은 24시간에 한 번만 올리고, 하루 4장까지(SOON 뒤에는 12장)."""
     t = t or now()
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'runner'))
     try:
@@ -169,12 +184,13 @@ def net(t=None):
             seen |= set(re.findall(r'^\s*- `([^`]+)`', open(p, encoding='utf-8').read(), re.M))
         today += bool(s and s.date() == t.date())
     new = [(n, d) for n, d in late(t) if n not in seen]
-    if not new or today >= 4:
-        print(f'안전망: 새로 늦은 일감 {len(new)}장' + (' — 오늘 4장을 다 써서 내일' if new else ''))
+    cap = 12 if t >= SOON else 4
+    if not new or today >= cap:
+        print(f'안전망: 새로 늦은 일감 {len(new)}장' + (f' — 오늘 {cap}장을 다 써서 내일' if new else ''))
         return 0
     name = f'{t:%Y%m%d-%H%M}-a-takeover-안전망.md'
     with open(os.path.join(HUB, SRC, name), 'w', encoding='utf-8') as f:
-        f.write(f'# 안전망 — 마감이 지났거나 1시간 안인 a-takeover 일감 {len(new)}장\n'
+        f.write(f'# 안전망 — 기다리는 a-takeover 일감 {len(new)}장\n'
                 '- 보낸 곳: 서버 안전망(a_forward.py net — a-takeover 편지함)\n- 할 때: 바로\n- 급함: 즉시\n'
                 f'- 결과 둘 곳: 일감마다 적힌 곳\n- 할 일: 아래를 위에서부터 한 장씩 — `python3 core/tools/claim.py take b-<파일> --by "<내 이름>"`(1이면 건너뜀) → '
                 '이미 끝났거나 뒤 편지가 대신한 일이면(결과 파일·최근 커밋으로 확인) 다시 하지 말고 까닭 한 줄로 닫기, 아니면 그 일감대로 → '
@@ -226,6 +242,16 @@ def selftest():
     T += [len(L) == 1 and '`20261220-0800-가.md`' in open(L[0], encoding='utf-8').read() and not from_a(L[0], open(L[0], encoding='utf-8').read())]
     net(S(13))
     T += [len(glob.glob(os.path.join(HUB, SRC, '*안전망*'))) == 1]
+    # 1/2: SOON 뒤에 온 일감은 급함 칸과 상관없이 5분 뒤, 공지는 빼고, '할 때'는 지킨다
+    for f in glob.glob(os.path.join(HUB, DST, '*')) + glob.glob(os.path.join(HUB, SRC, '*안전망*')):
+        os.remove(f)
+    w(f'{DST}/20270104-2100-가.md', '- 보낸 곳: 계정 A\n- 급함: 다음 정기\n')
+    w(f'{DST}/20270104-2101-공지.md', '- 보낸 곳: 계정 A\n')
+    w(f'{DST}/20270104-2102-나.md', '- 보낸 곳: 계정 A\n- 할 때: 2027-01-05 09:00\n')
+    w(f'{DST}/20270104-2103-다.md', '- 보낸 곳: 계정 A\n- 마감: 2027-01-08 09:00\n')
+    w(f'{DST}/20270104-1900-옛것.md', '- 보낸 곳: 계정 A\n- 급함: 다음 정기\n')
+    N = lambda t: [x[0][14:-3] for x in late(t)]   # noqa: E731
+    T += [N(E(2027, 1, 4, 21, 4)) == [], N(E(2027, 1, 4, 21, 35)) == ['가', '다'], N(E(2027, 1, 5, 9, 0)) == ['가', '나', '다']]
     print(f'통과 {len(T)}' if all(T) else ('틀림', [i for i, x in enumerate(T) if not x]))
     return 0 if all(T) else 1
 

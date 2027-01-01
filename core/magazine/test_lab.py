@@ -40,10 +40,13 @@ L.d.parse, bad[0] = none, False; assert L.main([led]) == 0 and L.main([led, 'tod
 dump(f'{L.d.OUT}/{day}.json', {'done': False, 'items': its}); assert L.main([led, 'todo']) == 0              # 다시 열린 날은 앞의 것을 지킨다
 its['7']['private'] = True; dump(f'{L.d.OUT}/{day}.json', {'done': False, 'items': its}); assert 't7' in md() and L.main([led]) == 0 and 't7' not in md() and 't7' not in calls[-1]['messages'][0]['content'][-1]['text']
 box['items'] = [{'id': 5, 'version': 3, 'at': day + 'T10:00:00+09:00', 'thought': '', 'parts': []}]; dump('magazine/in/items.json', box); L.d.BEGAN -= 9999
-assert L.main([led]) == 0 and L.state(led)['fail']['5'][0] != 3; L.d.BEGAN += 9999                           # 시간이 모자란 것은 실패로 세지 않는다
+assert L.main([led]) == 0 and (L.state(led)['fail'].get('5') or [0])[0] != 3; L.d.BEGAN += 9999                           # 시간이 모자란 것은 실패로 세지 않는다
 assert L.main([led]) == 0 and '**랩**' in md(); box['items'][0]['version'] = 4; dump('magazine/in/items.json', box)
 real = L.weave; L.weave = lambda *a: (_ for _ in ()).throw(L.d.Shut('x')); assert L.main([led]) == 1 and L.state(led)['items']['5']['version'] == 3 and L.state(led)['next']['5']['version'] == 4
 n = len(calls); L.weave = real; assert L.main([led]) == 0 and len(calls) == n + 1 and L.state(led)['items']['5']['version'] == 4      # 읽은 것은 다시 읽지 않는다
+keep = json.dumps(box); box['items'] = []; dump('magazine/in/items.json', box); L.weave = lambda *a: (_ for _ in ()).throw(L.d.Shut('x')); L.main([led]); s = L.state(led); L.weave = real      # 지우신 쪽지는 묶기가 막혀도 남지 않는다
+assert not s['items'] and not s['next'] and '랩-5' not in json.dumps(s['all']['topics']) and not s['all'].get('head') and '**랩**' not in md() and L.main([led, 'todo']) == 1
+os.rename(os.path.join(led, 'magazine/in/items.json'), led + '/x'); dump('magazine/정리.json', {**s, 'items': {'5': {}}}); assert L.main([led]) == 0 and L.state(led)['items']; os.rename(led + '/x', os.path.join(led, 'magazine/in/items.json')); dump('magazine/정리.json', s)
 for p in os.listdir(os.path.join(led, L.d.OUT)): os.remove(os.path.join(led, L.d.OUT, p))
 box['items'] = []; dump('magazine/in/items.json', box); n = len(calls); assert L.main([led, 'todo']) == 1 and L.main([led]) == 0 and len(calls) == n and '**' not in md() and L.main([led, 'todo']) == 0 and L.state(led)['items'] == {} == L.state(led)['next']
 print('됨')

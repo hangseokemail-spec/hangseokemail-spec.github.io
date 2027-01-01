@@ -60,6 +60,20 @@ def new(box, s):
     return [x for x in box.get('items') or [] if (have.get(str(x['id'])) or {}).get('version') != x['version'] and not (f(x) and f(x)[0] == x['version'] and f(x)[1] >= TRIES)]
 
 
+def gone(box, s):
+    """소재함에서 지우신 쪽지가 장부에 남아 있으면 그 번호들."""
+    return {*s['items'], *s['next'], *s['fail']} - {str(x['id']) for x in box.get('items') or []}
+
+
+def wipe(s, ids):
+    """빠진 것의 이야기가 앞의 묶음 글에도 남지 않게 말을 비운다. 주제 이름과 나머지 자리는 다음 묶기가 잇게 둔다."""
+    a = s['all']
+    if not ids or not a: return
+    for i in ids: s['how'].pop(i, None)
+    top = [{'name': t['name'], 'notes': [n for n in ([i for i in ns if i not in ids] for ns in t['notes']) if n], 'say': ''} for t in a.get('topics') or []]
+    s['all'] = {'topics': [t for t in top if t['notes']], 'of': [x for x in a.get('of') or [] if x[0] not in ids] + [['빠짐', 0]]}      # 묶음이 달라졌으니 다시 묶게 한다
+
+
 def late():
     return time.time() > d.BEGAN + d.MINUTES * 60 - 20
 
@@ -160,6 +174,8 @@ def run(led):
     box, s, lock, err = notes(led), state(led), threading.Lock(), []
     out = os.path.join(led, OUT)
     os.makedirs(os.path.dirname(out), exist_ok=True)
+    for i in gone(box, s):                                  # 지우신 쪽지는 묶기가 되든 안 되든 장부에서 먼저 뺀다
+        for k in ('items', 'next', 'fail'): s[k].pop(i, None)
 
     def go(x):
         if d.STOP.is_set() or late() or len(err) > 4: return
@@ -173,10 +189,11 @@ def run(led):
         with lock: s['next'][i] = r; s['fail'].pop(i, None); d.put(out + '.json', json.dumps(s, ensure_ascii=False, indent=1))
 
     with cf.ThreadPoolExecutor(d.WIDE) as ex: list(ex.map(go, sorted(new(box, s), key=lambda x: not x.get('thought'))))
-    here = {str(x['id']) for x in box.get('items') or []}      # 지우신 쪽지는 장부에도 남기지 않는다
-    both = {k: v for k, v in {**s['items'], **s['next']}.items() if k in here}                      # 새로 읽은 것은 묶기까지 된 뒤에 자리를 바꾼다
+    both = {**s['items'], **s['next']}                      # 새로 읽은 것은 묶기까지 된 뒤에 자리를 바꾼다
     its = live(led, box, s, both)
-    of = mark(its)
+    of, here = mark(its), {x['id'] for x in its}
+    wipe(s, {i for i, _ in s['all'].get('of') or [] if i not in here and i != '빠짐'})      # 지우셨거나 비공개로 바뀌었거나 두 주가 지난 것
+    s['days'] = {k: w for k, v in s['days'].items() if (w := [x for x in v if x['id'] in here])}
     if of != (s['all'].get('of') or []) and not jam(s, its) and not d.STOP.is_set() and (not its or not late()):
         try:
             a, how = weave(its, s['all']) if its else ({}, {})
@@ -198,8 +215,9 @@ def run(led):
 
 def main(a):
     box, s = notes(a[0]), state(a[0])
+    if 'items' not in box and s['items']: print('석스랩 쪽지 파일이 없음. 지우신 것으로 보지 않고 쉼'); return 0
     its = live(a[0], box, s, {**s['items'], **s['next']})
-    todo = bool(new(box, s) or mark(its) != (s['all'].get('of') or []) and not jam(s, its))
+    todo = bool(new(box, s) or gone(box, s) or mark(its) != (s['all'].get('of') or []) and not jam(s, its))
     return int(todo) if 'todo' in a else run(a[0]) if todo else 0
 
 

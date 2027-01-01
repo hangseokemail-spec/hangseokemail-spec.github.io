@@ -864,7 +864,7 @@ def offload(dry=False, urgent=None, conf_path=None, routine=False):
     rep = {'pct': pct, 'urgent': pct >= conf['urgent_pct'] if urgent is None else urgent, 'moved': 0, 'gb': 0, 'kept_secret': 0, 'unverified': 0, 'items': []}
     if pct < conf['start_pct'] and not dry and not routine:
         return rep
-    opened, me, total, held = open_paths(), os.getuid(), 0, []
+    opened, me, total = open_paths(), os.getuid(), 0
 
     def inside(rel):
         p = os.path.realpath(os.path.join(ROOT, rel))
@@ -888,17 +888,7 @@ def offload(dry=False, urgent=None, conf_path=None, routine=False):
         p = inside(m['path'])
         if not p:
             continue
-        days, kept, at = (m['urgent_days'] if rep['urgent'] else m['days']), set(), None
-        if m.get('keep'):   # 아직 쓸 차례가 안 온 파일의 목록(만드는 작업이 적음). 목록이 없거나 상했으면 예전 기한대로
-            try:
-                with open(os.path.join(ROOT, m['keep']), encoding='utf-8') as f:
-                    k = json.load(f)
-                if not isinstance(k['files'], list) or not all(isinstance(x, str) for x in k['files']) or not 0 < float(k['at']) < time.time() + 86400:
-                    raise ValueError
-                kept, at = set(k['files']), float(k['at'])
-            except (OSError, ValueError, KeyError, TypeError):
-                days = m['days_no_keep']
-        cut, files = time.time() - days * 86400, {}
+        cut, files = time.time() - (m['urgent_days'] if rep['urgent'] else m['days']) * 86400, {}
         for dp, _, fns in os.walk(p):
             for n in fns:
                 q = os.path.join(dp, n)
@@ -906,13 +896,10 @@ def offload(dry=False, urgent=None, conf_path=None, routine=False):
                     st = os.lstat(q)
                 except OSError:
                     continue
-                if not os.path.isfile(q) or os.path.islink(q) or st.st_uid != me or st.st_mtime > cut or not st.st_size or q in opened or (DB_NAME.search(n) and not m.get('db')) or '\n' in q:
-                    continue
-                if m.get('keep') and (q in kept or st.st_ctime > (cut if at is None else min(cut, at))):   # 드라이브에서 받은 파일은 고친 날이 옛날이라 서버에 놓인 때로 잰다. 목록을 적은 뒤에 온 것은 아직 안 본 것
+                if not os.path.isfile(q) or os.path.islink(q) or st.st_uid != me or st.st_mtime > cut or not st.st_size or q in opened or DB_NAME.search(n) or '\n' in q:
                     continue
                 if looks_secret(q):
                     rep['kept_secret'] += 1
-                    held.append(os.path.relpath(q, ROOT))
                     continue
                 files[os.path.relpath(q, p)] = (st.st_size, st.st_mtime_ns)
         size = sum(x[0] for x in files.values())
@@ -952,11 +939,8 @@ def offload(dry=False, urgent=None, conf_path=None, routine=False):
             match = set()
         finally:
             shutil.rmtree(work, ignore_errors=True)
-        opened = open_paths()      # 올리는 몇 분 사이에 열린 것은 남긴다
         for rel in match:
             q = os.path.join(p, rel)
-            if q in opened or (DB_NAME.search(rel) and any(q2 in opened for q2 in (q + '-wal', q + '-shm', re.sub(r'-(wal|shm|journal)$', '', q)))):
-                continue
             try:
                 st = os.lstat(q)
                 if (st.st_size, st.st_mtime_ns) != files[rel]:   # 올리는 사이 바뀜 — 남긴다
@@ -968,14 +952,6 @@ def offload(dry=False, urgent=None, conf_path=None, routine=False):
                 pass
         item['moved'] = len(match)
         rep['unverified'] += len(files) - len(match)
-    if not dry:   # 키로 보여 안 올리고 남긴 파일의 이름. 허브는 공개라 서버에만 적고, 석스뱅크(core/storage/day.py)가 비공개 장부로 옮긴다
-        hp = os.path.join(ROOT, 'state', 'offload_held.json')
-        try:
-            with open(hp, encoding='utf-8') as f:
-                held += [x for x in json.load(f) if os.path.exists(os.path.join(ROOT, x))]
-        except (OSError, ValueError, TypeError):
-            pass
-        write(hp, sorted(set(held)))
     rep['gb'] = round(total / GB, 2)
     rep['after'] = df('/')['pct']
     print(('(시험) ' if dry else '') + f"서버 보관: {pct}% → {rep['after']}% · {rep['gb']}GB · 드라이브로 옮김 {rep['moved']}개 · 키로 보여 남김 {rep['kept_secret']} · 확인 안 돼 남김 {rep['unverified']}")
