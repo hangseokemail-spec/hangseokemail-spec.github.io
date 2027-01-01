@@ -2947,8 +2947,7 @@
     "python3 core/data/fin.py --hub .",
     "python3 core/data/fin_quick.py --hub .",
     "python3 core/data/fin_next.py --hub . --ledger \"$RUNNER_TMP/ledger\"",
-    "python3 core/data/short_int.py --hub . || true",
-    "python3 tech/screen.py"
+    "python3 core/data/short_int.py --hub . || true"
    ],
    "timeout_min": 25,
    "mem_mb": 160,
@@ -2964,14 +2963,76 @@
      "core/data/fin.json",
      "core/data/fin_quick.json",
      "core/data/fin_next.json",
-     "core/data/short_int.json",
-     "tech/data/screen.json"
+     "core/data/short_int.json"
     ],
     "message": "지난 실적 발표일과 재무 {kst_date}(서버 earn-days, SEC 접수 시각)",
     "theirs": true
    },
    "where_why": "SEC 티커표가 서버에서만 열림. 키와 AI를 쓰지 않음",
    "note": "12/31 10:23 석스님이 카드에서 고르신 보강 2번. 다음 날 아침 tech-build가 읽어 '실적 발표 뒤 첫날'을 셈한다. 손 실행 core/runner/kick/earn-days.txt"
+  },
+  {
+   "name": "tech-screen",
+   "label": "고르기 표",
+   "repo": "seoks-ledger",
+   "own_clone": "map",
+   "own_why": "몇 초짜리라 긴 작업이 쥔 사본을 기다리지 않게",
+   "lane": "quick",
+   "priority": 7,
+   "where": "server",
+   "stay_server": "잠금 API의 자료 폴더(/srv/seoks/state/radar-data/tech)에 표를 놓음",
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "link": "{tmp}/hub",
+     "own": "tech"
+    }
+   ],
+   "after": [
+    "tech-build:changed",
+    "earn-days:changed"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/tech-screen.txt"
+     ]
+    },
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "future/signal/screen/sets.json",
+      "future/signal/screen/past.json"
+     ]
+    }
+   ],
+   "cron": [
+    "40 9 * * 2-6"
+   ],
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "late_ok_min": 600,
+   "settle": {
+    "skip": "받은 자료를 엮기만 함"
+   },
+   "cmd": [
+    "python3 -B \"$RUNNER_TMP/hub/tech/screen.py\" --book future/signal/screen --put /srv/seoks/state/radar-data/tech"
+   ],
+   "commit": {
+    "paths": [
+     "future/signal/screen/table.json"
+    ],
+    "message": "고르기 표 {kst_date}(서버 tech-screen)"
+   },
+   "timeout_min": 4,
+   "mem_mb": 130,
+   "mem_src": "잼(클라우드)",
+   "note": "1/1 17:01 석스님 \"나만 보게\": 조건으로 고르기의 표를 공개 저장소 대신 비공개 장부와 잠금 API 자료 폴더에만 놓는다. 주가(tech-build)나 재무(earn-days)가 바뀐 뒤 돈다. AI 안 부름. 손 실행 core/runner/kick/tech-screen.txt"
   },
   {
    "name": "radar-gap",
@@ -9056,7 +9117,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs daily-after,earn-days,threads-post,tech-watch,visit-count,pair-review,org-put,dangol-put,results-media,github-tidy,top100-call-key,fin-read,firm-promises,firm-strength,firm-think,report-pick,feed-blogs,feed-industry,index-watch,customs10,pb-board,pb-evo,disk-watch,brain-use-check,brain-pack-research,top100-earn-watch,flow-check,share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch,fund-heard,regime-reports,share-check,share-news,report-claims,freeze,radar-ko,report-global,chart-sig,prices-swap-test,src-ledger,wealth-council-gemini,tg-getfeed,backup-repos,brain-gate-1225-now,brain-gate-1225-days2,brain-gate-1225-shadow1,brain-gate-1225-nobasket --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs daily-after,earn-days,tech-screen,threads-post,tech-watch,visit-count,pair-review,org-put,dangol-put,results-media,github-tidy,top100-call-key,fin-read,firm-promises,firm-strength,firm-think,report-pick,feed-blogs,feed-industry,index-watch,customs10,pb-board,pb-evo,disk-watch,brain-use-check,brain-pack-research,top100-earn-watch,flow-check,share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch,fund-heard,regime-reports,share-check,share-news,report-claims,freeze,radar-ko,report-global,chart-sig,prices-swap-test,src-ledger,wealth-council-gemini,tg-getfeed,backup-repos,brain-gate-1225-now,brain-gate-1225-days2,brain-gate-1225-shadow1,brain-gate-1225-nobasket --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
