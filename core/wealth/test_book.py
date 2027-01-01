@@ -398,9 +398,8 @@ def t_http(tmp):
         ok(c == 401, f'쿠키 없이 GET book → 401 ({c})')
         c, _ = req(base + '/wealth/book', b'{}')
         ok(c == 401, f'쿠키 없이 POST book → 401 ({c})')
-        exp = str(int(time.time()) + 3600)
-        secret = open(os.path.join(st, 'cookie_secret')).read().strip().encode()
-        ck = f'radar_auth={exp}.{hmac.new(secret, exp.encode(), hashlib.sha256).hexdigest()}'
+        from test_ticket import ticket
+        ck = 'radar_auth=' + ticket(D, st)
         c, j = req(base + '/wealth/book', cookie=ck)
         ok(c == 200 and j['book']['holdings']['accounts'] == {}, '빈 장부 GET')
         c, j = req(base + '/wealth/book', json.dumps({'op': 'account', 'name': '가짜'}).encode(), cookie=ck)
