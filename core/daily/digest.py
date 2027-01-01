@@ -334,7 +334,7 @@ def share(led):
     if not done: return None
     s = done[-1]; its = s['items'].values()
     sent = {n: sum(x['source'] != '못 읽음' and any(NAME[g] == n for g in x['go']) for x in its) for n in dict.fromkeys(NAME.values())}
-    return {'app': 'soje', 'name': '소재함 소화', 'at': s['at'], 'day': s['day'], 'use': '건수만 있다. 내용은 비공개 장부에 있다', 'in': sum(len(x['ids']) for x in its) + s.get('lost', 0), 'read': sum(x['source'] != '못 읽음' for x in its), 'sent': sent}
+    return {'app': 'soje', 'name': '소재함 소화', 'at': s['at'], 'day': s['day'], 'use': '건수만 있다. 내용은 비공개 장부에 있다', 'in': sum(len(x['ids']) for x in its) + s.get('lost', 0), 'read': sum(len(x['ids']) for x in its if x['source'] != '못 읽음'), 'sent': sent}
 
 
 def main(a):
