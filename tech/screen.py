@@ -191,6 +191,35 @@ def coming(x, f, e):
     return o
 
 
+def sets(rows):
+    """묶음마다 오늘 걸린 곳(in)과, 값이 비어 걸리는지 알 수 없는 곳(un)"""
+    o = {'in': {}, 'un': {}, 'f': {}}
+    for b in jl('tech', 'screen_sets.json')['sets']:
+        o['f'][b['id']] = b['f']
+        o['in'][b['id']] = []
+        for x in rows:
+            v = [(x.get(k), lo, hi) for k, lo, hi in b['f']]
+            k = 'un' if any(a is None for a, _, _ in v) else 'in' if all((lo is None or a >= lo) and (hi is None or a <= hi) for a, lo, hi in v) else None
+            if k:
+                o[k].setdefault(b['id'], []).append(x['t'])
+    return o
+
+
+def fresh(rows, asof, old):
+    """바로 앞 거래일에는 안 걸렸다가 오늘 걸린 곳. 앞날에 표에 없었거나 값이 비었던 회사는 새로 든 것이 아니라 자료가 찬 것이라 뺀다.
+    같은 날 다시 돌려도 견주는 앞날은 그대로다"""
+    day = {'asof': asof, 'all': [x['t'] for x in rows], **sets(rows)}
+    was = old.get('day') or {}
+    was = (was if was.get('asof', '9') < asof else was.get('was')) or None
+    if was:
+        was = {k: v for k, v in was.items() if k != 'was'}
+        known = set(was['all'])
+        new = {b: [t for t in ts if t in known and t not in was['in'].get(b, []) and t not in was['un'].get(b, [])] for b, ts in day['in'].items() if b in was['in'] and was.get('f', day['f']).get(b) == day['f'][b]}     # 묶음의 조건을 고친 날은 그 묶음을 쉰다
+        day['was'] = was
+        return day, {'from': was['asof'], 'by': {b: ts for b, ts in new.items() if ts}}
+    return day, None
+
+
 TWO = {'GOOGL', 'FOXA', 'NWSA', 'BRK-B', 'BF-B', 'LEN', 'HEI', 'UHAL'}     # 주식 종류가 둘 이상 상장된 곳은 전체 주식과 견줄 수 없어 공매도 비율을 비운다
 
 
@@ -255,11 +284,13 @@ def build():
         rows.append(row)
     keys = list(dict.fromkeys(k for x in rows for k in x))
     rows.sort(key=lambda x: -(x.get('cap') or 0))
+    day, new = fresh(rows, ix['asof'], old)
     with open(OUT + '.tmp', 'w', encoding='utf-8') as f:
-        json.dump({'asof': ix['asof'], 'si': si.get('asof'), 'cols': keys, 'rows': [[x.get(k) for k in keys] for x in rows], 'past': (jl('tech', 'data', 'screen_past.json') or {}), 'pat': jl('tech', 'data', 'pat.json') or {'names': [], 'by': {}}, 'anc': anc}, f, ensure_ascii=False, separators=(',', ':'))
+        json.dump({'asof': ix['asof'], 'new': new, 'day': day, 'si': si.get('asof'), 'cols': keys, 'rows': [[x.get(k) for k in keys] for x in rows], 'past': (jl('tech', 'data', 'screen_past.json') or {}), 'pat': jl('tech', 'data', 'pat.json') or {'names': [], 'by': {}}, 'anc': anc}, f, ensure_ascii=False, separators=(',', ':'))
     os.replace(OUT + '.tmp', OUT)
     blank = {k: sum(x.get(k) is None for x in rows) for k in keys}
     print('묵어서 비운 곳', len(late), ' '.join(late))
+    print('새로 든 곳', {b: len(t) for b, t in new['by'].items()} if new else '앞날 표가 없음')
     print('고르기 표', len(rows), '곳, 칸', len(keys), '빈 곳', {k: v for k, v in blank.items() if v})
     return rows
 
