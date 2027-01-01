@@ -2553,6 +2553,12 @@
   },
   {
    "name": "tech-watch",
+   "light_if": {
+    "big_busy_min": 10,
+    "stale_min": 180,
+    "free_mb": 550
+   },
+   "light_if_why": "1/1: 큰 자리를 Daily 물음이 이어 써 100분 넘게 기다림. 실측 250~280MB라 남은 메모리가 550MB 이상이면 작은 자리에서",
    "lane": "signal",
    "repo": "seoks-ledger",
    "own_clone": "long",
