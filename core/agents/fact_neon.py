@@ -40,8 +40,9 @@ def ask(text):
     except (OSError, ValueError) as e:
         raise RuntimeError(f'통로에 닿지 못함({type(e).__name__})')
     c, u = (d.get('candidates') or [{}])[0], d.get('usageMetadata') or {}
+    known = u.get('promptTokenCount') and u.get('candidatesTokenCount')
     usd = (((u.get('promptTokenCount') or 0) + (u.get('toolUsePromptTokenCount') or 0)) * IN + ((u.get('candidatesTokenCount') or 0) + (u.get('thoughtsTokenCount') or 0)) * OUT) / 1e6
-    return ''.join(p.get('text', '') for p in (c.get('content') or {}).get('parts') or [] if not p.get('thought')), usd, len((c.get('groundingMetadata') or {}).get('webSearchQueries') or [])
+    return ''.join(p.get('text', '') for p in (c.get('content') or {}).get('parts') or [] if not p.get('thought')), usd if known else MOST, len((c.get('groundingMetadata') or {}).get('webSearchQueries') or [])
 
 
 def read(t):
@@ -85,9 +86,11 @@ def todo(led):
     return [q for q in sorted(glob.glob(os.path.join(d, '*.md'))) if os.path.isfile(q) and not os.path.islink(q) and not q.endswith('.답.md') and not os.path.lexists(q[:-3] + '.답.md')]
 
 
-def note(led, name, usd, got, seek):
+def note(led, name, usd, got, seek, at=None):
+    at = at or dt.datetime.now(KST).isoformat(timespec='seconds')        # 맞추는 줄은 잡아 둔 때로 적어 달이 바뀌어도 같은 달에서 빠지게
     with open(os.path.join(led, LOG), 'a', encoding='utf-8') as f:
-        f.write(json.dumps({'at': dt.datetime.now(KST).isoformat(timespec='seconds'), 'what': '올린 글 사실 확인 ' + name, 'ai': WHO, 'usd': round(usd, 4), 'got': got, 'left': '문장마다의 판정과 원문 주소', 'search': seek}, ensure_ascii=False) + '\n')
+        f.write(json.dumps({'at': at, 'what': '올린 글 사실 확인 ' + name, 'ai': WHO, 'usd': round(usd, 4), 'got': got, 'left': '문장마다의 판정과 원문 주소', 'search': seek}, ensure_ascii=False) + '\n')
+    return at
 
 
 def put(p, t, over=True):
@@ -141,23 +144,26 @@ def one(led, q, end):
             err = '이번 회차 시간이 다 됨'
         if err:
             break
-        note(led, name, MOST, '보내기 전에 잡아 둔 가장 큰 값', 0)      # 답을 못 받아 얼마인지 모르면 이대로 둔다
+        at = note(led, name, MOST, '보내기 전에 잡아 둔 가장 큰 값', 0)      # 답을 못 받아 얼마인지 모르면 이대로 둔다
         try:
             t, usd, seek = ask(f'{head}\n{FORM}\n---\n글 전체\n{whole}\n\n출처\n{src}\n\n이번에 볼 문장: {", ".join(map(str, p))}\n')
         except RuntimeError as e:
             err = str(e)
             if isinstance(e, Free):
-                note(led, name, -MOST, '돈이 안 나가 되돌림', 0)
+                note(led, name, -MOST, '돈이 안 나가 되돌림', 0, at)
             break
         new = rows(t, {n: ss[n] for n in p})
         st['asked'] += p
         st['got'].update({str(n): r for n, r in new.items()})
         st['usd'], st['search'] = st['usd'] + usd, st['search'] + seek
         put(mid, json.dumps(st, ensure_ascii=False))
-        note(led, name, usd - MOST, f'{len(new)}/{len(p)}곳의 답. 실제 {usd:.2f}달러로 맞춤', seek)
+        note(led, name, usd - MOST, f'{len(new)}/{len(p)}곳의 답. 실제 {usd:.2f}달러로 맞춤', seek, at)
     if err:
         print(name, f"{len(st['asked'])}/{len(ss)}문장에서 멈춤: {err}")
         return False
+    if take(q) != text:
+        print(name, '묻는 동안 글이 바뀌어 다음 회차에 새로 물음')
+        return True
     got = {n: st['got'].get(str(n)) or {'n': n, 'got': '못 봄', 'fix': '', 'why': '판정이 오지 않음', 'src': ''} for n in ss}
     c = {k: sum(r['got'] == k for r in got.values()) for k in GOT}
     put(out, f"<!-- 답한 AI: {WHO}, {st['usd']:.2f}달러, 검색 {st['search']}번 -->\n" + ', '.join(f'{k} {v}' for k, v in c.items()) + '\n\n'
