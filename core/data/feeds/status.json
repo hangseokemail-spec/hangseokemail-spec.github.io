@@ -102,14 +102,14 @@
   "ok": true
  },
  "feed-alpaca-news": {
-  "at": "2027-01-01T20:49:26+09:00",
-  "calls": 2,
+  "at": "2027-01-02T00:13:15+09:00",
+  "calls": 1,
   "error_sample": [],
   "errors": 0,
-  "events_added": 53,
+  "events_added": 5,
   "fail_streak": 0,
-  "got": 54,
-  "last_ok": "2027-01-01T20:49:26+09:00",
+  "got": 6,
+  "last_ok": "2027-01-02T00:13:15+09:00",
   "note": "알파카 뉴스 그림자(O-hq-알파카) — 사건 장부 kind alpaca_news(비공개), 지금 앱·화면에 안 씀",
   "ok": true,
   "sources": [
@@ -190,20 +190,21 @@
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2027-01-01T22:01:23+09:00",
+  "at": "2027-01-01T23:11:52+09:00",
   "customs": "ok",
-  "customs_nation": "ok",
+  "customs_nation": "오늘 받음",
   "customs_nation_rows_added": 0,
   "customs_rows_added": 0,
   "dram_rows_added": 0,
   "error_sample": [
+   "scout hsimp: Comtrade 2026-08: HTTPError",
    "scout domn: HTTP Error 403: Forbidden",
    "scout erco: HTTPError 403",
    "scout2 ergis: HTTPError HTTP Error 403: Forbidden"
   ],
-  "errors": 3,
+  "errors": 4,
   "fail_streak": 0,
-  "last_ok": "2027-01-01T22:01:23+09:00",
+  "last_ok": "2027-01-01T23:11:52+09:00",
   "mem_cn": {
    "cfm_date": "2026-12-29",
    "cxmt": [
@@ -222,9 +223,9 @@
    ],
    "date": "2027-01-01",
    "ddr5_16g_7d": -0.58,
-   "filled": 1,
+   "filled": 0,
    "items": 274,
-   "rows_added": 49
+   "rows_added": 0
   },
   "mem_lead_points": 426,
   "mem_public_points": 800,
@@ -3450,7 +3451,7 @@
   "ok": true,
   "taiwan_rows_added": 0,
   "tw_odm_filled": 0,
-  "vast_rows_added": 8
+  "vast_rows_added": 6
  },
  "feed-macro": {
   "at": "2027-01-01T19:04:42+09:00",
