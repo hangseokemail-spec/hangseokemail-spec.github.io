@@ -1,7 +1,7 @@
 """python3 core/agents/test_fact_neon.py"""
 import json, os, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import fact_neon as F
+import fact_neon as F; F.N = 30
 led = tempfile.mkdtemp(); d = os.path.join(led, F.DIR); os.makedirs(d); q = os.path.join(d, '가.md'); calls = []
 text = '지시\n---\n' + '\n'.join(f'{i}. 매출은 {i}억 달러다.' for i in range(1, 76)) + '\n\n출처\n[1] 공시 https://a.b\n'
 open(q, 'w').write(text); os.symlink('/etc/hostname', os.path.join(d, '밖.md'))
