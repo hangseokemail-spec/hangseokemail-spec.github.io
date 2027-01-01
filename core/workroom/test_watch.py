@@ -80,6 +80,23 @@ def test_lost_to_off():
     assert [st(0), st(10), st(119), st(121)] == ['on', 'lost', 'lost', 'off']
 
 
+def test_rise():
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as d:
+        rc, me, out = d + '/rc', d + '/watch.py', d + '/out'
+        open(rc, 'w').write('[ -z "$PS1" ] && return\n')
+        open(me, 'w').write(f"import sys; open({out!r}, 'a').write(' '.join(sys.argv[1:]))")
+        watch.rise(rc, me)
+        watch.rise(rc, me)
+        assert open(rc).read().count('watch.py') == 2 and open(rc).read().endswith('return\n')   # 두 번 불러도 한 줄
+        subprocess.run(['bash', '-c', f'source {rc}'], check=True)
+        for _ in range(50):
+            if os.path.exists(out) and open(out).read():
+                break
+            time.sleep(0.1)
+        assert open(out).read() == 'loop --cloud --alone'
+
+
 def test_cloud():
     c = watch.Cloud()
     os.environ['CLAUDE_CODE_REMOTE_SESSION_ID'] = 'cse_01TESTabcdefgh'
