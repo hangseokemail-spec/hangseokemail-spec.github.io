@@ -13264,6 +13264,86 @@
    "ledger_own_why": "12/26 듀엣 A: 큰 자리의 긴 작업이 장부 기본 사본(seoks-ledger@main) 잠금을 쥔 동안 장부를 쓰는 작은 작업(한 주 표·소화 카드·ETF 판·주간 안건 등)이 자리가 비어도 못 돎(12:16부터 한 시간 넘게) → 장부는 따로 사본 long(긴 작업끼리 함께 씀)"
   },
   {
+   "name": "firm-past",
+   "why": "1/1 석스님 \"이런 류의 분석이 실적 레이더에도 들어가면 좋을듯.. 기업 top100에도 과거 사례랑 엮어서\". 새 분기 보고서가 나온 회사마다 비슷했던 때를 다시 세고, 아스트라가 쓰고, 코드가 원문과 맞추고, 네온이 확인한다(core/radar/past/build.py)",
+   "lane": "codex",
+   "priority": 6,
+   "nice": 15,
+   "repo": "hangseokemail-spec.github.io",
+   "own_clone": "long",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger",
+     "own": "long"
+    },
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd",
+     "own": "hint"
+    }
+   ],
+   "where": "server",
+   "where_why": "Codex와 agy 로그인이 서버에 있음(firm-think와 같음)",
+   "mem_mb": 350,
+   "mem_src": "Codex CLI 300MB(firm-think와 같음)",
+   "timeout_min": 80,
+   "cron": [
+    "35 13,20 * * *"
+   ],
+   "late_ok_min": 600,
+   "late_why": "새 분기 보고서가 나온 회사만 하므로 늦어도 같음",
+   "not_during": [
+    [
+     "03:00",
+     "08:45"
+    ]
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/firm-past.txt"
+     ]
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "env_opt": [
+    "SEC_UA"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
+    "python3 core/radar/past/build.py count --ledger \"$RUNNER_TMP/ledger\" --only MRVL,DE,CSCO",
+    "python3 core/radar/past/build.py write --ledger \"$RUNNER_TMP/ledger\" --only MRVL,DE,CSCO --max 3"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "future/firm/past"
+     ],
+     "message": "회사마다 비슷했던 과거 {kst_date} {kst_hm}(서버 firm-past)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(비슷했던 과거) {kst_date}",
+     "always": true
+    }
+   ],
+   "note": "견본 세 곳만 장부에 쓰고 화면에는 내지 않는다. 디자인팀 확인 뒤 --only를 빼고 pub을 더해 두 앱에 싣는다"
+  },
+  {
    "name": "firm-think",
    "why": "12/29 06:45 석스님: 1회용이 아니라 계속 도는 것. 새 실적이 나온 회사의 생각과 기록을 아스트라가 다시 쓰고, 코드가 원문 글귀를 맞추고, 네온이 확인한 것만 남긴다",
    "lane": "codex",
@@ -18107,6 +18187,36 @@
    "mem_src": "추정(JSON 몇 개·git)",
    "need_1201": "아니오",
    "note": "2026-12-18 06:27 석스님 \"거기 글로 치면 바로 연락이 닿아야지\" · \"대장은 프로젝트마다\" — AI 작업실 화면 명령 칸 POST /api/workroom/order(qa_api → core/workroom/order_api.py, 잠금 쿠키)가 자료 폴더 workroom/orders/in/에 둔 명령을 비공개 seoks-ledger dispatch/hq/<시각>-workroom-명령-<id>.md 지시서(받는 이 = 그 프로젝트 대장)로 올리고 신호 수신기를 SIG_TOKEN_hq로 깨움(1분 간격·하루 30번, 발행 보호 창에도 바로 — 석스님 12/18 09:29 결정) + 텔레그램 「연합 작전 중계」 방에 봇 '받음' 한 줄. 명령 글은 공개 허브에 안 씀. 할 일 없으면 skip_if로 건너뜀(토큰 0)"
+  },
+  {
+   "name": "workroom-todo",
+   "lane": "quick",
+   "priority": 3,
+   "repo": "seoks-ledger",
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "command/workroom/todo.json"
+     ]
+    }
+   ],
+   "cron": [
+    "7,27,47 * * * *"
+   ],
+   "late_ok_min": 10,
+   "log_skip": false,
+   "cmd": [
+    "python3 -m json.tool command/workroom/todo.json > /dev/null && cp command/workroom/todo.json /srv/seoks/state/radar-data/workroom-beats/todo.json.tmp && chmod 644 /srv/seoks/state/radar-data/workroom-beats/todo.json.tmp && mv /srv/seoks/state/radar-data/workroom-beats/todo.json.tmp /srv/seoks/state/radar-data/workroom-beats/todo.json"
+   ],
+   "timeout_min": 2,
+   "where": "server",
+   "where_why": "상황실 자료 폴더가 서버에만 있음",
+   "mem_mb": 20,
+   "own_clone": "relay",
+   "own_clone_why": "긴 작업이 장부 사본을 쥐면 하실 일이 몇 분씩 늦게 떴다",
+   "skip_clean": true,
+   "note": "1/1 석스님 「하실 일이 갱신이 안되는 데??」: 스레드가 장부에 적은 하실 일을 1분 안에 상황실에 놓는다"
   },
   {
    "name": "workroom-ask-in",
