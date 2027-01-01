@@ -799,7 +799,9 @@
   {
    "name": "daily-map",
    "lane": "seoks",
-   "priority": 9,
+   "priority": 10,
+   "starve_min": 10,
+   "starve_why": "1/1: 까보니 「한눈에」가 21:30 회차로 바뀌어 줄이 밀린 밤에도 나와야 함(daily-soje와 같음)",
    "repo": "seoks-ledger",
    "where": "server",
    "stay_server": "소재함이 읽는 폴더(/var/lib/soje-map)에 놓음",
