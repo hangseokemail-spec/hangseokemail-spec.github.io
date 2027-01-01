@@ -36,6 +36,16 @@ BAD = re.compile(r'(sk-[A-Za-z0-9_-]{8,}|github_pat_\w+|ghp_\w+|AKIA[0-9A-Z]{12,
 _seen = {}             # (AI, 작업) -> 마지막으로 도는 것을 본 때
 _cache = {'t': 0, 'run': []}
 _lock = threading.Lock()
+ACCT = {'01AmPJ': 'cb'}   # 스레드 번호 앞자리로 가르는 계정(order_api.py SESSION_ACCT와 같음). 나머지는 클로드 A
+
+
+def acct(sid):
+    return next((w for p, w in ACCT.items() if str(sid).startswith(p)), 'ca')
+
+
+def clouds(L):
+    """하루 안에 소식이 온 스레드마다 한 장"""
+    return [dict(d, who=acct(d.get('sid'))) for d in (load(f, {}) for f in glob.glob(os.path.join(bdir(L), 'scan-cloud-*.json'))) if d and d.get('sid')]
 
 
 def load(p, d=None):
@@ -128,14 +138,24 @@ def save_scan(L, body):
     p = os.path.join(bdir(L), f'scan-{dev}.json')
     with _lock:
         old = load(p, {}) or {}
+        d = {'device': dev, 'kind': re.sub(r'[^\w ]', '', str(body.get('kind') or ''))[:20], 'sid': re.sub(r'\W', '', str(body.get('sid') or ''))[:40],
+             'at': now.isoformat(timespec='seconds'), 'run': run}
+        if dev.startswith('cloud-'):   # 스레드의 이름과 마지막으로 일한 때. 컨테이너가 잠들거나 새로 떠도 앞의 것을 지킨다
+            th = body.get('thread') if isinstance(body.get('thread'), dict) else {}
+            t = re.sub(r'[\x00-\x1f\ufffd<>]+', ' ', str(th.get('t') or '')).strip()[:60]
+            d['t'] = t if t and not BAD.search(t) else old.get('t') or ''
+            s, sa = th.get('st') if th.get('st') in ('on', 'ask', 'off') else None, ts(th.get('at'))
+            d['st'], d['st_at'] = (s, min(sa, now).isoformat(timespec='seconds')) if s and sa else (old.get('st') or '', old.get('st_at'))
+            d['ran'] = d['at'] if run else old.get('ran')
+            for r in run:
+                r.update(who=acct(d['sid']), task=d['t'] or r['task'])
         note(L, now, dev, old.get('run') or [], run)
-        write(p, {'device': dev, 'kind': re.sub(r'[^\w ]', '', str(body.get('kind') or ''))[:20], 'sid': re.sub(r'\W', '', str(body.get('sid') or ''))[:40],
-                  'at': now.isoformat(timespec='seconds'), 'run': run})
+        write(p, d)
     if dev.startswith('home-') and isinstance(body.get('usage'), list):
         u = [x for x in map(use_row, body['usage'][:6]) if x]
         if u:
-            u, acct = meter.by_lane(u)
-            write(os.path.join(bdir(L), f'usage-{dev}.json'), {'at': now.isoformat(timespec='seconds'), 'ais': u, 'acct': acct})
+            u, lane = meter.by_lane(u)
+            write(os.path.join(bdir(L), f'usage-{dev}.json'), {'at': now.isoformat(timespec='seconds'), 'ais': u, 'acct': lane})
     if dev.startswith('cloud-'):
         for f in glob.glob(os.path.join(bdir(L), 'scan-cloud-*.json')):
             if time.time() - os.path.getmtime(f) > 86400:
@@ -152,6 +172,17 @@ def jobs_run(L):
         if b.get('phase') == 'run' and t and datetime.now(KST) - t < timedelta(hours=4):
             out[b.get('job')] = t
     return out
+
+
+def beats(L, now):
+    """서버 작업의 시작과 끝 소식: 지금 도는 것과 10분 안에 끝난 것. 실행기가 그때마다 바로 적는다. 금융 노선도가 이것으로 움직인다."""
+    out = []
+    for f in glob.glob(os.path.join(L, 'workroom', 'now', '*.json')):
+        b = load(f, {}) or {}
+        t = ts(b.get('end') if b.get('phase') != 'run' else b.get('start'))
+        if b.get('job') and b.get('phase') not in (None, 'say', 'skip') and t and (now - t).total_seconds() < (4 * 3600 if b['phase'] == 'run' else 600):
+            out.append({**{k: b.get(k) for k in ('job', 'start', 'end')}, 'phase': b['phase'] if b['phase'] in ('run', 'ok') else 'fail'})
+    return sorted(out, key=lambda b: str(b['end'] or b['start']), reverse=True)[:40]
 
 
 _cmds = {'t': 0, 'v': {}}
@@ -340,20 +371,6 @@ def apply(L, st, jobmap, label, guess, now=None, ps=None):
             m.update(state='rest', kind='rest', task=t, since=e['at'] if e else old.get('since') if old.get('state') == 'rest' and old.get('since') else iso, last=iso,
                      src='도는 프로그램도 기다리는 작업도 없는 것을 확인')
         mem[who] = m
-    for who in ('ca', 'cb'):   # 클로드는 스스로 남긴 줄이 더 자세하므로, 그 줄이 없는 세션만 더한다
-        m = mem.setdefault(who, {'state': 'rest', 'kind': 'rest', 'task': '쉬는 중', 'since': iso})
-        if m.get('limit'):
-            continue
-        acts = ([m] if m.get('state') in ('work', 'meet') else []) + list(m.get('also') or [])
-        have = {str(x.get('sid') or '')[-6:] for x in acts if x.get('sid')}
-        new = [row(r) for r in c['run'] if r['who'] == who and (r.get('sid') or r['key'])[-6:] not in have]
-        if new and m.get('state') not in ('work', 'meet'):
-            keep = {k: v for k, v in m.items() if k not in CLR}
-            also = m.get('also') or []
-            m = mem[who] = dict(keep, **new[0], live=True, src='프로그램이 도는 것을 직접 확인', also=also)
-            new = new[1:]
-        if new:
-            m['also'] = (m.get('also') or []) + new[:6]
     ev = st.setdefault('events', [])
     for who, e in ended.items():
         ev.append({'at': e['at'], 'who': who, 'text': '끝냄: ' + (label(e['job']) if e.get('job') else e.get('task') or '맡은 일')})
@@ -367,8 +384,11 @@ def check(L, st):
     n = {w: sum(r['who'] == w for r in c['run']) for w in ('astra', 'gem', 'ca', 'cb')}
     shown = {w: {'state': (st['members'].get(w) or {}).get('state'), 'why': (st['members'].get(w) or {}).get('why'),
                  'n': ((st['members'].get(w) or {}).get('state') in ('work', 'meet')) + sum(a.get('state') in ('work', 'meet') for a in (st['members'].get(w) or {}).get('also') or [])} for w in n}
+    n_ = st.get('now') or {}
     bad = [w for w in AIS if bool(n[w]) != (shown[w]['state'] == 'work')] + [w for w in ('ca', 'cb') if n[w] and shown[w]['state'] not in ('work', 'meet', 'sleep')]
     return {'ok': not bad, 'at': datetime.now(KST).isoformat(timespec='seconds'), 'real': n, 'shown': shown, 'bad': bad, 'waiting': len(c['wait']),
             'links': [{k: x[k] for k in ('name', 'at', 'state', 'n')} for x in c['links']],
+            'now': {'v': n_.get('v'), 'at': n_.get('at'), 'n': n_.get('n'), 'todo': len(n_.get('todo') or []), 'bad': len(n_.get('bad') or []),
+                    'threads': {r['id']: [r['st'], r['since'], r['t'] != '이름을 아직 모르는 일'] for r in n_.get('work') or [] if r.get('where') == '스레드'}},   # 스레드 번호 끝자리와 상태만. 이름과 물음은 잠금 뒤에서만
             'web_at': (load(os.path.join(bdir(L), 'usage-web-gemini.json'), {}) or {}).get('at'),   # 크롬 확장의 마지막 소식(시각만, 값은 잠긴 화면에서만)
             'self_at': {w: (load(os.path.join(bdir(L), f'usage-{d}.json'), {}) or {}).get('at') for d, w in SEEN.items() if w != 'neon-chat'}}   # 뮤즈와 피클이 마지막으로 보낸 시각
