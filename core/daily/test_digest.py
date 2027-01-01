@@ -43,4 +43,24 @@ x['items'].append(it(8, 'a', '메모', [{'role': 'source', 'text': '같은 때 �
 assert s['done'] and s['items']['1']['ids'] == [1, 2, 8] and '7' in s['items'] and s['lost'] == 0      # 처리한 묶음에 더 들어온 글도 읽는다
 os.makedirs(os.path.join(led, D.IN, '2027-01-06')); json.dump({'items': [it(1, 'a', '우리 반 메모', [{'role': 'source', 'text': '혼자만의 글이다'}])]}, open(os.path.join(led, D.IN, '2027-01-06/items.json'), 'w')); n = len(calls)
 assert D.main([led, '--day', '2027-01-06']) == 0 and len(calls) == n + 1 and D.load(led, '2027-01-06')['all']['write'] == []      # 개인 소재만 있는 날은 엮지 않고 끝낸다
+# 긴 그림 PDF(1/2): 나눠 끝까지 옮기고, 빠뜨린 쪽은 못 읽은 것으로 적고, 첫 차례에 덜 되면 다음 차례가 남은 쪽만 잇는다
+open(box + '/files/b.pdf', 'wb').write(b'%PDF-1.4 x'); real = D.count, D.draw, D.subprocess.run; pdf = {'id': '9', 'parts': [{'role': 'file', 'file': 'files/b.pdf', 'body': '도장' * 200}]}
+D.count = lambda f: 71; D.draw = lambda f, a, b: {k: 'QQ==' for k in range(a, b + 1)}; D.subprocess.run = lambda *a, **k: type('R', (), {'stdout': ('도장 글 ' * 5 + chr(12)).encode() * 71})()
+asked, drop = [], {45}
+def google(path, b, head=()):
+    ns = [int(p['text'][:-1]) for p in b['contents'][0]['parts'] if 'text' in p]; asked.append(ns); assert path.startswith('/google') and head == {'x-seoks-app': 'pages'}
+    return {'candidates': [{'finishReason': 'STOP', 'content': {'parts': [{'text': '생각', 'thought': True}, {'text': ''.join(f'[[{n}]]\n{n}번 글\n' for n in ns if n not in drop)}]}}]}
+D.http = google; D.KEEP.update(dir=os.path.join(led, D.OUT, '쪽'), last=False)
+try: D.shown(pdf, box); assert False
+except D.Shut as e: assert '1쪽이 남음' in str(e)
+assert len(asked) == 9 and asked[-1] == [45]; drop.clear(); t, pics, _, _, miss = D.shown(pdf, box)
+assert len(asked) == 10 and not pics and not miss and '[71쪽]\n71번 글' in t and '[45쪽]\n45번 글' in t
+drop.update({45, 46, 47, 60}); D.KEEP.update(dir=None, last=True); assert D.shown(pdf, box)[4][0]['why'] == '모두 71쪽 가운데 45~47, 60쪽은 못 읽음'
+D.count = lambda f: 25; n = len(asked); t = D.shown(pdf, box); assert len(t[1]) == 25 and not t[4] and len(asked) == n      # 서른 쪽까지는 전처럼 그림으로
+D.count = lambda f: 200; drop.clear(); assert D.shown(pdf, box)[4][0]['why'].endswith('151~200쪽은 못 읽음')
+def dead(*a): raise D.Shut('통로 402')
+D.http = dead; t = D.shown(pdf, box); assert len(t[1]) == 30 and t[4][0]['why'].endswith('31~200쪽은 못 읽음')      # 제미나이가 막히면 앞 서른 쪽은 그림으로
+D.http = google; os.makedirs(os.path.join(led, D.OUT, '쪽'), exist_ok=True); w = os.path.join(led, D.OUT, '쪽', '시험.json'); D.put(w, json.dumps({'pdf': f'{D.IN}/{day}/files/b.pdf', 'pages': [3, 5]}))
+D.trial(led); n = len(asked); D.trial(led); assert asked[-1] == [3, 4, 5] and len(asked) == n and '[[4쪽]]' in open(w[:-5] + '.md').read()
+D.count, D.draw, D.subprocess.run = real
 print('통과')
