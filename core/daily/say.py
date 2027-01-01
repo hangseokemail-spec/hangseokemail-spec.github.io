@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Seoks Daily 글마다 석스님의 답: 「올리기」와 「고칠 곳」(12/31 17:02 "내가 오케이 할 때 등록하면 됨.. 각 글별로").
   서버: qa_api의 POST /radar/daily/say -> save(), GET /radar/daily -> read(). 잠금이 풀린 기기만.
+  새 호는 석스님께 먼저(1/1 09:04 "비공개 판으로 내게 먼저 보여줘"): 「공개하기」(id ed, op open)를 누르신 호만 누구에게나 열린다. edition()이 가르고, 앞서 공개한 호는 daily/public.json에 둔다.
+  공개한 호 지키기: python3 core/daily/say.py public <서비스 자료 폴더> <장부> <새로 놓을 판>   (서버 작업 daily-put이 새 판을 놓기 바로 앞에)
   옮기기: python3 core/daily/say.py <서비스 자료 폴더> <장부> [todo]   (서버 작업 daily-say. todo는 옮길 것이 없으면 끝 코드 0)
 말씀은 비공개 장부 daily/답/<날짜>.jsonl에만 두고, 화면 코드와 이 저장소에는 두지 않는다. 앞줄은 고치지 않는다."""
 import datetime as dt
@@ -19,12 +21,60 @@ class Reject(ValueError):
     pass
 
 
-def lines(data, day):
+def lines(data, day, sub='daily-say'):
     try:
-        with open(os.path.join(data, 'daily-say', day + '.jsonl'), encoding='utf-8') as f:
-            return [json.loads(x) for x in f if x.strip()]
+        with open(os.path.join(data, sub, day + '.jsonl'), encoding='utf-8') as f:
+            return [json.loads(x) for x in f if good(x)]
     except FileNotFoundError:
         return []
+
+
+def opened(L):
+    """그 호를 누구나 읽게 열었나. 마지막 줄이 open일 때만(shut은 되돌리기)"""
+    L = sorted((x for x in L if x.get('id') == 'ed'), key=lambda x: str(x.get('at', '')))
+    return bool(L) and L[-1].get('op') == 'open'
+
+
+def load(p):
+    with open(p, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def edition(data, mine):
+    """(보여 줄 판, 가장 새 호를 공개했나). 석스님께는 늘 가장 새 호, 남에게는 공개한 호만. 공개한 호가 없으면 FileNotFoundError"""
+    ed = load(os.path.join(data, 'daily', 'latest.json'))
+    op = opened(lines(data, str(ed.get('date'))))
+    if mine or op:
+        return ed, op
+    return load(os.path.join(data, 'daily', 'public.json')), op
+
+
+def public(data, ledger, new):
+    """새 판(new)이 놓이면 남에게 보일 것은 그보다 앞서 공개한 가장 새 호다. 글은 장부의 그 날짜 판에서(공개 뒤 고친 것도 따라온다), 코드가 끼운 유동성 칸은 그날 것을 지킨다"""
+    to, now = os.path.join(data, 'daily', 'public.json'), load(new)['date']
+    days = {os.path.basename(p)[:-6] for r in (os.path.join(data, 'daily-say'), os.path.join(ledger, 'daily', '답')) for p in glob.glob(os.path.join(r, '20*.jsonl'))}
+    L = {d: lines(data, d) + lines(ledger, d, 'daily/답') for d in days if d < now}
+    day = max((d for d, x in L.items() if opened(x)), default=None)
+    if not day:
+        print('앞서 공개한 호 없음')
+        return
+    was = [x for x in (peek(os.path.join(data, 'daily', 'latest.json')), peek(to)) if x and x.get('date') == day]
+    ed = peek(os.path.join(ledger, 'daily', day + '.json')) or (was[0] if was else None)
+    if not ed:
+        raise SystemExit(f'공개한 {day} 호의 판을 찾지 못함')
+    if was and was[0].get('flow'):
+        ed['flow'] = was[0]['flow']
+    with open(to + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(ed, f, ensure_ascii=False)
+    os.replace(to + '.tmp', to)
+    print('누구나 보는 호', day)
+
+
+def peek(p):
+    try:
+        return load(p)
+    except (OSError, ValueError):
+        return None
 
 
 def read(data, day):
@@ -32,7 +82,7 @@ def read(data, day):
     올리기는 그 글의 마지막 줄이 ok일 때만이다. 고칠 곳이 오면 앞선 ok는 사라지고, 고친 글(fixed)을 보시고 다시 누르셔야 산다."""
     out = {}
     L = lines(data, day) if re.fullmatch(r'20\d\d-\d\d-\d\d', str(day)) else []
-    for x in sorted((x for x in L if x.get('id')), key=lambda x: str(x.get('at', ''))):   # 장부에서 되받은 줄은 뒤에 붙으므로 때로 줄 세운다
+    for x in sorted((x for x in L if x['id'] != 'ed'), key=lambda x: str(x.get('at', ''))):   # 장부에서 되받은 줄은 뒤에 붙으므로 때로 줄 세운다
         o = out.setdefault(x['id'], {'ok': False, 'fix': [], 'again': False})
         if x['op'] == 'fix':
             o['fix'].append(x.get('text', ''))
@@ -53,6 +103,18 @@ def save(data, body):
         raise Reject('오늘 판을 읽지 못함')
     L = {'a': ed.get('articles'), 'r': ed.get('res')}.get(key[:1]) or []
     late = op == 'fix' and re.fullmatch(r'20\d\d-\d\d-\d\d', day) and 0 < (dt.date.fromisoformat(str(ed.get('date'))) - dt.date.fromisoformat(day)).days <= 7   # 밤에 적다 새 호가 나와도 말씀은 받는다
+    if key == 'ed':
+        if op not in ('open', 'shut'):
+            raise Reject('보낸 모양이 틀림')
+        if day != ed.get('date'):
+            raise Reject('새 호가 나왔습니다. 화면을 다시 열어 주세요')
+        with LOCK:
+            had = lines(data, day)
+            if opened(had) != (op == 'open'):   # 두 번 눌러도 한 번만
+                if len(had) >= 200:
+                    raise Reject('오늘은 더 받을 수 없습니다')
+                add(data, day, {'at': dt.datetime.now(KST).isoformat(timespec='seconds'), 'id': key, 'op': op})
+        return {'ok': True, 'say': read(data, day), 'open': op == 'open'}
     if not re.fullmatch(r'[ar][1-9]', key):
         raise Reject('보낸 모양이 틀림')
     if not late and (day != ed.get('date') or int(key[1]) > len(L)):
@@ -73,15 +135,19 @@ def save(data, body):
         if op == 'ok' and read(data, day).get(key, {}).get('fix'):
             raise Reject('고친 글을 보신 뒤에 올리기를 눌러 주세요')
         if not (had and op == 'fix' and any(x.get('id') == key and x.get('text') == text for x in had)):   # 두 번 눌러도 한 번만
-            os.makedirs(os.path.join(data, 'daily-say'), exist_ok=True)
-            with open(os.path.join(data, 'daily-say', day + '.jsonl'), 'a', encoding='utf-8') as f:
-                f.write(json.dumps(row, ensure_ascii=False) + '\n')
+            add(data, day, row)
     return {'ok': True, 'say': read(data, day)}
+
+
+def add(data, day, row):
+    os.makedirs(os.path.join(data, 'daily-say'), exist_ok=True)
+    with open(os.path.join(data, 'daily-say', day + '.jsonl'), 'a', encoding='utf-8') as f:
+        f.write(json.dumps(row, ensure_ascii=False) + '\n')
 
 
 def good(x):
     try:
-        return {'id', 'op', 'at'} <= set(json.loads(x))
+        return {'id', 'op', 'at'} <= set(json.loads(x))   # 빈 줄과 망가진 줄은 버린다
     except (ValueError, TypeError):
         return False
 
@@ -139,12 +205,31 @@ def selftest():
         assert move(d, g, True) == 3 and move(d, g, False) == 3 and move(d, g, True) == 0 and read(d, '2027-01-01')['a2'] == {'ok': False, 'fix': [], 'again': True}
         s(id='a1', op='fix', text='어제 글', date='2026-12-31', h='어제 제목')
         assert lines(d, '2026-12-31')[0]['h'] == '어제 제목'
+        put = lambda p, o: (os.makedirs(os.path.dirname(p), exist_ok=True), open(p, 'w', encoding='utf-8').write(json.dumps(o)))
+        D, new = os.path.join(d, 'daily', 'latest.json'), os.path.join(d, 'new.json')
+        def anon():
+            try:
+                return edition(d, False)[0]['date']
+            except FileNotFoundError:
+                return None
+        assert anon() is None and edition(d, True)[0]['date'] == '2027-01-01'
+        had = read(d, '2027-01-01')
+        assert s(id='ed', op='open')['open'] and s(id='ed', op='open')['open'] and anon() == '2027-01-01' and read(d, '2027-01-01') == had
+        assert not s(id='ed', op='shut')['open'] and anon() is None and s(id='ed', op='open')['open']
+        put(D, {**load(D), 'flow': {'key': '첫날'}}), put(os.path.join(g, 'daily', '2027-01-01.json'), {'date': '2027-01-01', 'articles': ['고친 글']})
+        put(new, {'date': '2027-01-02'}), public(d, g, new), os.replace(new, D)
+        assert anon() == '2027-01-01' and edition(d, True) == ({'date': '2027-01-02'}, False)
+        assert load(os.path.join(d, 'daily', 'public.json')) == {'date': '2027-01-01', 'articles': ['고친 글'], 'flow': {'key': '첫날'}}
+        put(new, {'date': '2027-01-03'}), public(d, g, new), os.replace(new, D)   # 2일 호는 말씀이 없었으니 끝내 열리지 않는다
+        assert anon() == '2027-01-01' and load(os.path.join(d, 'daily', 'public.json'))['flow'] == {'key': '첫날'}
     print('selftest 통과')
 
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['selftest']:
         selftest()
+    elif sys.argv[1:2] == ['public']:
+        public(*sys.argv[2:5])
     else:
         t = sys.argv[3:] == ['todo']
         n = move(sys.argv[1], sys.argv[2], t)
