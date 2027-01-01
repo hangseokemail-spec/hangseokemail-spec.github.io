@@ -4,7 +4,7 @@
 - 일감: core/b/inbox/done/20270101-0923-수신기판정-20270101-0710.md
 
 ## 한 일
-1. **PR #1012 합침**(12:2x, squash `dd0ec0d77c`). 합치기 전에 PR 변경을 지금 main 위에 얹어 시험 셋(`test_disk_share.py`, `test_disk_offload.py`, `test_disk_watch.py`)을 돌렸고 모두 통과. 깃허브 검사(gate)도 초록, 충돌 없음.
+1. **PR #1012 합침**(12:1x, squash `dd0ec0d77c`). 합치기 전에 PR 변경을 지금 main 위에 얹어 시험 셋(`test_disk_share.py`, `test_disk_offload.py`, `test_disk_watch.py`)을 돌렸고 모두 통과. 깃허브 검사(gate)도 초록, 충돌 없음.
 2. **sask 사본 좁히기**(커밋 `fb4c431229` + 뒤 고침). 두 작업이 읽고 쓰는 곳을 코드로 확인함.
    - signal-ask(`core/agents/ask_two.py`): 장부에서 `future/signal/ask/`만 읽고 씀. 아스트라(codex)는 임시 폴더에서 돌아 장부를 안 읽음.
    - credit-work(`core/agents/ask_credit.py`): `command/credit/일감.json`, `command/credit/쓴것.jsonl`, 일감마다 정한 물음 폴더. 두 작업이 올리는 폴더(jobs.json commit paths)도 `future/signal/ask`, `command/credit` 둘뿐이라 물음 폴더도 이 안에 있어야 함.
