@@ -6,6 +6,11 @@
   const TR = ['부족', '약함', '보통'], NAME = { R: '이틀 새 급하게 빠졌을 때', B: '20일 띠 아래로 빠졌을 때' }, OUT = { R: '이틀 새 되튀면', B: '20일 평균 위로 오면' }, held = x => x.state === 'hold' || x.state === 'sell';
   const quick = x => !held(x) && !(x.state === 'buy' && x.trust) && x.more?.length ? x.more[0] : null, MO = { N: ['RSI(14)가 30 아래로 빠졌습니다', '다음 장 아침에 사서 그날 마감에 팔기'], D: ['200일 평균 아래에서 닷새에 5% 넘게 빠졌습니다', '다음 장 아침에 사서 닷새 들기'] };
   const api = t => fetch('/api/radar/plan' + (t ? '?t=' + encodeURIComponent(t) : ''), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  // 누르기 전에 미리 받는다(1/1 12:43 석스님 "기업 클릭하면 그에 맞는 화면으로 넘어갈때까지 너무 텀이 긴데"). 받은 것은 그 자리에서 바로 그린다
+  const GOT = new Map(), ASK = new Map();
+  const get = t => { if (GOT.has(t)) return Promise.resolve(GOT.get(t)); if (!ASK.has(t)) ASK.set(t, api(t).then(r => { ASK.delete(t); if (r?.firm) GOT.set(t, r.firm); return r?.firm || null })); return ASK.get(t) };
+  const warm = t => t && by?.has(t) ? Promise.all([get(t), window.TECH?.warm(t)]) : null;
+  let line = 0; const ahead = async () => { const me = ++line; await new Promise(r => setTimeout(r, 250)); const L = [...root.querySelectorAll('[data-t]')].filter(b => { const r = b.getBoundingClientRect(); return r.height && r.top < innerHeight * 1.5 }).slice(0, 16).map(b => b.dataset.t), one = async () => { while (L.length && me === line) await warm(L.shift()) }; if (!navigator.connection?.saveData) await Promise.all([one(), one(), one()]) };
   let D, by, side = 'buy', open = { buy: false, sell: false }, seq = 0, now = null;
 
   // 12/31 23:00 석스님: 확신이 큰 것부터. 확신 칸(sure)은 두 기간 시험을 통과한 규칙 수와 최근 성적, 칸이 같으면 아무 날보다 나은 폭과 횟수로 매긴 차례(rk). 넷째 칸은 실제 채점으로만 찬다. 사: 지금 켜진 곳이 먼저, 그 안과 그 아래 모두 확신 차례
@@ -29,7 +34,7 @@
   function home() {
     now = null; document.title = '지금 사?';
     const B = buys(), S = sells(), col = (k, n, L, t) => `<section class="${k}"><h2>${n}<span>${t}</span></h2><div class="cds">${L.slice(0, open[k] ? 99 : 6).map(card).join('')}</div>${L.length > 6 ? `<button type="button" class="more" data-more="${k}">${open[k] ? '여섯 곳만 보기' : `${L.length - 6}곳 더 보기`}</button>` : ''}</section>`;
-    root.innerHTML = head() + `<div class="home2"><div class="cols">${col('buy', '사', B, '지금 켜진 곳부터, 확신이 큰 차례')}${col('sell', '말아', S, '새로 사지 말 곳과 팔 때, 확신이 큰 차례')}</div><p class="note"><b>확신 네 칸</b>은 이 말을 얼마나 믿을지입니다. 지난 성적으로는 세 칸까지만 차고, 점선 칸은 앞으로 실제로 맞혀야 찹니다. 「팔 값」은 여기 사인대로 산 것의 이야기입니다. 그림의 점선은 살 값이나 팔 값입니다. 결정은 직접 하셔야 합니다.</p></div>`;
+    root.innerHTML = head() + `<div class="home2"><div class="cols">${col('buy', '사', B, '지금 켜진 곳부터, 확신이 큰 차례')}${col('sell', '말아', S, '새로 사지 말 곳과 팔 때, 확신이 큰 차례')}</div><p class="note"><b>확신 네 칸</b>은 이 말을 얼마나 믿을지입니다. 지난 성적으로는 세 칸까지만 차고, 점선 칸은 앞으로 실제로 맞혀야 찹니다. 「팔 값」은 여기 사인대로 산 것의 이야기입니다. 그림의 점선은 살 값이나 팔 값입니다. 결정은 직접 하셔야 합니다.</p></div>`; ahead();
   }
 
   const row = x => { const [k, s] = say(x); return `<button type="button" class="r${x.t === now ? ' on' : ''}" data-t="${esc(x.t)}"><p><b>${esc(x.ko)}</b><span class="a ${k}">${s}</span></p><p class="s"><span>${esc(x.does)}</span>${x.rec ? `<i aria-label="최근 ${x.rec[0]}번 중 ${x.rec[1]}번 오름">${[...Array(x.rec[0])].map((_, i) => `<u class="${i < x.rec[1] ? 'f' : ''}"></u>`).join('')}</i>` : ''}</p></button>` };
@@ -77,8 +82,22 @@
   Promise.all([names('/top100/c/list.json'), names('/top100/data/reports.json')]).then(r => { [T1, T2] = r; link() });
   let view = 'case';
 
+  // 누른 즉시 이름과 답과 차트부터. 앞 회사의 내용은 남기지 않는다
+  const nav = x => `<nav><button type="button" class="pick">${esc(x.ko)}<em>다른 회사 ▾</em></button><div class="tp"><div class="sw"><button type="button" data-side="buy">사</button><button type="button" data-side="sell">말아</button></div><input type="search" placeholder="회사 이름이나 티커" aria-label="회사 찾기"><p class="hd"><span>하는 일</span><span>칸은 최근 12번 가운데 오른 수</span></p></div><div class="ls"></div></nav>`;
+  const frame = (x, main) => { const n = $('nav'); if (!n) root.innerHTML = head(1) + `<div class="wrap">${nav(x)}<main></main></div>`; else { n.classList.remove('open'); n.querySelector('.pick').firstChild.data = x.ko; n.querySelector('input').value = '' } const m = $('main'); if (m.dataset.t !== x.t) { m.scrollTop = 0; m.dataset.t = x.t } m.innerHTML = main };
+  const name = x => `<small>${esc(x.ko)}${x.ko === x.t ? '' : ' ' + esc(x.t)}<span class="do2">${esc(x.does)}</span></small>`, price = x => `<div class="px"><b>${usd(x.price)}</b><span style="color:var(--${x.chg > 0 ? 'up' : 'dn'})">${x.chg > 0 ? '▲' : '▼'} ${sg(x.chg)}</span><small class="dt">${md(x.date || D.asof)} 종가</small></div>`;
+  // 차트가 답보다 새 날짜까지 왔으면 그렇다고 적는다
+  const late = (d, el) => o => { const e = $('.late'); if (!e || el !== $('.big')) return; e.hidden = o.asof <= d; if (o.asof > d) e.textContent = `답은 ${md(d)} 종가로 낸 것입니다. 차트는 ${md(o.asof)}(${usd(o.px)})까지이고 새 답은 셈하는 중입니다` };
+  const onrow = () => { const e = $('.r.on'), L = $('.ls'); if (!e) return; const y = e.offsetTop - L.offsetTop; if (y < L.scrollTop || y + e.offsetHeight > L.scrollTop + L.clientHeight) L.scrollTop = Math.max(0, y - 200) };
+  function shell(z) {
+    now = z.t; draw = null; side = held(z) || z.hot.on && z.hot.ok ? 'sell' : 'buy'; document.title = z.ko + ' 지금 사?'; const [k, s] = say(z);
+    frame(z, `<div class="top"><div>${name(z)}<h2><em class="${k}">${s}</em></h2><div class="ev"><span>확신 ${bars(cn(z))} <b>${CW[cn(z)]}</b></span><a class="tl" hidden>기업 분석 보기</a></div></div>${price(z)}</div><p class="late" hidden></p><div class="card big"></div><div class="plan sk">${'<div class="st"></div>'.repeat(4)}</div><div class="low sk">${'<div class="card"></div>'.repeat(3)}</div>`);
+    list(); link(); onrow(); const el = $('.big'); window.TECH?.mount(el, z.t, { cases: [], lines: [], date: D.asof, now: null, tip: ' ', on: late(D.asof, el) });
+  }
   async function firm(t) {
-    const me = ++seq, r = await api(t); if (me !== seq) return; const x = r?.firm; if (!x) return home();
+    const me = ++seq, z1 = by.get(t); if (!GOT.has(t)) shell(z1);
+    const x = GOT.get(t) || await get(t); if (me !== seq) return;
+    if (!x) { const e = $('.low.sk'); if (e) e.innerHTML = '<div class="card"><h3>자세한 내용을 받지 못했습니다</h3><p class="s">목록에서 이 회사를 다시 눌러 주세요.</p></div>'; $('.plan.sk')?.remove(); return }
     now = t; const z0 = by.get(t); side = held(z0) || z0.hot.on && z0.hot.ok ? 'sell' : 'buy'; document.title = x.ko + ' 지금 사?';
     const w = x.rules[x.rule], er = x.er && x.er > x.date ? x.er : null, hot = x.hot.on && x.hot.ok && w.state === 'wait';
     const own = held(w), Q = quick({ ...z0, more: x.more }), hd = Q ? `<em class="buy">${Q.k === 'N' ? '하루만' : '닷새만'} 들 자리</em>를 살펴볼 때입니다` : w.state === 'sell' ? '샀다면 다음 날 아침에 파는 자리입니다' : own ? `샀다면 ${usd(w.out)} 위로 마감할 때 팝니다` : hot ? `지금은 새로 사지 말 때입니다` : !x.grade ? '살 값을 아직 모릅니다' : w.state === 'buy' ? `<em class="buy">${x.grade > 1 ? '지금이 살 때' : '지금 살펴볼 때'}</em>입니다` : `아직 아닙니다. <em class="buy">${usd(w.line)} 아래로 마감하면</em> ${x.grade > 1 ? '살 때' : '살펴볼 때'}`;
@@ -90,16 +109,16 @@
     const peer = x.peers.map(p => by.get(p)).filter(Boolean).slice(0, 3);
     const st = (c, h, b, s) => `<div class="st" style="--c:var(--${c})"><h3>${h}</h3><b>${b}</b><span>${s}</span></div>`, far = `지금보다 ${ab(w.gap)} 낮습니다.`;
     const wy = reason(x, w, z0);
-    root.innerHTML = head(1) + `<div class="wrap"><nav><button type="button" class="pick">${esc(x.ko)}<em>다른 회사 ▾</em></button><div class="tp"><div class="sw"><button type="button" data-side="buy">사</button><button type="button" data-side="sell">말아</button></div><input type="search" placeholder="회사 이름이나 티커" aria-label="회사 찾기"><p class="hd"><span>하는 일</span><span>칸은 최근 12번 가운데 오른 수</span></p></div><div class="ls"></div></nav><main><div class="top"><div><small>${esc(x.ko)}${x.ko === x.t ? '' : ' ' + esc(x.t)}<span class="do2">${esc(x.does)}</span></small><h2>${hd}</h2><div class="ev"><span${hot ? ' hidden' : ''}>최근 ${rec.length}번 <i>${w.cases.slice(-12).map(z => `<u class="${z.r > 0 ? 'f' : 'x'}"></u>`).join('')}</i> <b>${w.rec[1]}번 오름</b></span><span>확신 ${bars(cn(z0))} <b>${CW[cn(z0)]}</b> <span class="zz">점선 칸은 앞으로 실제로 맞히면 채움</span></span><a class="tl" hidden>기업 분석 보기</a></div></div><div class="px"><b>${usd(x.price)}</b><span style="color:var(--${x.chg > 0 ? 'up' : 'dn'})">${x.chg > 0 ? '▲' : '▼'} ${sg(x.chg)}</span></div></div>
+    frame(x, `<div class="top"><div>${name(x)}<h2>${hd}</h2><div class="ev"><span${hot ? ' hidden' : ''}>최근 ${rec.length}번 <i>${w.cases.slice(-12).map(z => `<u class="${z.r > 0 ? 'f' : 'x'}"></u>`).join('')}</i> <b>${w.rec[1]}번 오름</b></span><span>확신 ${bars(cn(z0))} <b>${CW[cn(z0)]}</b> <span class="zz">점선 칸은 앞으로 실제로 맞히면 채움</span></span><a class="tl" hidden>기업 분석 보기</a></div></div>${price(x)}</div><p class="late" hidden></p>
 <div class="card big"></div>
 <div class="plan">${st(x.grade ? 'buy' : 'wait', x.grade > 1 ? '1. 살 값' : x.grade ? '1. 살펴볼 값' : '1. 참고할 값', usd(w.line) + ' 아래', w.state === 'buy' ? (x.grade ? `${md(x.date)} 마감에서 켜졌습니다. 산다면 다음 장 아침입니다.` : '켜졌지만 확신이 작아 지켜봅니다.') : !x.grade ? `닿아도 사지 않고 지켜봅니다. ${far}` : `${x.grade > 1 ? '다음 날 아침에 삽니다.' : '산다면 다음 날 아침입니다.'} ${far}`)}${st('wait', '2. 드는 날', `보통 ${w.days[1]}일`, `열에 아홉은 ${w.days[3]}일 안에 끝났습니다.${er ? ` 다음 실적은 ${md(er)}.` : ''}`)}${st('ink', '3. 팔 때', own ? usd(w.out) + ' 위' : OUT[x.rule], w.state === 'sell' ? '그 위로 마감했습니다. 다음 장 아침에 팝니다.' : own ? `그 위로 마감하면 다음 날 아침에 팝니다. ${ab(w.outgap)} 남았고 날마다 바뀝니다.` : hot ? '지금 가진 것과는 상관없습니다. 1번 값에 산 것만 그때 팝니다.' : `1번 값에 산 것만 팝니다. 오늘이라면 ${usd(w.out)} 위이고 날마다 바뀝니다.`)}${st('dn', '4. 물릴 때', `열에 한 번 ${sg(w.deep[0])}`, `들고 있는 동안 가장 깊게는 ${sg(w.far[1])}. 견딜 만큼만 삽니다.`)}</div>
 <div class="low"><div class="card why"><h3>${wy[0]}</h3>${wy[1]}</div><div class="card past"><h3 class="vs"><span class="vw"><button type="button" data-view="case">${hot ? '살 때였던' : '샀던'} ${rec.length}번</button><button type="button" data-view="after">산 뒤 흐름</button></span><span class="vt"></span></h3><div class="cs">${rec.map(mini).join('')}</div><div class="af" hidden><p class="lg"><i></i>절반이 든 띠<i class="l"></i>열에 여덟이 든 띠</p><div class="after"></div></div></div>
-<div class="card"><h3>이런 일 뒤 ${esc(x.ko)} 주가<span>${both ? '근거 약함, 방향 엇갈림' : '최근 5년, 근거 약함'}</span></h3>${pk.map(oi).join('') || '<p class="s">보여 드릴 신호가 없습니다</p>'}${(w.state === 'buy' && x.grade || Q) && pk.some(r => r.age === 1 && r.side === 'down') ? '<p class="cx">사는 사인과 방향이 다릅니다. 근거는 이쪽이 약합니다.</p>' : ''}<div class="pe"><b>전부터 갖고 있다면</b><span>${x.dip ? `아무 날에서나 한 달 안에 5% 넘게 빠진 때가 ${pc(x.dip.p5)}, 10%는 ${pc(x.dip.p10)}입니다.${x.hot.wk ? '' : ' 과열이라고 더 자주 빠지지는 않았습니다.'}` : '드릴 말은 아직 시험하지 않았습니다'}</span></div>${peer.length ? `<div class="pe"><b>같은 업종</b>${peer.map(p => { const [k, s] = say(p); return `<span>${esc(p.ko)} <span class="${k}">${s}</span></span>` }).join('')}</div>` : ''}</div></div></main></div>`;
-    list(); link();
+<div class="card"><h3>이런 일 뒤 ${esc(x.ko)} 주가<span>${both ? '근거 약함, 방향 엇갈림' : '최근 5년, 근거 약함'}</span></h3>${pk.map(oi).join('') || '<p class="s">보여 드릴 신호가 없습니다</p>'}${(w.state === 'buy' && x.grade || Q) && pk.some(r => r.age === 1 && r.side === 'down') ? '<p class="cx">사는 사인과 방향이 다릅니다. 근거는 이쪽이 약합니다.</p>' : ''}<div class="pe"><b>전부터 갖고 있다면</b><span>${x.dip ? `아무 날에서나 한 달 안에 5% 넘게 빠진 때가 ${pc(x.dip.p5)}, 10%는 ${pc(x.dip.p10)}입니다.${x.hot.wk ? '' : ' 과열이라고 더 자주 빠지지는 않았습니다.'}` : '드릴 말은 아직 시험하지 않았습니다'}</span></div>${peer.length ? `<div class="pe"><b>같은 업종</b>${peer.map(p => { const [k, s] = say(p); return `<span>${esc(p.ko)} <span class="${k}">${s}</span></span>` }).join('')}</div>` : ''}</div></div>`);
+    list(); link(); onrow();
     const buy = [w.line, x.grade > 1 ? '살 값' : x.grade ? '살필 값' : '참고', x.grade ? 'var(--buy)' : 'var(--sub)'];
-    window.TECH?.mount($('.big'), t, { cases: w.cases.map(z => ({ d: z.d, e: z.e, r: z.r, n: z.path.length - 1 })), lines: own ? [[w.out, '팔 값', 'var(--ink)'], [w.open.p, '산 값', 'var(--buy)']] : w.state === 'buy' || hot ? [] : [buy], own: own ? w.open.d : null, quiet: hot, tip: hot ? '살 때였던 날은 아래 작은 그림을 누르면 보입니다' : '', now: Q || w.state === 'buy' ? [x.grade || Q ? '이번 자리' : '켜짐', 1] : hot ? ['', 1, 'var(--ink)'] : null });
+    const bg = $('.big'); window.TECH?.mount(bg, t, { date: x.date, on: late(x.date, bg), cases: w.cases.map(z => ({ d: z.d, e: z.e, r: z.r, n: z.path.length - 1 })), lines: own ? [[w.out, '팔 값', 'var(--ink)'], [w.open.p, '산 값', 'var(--buy)']] : w.state === 'buy' || hot ? [] : [buy], own: own ? w.open.d : null, quiet: hot, tip: hot ? '살 때였던 날은 아래 작은 그림을 누르면 보입니다' : '', now: Q || w.state === 'buy' ? [x.grade || Q ? '이번 자리' : '켜짐', 1] : hot ? ['', 1, 'var(--ink)'] : null });
     draw = () => { const a = view === 'after'; $('.cs').hidden = a; $('.af').hidden = !a; $('.vt').innerHTML = a ? `${usd(own ? w.open.p : w.line)}에 샀다면. 예측 아님` : hot ? '누르면 보임' : '누르면 차트에서 보임'; root.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view)); if (a) $('.after').innerHTML = after(x, w) }; draw();
-    const e = $('.r.on'); if (e) $('.ls').scrollTop = Math.max(0, e.offsetTop - $('.ls').offsetTop - 200);
+    ahead();
   }
   let draw = null, rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (now && draw && !root.hidden) draw() }, 80) });
 
@@ -118,8 +137,9 @@
     else if (b.classList.contains('pick')) { if ($('nav').classList.toggle('open')) $('nav input').focus() }
   });
   root.addEventListener('input', e => { if (e.target.matches('nav input')) list(e.target.value) });
-  api().then(j => {
-    if (!j?.list?.length) return;
+  root.addEventListener('pointerover', e => warm(e.target.closest('[data-t]')?.dataset.t)); root.addEventListener('pointerdown', e => warm(e.target.closest('[data-t]')?.dataset.t)); root.addEventListener('scroll', e => { if (e.target.classList?.contains('ls')) ahead() }, true);
+  (window.PLAN0 || api()).then(j => {
+    if (!j?.list?.length) { mode(false); return }
     D = j; by = new Map(j.list.map(x => [x.t, x])); const b = document.querySelector('#toplan'); b.hidden = false; b.onclick = () => { mode(true); go() };
     addEventListener('hashchange', () => { if (!root.hidden) go() }); addEventListener('popstate', () => { if (!root.hidden) go() }); go();
   });
