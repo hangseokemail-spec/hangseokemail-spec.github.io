@@ -8171,7 +8171,7 @@
   },
   {
    "name": "threads-post",
-   "label": "글이 열리면 스레드에도 함께",
+   "label": "글이 열리면 스레드와 X에도 함께",
    "lane": "quick",
    "priority": 9,
    "repo": "seoks-ledger",
@@ -8180,14 +8180,14 @@
    "where": "server",
    "where_why": "키가 서버에만",
    "env": [
-    "THREADS_TOKEN"
+    "BUFFER_API_KEY"
    ],
    "env_opt": [
     "TELEGRAM_BOT_TOKEN",
     "TELEGRAM_CHAT_ID"
    ],
    "cron": [
-    "*/5 9-22 * * *"
+    "*/5 7-22 * * *"
    ],
    "late_ok_min": 30,
    "skip_if": "python3 threads/post.py idle",
