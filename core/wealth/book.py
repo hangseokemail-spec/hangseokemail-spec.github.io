@@ -387,6 +387,12 @@ def _resolve_edit(b, op):
             undone = {c['undo_of'] for c in later if c.get('undo_of')}
             again = any('cash_at_before' in c and not c.get('undo_of') and c.get('eid') not in undone for c in later)
             op['cash_at'] = a.get('cash_at') if again else ch.get('cash_at_before')
+            if not again:
+                if ch.get('cash_guess_before'):      # 고치면서 지운 가정도 함께 되살린다
+                    op['cash_guess'] = ch['cash_guess_before']
+                moved = [c for c in later if c.get('diff')]
+                if ch.get('cash_ok_before') and moved and all(c.get('kind') == 'edit' for c in moved):
+                    op['cash_at'] = a.get('qty_at')  # 사이에 수량만 바로잡았으면 그때까지 맞던 현금이다
         else:
             # 수량이 우연히 되돌아와도 사이의 매매는 남는다. 양 끝만 빼면 매매 전후 수량이 이어지지 않는다.
             if ch.get('diff'):
@@ -422,7 +428,7 @@ def _resolve_edit(b, op):
                 'before': current, 'after': after}
         if row and after is None:
             op = {**op, 'removed': {'index': matches[0][0], 'row': row}}
-    return {k: op[k] for k in ('op', 'account', 'kind', 'source', 'undo_of', 'removed', 'restore', 'cash_at') if k in op} | {
+    return {k: op[k] for k in ('op', 'account', 'kind', 'source', 'undo_of', 'removed', 'restore', 'cash_at', 'cash_guess') if k in op} | {
         'eid': os.urandom(16).hex(), 'edit': edit}
 
 
@@ -520,14 +526,19 @@ def apply_op(holdings, op, when=None):
     # 현금을 확인한 때(cash_at)는 현금을 알려 주셨을 때만 새로 적는다. 평단가만 고친 것은 확인이 아니다.
     # 수량을 바로잡은 것은 매매가 아니므로, 그 전까지 현금이 맞던 계좌만 맞는 채로 둔다(매매 뒤 현금을 모르는 계좌는 모르는 채로).
     was = a.get('cash_at')
+    fresh = bool(was and _secs(a.get('qty_at') or was) <= _secs(was))      # 확인한 뒤로 사고판 적이 없는가
     said = 'cash' in op or 'cash' in (op.get('edit') or {})
     if said:
-        a.pop('cash_guess', None)      # 진짜 금액을 알려 주셨으니 가정은 지운다
+        guess = a.pop('cash_guess', None)      # 진짜 금액을 알려 주셨으니 가정은 지운다
+        if guess:
+            change['cash_guess_before'] = guess
+        if op.get('cash_guess'):
+            a['cash_guess'] = op['cash_guess']
         a['cash_at'] = op['cash_at'] if 'cash_at' in op else when      # 되돌리기는 앞의 확인 시각까지 되돌린다
         if not a['cash_at']:
             a.pop('cash_at')
-        change['cash_at_before'] = was
-    elif op['kind'] == 'edit' and diff and was and _secs(a.get('qty_at') or was) <= _secs(was):
+        change.update(cash_at_before=was, cash_ok_before=fresh)
+    elif op['kind'] == 'edit' and diff and fresh:
         a['cash_at'] = when
     if diff:
         a['qty_at'] = when

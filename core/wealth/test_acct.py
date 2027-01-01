@@ -82,6 +82,25 @@ def test_cash_not_said():
         ok('매매 뒤 수량을 고쳐도 옛 현금은 옛것', do(T[4], **row, was={'qty': 2, 'avg': 7}, now={'qty': 3, 'avg': 7}) == T[0])
         ok('현금을 고치면 그때가 확인한 때', do(T[5], cash={'cur': 'USD', 'was': 3, 'now': 9}) == T[5])
         ok('현금 고침을 되돌리면 확인한 때도 되돌림', do(T[6], undo=log[0]['eid']) == T[0] and h['accounts']['a1']['cash'] == {'USD': 3})
+        g = {'at': T[6], 'cash': {'USD': 0}, 'why': '시험'}
+        h['accounts']['a1']['cash_guess'] = g
+        do(T[6], cash={'cur': 'USD', 'was': 3, 'now': 9})
+        e = log[0]['eid']
+        ok('현금을 고치면 가정은 지움', 'cash_guess' not in h['accounts']['a1'])
+        do(T[6], undo=e)
+        ok('그 고침을 되돌리면 가정도 돌아옴', h['accounts']['a1'].get('cash_guess') == g)
+        do(T[6], cash={'cur': 'USD', 'was': 3, 'now': 8})
+        e = log[0]['eid']
+        do(T[6], cash={'cur': 'USD', 'was': 8, 'now': 7})
+        do(T[6], undo=log[0]['eid'])
+        ok('두 번 고치고 뒤의 것만 되돌리면 가정은 지운 채로', 'cash_guess' not in h['accounts']['a1'])
+        do(T[6], undo=e)
+        ok('앞의 것까지 되돌리면 가정도 돌아옴', h['accounts']['a1'].get('cash_guess') == g)
+        BK.apply_op(h, {'account': 'a1', 'kind': 'trades', 'source': 'message', 'trades': [], 'cash': {'USD': 3}}, T[6])
+        do(T[6], cash={'cur': 'USD', 'was': 3, 'now': 9})
+        e = log[0]['eid']
+        do(T[7], **row, was={'qty': 3, 'avg': 7}, now={'qty': 4, 'avg': 7})
+        ok('사이에 수량만 바로잡았으면 되돌려도 현금은 맞는 채로', do(T[7], undo=e) == T[7])
         do(T[6], cash={'cur': 'USD', 'was': 3, 'now': 9})
         e = log[0]['eid']
         BK.now = lambda: dt.datetime.fromisoformat(T[6]) + dt.timedelta(days=8)
