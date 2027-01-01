@@ -40,6 +40,7 @@ tbody td small{display:block;font-size:12px;line-height:1.2;color:var(--sub)}
 #sets em{margin-left:8px;padding:3px 7px;border-radius:7px;background:var(--ink);font-style:normal;font-size:13px;color:#fff}#sets [aria-pressed=true] em{background:#fff;color:var(--ink)}
 .nu{flex:none;display:flex;min-height:44px;flex-wrap:wrap;align-items:center;gap:0 16px;padding:0 18px;border-top:1px solid var(--line)}.nu b{font-weight:800}.nu button{height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}.nu small{margin-left:6px;font-size:13px;font-weight:400;color:var(--sub)}.nu a{color:inherit;font-weight:600;line-height:44px;text-underline-offset:4px;text-decoration-color:#8A99A3}.nu span{color:var(--sub)}.nu+.past{padding-top:0}
 tbody small em{margin-right:5px;font-style:normal;font-weight:800;color:var(--ink)}
+.cd{width:96px;text-align:left!important;font-size:14px;color:#73828D}thead .cd{color:var(--sub)}.cd b{color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#8A99A3}
 .f em{margin-left:8px;font-style:normal;font-size:13px;color:var(--sub)}
 @media(hover:hover){tbody tr:hover{background:#F5F8FA}}
 .foot{flex:none;padding:9px 18px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}.foot button{text-decoration:underline;text-underline-offset:3px;font-weight:600;color:var(--ink);white-space:nowrap}.load,.none{padding:24px 18px;color:var(--sub)}

@@ -1,4 +1,5 @@
-/* 조건으로 고르기. 셈은 screen.py가 끝낸 표(data/screen.json) 한 장이고 여기서는 거르고 줄 세우기만 한다. 서버나 AI를 부르지 않는다.
+/* 조건으로 고르기. 셈은 screen.py가 끝낸 표(data/screen.json) 한 장이고 여기서는 거르고 줄 세우기만 한다. AI를 부르지 않는다.
+   이 화면의 몫은 후보를 추리는 데까지다. 사고파는 판단은 「지금 사?」의 회사별 카드에서만 한다(석스님 1/1). 카드가 있는 회사의 이름만 서버에서 받는다.
    고른 조건은 주소(#sq=15~&pe=0~20)에 남아 뒤로 가면 그대로 있고, 저장한 조건은 이 기기에만 둔다 */
 (() => {
   const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -11,11 +12,12 @@
       ['cap', '시가총액', cap, '회사 전체의 값입니다. 달러로 적습니다.', [[1000, null, '1조 달러 위'], [200, 1000, '2천억~1조'], [50, 200, '5백억~2천억'], [null, 50, '5백억 아래']]],
       ['sec', '섹터', null, '', 'sec'], ['ind', '업종', null, '', 'ind'],
       ['ix', '지수', null, '', [['sp', 1, 'S&P 500'], ['nd', 1, '나스닥 100'], ['dj', 1, '다우 30']]],
+      ['card', '매매 카드', v => v ? '있음' : '없음', '얼마에 사고 언제 팔지를 적은 회사별 카드입니다. 사고파는 판단은 이 카드에서 합니다. 카드가 없는 회사는 누르면 차트만 나옵니다.', [[1, 1, '있음'], [0, 0, '없음']]],
       ['us', '나라', v => v ? '미국' : '미국 밖', '본사가 있는 나라입니다.', [[1, 1, '미국'], [0, 0, '미국 밖']]],
       ['left', '실적 발표까지', v => v + '일', '장이 열리는 날로 셉니다.', [[0, 5, '5일 안'], [0, 10, '10일 안'], [0, 20, '20일 안']]],
       ['usd', '하루 거래대금', v => cap(v / 1000), '최근 20일 평균, 달러입니다.', [[1000, null, '10억 달러 위'], [200, null, '2억 위'], [50, null, '5천만 위']]],
       ['ib', '임원이 산 횟수', v => v + '번', '최근 30일에 임원이나 이사가 시장에서 자기 돈으로 산 횟수입니다.', [[1, null, '1번 위'], [3, null, '3번 위']]],
-      ['buy', '사라는 증권사', v => v + '%', '의견을 낸 증권사 가운데 사라고 한 곳의 비율입니다.', [[80, null, '80% 위'], [60, null, '60% 위'], [null, 40, '40% 아래']]],
+      ['buy', '매수 의견', v => v + '%', '의견을 낸 증권사 가운데 매수 의견을 낸 곳의 비율입니다. 우리의 판단이 아닙니다.', [[80, null, '80% 위'], [60, null, '60% 위'], [null, 40, '40% 아래']]],
       ['si', '공매도', pc, '빌려서 판 주식이 회사 전체 주식의 몇 %인지입니다. 한 달에 두 번 바뀌고 출처는 FINRA입니다.', [[3, null, '3% 위'], [5, null, '5% 위'], [10, null, '10% 위']]],
       ['tgt', '목표가까지', sg, '증권사 목표가의 평균이 지금 주가보다 얼마나 높은지입니다.', [[30, null, '30% 위'], [15, null, '15% 위'], [null, 0, '목표가 넘음']]]],
     '실적': [
@@ -69,7 +71,7 @@
   const DEF = ['px', 'sq', 'pe', 'hip', 'om', 'fpe', 'cap'], KEY = 'seoks.screen.saved', LAST = 'seoks.screen.last';
   const ALL = new Map(Object.values(F).flat().map(f => [f[0], f])); ALL.set('px', ['px', '주가', usd, '', []]);
   ALL.set('omq', ['omq', '이번 분기 영업이익률', pc, '최근 분기 하나의 영업이익률입니다.', []]); ALL.set('loss', ['loss', '이익', v => v ? '적자' : '흑자', '최근 네 분기를 더한 이익입니다.', [[null, 0, '흑자']]]);
-  let R = [], D, S, on = {}, tab = '회사', sort = ['cap', -1], saved = [];
+  let cards = null, R = [], D, S, on = {}, tab = '회사', sort = ['cap', -1], saved = [];
   try { saved = JSON.parse(localStorage.getItem(KEY)) || [] } catch { }
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), active = () => Object.keys(on);
 
@@ -102,7 +104,7 @@
     const G = { ...F }; if (D.pat?.names.length) G['모양'] = [['pat', '차트 모양', null, '', D.pat.names.map(n => [n[0], 1, n[1]])]];
     const cnt = g => G[g].filter(f => on[f[0]]).length, at = $('.groups').scrollTop;
     $('.tabs').innerHTML = Object.keys(G).map(g => `<button type="button" role="tab" data-tab="${g}" aria-selected="${g === tab}">${g}${cnt(g) ? `<i>${cnt(g)}</i>` : ''}</button>`).join('');
-    $('.groups').innerHTML = Object.entries(G).map(([g, fs]) => `<div class="g" data-on="${g === tab}"><h2>${g}</h2>${fs.map(row).join('')}</div>`).join(''); $('.groups').scrollTop = at;
+    $('.groups').innerHTML = Object.entries(G).map(([g, fs]) => `<div class="g" data-on="${g === tab}"><h2>${g}</h2>${fs.filter(f => f[0] !== 'card' || cards).map(row).join('')}</div>`).join(''); $('.groups').scrollTop = at;
   }
   const past = b => {
     const p = D.past?.by?.[b.id], y = D.past?.from?.slice(0, 4);
@@ -111,9 +113,9 @@
     return t + (p.v === 'up' ? ' 아무 회사나 고른 것보다 나았습니다.' : p.v === 'down' ? ' 아무 회사나 고른 것보다 못했습니다.' : p.v === 'few' ? ' 급하게 빠진 몇몇 시기에 몰려 있어 우연과 가르기 어렵습니다.' : ' 아무 회사나 고른 것과 다르지 않습니다.');
   };
   // 보이는 칸: 고른 조건이 먼저, 남는 자리는 기본 칸
-  const cols = () => { const w = $('#out').clientWidth, ph = innerWidth <= 600, n = Math.max(2, Math.min(11, Math.floor((w - (ph ? 128 : w < 700 ? 206 : 330)) / (ph ? 74 : 100)))), a = active().filter(k => !['sec', 'ind', 'ix', 'pat', 'us', 'netc', 'turn', 'loss'].includes(k)); return [...new Set(ph ? [...a, ...DEF] : ['px', ...a, ...DEF])].slice(0, n) };
+  const cols = () => { const w = $('#out').clientWidth, ph = innerWidth <= 600, n = Math.max(2, Math.min(11, Math.floor((w - (ph ? 128 : w < 700 ? 206 : cards ? 430 : 330)) / (ph ? 74 : 100)))), a = active().filter(k => !['sec', 'ind', 'ix', 'pat', 'card', 'us', 'netc', 'turn', 'loss'].includes(k)); return [...new Set(ph ? [...a, ...DEF] : ['px', ...a, ...DEF])].slice(0, n) };
   // 점 그림: 회사 하나가 점 하나. 고른 조건 둘이 세로와 가로가 되고, 모자라면 매출 성장과 1년 고점에서로 채운다. 옅은 네모가 고른 범위다
-  const FLAT = ['sec', 'ind', 'ix', 'pat', 'us', 'netc', 'turn', 'loss', 'left', 'ib', 'x200', 'gx', 'nh', 'nl'], LOG = ['cap', 'usd'];
+  const FLAT = ['sec', 'ind', 'ix', 'pat', 'card', 'us', 'netc', 'turn', 'loss', 'left', 'ib', 'x200', 'gx', 'nh', 'nl'], LOG = ['cap', 'usd'];
   const axes = () => { const a = active().filter(k => !FLAT.includes(k)), g = [...new Set([...a.slice(0, 2), 'sq', 'hip'])].slice(0, 2); return g[0] === 'hip' || g[1] === 'sq' ? [g[1], g[0]] : g };
   function scale(k, a, b) {
     const f = LOG.includes(k) ? v => Math.log10(Math.max(v, .01)) : v => v, s = R.filter(r => r[k] != null).map(r => f(r[k])).sort((p, q) => p - q), c = (on[k] || []).filter(v => v != null).map(f);
@@ -144,7 +146,7 @@ ${P.filter(p => !p.on).map(c).join('')}${[...dots].sort((a, b) => b.s - a.s).map
   const near = e => { const b = $('.map svg').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let m = null, d = 24; for (const p of dots) { const q = Math.hypot(p.x - x, p.y - y); if (q < d) { d = q; m = p } } return m };
   function tip(p) {
     const t = $('#tip'), h = $('#hot'); hot = p; if (!t) return; if (!p) { t.hidden = true; h.setAttribute('r', 0); return } const ks = axes();
-    h.setAttribute('cx', p.x); h.setAttribute('cy', p.y); h.setAttribute('r', p.s + 3); t.href = './#' + p.r.t; t.innerHTML = `<b>${esc(p.r.n)}</b>${ks.map(k => `${esc(ALL.get(k)[1])} ${ALL.get(k)[2](p.r[k])}`).join('<br>')}<u>회사 보기</u>`; t.hidden = false;
+    h.setAttribute('cx', p.x); h.setAttribute('cy', p.y); h.setAttribute('r', p.s + 3); t.href = './#' + p.r.t; t.innerHTML = `<b>${esc(p.r.n)}</b>${ks.map(k => `${esc(ALL.get(k)[1])} ${ALL.get(k)[2](p.r[k])}`).join('<br>')}<u>${p.r.card ? '카드 보기' : cards ? '카드 없음, 차트 보기' : '회사 보기'}</u>`; t.hidden = false;
     const w = t.offsetWidth, W = $('.map').clientWidth, hh = t.offsetHeight; t.style.left = Math.max(8, Math.min(W - w - 8, p.x > W / 2 ? p.x - w - 14 : p.x + 14)) + 'px'; t.style.top = Math.max(4, Math.min($('.map').clientHeight - hh - 4, p.y - hh / 2)) + 'px';
   }
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && e.target.closest?.('.map svg')) { const p = near(e); if (p !== hot) tip(p) } });
@@ -161,9 +163,9 @@ ${P.filter(p => !p.on).map(c).join('')}${[...dots].sort((a, b) => b.s - a.s).map
     const less = L.length ? [] : A.map(k => [k, sift(on, k).length]).filter(z => z[1]).sort((a, b) => b[1] - a[1]).slice(0, 4);
     const cell = (r, k) => { const v = r[k]; if (v == null) return `<td class="no">${k === 'pe' && r.loss ? '적자' : '자료 없음'}</td>`; const s = ['chg', 'm1', 'm3', 'y1', 'rs3', 'd50', 'd200', 'sq', 's3', 'eq1', 'eg', 'e90', 'omd', 'ngd', 'ngr', 'nxd', 'tgt', 'er1'].includes(k) ? v > 0 ? 'up' : v < 0 ? 'dn' : '' : ''; return `<td class="${s}">${ALL.get(k)[2](v)}${k === 'ngd' ? `<small>${r.ngk === 'om' ? '영업' : '총이익'} ${pc(r.ng)}</small>` : k === 'nxd' ? `<small>${pc(r.nx)}</small>` : ''}</td>` };
     $('#out').innerHTML = `<div class="sum"><h2>${L.length}곳</h2><div class="on">${A.map(k => `<button type="button" data-off="${k}" aria-label="${esc(label(k, on[k]))} 빼기">${esc(label(k, on[k]))}<i aria-hidden="true">빼기</i></button>`).join('') || '<span>아직 고른 조건이 없습니다. 위의 묶음이나 조건을 누르세요.</span>'}</div><div class="do"><button type="button" id="edit">조건${A.length ? ` ${A.length}개` : ''} 고치기</button>${A.length ? `${c || saved.some(s => same(s.on, on)) ? '' : '<button type="button" id="save">저장</button>'}<button type="button" id="clear">모두 지우기</button>` : ''}</div></div>
-${map(L)}${N.length ? `<p class="nu"><b>${than}새로 든 곳 ${N.length}</b>${N.slice(0, 6).map(r => `<a href="./#${esc(r.t)}">${esc(r.n)}</a>`).join('')}${N.length > 6 ? `<button type="button" data-sort="new">표에서 ${N.length}곳 먼저 보기</button>` : ''}</p>` : first ? `<p class="nu">${first.length ? `<b>${than}새로 든 곳</b>${first.map(([b, r]) => `<a href="./#${esc(r.t)}">${esc(r.n)}<small>${esc(b.name)}</small></a>`).join('')}` : `<span>${than}새로 든 회사가 없습니다.</span>`}</p>` : ''}${c ? `<p class="past">${past(c)}</p>` : ''}<div class="tb"><table><thead><tr><th><button type="button" data-sort="n">회사</button></th>${thin ? '' : '<th class="yr">1년 주가</th>'}${C.map(k => `<th aria-sort="${sort[0] === k ? sort[1] < 0 ? 'descending' : 'ascending' : 'none'}"><button type="button" data-sort="${k}">${esc(ALL.get(k)[1])}${sort[0] === k ? `<i>${sort[1] < 0 ? '큰 것부터' : '작은 것부터'}</i>` : ''}</button></th>`).join('')}</tr></thead>
-<tbody>${L.map(r => `<tr data-t="${esc(r.t)}"><th scope="row"><a href="./#${esc(r.t)}"><b>${esc(r.n)}</b><small>${fresh.has(r.t) ? '<em>새로</em>' : ''}${esc(r.t)}${r.ind ? ` ${esc(r.ind)}` : r.sec ? ` ${esc(r.sec)}` : ''}</small></a></th>${thin ? '' : line(r)}${C.map(k => cell(r, k)).join('')}</tr>`).join('')}</tbody></table>${L.length ? '' : `<div class="none"><p>이 조건에 모두 맞는 회사가 없습니다. ${less.length ? '아래에서 하나를 빼면 나옵니다.' : '조건을 둘 넘게 빼야 나옵니다.'}</p>${less.map(([k, n]) => `<button type="button" data-off="${k}">${esc(label(k, on[k]))} 빼기<b>${n}곳</b></button>`).join('')}</div>`}</div>
-<p class="foot">조건에 맞는다는 뜻이고 사라는 뜻은 아닙니다.${blank ? ` 자료가 없어 못 따진 회사 ${blank}곳.` : ''} 재무는 회사가 SEC에 낸 보고서로 셈합니다. <button type="button" id="how">더 읽기</button></p>`;
+${map(L)}${N.length ? `<p class="nu"><b>${than}새로 든 곳 ${N.length}</b>${N.slice(0, 6).map(r => `<a href="./#${esc(r.t)}">${esc(r.n)}</a>`).join('')}${N.length > 6 ? `<button type="button" data-sort="new">표에서 ${N.length}곳 먼저 보기</button>` : ''}</p>` : first ? `<p class="nu">${first.length ? `<b>${than}새로 든 곳</b>${first.map(([b, r]) => `<a href="./#${esc(r.t)}">${esc(r.n)}<small>${esc(b.name)}</small></a>`).join('')}` : `<span>${than}새로 든 회사가 없습니다.</span>`}</p>` : ''}${c ? `<p class="past">${past(c)}</p>` : ''}<div class="tb"><table><thead><tr><th><button type="button" data-sort="n">회사</button></th>${cards && !thin ? '<th class="cd">매매 카드</th>' : ''}${thin ? '' : '<th class="yr">1년 주가</th>'}${C.map(k => `<th aria-sort="${sort[0] === k ? sort[1] < 0 ? 'descending' : 'ascending' : 'none'}"><button type="button" data-sort="${k}">${esc(ALL.get(k)[1])}${sort[0] === k ? `<i>${sort[1] < 0 ? '큰 것부터' : '작은 것부터'}</i>` : ''}</button></th>`).join('')}</tr></thead>
+<tbody>${L.map(r => `<tr data-t="${esc(r.t)}"><th scope="row"><a href="./#${esc(r.t)}"><b>${esc(r.n)}</b><small>${fresh.has(r.t) ? '<em>새로</em>' : ''}${esc(r.t)}${cards && thin && !r.card ? ' 카드 없음' : r.ind ? ` ${esc(r.ind)}` : r.sec ? ` ${esc(r.sec)}` : ''}</small></a></th>${cards && !thin ? `<td class="cd">${r.card ? '<b>카드 보기</b>' : '카드 없음'}</td>` : ''}${thin ? '' : line(r)}${C.map(k => cell(r, k)).join('')}</tr>`).join('')}</tbody></table>${L.length ? '' : `<div class="none"><p>이 조건에 모두 맞는 회사가 없습니다. ${less.length ? '아래에서 하나를 빼면 나옵니다.' : '조건을 둘 넘게 빼야 나옵니다.'}</p>${less.map(([k, n]) => `<button type="button" data-off="${k}">${esc(label(k, on[k]))} 빼기<b>${n}곳</b></button>`).join('')}</div>`}</div>
+<p class="foot">여기서는 후보만 추립니다. 사고파는 판단은 회사를 눌러 나오는 카드에서 합니다.${blank ? ` 자료가 없어 못 따진 회사 ${blank}곳.` : ''} <button type="button" id="how">더 읽기</button></p>`;
     $('#see').textContent = `${L.length}곳 보기`;
   }
   const draw = () => { write(); sets(); cond(); out() };
@@ -171,7 +173,7 @@ ${map(L)}${N.length ? `<p class="nu"><b>${than}새로 든 곳 ${N.length}</b>${N
     const d = $('#help'), f = ALL.get(k);
     d.innerHTML = k ? `<h2>${esc(f[1])}</h2><p>${esc(f[3])}</p><p>${k === 'si' && D.si ? md(D.si) + ' 기준. ' : ''}못 찾은 값은 0으로 적지 않고 비웁니다. 값이 있는 회사는 ${R.filter(r => r[k] != null).length}곳입니다.</p><button type="button" id="shut">닫기</button>` : `<h2>이 표를 읽는 법</h2>
 <p>미국 회사 ${R.length}곳을 하루에 한 번 셈해 둔 표입니다. 주가는 미국 ${md(D.asof)} 종가입니다.</p>
-<p><b>이익과 빚</b>은 회사가 SEC에 낸 분기, 한 해 보고서에서 옵니다. 최근 네 분기를 더한 값이 기본이고, 새 보고서가 나오면 바뀝니다. 은행과 보험은 유동비율, 부채비율, 영업이익률이 뜻이 없어 비웁니다. 분기 보고서를 내지 않는 해외 회사도 비웁니다.</p>
+${cards ? `<p><b>매매 카드</b>는 얼마에 사고 언제 팔지를 적은 회사별 카드입니다. 지금 ${R.filter(r => r.card).length}곳에 있고 ${R.filter(r => !r.card).length}곳에는 없습니다. 조건에 걸렸다고 사거나 팔지 않습니다.</p>\n` : ''}<p><b>이익과 빚</b>은 회사가 SEC에 낸 분기, 한 해 보고서에서 옵니다. 최근 네 분기를 더한 값이 기본이고, 새 보고서가 나오면 바뀝니다. 은행과 보험은 유동비율, 부채비율, 영업이익률이 뜻이 없어 비웁니다. 분기 보고서를 내지 않는 해외 회사도 비웁니다.</p>
 <p><b>예상</b>은 증권사들의 평균이고, 다음 분기 이익률은 회사가 직접 말한 것만 씁니다.</p>
 <p><b>점 그림</b>은 고른 조건 둘을 세로와 가로로 놓고 회사를 하나씩 찍은 것입니다. 가장자리에 붙은 점은 그보다 더 멀리 있는 회사입니다.</p>
 ${D.si ? `<p><b>공매도</b>는 ${md(D.si)} 기준이고 출처는 FINRA입니다. 한 달에 두 번 바뀝니다.</p>\n` : ''}${D.new ? `<p><b>새로 든 곳</b>은 ${md(D.new.from)} 종가로는 묶음에 안 들었다가 ${md(D.asof)} 종가로 든 회사입니다. 없던 자료가 채워져 든 회사는 빼고 셉니다.</p>\n` : ''}<p><b>묶음의 성적</b>은 2019년부터 한 달마다, 그날 알 수 있던 숫자로만 골라 석 달 뒤를 같은 섹터의 중간 회사와 견준 것입니다. 50%면 아무나 고른 것과 같습니다. 지금 남아 있는 회사만 세어 사라진 회사는 빠졌습니다.</p><button type="button" id="shut">닫기</button>`;
@@ -200,8 +202,10 @@ ${D.si ? `<p><b>공매도</b>는 ${md(D.si)} 기준이고 출처는 FINRA입니�
   addEventListener('hashchange', () => { read(); draw() });
   let t, W = innerWidth; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (innerWidth !== W) { W = innerWidth; out() } }, 120) });
   const J = u => fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json() });
-  Promise.all([J('data/screen.json'), J('screen_sets.json')]).then(([d, s]) => {
-    D = d; R = d.rows.map(r => Object.fromEntries(d.cols.map((c, i) => [c, r[i]]))); S = s.sets.filter(b => sift(setOf(b)).length);
+  // 카드 이름을 못 받으면 카드 칸 없이 그대로 나온다
+  const wait = Promise.race([J('/api/radar/plan').catch(() => null), new Promise(r => setTimeout(r, 2500, null))]);
+  Promise.all([J('data/screen.json'), J('screen_sets.json'), wait]).then(([d, s, p]) => {
+    D = d; R = d.rows.map(r => Object.fromEntries(d.cols.map((c, i) => [c, r[i]]))); if (p?.list?.length) { cards = new Set(p.list.map(x => x.t)); R.forEach(r => r.card = cards.has(r.t) ? 1 : 0) } S = s.sets.filter(b => sift(setOf(b)).length);
     $('#asof').textContent = `미국 ${md(d.asof)} 종가`; try { if (!location.hash) history.replaceState(null, '', '#' + (sessionStorage.getItem(LAST) || '')) } catch { } read(); draw();
   }).catch(() => { $('#out').innerHTML = '<p class="load">자료를 받지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>' });
 })();
