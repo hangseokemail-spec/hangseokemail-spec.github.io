@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-01T19:17:22+09:00",
+ "updated": "2027-01-01T19:44:19+09:00",
  "letters": {
-  "core/signal/game/inbox/20261231-1511-b-우르릉-시험용주소-못올림.md": {
-   "app": "game",
-   "status": "no-route",
-   "at": "2026-12-31T18:16:51+09:00"
-  },
   "core/signal/hq/inbox/20261231-1152-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -529,6 +524,12 @@
    "status": "fired",
    "at": "2027-01-01T18:59:41+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk5f8yAcgUPcaq8a32S"
+  },
+  "core/b/inbox/20270101-1920-A한도-twin.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2027-01-01T19:44:19+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   }
  }
 }
