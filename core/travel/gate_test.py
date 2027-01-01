@@ -18,7 +18,8 @@ F['a'] = [t] * 8; assert 290 < m._slow_down('a') <= 300 and not m._slow_down('b'
 F['a'] = [t - 400] * 8; assert not m._slow_down('a')
 F['a'] = [t - 400] * 16; assert m._slow_down('a')
 F.clear(); F.update({str(i): [t] for i in range(40)}); assert m._slow_down('z') and not m._slow_down(dev)
-for _ in range(8): m._missed(dev)
-assert m._slow_down(dev); m._passed(dev); assert not m._slow_down(dev)
+F.clear()
+assert [bool(m._slow_down(dev)) for _ in range(10)] == [False] * 8 + [True] * 2; m._passed(dev); assert not m._slow_down(dev)
+assert len({m._token() for _ in range(9)}) > 5
 assert '5분' in m._wait_msg(300) and '2시간' in m._wait_msg(7200)
 print('통과')

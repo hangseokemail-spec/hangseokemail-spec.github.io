@@ -813,12 +813,23 @@ class Gate:
     def __init__(self, state):
         import hashlib, hmac, secrets
         self.h, self.hmac, self.secrets = hashlib, hmac, secrets
-        p = os.path.join(state, 'cookie_secret')
-        if not os.path.exists(p):
-            old = os.umask(0o077)
-            open(p, 'w').write(secrets.token_hex(32))
-            os.umask(old)
-        self.secret = open(p).read().strip().encode()
+        p, past = os.path.join(state, 'cookie_secret'), os.path.join(state, 'cookie_secret_old')
+        mask = os.umask(0o077)
+        try:
+            if not os.path.exists(past):   # 2027-01-01 서명 값을 한 번 바꾼다. 옛 판으로 되돌려도 전에 받은 쿠키가 다시 열리지 않게. 옛 값은 쓰던 기기를 알아보는 데만
+                if os.path.exists(p):
+                    os.replace(p, past)
+                else:
+                    with open(past, 'w') as f:
+                        f.write(secrets.token_hex(32))
+            if not os.path.exists(p):
+                with open(p, 'w') as f:
+                    f.write(secrets.token_hex(32))
+        finally:
+            os.umask(mask)
+        with open(p) as f, open(past) as o:
+            self.secret, self.old = f.read().strip().encode(), o.read().strip().encode()
+        self.pw_lock = threading.Lock()
         self.lock = threading.Lock()
         self.fp, self.ver = os.path.join(state, 'login_fails.json'), None
         try:   # 다시 켜져도 센 것을 잊지 않게
@@ -829,7 +840,9 @@ class Gate:
 
     def pw_ver(self):
         """지금 비밀번호의 판. 쿠키 서명에 섞어, 비밀번호를 바꾸면 모든 기기가 다시 로그인하게 한다.
-        바꾸는 순간이라 못 읽으면 마지막으로 읽은 판을 쓴다."""
+        바꾸는 순간이라 못 읽으면 마지막으로 읽은 판을 쓰고, 한 번도 못 읽었으면 None(아무도 열지 않음)."""
+        if not GATE_DIR:   # 자료 폴더 없이 켠 시험
+            return ''
         p = os.path.join(GATE_DIR or '', 'radar', 'gate.json')
         try:
             st = os.stat(p)
@@ -840,10 +853,10 @@ class Gate:
                 self.ver = (at, self.h.sha256(f"{g['salt']}.{g['hash']}".encode()).hexdigest()[:16])
         except Exception:  # noqa: BLE001
             pass
-        return self.ver[1] if self.ver else ''
+        return self.ver[1] if self.ver else None
 
-    def _sig(self, exp, ver):
-        return self.hmac.new(self.secret, (f'{exp}.{ver}' if ver else exp).encode(), self.h.sha256).hexdigest()
+    def _sig(self, exp, ver, key=None):
+        return self.hmac.new(key or self.secret, (f'{exp}.{ver}' if ver else exp).encode(), self.h.sha256).hexdigest()
 
     def check_pw(self, pw):
         """넣은 그대로, 아니면 앞뒤 빈칸을 떼고 전각 글자를 바꿔 한 번 더(12/24 — 아이패드 입력에서 빈칸이 붙는 일)."""
@@ -894,19 +907,22 @@ class Gate:
         os.chmod(p + '.new', 0o640)
         os.replace(p + '.new', p)
 
-    def make(self):
-        exp = str(int(time.time()) + COOKIE_DAYS * 86400)
-        ver = self.pw_ver()
+    def make(self, ver):
+        """ver는 비밀번호를 확인하기 전에 읽은 판. 그사이 비밀번호가 바뀌었으면 이 쿠키는 열리지 않는다."""
+        exp = str(int(time.time()) + COOKIE_DAYS * 86400 - self.secrets.randbelow(86400))   # 하루 안에서 흩어 기기마다 다른 값
         v = f'{exp}.{self._sig(exp, ver)}'
         return f'{v}.{self._sig(exp, "known")}'   # 뒤쪽은 '전에 들어온 적 있는 기기' 표시일 뿐, 이것만으로는 열리지 않는다
 
     def valid(self, cookie_header):
         """맞는 쿠키 값(exp.sig)을 돌려줌, 없으면 None — 같은 이름 쿠키가 길(Path)마다 여럿 와도 하나만 맞으면 됨."""
+        ver = self.pw_ver()
+        if ver is None:
+            return None
         for part in (cookie_header or '').split(';'):
             k, _, v = part.strip().partition('=')
             if k == COOKIE and '.' in v:
                 exp, sig = v.split('.')[:2]
-                if exp.isdigit() and int(exp) > time.time() and self.hmac.compare_digest(sig.encode(), self._sig(exp, self.pw_ver()).encode()):
+                if exp.isdigit() and int(exp) > time.time() and self.hmac.compare_digest(sig.encode(), self._sig(exp, ver).encode()):
                     return v
         return None
 
@@ -916,31 +932,38 @@ class Gate:
             k, _, v = part.strip().partition('=')
             x = v.split('.')
             if k == COOKIE and len(x) in (2, 3) and x[0].isdigit() and int(x[0]) > time.time():
-                if self.hmac.compare_digest(x[-1].encode(), self._sig(x[0], 'known' if len(x) == 3 else '').encode()):
+                if self.hmac.compare_digest(x[-1].encode(), (self._sig(x[0], 'known') if len(x) == 3 else self._sig(x[0], '', self.old)).encode()):
                     return 'dev:' + self.h.sha256(x[-1].encode()).hexdigest()[:16]
         return ''
 
     def ok(self, cookie_header):
         return self.valid(cookie_header) is not None
 
+    def enter(self, ip):
+        """비밀번호를 보기 전에 부른다. 막혀 있으면 남은 초, 아니면 먼저 한 번 틀린 것으로 적고 0(동시에 몰려와도 셈을 피하지 못하게). 맞으면 passed()가 지운다."""
+        with self.lock:
+            left = self._left(ip)
+            if not left:
+                self.fails.setdefault(ip, []).append(time.time())
+                self._keep()
+            return left
+
     def blocked(self, ip):
         """막혀 있으면 남은 초, 아니면 0. ip는 주소이거나 known()이 준 기기 칸."""
         with self.lock:
-            t = time.time()
-            self.fails = {k: y for k, v in self.fails.items() if (y := [x for x in v if t - x < DAY])}
-            xs = self.fails.get(ip, [])
-            left = xs[-1] + min(DAY, BLOCK_S * 2 ** (len(xs) // FAIL_MAX - 1)) - t if len(xs) >= FAIL_MAX else 0
-            if not ip.startswith('dev:'):   # 주소를 바꿔 가며 두드리는 경우
-                allf = sorted(x for v in self.fails.values() for x in v)
-                for n, win in ((FAIL_ALL, FAIL_WIN), (FAIL_DAY, DAY)):
-                    if len(allf) >= n:
-                        left = max(left, allf[-n] + win - t)
-            return max(0, left)
+            return self._left(ip)
 
-    def fail(self, ip):
-        with self.lock:
-            self.fails.setdefault(ip, []).append(time.time())
-            self._keep()
+    def _left(self, ip):
+        t = time.time()
+        self.fails = {k: y for k, v in self.fails.items() if (y := [x for x in v if t - x < DAY])}
+        xs = self.fails.get(ip, [])
+        left = xs[-1] + min(DAY, BLOCK_S * 2 ** (len(xs) // FAIL_MAX - 1)) - t if len(xs) >= FAIL_MAX else 0
+        if not ip.startswith('dev:'):   # 주소를 바꿔 가며 두드리는 경우
+            allf = sorted(x for v in self.fails.values() for x in v)
+            for n, win in ((FAIL_ALL, FAIL_WIN), (FAIL_DAY, DAY)):
+                if len(allf) >= n:
+                    left = max(left, allf[-n] + win - t)
+        return max(0, left)
 
     def passed(self, ip):
         """맞게 넣었으면 그 사람의 틀린 횟수는 지운다."""
@@ -1555,25 +1578,28 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 return self._send(400, {'ok': False, 'error': '새 비밀번호를 확인해 주세요'})
             trusted = gate.setup_ok(b.get('k')) or self._authed()
             who = gate.known(self.headers.get('Cookie')) or ip
-            left = 0 if trusted else gate.blocked(who)
+            left = 0 if trusted else gate.enter(who)
             if left:
                 return self._send(429, {'ok': False, 'left': int(left), 'error': wait_msg(left)})
-            same = gate.check_pw(pw)
-            if same and gate.setup_ok(b.get('k')):   # 링크는 한 번 쓰면 끝
-                gate.set_pw(pw)
-            if not same:
-                if not trusted and not gate.check_pw(cur):
-                    gate.fail(who)
-                    return self._send(401, {'ok': False, 'need': 'cur', 'error': '지금 비밀번호가 달라요' if cur else '지금 비밀번호가 필요해요'})
-                if len(pw) < NEW_PW_MIN:
-                    return self._send(400, {'ok': False, 'need': 'long', 'error': f'새 비밀번호는 {NEW_PW_MIN}자 이상으로 정해 주세요'})
-                try:
+            with gate.pw_lock:   # 확인부터 바꾸기까지 한 번에 하나
+                trusted = trusted and (gate.setup_ok(b.get('k')) or self._authed())   # 기다리는 사이 다른 기기가 바꿨을 수 있음
+                same = gate.check_pw(pw)
+                if same and gate.setup_ok(b.get('k')):   # 링크는 한 번 쓰면 끝
                     gate.set_pw(pw)
-                    assert gate.check_pw(pw)
-                except Exception as e:  # noqa: BLE001
-                    return self._send(500, {'ok': False, 'error': f'서버에 저장하지 못했어요({type(e).__name__})'})
+                if not same:
+                    if not trusted and not gate.check_pw(cur):
+                        return self._send(401, {'ok': False, 'need': 'cur', 'error': '지금 비밀번호가 달라요' if cur else '지금 비밀번호가 필요해요'})
+                    if len(pw) < NEW_PW_MIN:
+                        gate.passed(who)
+                        return self._send(400, {'ok': False, 'need': 'long', 'error': f'새 비밀번호는 {NEW_PW_MIN}자 이상으로 정해 주세요'})
+                    try:
+                        gate.set_pw(pw)
+                        assert gate.check_pw(pw)
+                    except Exception as e:  # noqa: BLE001
+                        return self._send(500, {'ok': False, 'error': f'서버에 저장하지 못했어요({type(e).__name__})'})
+                ver = gate.pw_ver()
             gate.passed(who)
-            return self._send(200, {'ok': True, 'already': same, 'research': research_opens(pw, ip)}, {'Set-Cookie': cookie_hdr(gate.make())})
+            return self._send(200, {'ok': True, 'already': same, 'research': research_opens(pw, ip)}, {'Set-Cookie': cookie_hdr(gate.make(ver))})
 
         def do_POST(self):
             u = urllib.parse.urlparse(self.path)
@@ -1650,7 +1676,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 return self._send(404, {'ok': False, 'error': '없는 길'})
             ip = self._ip()
             who = gate.known(self.headers.get('Cookie')) or ip
-            left = gate.blocked(who)
+            left = gate.enter(who)
             if left:
                 return self._send(429, {'ok': False, 'left': int(left), 'error': wait_msg(left)})
             n = min(int(self.headers.get('Content-Length') or 0), 2000)
@@ -1660,10 +1686,13 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 pw = (json.loads(raw) or {}).get('pw', '')
             except Exception:
                 pw = (urllib.parse.parse_qs(raw).get('pw') or [''])[0]
+            ver = gate.pw_ver()
+            if ver is None:
+                gate.passed(who)
+                return self._send(503, {'ok': False, 'retry': True, 'error': '서버가 비밀번호 확인 자료를 아직 못 읽었어요. 잠시 뒤 다시 해 주세요'})
             if gate.check_pw(pw):
                 gate.passed(who)
-                return self._send(200, {'ok': True, 'days': COOKIE_DAYS}, {'Set-Cookie': cookie_hdr(gate.make())})
-            gate.fail(who)
+                return self._send(200, {'ok': True, 'days': COOKIE_DAYS}, {'Set-Cookie': cookie_hdr(gate.make(ver))})
             return self._send(401, {'ok': False, 'error': '비밀번호가 달라요'})
 
         def do_GET(self):

@@ -333,10 +333,11 @@ def run(a):
         elif load(p, {}) == raw:   # 허브 live/ — 읽은 그대로일 때만(그사이 세션이 새로 쓴 줄은 덮지 않음)
             save(p, {**{k: v for k, v in raw.items() if k not in ('doing', 'step')}, **end})
     sent = [x for x in st.get('letters') or [] if mins(x) < 24 * 60]
-    if miss and not a.dry and len(sent) < LETTERS_DAY:
+    miss = miss[:LETTER_ROWS] if len(sent) < LETTERS_DAY else []   # 못 적은 줄은 기록하지 않아 다음에 다시 봄
+    if miss and not a.dry:
         st['letters'] = sent + [iso]
         letter(a.hub, '결과-못올림', f'작업실 — 결과를 못 올리고 멈춘 세션 {len(miss)}개',
-               ''.join(f"- {b['who']} · 세션 {str(b.get('sid') or '번호 없음')[-8:]} · {str(b.get('at'))[:16]}부터\n" for b in miss[:LETTER_ROWS])
+               ''.join(f"- {b['who']} · 세션 {str(b.get('sid') or '번호 없음')[-8:]} · {str(b.get('at'))[:16]}부터\n" for b in miss)
                + '- 드라이브 지시함에 그 세션 번호가 든 [보고] 문서가 아직 없음. 무슨 일인지는 작업실 화면(잠금 뒤)에 있음\n- 대안: 그 세션이 같은 내용을 드라이브 지시함에 `[보고] <일 이름> <날짜> <세션 8자>`로 남기고 done(스킬 seoks-workroom-beat). 세션이 이미 끝났으면 다음 회차 지시문에 그 줄을 넣는다.')
     for b in miss:
         st.setdefault('push', {})[key_of(b)] = iso

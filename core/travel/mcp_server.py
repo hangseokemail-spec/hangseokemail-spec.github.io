@@ -580,7 +580,7 @@ AUTH_DAYS = 365
 AI_DAY_CAP = 200          # 하루 Claude 부르기 상한(코스 5개 = 5번, 숙소·시간표 각 1번)
 AI_MODEL = 'claude-opus-5-6'
 _fail = {}                # ip -> [실패 시각들](하루치)
-_fail_lock = threading.Lock()
+_fail_lock, _pw_lock = threading.Lock(), threading.Lock()
 NEW_PW_MIN = 8            # 새로 정하는 비밀번호부터. 지금 쓰는 짧은 비밀번호로도 계속 들어간다
 _ai = {'day': '', 'n': 0}
 _store_lock = threading.Lock()
@@ -626,9 +626,10 @@ def _pw_ok(pw, g):
     return hmac.compare_digest(base64.b64encode(d).decode(), g['h'])
 
 
-def _token():
-    g = _gate() or {}
-    exp = int(time.time()) + AUTH_DAYS * 86400
+def _token(g=None):
+    """g는 비밀번호를 확인할 때 쓴 기록. 그사이 바뀌었으면 이 쿠키는 열리지 않는다."""
+    g = g or _gate() or {}
+    exp = int(time.time()) + AUTH_DAYS * 86400 - secrets.randbelow(86400)   # 하루 안에서 흩어 기기마다 다른 값
     gv = hashlib.sha256((g.get('h') or '').encode()).hexdigest()[:8]   # 비밀번호를 바꾸면 옛 기기 기억이 풀린다
     msg = f'{exp}.{gv}'
     sig = hmac.new(_secret(), msg.encode(), hashlib.sha256).hexdigest()
@@ -659,7 +660,7 @@ def _who(handler):
 
 
 def _slow_down(who):
-    """막혀 있으면 남은 초, 아니면 0. 8번째부터 5분, 여덟 번마다 두 배(하루까지). 처음 보는 기기 전체는 10분에 40번, 하루 200번까지."""
+    """비밀번호를 보기 전에 부른다. 막혀 있으면 남은 초, 아니면 먼저 한 번 틀린 것으로 적고 0(맞으면 _passed가 지움). 8번째부터 5분, 여덟 번마다 두 배(하루까지). 처음 보는 기기 전체는 10분에 40번, 하루 200번까지."""
     now = time.time()
     with _fail_lock:
         for k in list(_fail):
@@ -673,12 +674,9 @@ def _slow_down(who):
             for n, win in ((40, 600), (200, 86400)):
                 if len(every) >= n:
                     left = max(left, every[-n] + win - now)
+        if left <= 0:
+            _fail.setdefault(who, []).append(now)
         return max(0, left)
-
-
-def _missed(who):
-    with _fail_lock:
-        _fail.setdefault(who, []).append(time.time())
 
 
 def _passed(who):
@@ -1296,6 +1294,33 @@ def _body(handler, cap):
     return handler.rfile.read(n)
 
 
+def _change_pw(handler, who, old, new):
+    g = _gate()
+    if not g:
+        handler._send(503, {'error': 'no_gate', 'message': '비밀번호 기록이 서버에 아직 없습니다.'}); return True
+    if not (_authed(handler) and _pw_ok(old, g)):
+        handler._send(403, {'error': 'wrong', 'message': '지금 비밀번호가 맞지 않습니다.'}); return True
+    if len(new) < NEW_PW_MIN:
+        handler._send(400, {'error': 'short', 'message': '여덟 자 이상으로 정해 주세요.'}); return True
+    salt = secrets.token_bytes(16)
+    it = 150000
+    rec = {'v': 1, 'salt': base64.b64encode(salt).decode(), 'it': it,
+           'h': base64.b64encode(hashlib.pbkdf2_hmac('sha256', new.encode(), salt, it, 32)).decode(), 'at': int(time.time() * 1000)}
+    p = os.path.join(_appdir(), 'gate.json')
+    fd = os.open(p + '.tmp', os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, 'w') as f:
+        json.dump(rec, f)
+    os.replace(p + '.tmp', p)
+    _passed(who)
+    b = json.dumps({'ok': True}).encode()
+    handler.send_response(200)
+    handler.send_header('Content-Type', 'application/json; charset=utf-8')
+    handler.send_header('Set-Cookie', f'{COOKIE}={_token(rec)}; Max-Age={AUTH_DAYS * 86400}; Path=/; Secure; HttpOnly; SameSite=Lax')
+    handler.send_header('Content-Length', str(len(b)))
+    handler.send_header('Cache-Control', 'no-store')
+    handler.end_headers(); handler.wfile.write(b); return True
+
+
 def app_write(handler, method, path):
     """앱 POST/PUT/DELETE 길. 처리했으면 True."""
     if method == 'POST' and path == '/api/login':
@@ -1310,13 +1335,12 @@ def app_write(handler, method, path):
             pw = ''
         g = _gate()
         if not g or not pw or not _pw_ok(pw, g):
-            _missed(who)
             handler._send(403, {'error': 'wrong', 'message': '비밀번호가 맞지 않습니다.'}); return True
         _passed(who)
         b = json.dumps({'ok': True}).encode()
         handler.send_response(200)
         handler.send_header('Content-Type', 'application/json; charset=utf-8')
-        handler.send_header('Set-Cookie', f'{COOKIE}={_token()}; Max-Age={AUTH_DAYS * 86400}; Path=/; Secure; HttpOnly; SameSite=Lax')
+        handler.send_header('Set-Cookie', f'{COOKIE}={_token(g)}; Max-Age={AUTH_DAYS * 86400}; Path=/; Secure; HttpOnly; SameSite=Lax')
         handler.send_header('Content-Length', str(len(b)))
         handler.send_header('Cache-Control', 'no-store')
         handler.end_headers(); handler.wfile.write(b); return True
@@ -1330,31 +1354,8 @@ def app_write(handler, method, path):
         except ValueError:
             a = {}
         old, new = str(a.get('old') or ''), str(a.get('pw') or '')
-        g = _gate()
-        if not g:
-            handler._send(503, {'error': 'no_gate', 'message': '비밀번호 기록이 서버에 아직 없습니다.'}); return True
-        if not (_authed(handler) and _pw_ok(old, g)):
-            _missed(who)
-            handler._send(403, {'error': 'wrong', 'message': '지금 비밀번호가 맞지 않습니다.'}); return True
-        if len(new) < NEW_PW_MIN:
-            handler._send(400, {'error': 'short', 'message': '여덟 자 이상으로 정해 주세요.'}); return True
-        salt = secrets.token_bytes(16)
-        it = 150000
-        rec = {'v': 1, 'salt': base64.b64encode(salt).decode(), 'it': it,
-               'h': base64.b64encode(hashlib.pbkdf2_hmac('sha256', new.encode(), salt, it, 32)).decode(), 'at': int(time.time() * 1000)}
-        p = os.path.join(_appdir(), 'gate.json')
-        fd = os.open(p + '.tmp', os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, 'w') as f:
-            json.dump(rec, f)
-        os.replace(p + '.tmp', p)
-        _passed(who)
-        b = json.dumps({'ok': True}).encode()
-        handler.send_response(200)
-        handler.send_header('Content-Type', 'application/json; charset=utf-8')
-        handler.send_header('Set-Cookie', f'{COOKIE}={_token()}; Max-Age={AUTH_DAYS * 86400}; Path=/; Secure; HttpOnly; SameSite=Lax')
-        handler.send_header('Content-Length', str(len(b)))
-        handler.send_header('Cache-Control', 'no-store')
-        handler.end_headers(); handler.wfile.write(b); return True
+        with _pw_lock:   # 확인부터 저장까지 한 번에 하나
+            return _change_pw(handler, who, old, new)
     if not (path.startswith('/api/store/') or path.startswith('/api/tool/') or path in ('/api/ai', '/api/photo')):
         return False
     if CFG.get('public') and path == '/api/photo':

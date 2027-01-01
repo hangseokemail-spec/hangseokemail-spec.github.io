@@ -6,15 +6,15 @@ const UPSTREAM = 'https://radar.3-34-169-45.sslip.io';
 export async function onRequest(ctx) {
   const req = ctx.request;
   const u = new URL(req.url);
-  // 쓰기는 이 사이트의 화면에서 온 것만. 다른 주소의 화면이 석스님 쿠키를 빌려 쓰지 못하게(curl처럼 Origin이 없는 것은 쿠키도 없음)
-  const from = req.headers.get('origin');
+  // 쓰기는 이 사이트의 화면에서 온 것만. 다른 주소의 화면이 석스님 쿠키를 빌려 쓰지 못하게. 어디서 왔는지 모르는 쓰기에는 쿠키를 넘기지 않는다
+  const from = req.headers.get('origin'), bare = req.method !== 'GET' && req.method !== 'HEAD' && !from;
   if (req.method !== 'GET' && req.method !== 'HEAD' && from && from !== u.origin) {
     return new Response(JSON.stringify({ ok: false, error: '다른 주소에서 온 요청' }), { status: 403, headers: { 'content-type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
   }
   const h = new Headers();
   for (const k of ['cookie', 'content-type', 'accept', 'user-agent', 'x-claude-key']) {  // x-claude-key: 화면 설정에 넣은 키(서버가 그 요청에만 씀)
     const v = req.headers.get(k);
-    if (v) h.set(k, v);
+    if (v && !(bare && k === 'cookie')) h.set(k, v);
   }
   h.set('X-Radar-Client-IP', req.headers.get('CF-Connecting-IP') || '');  // 틀린 비밀번호 막기를 사람마다 세려고
   const init = { method: req.method, headers: h, redirect: 'manual' };

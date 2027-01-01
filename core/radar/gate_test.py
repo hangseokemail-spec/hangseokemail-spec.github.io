@@ -7,6 +7,7 @@ D, PORT, bad = tempfile.mkdtemp(), 18831, []
 S = os.path.join(D, 'state'); os.makedirs(S)
 m.GATE_DIR = D
 m.research_opens = lambda pw, ip: 'unknown'
+open(os.path.join(S, 'cookie_secret'), 'w').write('a' * 64)   # 이번 판 앞의 서명 값
 g = m.Gate(S)
 
 
@@ -21,7 +22,9 @@ def post(p, body, ip='', via='', ck=''):
 
 
 CF, login = '172.70.1.1', '/api/radar/login'
-old = f'{int(time.time()) + 9999}'; old = f"radar_auth={old}.{g._sig(old, '')}"   # 이번 판 앞에 받은 쿠키
+old = f'{int(time.time()) + 9999}'; old = f"radar_auth={old}.{g._sig(old, '', b'a' * 64)}"   # 이번 판 앞에 받은 쿠키
+ok('비밀번호 자료를 한 번도 못 읽었으면 아무도 안 열림', g.pw_ver() is None and not g.ok(old) and not g.ok('radar_auth=' + g.make('')))
+ok('서명 값을 한 번만 바꿈(옛 판으로 되돌려도 옛 쿠키는 안 열림)', g.secret != b'a' * 64 and m.Gate(S).secret == g.secret and g.old == b'a' * 64)
 g.set_pw('1234')   # 지금 쓰는 짧은 비밀번호
 threading.Thread(target=m.serve, args=(m.Store(D, S, 1, False), PORT, '', g), daemon=True).start(); time.sleep(1)
 st, ck = post(login, {'pw': '1234'}, '1.1.1.1', CF)
@@ -50,4 +53,9 @@ g.fails = {g.known(old): [t0] * 5}
 ok('쓰던 기기도 다섯 번 틀리면 막힘', post(login, {'pw': 'x'}, '5.5.5.5', CF, old)[0] == 429)
 g.fails = {'6.6.6.6': [t0] * 3}
 ok('비밀번호를 바꾸면 틀린 횟수를 지움', post('/api/radar/passwd', {'pw': 'another-pass', 'cur': 'longer-pass'}, '6.6.6.6', CF)[0] == 200 and not g.fails)
+g.fails = {}; R = []
+T = [threading.Thread(target=lambda: R.append(post(login, {'pw': 'x'}, '7.7.7.7', CF)[0])) for _ in range(20)]
+[x.start() for x in T]; [x.join() for x in T]
+ok('한꺼번에 몰려와도 다섯 번까지', R.count(401) == 5 and R.count(429) == 15)
+v = g.pw_ver(); g.set_pw('other-pass-1'); ok('확인하는 사이 바뀌면 그 쿠키는 안 열림', not g.ok('radar_auth=' + g.make(v)) and g.ok('radar_auth=' + g.make(g.pw_ver())))
 print('실패 ' + ', '.join(bad) if bad else '모두 통과'); sys.exit(bool(bad))
