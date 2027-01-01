@@ -60,6 +60,10 @@ assert [x['id'] for x in m['src']] == MAP['frame']['mats'] + ['s_box'] and m['li
 assert [e[:2] for e in m['edges'] if 's_box' in e] == [['s_box', 'daily']] and m['jobs']['daily-soje']['at'] == ['s_box']   # 소재함: 실제로 읽는 앱만, 작업은 소재함 자리
 assert one(m, 's_box')['q'] == '12월 29일 소재 31건, 읽은 것 23건, Seoks Daily로 갈 것 18건' and M.count(None) == M.count({'day': 'x'}) == ''
 assert 's_box' not in [x['id'] for x in go(turn(['daily-soje', 'soje-digest'], False))['src']] and M.boxed(M.boxed(MAP)) == M.boxed(MAP)   # 끄면 사라지고, 지도에 생기면 두 번 그리지 않는다
+full = M.boxed(MAP)
+for part in ({**MAP, 'nodes': full['nodes']}, {**MAP, 'frame': full['frame']}, {**MAP, 'edges': full['edges']}):   # 지도에 일부만 생겨도 나머지를 채운다
+    assert [x['id'] for x in go(m=part)['src']].count('s_box') == 1 and go(m=part)['edges'].count(['s_box', 'daily', '그날의 소재']) == 1
+assert M.count({'day': '2027-01-01', 'in': 1, 'read': 2, 'sent': [1]}) == M.count({'day': '2027-01-01', 'in': 1e999, 'read': 2}) == M.count([1]) == ''
 assert ids(m) == ['daily', 'radar', 'top100', 'tech', 'wealth'], ids(m)                          # 제 작업이 모두 꺼진 브리프는 그리지 않는다
 assert 'brief' not in {t for _, t, _ in m['edges']} and 'brief' in ids(go(turn(['brief-lock'], True)))   # 켜면 저절로 나타난다
 assert m['jobs']['filings-pull']['at'] == ['s_earn'] and m['jobs']['radar-rebuild']['at'] == ['radar']   # 앱 칸에도 적힌 재료 작업은 재료가 맡는다

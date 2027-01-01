@@ -22,10 +22,12 @@ BOX = {'id': 's_box', 'name': '소재함', 'run': [['daily-soje', '모은 소재
 
 
 def boxed(m):
-    if any(n['id'] == BOX['id'] for n in m['nodes']):
-        return m
-    return {**m, 'frame': {**m['frame'], 'mats': [*m['frame']['mats'], BOX['id']]}, 'nodes': [*m['nodes'], {k: BOX[k] for k in ('id', 'name', 'run')}],
-            'edges': [*m['edges'], *({'f': BOX['id'], 't': t, 'w': w, 'st': 'ok'} for t, w in BOX['to'])]}
+    """지도에 없는 것만 더한다. 지도에 이미 적힌 칸과 길은 그대로 쓴다."""
+    F, i = m['frame'], BOX['id']
+    have = {(e.get('f'), e.get('t')) for e in m['edges']}
+    return {**m, 'frame': {**F, 'mats': F['mats'] if i in F['mats'] else [*F['mats'], i]},
+            'nodes': m['nodes'] if any(n['id'] == i for n in m['nodes']) else [*m['nodes'], {k: BOX[k] for k in ('id', 'name', 'run')}],
+            'edges': [*m['edges'], *({'f': i, 't': t, 'w': w, 'st': 'ok'} for t, w in BOX['to'] if (i, t) not in have)]}
 
 
 def count(b):
@@ -33,7 +35,7 @@ def count(b):
     try:
         d, n = D.date.fromisoformat(b['day']), (b.get('sent') or {}).get('daily')
         return f"{d.month}월 {d.day}일 소재 {int(b['in'])}건, 읽은 것 {int(b['read'])}건" + (f", Seoks Daily로 갈 것 {int(n)}건" if n is not None else '')
-    except (TypeError, KeyError, ValueError):
+    except (TypeError, KeyError, ValueError, AttributeError, OverflowError):   # 건수 한 줄 때문에 노선도가 통째로 빠지지 않게
         return ''
 
 
