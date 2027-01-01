@@ -22693,6 +22693,11 @@
      "/city-monster/assets/",
      "/workroom/img/"
     ],
+    "own_only": {
+     "ops": [
+      "/core/"
+     ]
+    },
     "own_full": [
      "deploy"
     ],
