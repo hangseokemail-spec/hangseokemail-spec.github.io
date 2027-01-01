@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-02T04:05:12+09:00",
+ "updated": "2027-01-02T04:10:19+09:00",
  "letters": {
   "core/signal/hq/inbox/20261231-2314-b-결과.md": {
    "app": "hq",
@@ -507,10 +507,9 @@
   },
   "core/signal/hq/inbox/20270101-2358-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2027-01-02T04:05:12+09:00",
-   "not_before": "2027-01-02T04:10:12+09:00",
-   "note": "5분 간격"
+   "status": "fired",
+   "at": "2027-01-02T04:10:19+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk84ePg6R1hUTJxyUsA"
   }
  }
 }
