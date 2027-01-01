@@ -757,26 +757,22 @@
   },
   {
    "name": "daily-map",
-   "lane": "quick",
+   "lane": "seoks",
    "priority": 9,
    "repo": "seoks-ledger",
    "where": "server",
    "stay_server": "소재함이 읽는 폴더(/var/lib/soje-map)에 놓음",
-   "after": [
-    "daily-ask"
-   ],
    "cron": [
-    "50 21 * * *",
+    "30 21 * * *",
     "50 22,23 * * *",
     "20 0,1,5 * * *"
    ],
-   "cron_why": "21:03~21:12 소재 옮기기와 21:20 Seoks Daily가 먼저라 그 뒤에 물음을 둠. 답은 daily-ask가 00:20부터(core/daily/ask.py LATER)",
+   "cron_why": "21:03~21:12에 소재가 옮겨지고 21:30에 만듦. 구독 아스트라를 쓰지 않아 21:20 Seoks Daily와 겹치지 않음. 뒤의 시각은 막혔을 때 다시 하는 자리이고, 다 됐으면 skip_if에서 끝남",
    "late_ok_min": 60,
    "log_skip": false,
    "skip_if": "[ ! -f daily/map/day.py ] || python3 -B daily/map/day.py todo",
    "skip_on": [
-    "cron",
-    "after"
+    "cron"
    ],
    "cmd": [
     "python3 -B daily/map/day.py"
@@ -789,11 +785,12 @@
     "message": "하루 소재를 한 장의 그림으로 {kst_date} {kst_hm}(서버 daily-map)",
     "always": true
    },
-   "mem_mb": 30,
-   "timeout_min": 3,
-   "own_clone": "map",
-   "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
-   "note": "1/1 15:03 석스님 \"하루 뉴스의 핵심 키워들들이 마인드맵의 구조로 엮어서 보여주면 좋겠어\": 21:12에 온 소재로 daily/ask/에 물음을 두고, daily-ask가 답하면 검사한 뒤 다른 계정의 확인을 거쳐 소재함이 읽는 자리에 놓음. AI는 daily-ask가 부름. 하루 두 번에서 다섯 번. 설명은 비공개 장부 daily/map/README.md"
+   "mem_mb": 40,
+   "timeout_min": 25,
+   "est_min": 5,
+   "own_clone": "dmap",
+   "own_why": "AI 답을 기다리는 동안 daily-soje와 daily-put이 쓰는 사본(map)을 쥐지 않게",
+   "note": "1/1 15:03 석스님 \"하루 뉴스의 핵심 키워들들이 마인드맵의 구조로 엮어서 보여주면 좋겠어\": 소재가 오면 소넷이 무리를 짓고 요약하고(15:47 \"이거 요약하는건 소넷이면 충분할듯\"), 다른 회사의 싼 모델이 사실을 맞춰 본 뒤 소재함이 읽는 자리에 놓음. 서버 AI 통로의 day-map 앱, 하루 0.4달러쯤. 설명은 비공개 장부 daily/map/README.md"
   },
   {
    "name": "edgar-ask",
@@ -22732,6 +22729,7 @@
       "/daily/",
       "/config/"
      ],
+     "dmap": ["/daily/map/", "/daily/inbox/"],
      "wai": [
       "/wealth/",
       "/daily/ask/"
