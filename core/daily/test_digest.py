@@ -62,5 +62,7 @@ def dead(*a): raise D.Shut('통로 402')
 D.http = dead; t = D.shown(pdf, box); assert len(t[1]) == 30 and t[4][0]['why'].endswith('31~200쪽은 못 읽음')      # 제미나이가 막히면 앞 서른 쪽은 그림으로
 D.http = google; os.makedirs(os.path.join(led, D.OUT, '쪽'), exist_ok=True); w = os.path.join(led, D.OUT, '쪽', '시험.json'); D.put(w, json.dumps({'pdf': f'{D.IN}/{day}/files/b.pdf', 'pages': [3, 5]}))
 D.trial(led); n = len(asked); D.trial(led); assert asked[-1] == [3, 4, 5] and len(asked) == n and '[[4쪽]]' in open(w[:-5] + '.md').read()
+D.BIG = os.path.join(led, '서버'); os.makedirs(f'{D.BIG}/{day}/files'); os.rename(box + '/files/b.pdf', f'{D.BIG}/{day}/files/b.pdf'); D.count = lambda f: 71
+assert '[71쪽]' in D.shown(pdf, box)[0] and D.where(box, '../../../../etc/hostname') == ('', False)      # 큰 파일은 서버 폴더에서 바로
 D.count, D.draw, D.subprocess.run = real
 print('통과')
