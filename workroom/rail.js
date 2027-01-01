@@ -105,10 +105,10 @@ window.WRRail = (() => {
 
   function draw(force) {
     const box = $('#rail'); if (!box || !on) return; if (!M) { $('#r-cap').innerHTML = '<p>노선도 자료를 기다리고 있습니다</p>'; return; }
-    const shape = [box.clientWidth, box.clientHeight, devicePixelRatio, ...all().map(n => n.id + mine(n.id).map(j => j.n).sort()), ...all().map(n => n.name)].join('|');
-    if (shape !== sig) { if (!lay()) return; sig = shape; force = true; }
+    let fresh = false; const shape = [box.clientWidth, box.clientHeight, devicePixelRatio, ...all().map(n => n.id + mine(n.id).map(j => j.n).sort()), ...all().map(n => n.name)].join('|');
+    if (shape !== sig) { if (!lay()) return; sig = shape; force = fresh = true; }
     if (force || Date.now() - lastTick > (M && [...jobs.values()].some(j => j.s === 'run') ? 1000 : 20000)) { lastTick = Date.now(); beads(); const f = document.activeElement?.dataset?.stop; words(); if (f) $(`#r-word [data-stop="${CSS.escape(f)}"]`)?.focus({ preventScroll: true }); }
-    kick();
+    if (fresh) { cancelAnimationFrame(raf); live(performance.now()); } else kick();   // 새로 놓으면 그림판이 비므로 열차를 그 자리에서 바로 그린다
   }
 
   /* ---------- 받는 자료 ---------- */
