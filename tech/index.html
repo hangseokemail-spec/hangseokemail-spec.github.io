@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>지금 사?</title>
+<title>Seoks Call</title>
 <meta name="description" content="회사마다 지금 어떤 자리인지 차트와 지난 기록으로 봅니다. 사고팔라는 권유가 아닙니다.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -10,14 +10,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">
 <link rel="stylesheet" href="/core/ui/tokens.css">
 <link rel="stylesheet" href="app.css?v=20">
-<link rel="stylesheet" href="plan.css?v=13">
+<link rel="stylesheet" href="plan.css?v=14">
 <script>window.PLAN0 = fetch('/api/radar/plan', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)</script>
 </head>
 <body class="planned">
 <!-- 「조건으로 고르기」는 비밀번호를 연 기기에서만 길이 보인다(1/1 17:01 석스님 "어느정도 완성될때까지는 나만 보게"). 열 때는 이 두 줄을 지운다 -->
 <style>html:not(.mine) a[href="screen.html"]{display:none!important}</style>
 <script>fetch("/api/radar/me",{cache:"no-store"}).then(r=>r.json()).then(j=>j.unlocked&&document.documentElement.classList.add("mine")).catch(()=>{})</script>
-<div id="plan"><header><a href="/">가판대</a><h1>지금 사?</h1></header><p class="wait0" role="status">자료를 불러오는 중입니다</p></div>
+<div id="plan"><header><a href="/">가판대</a><h1>Seoks Call</h1></header><p class="wait0" role="status">자료를 불러오는 중입니다</p></div>
 <header>
   <a class="home" href="/" aria-label="가판대로">가판대</a>
   <h1></h1>
@@ -45,7 +45,7 @@
 </section>
 <script src="guides.js?v=15"></script>
 <script src="app.js?v=27"></script>
-<script src="plan.js?v=20"></script>
+<script src="plan.js?v=22"></script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=17" data-engine="even" data-words data-all data-skip="#plan,#side,#chart,.tile,#notes,#help" defer></script>
 </body>

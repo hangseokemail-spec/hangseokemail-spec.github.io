@@ -1,4 +1,4 @@
-# 지금 사?
+# Seoks Call
 
 화면 이름은 `index.html`의 `<title>` 한 곳에서 바꾼다. 회사 주소는 `/tech/#NVDA`처럼 쓴다.
 

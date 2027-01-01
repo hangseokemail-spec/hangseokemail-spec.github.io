@@ -19,7 +19,7 @@ STOPS = [
         ('소재 받기', 'daily-soje'), ('대조와 교열', 'daily-ask'), ('유동성과 심리', 'daily-flow'), ('판 놓기', 'daily-put'), ('올리기와 답', 'daily-say'),
         ('브리프', 'brief-precheck brief-lock brief-release brief-live-check')]),
     ('radar', '실적 레이더', 'research', '계산 중', '/radar/', True, [('새 실적 읽기', 'radar-api-card'), ('문답 풀이', 'radar-ko'), ('분기 숫자', 'radar-numbers'), ('화면 만들기', 'radar-rebuild')]),
-    ('tech', '지금 사?', 'chart', '계산 중', '/tech/', True, [('주가 흐름 계산', 'tech-build'), ('지난 실적 발표일', 'earn-days'), ('사고파는 계획', 'tech-watch')]),
+    ('tech', 'Seoks Call', 'chart', '계산 중', '/tech/', True, [('주가 흐름 계산', 'tech-build'), ('지난 실적 발표일', 'earn-days'), ('사고파는 계획', 'tech-watch')]),
     ('top100', '기업 TOP100', 'desk', '계산 중', '/top100/', True, [
         ('회사 설명', 'firm-story firm-fill firm-about'), ('약속과 결과', 'firm-promises'), ('이익의 튼튼함', 'firm-strength'), ('회사 기록', 'firm-think firm-front'), ('최근 어닝콜', 'top100-call-key'), ('화면 재기', 'radar-onepage'), ('회사별 지표 묻기', 'signal-ask')]),
     ('wealth', '자산관리', 'broadcast', '계산 중', '', False, []),   # 작업이 하나라도 켜지면 저절로 나타난다
