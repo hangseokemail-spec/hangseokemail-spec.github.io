@@ -73,8 +73,8 @@ async function server(pw, cur) {
   const r = await post('passwd', { pw, cur, k: K }).catch(() => null);
   if (r?.ok) { if (K) { K = ''; history.replaceState(null, '', location.pathname); } row('server', 'ok', r.already ? '이미 이 비밀번호' : '바꿈'); return r; }
   if (r?.need === 'cur') row('server', 'bad', '확인 필요', cur ? '지금 비밀번호가 맞지 않습니다. 다시 넣어 주세요.' : K ? '이 링크는 이미 썼거나 기한이 지났습니다. 새 링크를 받아 주세요.' : '받으신 링크로 열거나, 지금 쓰는 비밀번호를 넣고 다시 눌러 주세요.', true);
-  else if (r?.status === 429) row('server', 'bad', '잠시 막힘', '여러 번 틀려 막혔습니다. 10분 뒤 다시 해 주세요.', !$('#r-server label').hidden);
-  else row('server', 'bad', '바꾸지 못함', r?.status === 400 ? '비밀번호는 4자 이상 100자 이하로 넣어 주세요.' : NET);
+  else if (r?.status === 429) row('server', 'bad', '잠시 막힘', r.error || '여러 번 틀려 막혔습니다. 잠시 뒤에 다시 해 주세요.', !$('#r-server label').hidden);
+  else row('server', 'bad', '바꾸지 못함', r?.status === 400 ? '새 비밀번호는 8자 이상 100자 이하로 넣어 주세요.' : NET);
   return null;
 }
 async function stock(id, pw, cur) {

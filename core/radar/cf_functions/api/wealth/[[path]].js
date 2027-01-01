@@ -9,6 +9,11 @@ export async function onRequest(ctx) {
     return new Response(JSON.stringify({ ok: false, error: 'GET·POST만' }), { status: 405, headers: { 'content-type': 'application/json; charset=utf-8' } });
   }
   const u = new URL(req.url);
+  // 쓰기는 이 사이트의 화면에서 온 것만. 다른 주소의 화면이 석스님 쿠키를 빌려 쓰지 못하게(curl처럼 Origin이 없는 것은 쿠키도 없음)
+  const from = req.headers.get('origin');
+  if (req.method !== 'GET' && req.method !== 'HEAD' && from && from !== u.origin) {
+    return new Response(JSON.stringify({ ok: false, error: '다른 주소에서 온 요청' }), { status: 403, headers: { 'content-type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+  }
   const h = new Headers();
   for (const k of ['cookie', 'content-type', 'accept', 'user-agent']) {
     const v = req.headers.get(k);
