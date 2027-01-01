@@ -345,8 +345,33 @@ def last_commit(roots=None, since=None):
     return best[1]
 
 
+def open_prs(roots=None, sid=None, ask=None):
+    """이 스레드가 올려 두고 아직 합치지 않은 것의 수. 남아 있으면 끝나지 않은 일이 확실하다. 물어보지 못했으면 None."""
+    sid, n, ok = sid or cloud_id(), 0, False
+    ask = ask or (lambda repo: json.loads(subprocess.run(['gh', 'api', f'repos/{repo}/pulls?state=open&per_page=100'], capture_output=True, timeout=15, check=True).stdout))
+    for d in roots if roots is not None else glob.glob('/home/user/*/.git'):
+        try:
+            repo = re.search(r'url = \S*?([\w.-]+/[\w.-]+?)(?:\.git)?\s*$', open(d + '/config', encoding='utf-8').read(), re.M)[1]
+            mine = open(d + '/HEAD', encoding='utf-8').read().strip().removeprefix('ref: refs/heads/')
+            n += sum('session_' + sid in (p.get('body') or '') or mine.startswith('claude/') and p['head']['ref'] == mine for p in ask(repo) if not p['head']['ref'].startswith('claude/todo-'))
+            ok = True
+        except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
+            pass
+    return n if ok else None
+
+
+_prs = {'at': 0.0, 'n': None}
+
+
+def prs_now():
+    """5분마다 한 번만 묻는다."""
+    if time.time() - _prs['at'] > 300:
+        _prs.update(at=time.time(), n=open_prs())
+    return _prs['n']
+
+
 def send(run, kind='', more=None):
-    th = thread() if CLOUD else None
+    th = dict(thread() or {}, prs=prs_now()) if CLOUD else None
     if CLOUD and not (th or {}).get('t'):
         th = dict(th or {}, did=last_commit())
     body = {'device': device(), 'sid': cloud_id() if CLOUD else '', **({'thread': th} if th else {}), 'kind': kind, 'run': [{k: v for k, v in r.items() if k != 'chain'} for r in run], **(more or {})}

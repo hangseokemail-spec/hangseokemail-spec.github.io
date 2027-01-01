@@ -165,6 +165,17 @@ def test_last_commit():
     shutil.rmtree(d)
 
 
+def test_open_prs():
+    """합치지 않은 것: 글에 이 스레드의 번호가 있거나, 지금 갈래의 것. 못 물어보면 모름."""
+    d = tempfile.mkdtemp()
+    open(d + '/config', 'w').write('[remote "origin"]\n\turl = http://127.0.0.1:1/git/a/b.git\n'); open(d + '/HEAD', 'w').write('ref: refs/heads/claude/x\n')
+    P = lambda ref, body=None: {'head': {'ref': ref}, 'body': body}  # noqa: E731
+    got = []
+    assert watch.open_prs([d], 'S1', lambda r: got.append(r) or [P('claude/x'), P('claude/y', 'https://claude.ai/code/session_S1'), P('main')]) == 2 and got == ['a/b']
+    assert watch.open_prs([d], 'S1', lambda r: 1 / 0 if 0 else (_ for _ in ()).throw(OSError())) is None
+    shutil.rmtree(d)
+
+
 def test_cloud_and_claude():
     """스레드: 계정은 번호 앞자리로, 이름은 한 번 알린 것으로. 컨테이너가 새로 떠 이름이 빠져도 지킨다."""
     L, now = box(), dt.datetime.now(live.KST)
@@ -174,6 +185,8 @@ def test_cloud_and_claude():
     assert [(d['who'], d['t'], d['ran'] == d['at']) for d in live.clouds(L)] == [('cb', '', True)]
     put_(run=run, thread={'did': '표 고침'}); put_(run=run)
     assert (live.clouds(L)[0]['t'], live.clouds(L)[0]['did']) == ('', '표 고침')
+    put_(run=run, thread={'prs': 2}); put_(run=run, thread={'prs': None})
+    assert live.clouds(L)[0]['prs'] == 2   # 못 물어본 때는 앞의 값
     put_(run=run, thread={'t': '상황실 고치기', 'st': 'on', 'at': now.isoformat()})
     put_(run=[])
     d = live.clouds(L)[0]
