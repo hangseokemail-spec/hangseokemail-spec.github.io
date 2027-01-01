@@ -1,5 +1,5 @@
 {
- "checked_at": "2027-01-01T20:10:18+09:00",
+ "checked_at": "2027-01-01T20:11:47+09:00",
  "secrets_present": {
   "ALPACA_API_KEY_ID": true,
   "ALPACA_API_SECRET": true,
@@ -3387,18 +3387,18 @@
   },
   "threads-post": {
    "last_status": "ok",
-   "last_ok": "2027-01-01T19:59:48.180312+09:00",
-   "last_end": "2027-01-01T19:59:48.180312+09:00",
+   "last_ok": "2027-01-01T20:11:09.017765+09:00",
+   "last_end": "2027-01-01T20:11:09.017765+09:00",
    "fail_streak": 0,
    "mem": {
-    "used_mb": 35,
-    "rss_mb": 55,
+    "used_mb": 37,
+    "rss_mb": 53,
     "cpu_s": 0.1,
-    "cg_mb": 105
+    "cg_mb": 511
    },
    "mem_peak": {
     "rss_mb": 55,
-    "cg_mb": 474
+    "cg_mb": 511
    }
   },
   "visit-count": {
@@ -3730,14 +3730,14 @@
   },
   "runner-log": {
    "last_status": "ok",
-   "last_ok": "2027-01-01T18:57:07.738403+09:00",
-   "last_end": "2027-01-01T18:57:07.738403+09:00",
+   "last_ok": "2027-01-01T20:10:42.826381+09:00",
+   "last_end": "2027-01-01T20:10:42.826381+09:00",
    "fail_streak": 0,
    "mem": {
-    "used_mb": 58,
-    "rss_mb": 54,
-    "cpu_s": 1.2,
-    "cg_mb": 427
+    "used_mb": 57,
+    "rss_mb": 53,
+    "cpu_s": 1.1,
+    "cg_mb": 515
    },
    "mem_peak": {
     "rss_mb": 95,
