@@ -202,7 +202,7 @@ def price(engine, model, u, c):
         i, o, extra = max(0, (u.get('input_tokens') or 0) - cr - cw), u.get('output_tokens') or 0, 0
     else:
         cr, cw, extra = u.get('cachedContentTokenCount') or 0, 0, 0
-        i = max(0, (u.get('promptTokenCount') or 0) - cr)
+        i = max(0, (u.get('promptTokenCount') or 0) - cr) + (u.get('toolUsePromptTokenCount') or 0)   # 연 주소의 글도 읽은 값으로 셈
         o = (u.get('candidatesTokenCount') or 0) + (u.get('thoughtsTokenCount') or 0)
     return i, o, cw, cr, (i * p['in'] + o * p['out'] + cw * p['cw'] + cr * p['cr']) / 1e6 + extra
 
