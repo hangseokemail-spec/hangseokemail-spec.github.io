@@ -85,9 +85,43 @@ def scan(state, t, hub=None):
     return sorted(out.values(), key=lambda r: -r['min'])
 
 
+def busy(state, t):
+    """지금 도는 작업 [{job, since, min}]과 쥐인 잠금 이름(1/1: 17개가 밀렸는데 까닭을 보는 log-tail도 함께 밀려 무엇이 막는지 못 봄).
+    job- 잠금이 실제로 쥐인 것만 돈다고 본다(옛 상태 칸의 유령을 빼려고). 잠금은 읽기로 열어 시험만 하고 바로 놓는다."""
+    import fcntl
+    held = []
+    for p in sorted(glob.glob(os.path.join(state, 'locks', '*.lock'))):
+        try:
+            with open(p, encoding='utf-8') as fh:
+                try:
+                    fcntl.flock(fh, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                    fcntl.flock(fh, fcntl.LOCK_UN)
+                except BlockingIOError:
+                    held.append(os.path.basename(p)[:-5])
+        except OSError:
+            continue
+    start = {}
+    for p in glob.glob(os.path.join(state, 'state-*.json')):
+        try:
+            with open(p, encoding='utf-8') as f:
+                jobs = json.load(f).get('jobs') or {}
+        except (OSError, ValueError):
+            continue
+        for n, js in jobs.items():
+            st = when(js.get('last_start'))
+            if st and (n not in start or st > start[n]):
+                start[n] = st
+    rows = []
+    for n in (h[4:] for h in held if h.startswith('job-')):
+        st = start.get(n)
+        rows.append({'job': n, 'since': st.isoformat(timespec='minutes') if st else None, 'min': int((t - st).total_seconds() // 60) if st else None})
+    return sorted(rows, key=lambda r: -(r['min'] or 0)), [h for h in held if not h.startswith('job-')]
+
+
 def run(state, hub, warn, alarm):
     t = now()
     rows = scan(state, t, hub)
+    running, held = busy(state, t)
     late = [r for r in rows if r['min'] >= warn]
     worst = late[0]['min'] if late else 0
     level = '고장' if (worst >= alarm or len(late) >= 3) else ('늦음' if late else '정상')
@@ -100,7 +134,7 @@ def run(state, hub, warn, alarm):
     except (OSError, ValueError):
         old = {}
     res = {'at': t.isoformat(timespec='minutes'), 'state': level, 'warn_min': warn, 'alarm_min': alarm,
-           'waiting': len(rows), 'late': late[:20], 'letter_at': old.get('letter_at')}
+           'waiting': len(rows), 'late': late[:20], 'queue': [r['job'] for r in rows[:40]], 'running': running, 'held': held, 'letter_at': old.get('letter_at')}
     letter = None
     la = when(old.get('letter_at'))
     if level == '고장' and (not la or (t - la).total_seconds() > 7200):
