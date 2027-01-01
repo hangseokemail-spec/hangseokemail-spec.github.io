@@ -163,11 +163,15 @@ def maker(repo, n):
 
 
 def credit(led):
-    """크레딧으로 보는 AI들 [(회사, 이름, 부르기, 남은 정도)]. 오늘 몫이 1달러는 남은 곳만."""
+    """크레딧으로 보는 AI들 [(회사, 이름, 부르기, 남은 정도)]. 오늘 몫이 1달러는 남은 곳만. 만든 쪽이 대개 클로드라 오픈AI는 오늘 몫을 다 썼어도 크레딧이 남았으면 부른다(한 번에 0.1~0.5달러)."""
     sys.path.insert(0, os.path.join(HUB, 'core', 'agents'))
     import ask_credit as C
     plan = json.load(open(os.path.join(led, C.LIST), encoding='utf-8'))['credits']
-    can = C.purses(C.http('/status', timeout=20), plan, 2)
+    status = C.http('/status', timeout=20)
+    can = C.purses(status, plan, 2)
+    ids = {p['id'] for p in plan if p['engine'] == 'openai' and p.get('ok')}
+    if any(x.get('id') in ids and x.get('usable') and (x.get('left') or 0) > 5 for x in status.get('items') or []):
+        can['openai'] = max(can.get('openai') or 0, 1)
     nm = {'openai': '아스트라(크레딧)', 'claude': '오퍼스(크레딧)'}
     return [(e, nm[e], lambda t, e=e: C.ask(e, t), v) for e, v in can.items() if v >= 1]
 
@@ -324,7 +328,8 @@ def gate():
     ev = json.load(open(os.environ['GITHUB_EVENT_PATH'], encoding='utf-8'))
     if 'pull_request' in ev:
         return judge(ev['pull_request']['number'])
-    ns = {m[1] for c in ev.get('commits') or [] for f in c['added'] + c['modified'] if (m := re.fullmatch(DONE + r'/(\d+)\.json', f))}
+    d = gh(f'repos/{OWNER}/{HUBNAME}/compare/{ev["before"]}...{ev["after"]}')      # 깃허브 작업이 받는 push에는 파일 목록이 없다
+    ns = {m[1] for f in d['files'] if f['status'] != 'removed' and (m := re.fullmatch(DONE + r'/(\d+)\.json', f['filename']))}
     for n in sorted(ns, key=int):
         judge(int(n), True)
 
@@ -475,7 +480,7 @@ def one(led, who, w, late=True):
     r, bad = look([x for x in who if late or x[0] != made], made, t)      # 처음에는 다른 회사만. 늦어지면 같은 회사의 새 눈이라도
     if not r:
         return print(repo, p['number'], '못 봄:', ' / '.join(bad) or '부를 AI 없음')
-    rec['rounds'].append(dict(r, at=now().isoformat(timespec='minutes'), key=k, sha=p['head']['sha'][:10], cut=cut, merged=bool(p.get('merged_at'))))
+    rec['rounds'].append(dict(r, at=now().isoformat(timespec='minutes'), key=k, sha=p['head']['sha'][:10], cut=cut, failed=bad, merged=bool(p.get('merged_at'))))
     save(led, rec)
     print(repo, p['number'], r['ai'], f'{r["sec"]}초, 고칠 것 {len(blocks(r))}, 전체 {len(r["items"])}')
     if p['state'] == 'open':
