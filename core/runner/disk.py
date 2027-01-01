@@ -133,6 +133,24 @@ def sweep(budget=1e9, fresh=False):
     return True
 
 
+def peek(out):
+    """재다 만 것까지 그대로 적는다(디스크를 더 읽지 않음, 몇 초). 저장소 사본은 마지막으로 쓴 지 몇 시간인지도."""
+    j = load_tree()
+    w = j.get('work') or {}
+    got = {p: r for p, r in (w.get('got') or {}).items()}
+    rows = [x for r in got.values() for x in r] if got else (j.get('all') or [])
+    rep = {'at': now().strftime('%Y-%m-%d %H:%M'), 'df': df('/'), 'day': w.get('day') or j.get('day'), 'done': len(got), 'bad': w.get('bad'),
+           'left': [mask(p) for p in pieces()[0] if got and p not in got],
+           'top': [{'gb': round(k / 1024 / 1024, 2), 'path': mask(p)} for k, p in sorted(rows, key=lambda x: -x[0])[:150] if k > 100 * 1024]}
+    base = os.path.join(ROOT, 'repos', 'all')
+    rep['clones'] = {}
+    for n in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+        g = os.path.join(base, n, '.git')
+        t = max((os.path.getmtime(q) for q in (os.path.join(g, x) for x in ('index', 'HEAD', 'FETCH_HEAD', 'logs/HEAD')) if os.path.exists(q)), default=0)
+        rep['clones'][n] = {'쉰 시간': round((time.time() - t) / 3600, 1) if t else None, '비움': os.listdir(os.path.join(base, n)) == ['.git']}
+    write(out, rep)
+
+
 def tree():
     """마지막으로 다 잰 [(KB, 경로)]. 한 번도 못 쟀으면 빈 목록."""
     return [(k, p) for k, p in load_tree().get('all') or []]
@@ -1047,6 +1065,7 @@ def main():
     c = sp.add_parser('clean'); c.add_argument('--hours', type=float, default=48); c.add_argument('--dry', action='store_true'); c.add_argument('--prefix', action='append', help='이 이름으로 시작하는 항목만(여러 번)')
     w = sp.add_parser('watch'); w.add_argument('--out', required=True)
     sp.add_parser('dedupe')
+    k = sp.add_parser('peek'); k.add_argument('--out', required=True)
     o = sp.add_parser('offload'); o.add_argument('--dry', action='store_true'); o.add_argument('--urgent', action='store_true')
     r = sp.add_parser('rest'); r.add_argument('--dry', action='store_true')
     sp.add_parser('growth')
@@ -1058,6 +1077,8 @@ def main():
         survey(a)
     elif a.cmd == 'clean':
         clean(a.hours, a.dry, a.prefix)
+    elif a.cmd == 'peek':
+        peek(a.out)
     elif a.cmd == 'dedupe':
         dedupe_clones()
     elif a.cmd == 'offload':

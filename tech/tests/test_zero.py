@@ -14,4 +14,12 @@ bad = [r['t'] for r in R if r['dy'] is not None and r['t'] in p and (r['dy'] == 
 assert len(bad) <= 5, ('배당이 있고 없음이 회사 표와 다름', bad)
 old = [r['t'] for r in R if r['end'] and (dt.date.fromisoformat(d['asof']) - dt.date.fromisoformat(r['end'])).days > 155]
 assert not old, ('묵은 재무', old)
+# 새로 든 곳: 어제 안 걸렸다가 오늘 걸린 곳만. 자료가 채워져 든 곳은 빼고, 같은 날 다시 돌려도 같다
+A = lambda pe: [{'t': 'A', 'sq': 20, 'pe': pe}]
+d1, n0 = screen.fresh(A(30), '2026-01-01', {})
+d2, n1 = screen.fresh(A(10), '2026-01-02', {'day': d1})
+d3, n2 = screen.fresh(A(10), '2026-01-02', {'day': d2})
+d4, n3 = screen.fresh(A(10), '2026-01-03', {'day': d3})
+_, n4 = screen.fresh(A(10), '2026-01-02', {'day': screen.fresh(A(None), '2026-01-01', {})[0]})
+assert n0 is None and n1['by']['growcheap'] == n2['by']['growcheap'] == ['A'] and 'growcheap' not in n3['by'] and 'growcheap' not in n4['by'] and 'was' not in d4['was']
 print('통과', len(R), '곳')
