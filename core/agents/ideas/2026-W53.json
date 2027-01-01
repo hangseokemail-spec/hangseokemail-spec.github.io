@@ -1,0 +1,17 @@
+{
+ "week": "2026-W53",
+ "id": "2026-W53-peer-ideas",
+ "made": "2027-01-01T19:33+09:00",
+ "orders": [
+  "O-hq-그림길"
+ ],
+ "peers": {},
+ "missing": [
+  "gpt(실패)"
+ ],
+ "complete": true,
+ "count": 0,
+ "updated": "2027-01-01T23:14+09:00",
+ "read_by": "일요일 16:31 융합 브리핑(core/fusion/README.md 4절) — B. 번호 아이디어 재료",
+ "verdict_how": "python3 core/tools/second_opinion.py decide --id 2026-W53-peer-ideas --who gpt|gemini --verdict 채택|부분|버림 --took …"
+}
