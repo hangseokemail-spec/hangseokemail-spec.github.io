@@ -1,51 +1,57 @@
 {
- "at": "2027-01-01T15:51+09:00",
+ "at": "2027-01-01T16:07+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 18,
+ "waiting": 21,
  "late": [
   {
    "job": "finance-map-daily",
    "why": "watch",
    "since": "2027-01-01T13:15+09:00",
-   "min": 156
+   "min": 172
   },
   {
    "job": "tech-build",
    "why": "queue",
    "since": "2027-01-01T13:15+09:00",
-   "min": 156
+   "min": 172
   },
   {
    "job": "report-global",
    "why": "cron",
    "since": "2027-01-01T13:20+09:00",
-   "min": 151
+   "min": 167
   },
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2027-01-01T13:47+09:00",
-   "min": 124
+   "min": 140
   },
   {
    "job": "deploy-kick",
    "why": "watch",
    "since": "2027-01-01T14:57+09:00",
-   "min": 54
+   "min": 69
+  },
+  {
+   "job": "cover-watch",
+   "why": "cron",
+   "since": "2027-01-01T15:00+09:00",
+   "min": 67
   },
   {
    "job": "finance-map-put",
    "why": "watch",
    "since": "2027-01-01T15:19+09:00",
-   "min": 32
+   "min": 47
   },
   {
    "job": "card-sync",
    "why": "watch",
    "since": "2027-01-01T15:19+09:00",
-   "min": 32
+   "min": 47
   }
  ],
  "queue": [
@@ -54,42 +60,45 @@
   "report-global",
   "agy-usage",
   "deploy-kick",
+  "cover-watch",
   "finance-map-put",
   "card-sync",
-  "disk-watch",
-  "tech-watch",
   "hq-letter-api",
   "radar-api-card",
   "firm-think",
   "kick-weave",
   "firm-front",
   "finance-map",
+  "now",
   "earn-days",
+  "filings-pull",
+  "share-facts",
+  "tech-watch",
   "signal-watch",
-  "share-facts"
+  "mailbox-bridge"
  ],
  "running": [
   {
    "job": "daily-ask",
    "since": "2027-01-01T15:38+09:00",
-   "min": 13
+   "min": 28
   },
   {
-   "job": "a-late",
-   "since": "2027-01-01T15:49+09:00",
-   "min": 2
+   "job": "log-tail",
+   "since": "2027-01-01T16:06+09:00",
+   "min": 0
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-01T15:51+09:00",
+   "since": "2027-01-01T16:07+09:00",
    "min": 0
   }
  ],
  "held": [
   "light",
   "light2",
+  "repo-hangseokemail-spec.github.io@main+ops",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-hangseokemail-spec.github.io@main",
   "repo-news-data@main",
   "repo-seoks-ledger@main+dask",
   "server"
