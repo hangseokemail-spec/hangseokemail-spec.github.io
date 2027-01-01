@@ -41,9 +41,17 @@ def sig(t, n=8):
     return hashlib.sha1(t.encode()).hexdigest()[:n]
 
 
+def nums(items):   # 글이나 회사의 번호와 그 안의 사실 번호 모두
+    return {i for x in items for i in [x['id'], *(f['id'] for f in x['facts'])]}
+
+
+def cuts(old):   # cut 칸이 없던 옛 판은 off가 손으로 거둔 것이다
+    return set((old or {}).get('cut', (old or {}).get('off', [])))
+
+
 def picked(a):
     """글쓴이가 대조를 마치고 facts 칸에 적은 사실만. 본문에서 골라내지 않는다: 누구의 언제 이야기인지, 이미 일어난 일인지를 낱말로는 가릴 수 없다(1/1 아스트라 검토 두 번)"""
-    src = [x if isinstance(x, dict) and x.get('t') and str(x.get('u')).startswith(('https://', 'http://')) else None for x in a.get('src') or []]
+    src = [x if isinstance(x, dict) and x.get('t') and re.match(r'https?://[\w-]+(\.[\w-]+)+(/|$|[?#:])', str(x.get('u'))) else None for x in a.get('src') or []]
     for f in a.get('facts') or []:
         N = f.get('src') or []
         S = [src[n - 1] for n in N if isinstance(n, int) and 0 < n <= len(src) and src[n - 1]]
@@ -62,15 +70,15 @@ def daily(page, know, old, now):
     d = page.get('daily') or {}
     if not d.get('date') or not isinstance(d.get('articles'), list):
         raise SystemExit('공개된 판이 비어 있음')
-    cut = set((old or {}).get('cut', []))
+    cut = cuts(old)
     new = [item(a, d['date'], k, know) for k, L in (('기사', d['articles']), ('리서치', d.get('res') or [])) for a in L]   # 그날 글을 모두 내리면 그날 것도 비운다
     last = (dt.date.fromisoformat(d['date']) - dt.timedelta(days=KEEP)).isoformat()
     items = [x for x in new + [x for x in (old or {}).get('items', []) if last < x['day'] and x['day'] != d['date']] if x['id'] not in cut]
     for x in items:
         x['facts'] = [f for f in x['facts'] if f['id'] not in cut]
         x['firms'] = sorted({t for y in x['facts'] + x['next'] for t in y['firms']})
-    here = {i for x in items for i in [x['id'], *(f['id'] for f in x['facts'])]}
-    gone = {i for x in (old or {}).get('items', []) if x['day'] == d['date'] for i in [x['id'], *(f['id'] for f in x['facts'])]}   # 그날 내렸거나 고친 글의 옛 번호
+    here = nums(items)
+    gone = nums(x for x in (old or {}).get('items', []) if x['day'] == d['date'])   # 그날 내렸거나 고친 글의 옛 번호
     off = sorted((set((old or {}).get('off', [])) | gone | cut) - here)
     if old and old['items'] == items and old['off'] == off:
         return old
@@ -84,16 +92,15 @@ def num(k, v, u, kind='실제'):   # 셈할 때 쓰는 값. kind가 실제가 �
 def shelf(app, name, url, use, items, old, now, bad=()):
     """회사마다 한 칸인 앱. 그 회사의 가장 새것만 둔다(지난 것은 그 앱의 기록에 있다).
     off는 읽는 앱이 지울 번호다. 손으로 거둔 것(cut)과, 값이 이상해져 저절로 빠진 것을 합친다. 저절로 빠진 것은 바로잡히면 다시 나온다"""
-    was, cut = (old or {}).get('items', []), set((old or {}).get('cut', []))
+    was, cut = (old or {}).get('items', []), cuts(old)
     items = [{**x, 'facts': [f for f in x['facts'] if f['id'] not in cut]} for x in items if x['id'] not in cut]
     items = sorted((x for x in items if x['facts']), key=lambda x: x['firms'])
-    here = {x['id'] for x in items} | {f['id'] for x in items for f in x['facts']}
-    ids = {x['id'] for x in items}
-    gone = {i for x in was if x['id'] in ids or x['firms'][0] in bad for i in [x['id'], *(f['id'] for f in x['facts'])] if i not in here}
+    here, new = nums(items), {x['firms'][0]: x['day'] for x in items}
+    gone = nums(x for x in was if new.get(x['firms'][0], '') <= x['day']) - here   # 앞 판에 있던 번호가 사라졌고 더 새 날로 넘어간 것도 아니면 모두 거둔 것이다
     off = sorted((set((old or {}).get('off', [])) | gone | cut) - here)
     if not items and not gone:
         raise SystemExit(name + ': 내놓을 것이 없음')
-    if len(items) + sum(x['id'] in gone for x in was) < len(was) * .7:   # 거두는 것은 줄어든 것으로 치지 않는다
+    if len(items) + sum(x['firms'][0] in bad and x['firms'][0] not in new for x in was) < len(was) * .7:   # 까닭을 아는 것은 줄어든 것으로 치지 않는다
         raise SystemExit(f'{name}: {len(was)}곳에서 {len(items)}곳으로 크게 줄어 앞 것을 그대로 둠')
     if old and was == items and old['off'] == off:
         return old
@@ -138,7 +145,7 @@ def tech(ix, one, old, now):
             L.append(('from_high', f"{n} 주가는 1년 최고 종가" + (f"보다 {abs(o['hip']):g}% 낮다." if o['hip'] else '와 같다.'), o['hip']))
         src = [{'t': f'{n} 주가 그림', 'u': f'https://seoks.app/tech/#{t}'}]
         out.append({'id': key, 'day': o['asof'], 'kind': '주가 자리', 'h': f'{n} 주가의 자리', 'firms': [t], 'facts': [{'id': f'{key}-{k}', 't': s, 'firms': [t], 'when': f"{o['asof']} 종가", 'src': src, 'num': num(k, v, '%')} for k, s, v in L], 'view': '', 'next': []})
-    return shelf('tech', '지금 사?', '/tech/', '주가가 어디에 있는지만 담는다. 사거나 팔 근거는 회사별 카드에서만 본다', out, old, now)
+    return shelf('tech', '지금 사?', '/tech/', '주가가 어디에 있는지만 담는다. 사거나 팔 근거는 회사별 카드에서만 본다', out, old, now, late)
 
 
 def top100(d, reps, old, now):
@@ -168,7 +175,7 @@ def test():
     know = {'포티넷': 'FTNT', '마이크론': 'MU'}
     body = ['포티넷은 2027년 매출이 20% 늘어날 예정이다[1]. 포티넷은 2026년 매출이 20% 늘었고 메타는 10% 줄었다[1].']
     F = [{'t': '포티넷은 2026년에 20% 늘었다', 'firms': ['FTNT'], 'when': '2026년', 'src': [1]}, {'t': '때가 없음', 'firms': ['MU'], 'src': [1]}, {'t': '출처가 빔', 'firms': ['MU'], 'when': '2026년', 'src': [2]}, {'t': '출처가 없음', 'firms': ['MU'], 'when': '2026년', 'src': [1, 9]}]
-    art = {'h': '제목', 'ans': '사지 않는 것이 좋다고 생각한다.', 'src': [{'t': '가', 'u': 'https://u1'}, {}], 'next': [{'d': '2월 초', 't': '포티넷 실적에서 본다. 마이크론테크는 아니다'}], 'body': [{'p': body}], 'facts': F}
+    art = {'h': '제목', 'ans': '사지 않는 것이 좋다고 생각한다.', 'src': [{'t': '가', 'u': 'https://u1.com/a'}, {'t': '나', 'u': 'https://'}], 'next': [{'d': '2월 초', 't': '포티넷 실적에서 본다. 마이크론테크는 아니다'}], 'body': [{'p': body}], 'facts': F}
     page = {'daily': {'date': '2027-01-01', 'articles': [art, {**art, 'h': '둘째'}]}}
     a = daily(page, know, None, 'T1'); x = a['items'][0]
     assert [f['t'] for f in x['facts']] == ['포티넷은 2026년에 20% 늘었다'] and x['firms'] == ['FTNT'] and x['view'].endswith('생각한다.'), x
@@ -195,12 +202,20 @@ def test():
     assert radar({'items': [c]}, {}, r, 'T2') is r
     g = radar({'items': [c]}, {'sanity': [{'t': 'MU'}]}, r, 'T3')   # 나중에 이상하다고 적히면 거두고 번호를 off에 남긴다
     assert not g['items'] and 'radar-MU-FY2027Q1-gm' in g['off']
+    c2 = {**c, 'call_date': '2026-09-20', 'fq': 'FY2026Q4', 'numbers': {**c['numbers'], 'period_end': '2026-09-01'}}
+    assert radar({'items': [c]}, {}, radar({'items': [c2]}, {}, None, 'T'), 'T')['off'] == []   # 새 분기로 넘어간 것은 거둔 것이 아니다
+    assert nums(r['items']) == set(radar({'items': [c2]}, {}, r, 'T')['off'])   # 새 카드가 물러나 앞 분기로 돌아가면 거둔 것이다
+    assert nums(r['items']) == set(shelf('x', 'x', '', '', [], {**r}, 'T', {'MU'})['off'])   # 마지막 사실이 빠져 칸이 사라져도 번호가 남는다
+    assert radar({'items': [c]}, {}, {k: v for k, v in {**r, 'off': ['radar-MU-FY2027Q1-gm']}.items() if k != 'cut'}, 'T')['off'] == ['radar-MU-FY2027Q1-gm']   # cut 칸이 없던 옛 판
     assert radar({'items': [c]}, {}, g, 'T4')['off'] == []   # 바로잡히면 다시 나온다
     h = radar({'items': [c]}, {}, {**r, 'cut': ['radar-MU-FY2027Q1-gm']}, 'T5')   # 손으로 거둔 것은 돌아오지 않는다
     assert h['off'] == ['radar-MU-FY2027Q1-gm'] and len(h['items'][0]['facts']) == 1
     o = {'n': '엔비디아', 'asof': '2026-12-31', 'px': 90.0, 'ma50': 100.0, 'ma200': 90.0, 'hip': -40.0, 'ydays': 100, 'action': '홀딩'}
     k = tech({'radar': ['NVDA', 'OLD', 'NO'], 'asof': '2026-12-31', 'check': {'hold': {}}}, {'NVDA': o, 'OLD': {**o, 'asof': '2026-12-30'}}.get, None, 'T')
     assert [f['num']['v'] for x in k['items'] for f in x['facts']] == [-10.0, 0.0] and '홀딩' not in json.dumps(k, ensure_ascii=False)   # 묵은 값, 1년이 안 된 최고가, 사고파는 판단은 내놓지 않는다
+    q = {'radar': ['NVDA', 'AMD'], 'asof': '2026-12-31'}; two_ = {'NVDA': o, 'AMD': o}.get
+    k2 = tech({**q, 'check': {'hold': {'AMD': 1}}}, two_, tech(q, two_, None, 'T'), 'T')   # 같은 날 다시 돌다 종가 대조에 걸리면 거둔다
+    assert len(k2['items']) == 1 and 'tech-AMD-2026-12-31-ma50_gap' in k2['off']
     w = top100({'snap': '2026-12-31T16:00', 'rows': [{'t': 'NVDA', 'n': 'NVIDIA', 'rank': 5}]}, {'NVDA': {'ko': '엔비디아', 'fq': 'FY27 3분기', 'rv': '2026-12-19.1'}}, None, 'T')
     assert '2026-12-19에' in w['items'][0]['facts'][1]['t'] and 'num' not in w['items'][0]['facts'][1]
     try:
@@ -228,11 +243,10 @@ if __name__ == '__main__':
     if o.what == 'drop':   # 틀린 글이나 사실을 거둔다. 읽는 앱은 off를 보고 지운다. 한 번에 한 앱 것만
         if not old or not all(re.fullmatch(r'(\d{4}-\d\d-\d\d|radar|tech|top100)-\S+', i) and (i.split('-')[0] == app or app == 'daily' and i[0].isdigit()) for i in o.id):
             sys.exit('번호는 한 번에 한 앱 것만: ' + ' '.join(o.id))
-        ids = {x['id'] for x in old['items']} | {f['id'] for x in old['items'] for f in x['facts']}
-        for i in set(o.id) - ids:
+        o.id += sorted(nums(x for x in old['items'] if x['id'] in o.id) - set(o.id))   # 글이나 회사를 통째로 거두면 그 안의 사실 번호까지
+        for i in set(o.id) - nums(old['items']):
             print('지금 판에는 없지만 거둔 목록에 적음:', i)   # 이미 옮겨 적은 앱이 지울 수 있게
-        for k in ('off', 'cut'):
-            old[k] = sorted({*old.get(k, []), *o.id})
+        old['off'], old['cut'] = sorted({*old.get('off', []), *o.id}), sorted(cuts(old) | set(o.id))
         old['items'] = [{**x, 'facts': [f for f in x['facts'] if f['id'] not in old['cut']]} for x in old['items'] if x['id'] not in old['cut']]
         put(o.hub, app, {**old, 'at': now})
         sys.exit(print('거둠', *o.id))
