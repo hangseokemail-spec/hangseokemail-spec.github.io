@@ -93,3 +93,4 @@
 {"at": "2027-01-02T02:10:59+09:00", "app": "share", "job": "news", "label": "확인", "model": "claude-sonnet-5-6", "key": "A", "bucket": "misc", "batch": false, "in": 1989, "out": 758, "cw": 3033, "cr": 0, "usd": 0.019141}
 {"at": "2027-01-02T02:31:48+09:00", "app": "share", "job": "news", "label": "확인", "model": "claude-sonnet-5-6", "key": "A", "bucket": "misc", "batch": false, "in": 1989, "out": 704, "cw": 3033, "cr": 0, "usd": 0.0186}
 {"at": "2027-01-02T03:05:26+09:00", "app": "share", "job": "news", "label": "확인", "model": "claude-sonnet-5-6", "key": "A", "bucket": "misc", "batch": false, "in": 1989, "out": 763, "cw": 3033, "cr": 0, "usd": 0.01919}
+{"at": "2027-01-02T03:10+09:00", "app": "api-exec", "job": "20270101-2141-A한도-gmail-daily", "label": "일감", "model": "claude-sonnet-5-6", "key": "B", "batch": false, "usd": 0.2349, "turns": 13, "ok": true, "why": "B 선점 만료(2027-01-02T02:56+09:00) — 멈춘 일감 이어받음", "min": 1.4, "bucket": "agent_exec"}
