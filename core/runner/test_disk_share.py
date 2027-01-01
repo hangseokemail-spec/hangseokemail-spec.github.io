@@ -113,6 +113,9 @@ try:
     R.ensure_repo('', 'seoks-ledger', own='y'); assert not sh('status', '--porcelain', cwd=y) and not os.path.exists(os.path.join(y, 'big'))
     R.SERVER['repos'] = {}
     R.ensure_repo('', 'seoks-ledger', own='y'); assert os.path.exists(os.path.join(y, 'big', 'y.bin')), '목록을 빼면 다시 다 펼침'
+    R.SERVER['repos'] = {'seoks-ledger': {'own_only': {'y': ['/q/ask/']}}}
+    R.ensure_repo('', 'seoks-ledger', own='y'); assert not os.path.exists(os.path.join(y, 'big')), '다시 넣으면 다시 좁힘'
+    R.SERVER['repos'] = {}; R.ensure_repo('', 'seoks-ledger', own='y')
     sh('pull', '-q', 'origin', 'main', cwd=dev)
     commit(y, 'mine.bin'); age(y, 30); assert D.rest_clones(conf)['n'] == 0 and os.path.exists(os.path.join(y, 'mine.bin')), '못 올린 커밋'
     # 거울 갈아 끼우기: 깃허브 팩 하나로 바뀌고, 지운 갈래의 객체도 남고, 빌려 쓰는 사본은 그대로 읽힌다

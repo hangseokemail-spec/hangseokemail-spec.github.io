@@ -771,13 +771,16 @@ def own_sparse(d, repo, own):
         want = ['/*'] + ['!' + x for x in base + ex]
     elif base:
         want = ['/*'] + ['!' + x for x in base]
-    else:   # 목록에서 빠졌으면 다시 다 펼친다(펼치지 않은 채 남으면 작업이 파일을 못 찾음)
-        if (git(['config', '--get', 'core.sparseCheckout'], cwd=d, check=False).stdout or '').strip() == 'true':
+    else:
+        want = None
+    on = (git(['config', '--get', 'core.sparseCheckout'], cwd=d, check=False).stdout or '').strip() == 'true'
+    if want is None:   # 목록에서 빠졌으면 다시 다 펼친다(펼치지 않은 채 남으면 작업이 파일을 못 찾음)
+        if on:
             git(['sparse-checkout', 'disable'], cwd=d, timeout=1800)
         return
-    try:
+    try:   # disable 뒤에도 규칙 파일은 남으므로 켜져 있을 때만 같다고 본다
         with open(os.path.join(d, '.git', 'info', 'sparse-checkout'), encoding='utf-8') as f:
-            if f.read().split() == want:
+            if on and f.read().split() == want:
                 return
     except OSError:
         pass
