@@ -42,7 +42,7 @@ album-ps-1220 album-ops-diag album-ps-1223
 asset-shelf
 prices-daily
 fh-earnings yf-est radar-consensus filings-pull radar-call-chase radar-numbers radar-rebuild radar-api-card
-top100-daily top100-daily-late top100-px
+top100-daily top100-daily-late top100-px top100-fund
 earn-days radar-gap
 tech-build tech-watch
 nd-telegram feed-blogs report-pick feed-industry index-watch customs10 fh-weekly
