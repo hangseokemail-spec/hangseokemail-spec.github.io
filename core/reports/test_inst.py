@@ -127,10 +127,74 @@ class T(unittest.TestCase):
         self.assertIn('## 싣기 1편', self.md())
         self.assertEqual(I.due(self.led), (False, True))
 
+    def test_split_num(self):
+        for raw, want in {'85달러/배럴': ('85', '달러/배럴'), '1억690만 배럴/일(전월보다 130만 하향)': ('106900000', '배럴/일'), '약 9,700GW': ('9700', 'GW'), '-3,800만 배럴': ('-38000000', '배럴'), '567조 7,000억 원': ('567700000000000', '원'), '23.2% → 18.7%': ('', ''), '2%대': ('2', '%대'), '미정': ('', '')}.items():
+            self.assertEqual(I.split_num(raw), want, raw)
+
+    def test_originals_and_deep(self):
+        pdf = b'%PDF-1.4 ' + b'x' * 900
+        names = ['핵심.pdf', '가짜.pdf', '표.xlsx']
+
+        def rc(cmd, **k):
+            if cmd[1] == 'lsjson':
+                return types.SimpleNamespace(returncode=0, stderr='', stdout=json.dumps([{'Path': n, 'ID': n, 'Size': 900, 'ModTime': '2027-01-02T00:00:00Z'} for n in names]))
+            if cmd[1] == 'copyto':
+                with open(cmd[-1], 'wb') as f:
+                    f.write(pdf if '핵심' in cmd[-2] else b'<html>' + b'y' * 900)
+            return types.SimpleNamespace(returncode=0, stderr='', stdout='Pages: 2')
+        keep, I.subprocess.run = I.subprocess.run, rc
+        try:
+            self.go(I.bots)
+        finally:
+            I.subprocess.run = keep
+        self.assertEqual([(v['title'], v['state']) for v in self.items()], [('핵심', '읽을 것')])
+        c = {'id': 'z1', 'src': 'drive', 'org': '가', 'title': '핵심', 'date': '2027-01-01', 'at': '2027-01-02', 'url': 'https://d', 'state': '읽음', 'kind': 'web', 'file': 'z.txt', 'card': {'nums': []}}
+        os.makedirs(I.STORE, exist_ok=True)
+        with open(os.path.join(I.STORE, 'z.txt'), 'w', encoding='utf-8') as f:
+            f.write('전력 수요는 1,200TWh다. ' * 4000)
+        I.put(I.box(self.led, 'cards', 'z1.json'), c)
+        calls = []
+
+        def neon(files, prompt, **k):
+            calls.append(k.get('model'))
+            if k.get('model') == 'opus':
+                return {'model': 'o', 'data': {'bottom': '달라져야 한다', 'demand': [{'t': '수요가 1,200TWh로 는다', 'p': 1}, {'t': '수요가 55% 는다', 'p': 1}]}}
+            return {'model': 'n', 'data': {'notes': [{'t': '수요가 는다', 'p': 1}], 'nums': [{'key': '수요', 'period': '2030', 'value': 1200, 'unit': 'TWh', 'raw': '1,200TWh', 'p': 1}]}}
+        self.neon.read, self.neon.OPUS = neon, lambda: 'opus'
+        self.go(I.deep, 3, 5)
+        self.assertEqual(calls, [None, None, 'opus'])
+        with open(I.box(self.led, 'deep', 'z1.md'), encoding='utf-8') as f:
+            md = f.read()
+        self.assertIn('확인 전 숫자: 55', md)
+        self.assertEqual(md.count('확인 전 숫자'), 1)
+        self.assertEqual(I.deep_due(self.led), [])
+
+    def test_weave_and_pool(self):
+        for i, ok in (('c1', True), ('c2', None)):
+            I.put(I.box(self.led, 'cards', i + '.json'), {'id': i, 'src': 'a' if ok else 'pickle', 'org': '가' + i, 'title': '글', 'date': I.today(), 'at': I.today() + ' 00:10', 'url': 'https://a.kr/' + i, 'state': '읽음', 'v': '싣기', 'judged': I.today() + ' 01:00', 'card': {'plain': '쉬운 말', 'nums': [{'key': '수요', 'period': '2030', 'value': '1200', 'unit': 'TWh', 'raw': '1,200TWh', 'kind': '전망', 'ok': ok}]}})
+        idea = {'h': '둘이 같은 말을 한다', 'say': '수요가 는다.', 'chain': '추정: 누가 번다', 'firms': ['NVDA', 'ZZZZZ'], 'fields': ['전력'], 'cards': ['c1', 'c2', '없음'], 'wrong': [{'d': '2월 초', 't': '1,000 아래면'}],
+                'facts': [{'card': 'c1', 'n': 0, 't': '가는 2030년 수요를 1,200TWh로 본다', 'firms': ['NVDA']}, {'card': 'c2', 'n': 0, 't': '나도 1,200TWh로 본다'}, {'card': 'c1', 'n': 0, 't': '가는 1,300TWh로 본다'}]}
+        self.neon.read, self.neon.OPUS = (lambda files, p, **k: {'model': 'o', 'data': {'ideas': [idea, dict(idea, cards=['c1'])], 'open': []}}), lambda: 'opus'
+        self.go(I.weave)
+        self.assertEqual(len(I.woven(self.led)[0]['ideas']), 1)
+        self.assertFalse(I.weave_due(self.led))
+        hub = os.path.join(self.led, 'hub')
+        I.put(os.path.join(hub, 'tech/data/index.json'), {'rows': [['NVDA', '엔비디아']]})
+        self.go(I.pool, hub)
+        with open(os.path.join(hub, 'core/data/apps/inst.json'), encoding='utf-8') as f:
+            x = json.load(f)['items'][0]
+        self.assertEqual((x['firms'], [[(f['num']['kind'], f['check']['how']) for f in x[k]] for k in ('facts', 'unchecked')]), (['NVDA'], [[('전망', '원문 대조')], [('확인 전', '봇이 읽음')]]))
+        self.assertIn('내다본 것이다', x['facts'][0]['t'])
+        self.go(I.pool, hub)
+        self.assertIn('새로 낼 것 없음', self.out)
+        self.go(I.show)
+
     def test_bots(self):
         body = json.dumps({'items': [{'org': '골드만', 'title': '전력', 'published': '2027-01-01', 'link': 'https://g.com/x', 'summary': '수요가 는다. 많이.', 'numbers': [{'what': '수요', 'value': '5%', 'period': '2027'}]}, {'org': '빈 것'}]}, ensure_ascii=False)
 
         def copy(cmd, **k):
+            if cmd[1] == 'lsjson':
+                return types.SimpleNamespace(returncode=0, stderr='', stdout='[]')
             with open(os.path.join(cmd[3], '2027-01-02_pickle.json'), 'w', encoding='utf-8') as f:
                 f.write('```json\n' + body + '\n```')
             return types.SimpleNamespace(returncode=0, stderr='')

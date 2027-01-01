@@ -50,3 +50,8 @@ def opus(prompt, want='json', timeout=600):
         return R.run_gemini_cli(prompt, want, timeout, model=R.AGY_CLAUDE, cwd=d, clean_env=True, extra_args=SHUT)
     finally:
         shutil.rmtree(d, ignore_errors=True)
+
+
+def OPUS():
+    """read(model=)에 넣으면 파일을 오퍼스가 읽는다. 긴 메모를 보고 판단할 때."""
+    return _run().AGY_CLAUDE

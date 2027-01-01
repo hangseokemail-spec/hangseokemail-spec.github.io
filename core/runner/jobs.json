@@ -8325,10 +8325,10 @@
     ]
    ],
    "cmd": [
-    "python3 \"$RUNNER_HUB/core/reports/inst.py\" . run --max 8 --minutes 12"
+    "rc=0; python3 \"$RUNNER_HUB/core/reports/inst.py\" . run --max 8 --minutes 12 || rc=$?; python3 \"$RUNNER_HUB/core/reports/inst.py\" . pool --hub \"$RUNNER_TMP/hub\" || echo 공동 풀은 다음 차례에; exit $rc"
    ],
-   "timeout_min": 32,
-   "est_min": 14,
+   "timeout_min": 55,
+   "est_min": 20,
    "nice": 10,
    "mem_mb": 310,
    "mem_src": "report-card의 실측(같은 agy로 파일 읽기). 쪽 그리기는 agy를 부르기 전에 끝남",
@@ -8337,14 +8337,31 @@
     "stale_min": 180,
     "free_mb": 450
    },
-   "commit": {
-    "paths": [
-     "reports/inst"
-    ],
-    "message": "기관 리서치 {kst_date} {kst_hm}(서버 inst-research)",
-    "always": true
-   },
-   "note": "1/2 07:42 석스님 \"리서치 정보들이 매우 소중해서 이거 자동화 시켜서 내용을 확인하고 보고 싶은데\", 07:49 \"읽을 때 들어가는 연산은 뮤즈, 피클, 네온 위주로 … 넣고 말고 판단은 오퍼스가\", 07:51 \"언티그래비티 cli로 불러다 많이 시켜\". 원천은 core/reports/inst.json, 카드와 오늘.md는 비공개 장부 reports/inst/. 손 실행 core/runner/kick/inst-research.txt"
+   "commit": [
+    {
+     "paths": [
+      "reports/inst"
+     ],
+     "message": "기관 리서치 {kst_date} {kst_hm}(서버 inst-research)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/hub",
+     "paths": [
+      "core/data/apps/inst.json"
+     ],
+     "message": "공동 데이터 풀: 기관 리서치 {kst_date}(서버 inst-research)",
+     "always": true
+    }
+   ],
+   "note": "1/2 07:42 석스님 \"리서치 정보들이 매우 소중해서 이거 자동화 시켜서 내용을 확인하고 보고 싶은데\", 07:49 \"읽을 때 들어가는 연산은 뮤즈, 피클, 네온 위주로 … 넣고 말고 판단은 오퍼스가\", 07:51 \"언티그래비티 cli로 불러다 많이 시켜\". 08:22 \"제대로 분석해\", 08:23 \"읽고 요약 정리하는건 너가 직접 하지 말고 다른 애들 시키고 그걸 잘 조합하고 융합해서 정보로 전환하는건 너가 직접해 … 공동 데이터 뱅크 구축\". 원천은 core/reports/inst.json, 카드와 오늘.md는 비공개 장부 reports/inst/. 손 실행 core/runner/kick/inst-research.txt",
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "link": "{tmp}/hub",
+     "own": "long"
+    }
+   ]
   },
   {
    "name": "report-univ",
