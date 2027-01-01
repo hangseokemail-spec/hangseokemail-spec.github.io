@@ -2523,6 +2523,54 @@
    "note": "기술적 분석(tech/) 매일 갱신. 석스님 12/29 09:04 \"기술적 분석도 만들어줘\". 실적 레이더와 TOP100 명단 137곳과 지수 둘만 셈함. prices-daily가 꺼져 있어도 돈다. 이미 셈한 날의 예비 회차는 바로 끝남. 마지막 종가를 알파카와 견주어 0.3% 넘게 다른 회사는 앞 값을 두고 tech/data/index.json의 check에 까닭을 적음(12/29). 손 실행 core/runner/kick/tech-build.txt"
   },
   {
+   "name": "soje-digest",
+   "label": "소재함 소재 읽고 정리하기",
+   "lane": "seoks",
+   "repo": "seoks-ledger",
+   "own_clone": "sask",
+   "own_why": "AI 답을 기다리는 동안 공용 사본과 「한눈에」 사본(dmap)을 쥐지 않게. 이 시각에 sask를 쓰는 다른 작업은 쉼",
+   "where": "server",
+   "where_why": "서버 AI 통로(127.0.0.1:8860)가 서버에만",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리로 답만 기다림, 그림 몇 장)",
+   "timeout_min": 20,
+   "est_min": 6,
+   "priority": 10,
+   "starve_min": 10,
+   "starve_why": "21:20 Seoks Daily와 05:40 아침 판이 읽음(daily-soje와 같음)",
+   "cron": [
+    "14 21 * * *",
+    "45 21 * * *",
+    "10 0,3 * * *"
+   ],
+   "cron_why": "21:03~21:12에 소재가 옮겨진 바로 뒤. 뒤의 셋은 막혔을 때 남은 것만 잇는 자리이고, 다 됐으면 skip_if에서 끝남",
+   "late_ok_min": 60,
+   "skip_if": "python3 \"$RUNNER_HUB/core/daily/digest.py\" . todo",
+   "skip_on": [
+    "cron",
+    "watch"
+   ],
+   "cmd": [
+    "rc=0; python3 \"$RUNNER_HUB/core/daily/digest.py\" . || rc=$?; python3 \"$RUNNER_HUB/core/daily/digest.py\" . share || echo 건수 내놓기는 다음 차례에; exit $rc"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "daily/소화"
+     ],
+     "message": "소재함 소재 소화 {kst_date} {kst_hm}(서버 soje-digest)",
+     "always": true
+    }
+   ],
+   "env": [
+    "GITHUB_TOKEN"
+   ],
+   "settle": {
+    "skip": "AI에게 묻는 작업, 굳는 시각 점검 밖"
+   },
+   "note": "1/1 20:49 석스님 \"소재함에 있는 정보들 소화하는거 api 시키자\", 20:50 \"괜찮은건 데일리에서 소화 안되도 다른 곳으로 보낼 수 있을까?\": 소재마다 칸을 채우고 갈 곳을 붙여 비공개 장부 daily/소화/<날짜>.json과 .md에. 달마다 거저 차는 크레딧만, 하루 6달러에서 멈춤. 끄기는 core/ai_gate/apps.json의 digest"
+  },
+  {
    "name": "fact-neon",
    "label": "올린 글 사실 다시 찾기",
    "lane": "seoks",
@@ -10353,7 +10401,7 @@
    "name": "disk-watch",
    "watch": [{"repo": "hangseokemail-spec.github.io", "paths": ["core/runner/kick/disk-watch.txt"]}],
    "cron": [
-    "13 * * * *"
+    "13 1,4,10,13,16,18 * * *"
    ],
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
@@ -22881,7 +22929,9 @@
     "own_only": {
      "sask": [
       "/future/signal/ask/",
-      "/command/credit/"
+      "/command/credit/",
+      "/daily/inbox/",
+      "/daily/소화/"
      ],
      "spair": [
       "/command/"
