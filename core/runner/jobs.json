@@ -2926,6 +2926,56 @@
    "note": "12/31 18:24 석스님 \"그게 있다면 그 기업이 그 패턴에 딱 오면 매수 사인, 매도 사인 내고 이유 적어주면\". 시총 열 곳의 고정한 사인 120개를 종가마다 적고 정한 날 뒤 채점한다. 합친 점수와 회사별 수첩도 함께 적음. earn-days 뒤에 돎. 한 날은 한 번만 적혀 예비 회차가 겹쳐도 늘지 않음. AI 안 부름. 규칙은 장부 future/signal/watch/README.md. 이어서 「지금 사?」(/tech/)의 회사별 계획 100곳을 셈해 plan-list.json과 plan-firm.json을 놓는다(장부 future/signal/plan, 메모리 200MB). 손 실행 core/runner/kick/tech-watch.txt"
   },
   {
+   "name": "plan-500",
+   "lane": "signal",
+   "repo": "seoks-ledger",
+   "own_clone": "long",
+   "own_why": "장부 사본 하나를 tech-watch와 차례로 씀",
+   "where": "server",
+   "where_why": "시세를 받고 비공개 장부에 적음",
+   "cron": [
+    "20 9 * * 2-6",
+    "10 15 * * 2-6",
+    "10 19 * * 2-6"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/plan-500.txt"
+     ]
+    }
+   ],
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "cron_why": "tech-watch가 100곳을 먼저 내보낸 뒤. 그날 것을 이미 다 셈했으면 바로 끝나므로 뒤의 두 번은 예비",
+   "priority": 10,
+   "late_ok_min": 300,
+   "timeout_min": 25,
+   "cmd": [
+    "python3 -B future/signal/plan/run.py --more --hub \"$RUNNER_HUB\" --out /srv/seoks/state/radar-data/tech"
+   ],
+   "commit": {
+    "paths": [
+     "future/signal/plan/book.jsonl"
+    ],
+    "message": "「지금 사?」 나머지 400곳 사인 장부 {kst_date}(서버 plan-500)"
+   },
+   "mem_mb": 400,
+   "mem_cap_mb": 700,
+   "mem_src": "클라우드에서 잰 값 391MB, 셈 68초(시세 받기 400곳은 따로 약 5분)",
+   "est_min": 10,
+   "nice": 15,
+   "settle": {
+    "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
+   },
+   "note": "1/1 20:25 석스님 \"가능하면 500개는 채워보자. s&p500 기업으로 홍보하면 되니까.. 지금 사?\". S&P 500의 나머지 400곳을 셈해 먼저 나간 100곳 뒤에 붙인다. 못 해도 100곳은 그대로. AI 안 부름. 끄면 다음 tech-watch부터 100곳만 나온다. 설명은 장부 future/signal/plan/README.md. 손 실행 core/runner/kick/plan-500.txt"
+  },
+  {
    "name": "insider-buy",
    "repo": "seoks-ledger",
    "lane": "signal",
