@@ -414,6 +414,9 @@ class H(BaseHTTPRequestHandler):
             try:
                 if engine == 'openai' and text_only(body):
                     e = c['engines']['openai']
+                    only = a.get('allowed_models_by_path')
+                    if only is not None and e['model'] not in only.get('/openai/v1/responses', []):   # 클로드가 막혔다고 표에 없는 비싼 모델로 넘기지 않는다(1/1)
+                        raise Stop(402, 'billing_error', f'usage limit: 앱 {app}은 {e["model"]}을 쓰지 않음')
                     r, k = open_up('openai', '/v1/responses', to_openai(body, e), self.headers, c)
                     with r:
                         d = json.loads(r.read())
