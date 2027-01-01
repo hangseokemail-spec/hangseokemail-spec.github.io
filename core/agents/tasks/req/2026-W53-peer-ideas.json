@@ -8,6 +8,7 @@
  "job": "plan_review",
  "want": "json",
  "timeout_min": 25,
+ "wait_min": 1380,
  "title": "금요일 동료 아이디어 5개 2026-W53",
  "use": "일요일 융합 브리핑 재료(core/agents/ideas/)",
  "orders": [
