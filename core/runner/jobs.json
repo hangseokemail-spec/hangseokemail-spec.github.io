@@ -756,6 +756,46 @@
    "starve_why": "12/31: 줄이 90분 밀린 날에도 Seoks Daily의 소재 옮기기(21:03), 물음, 판 놓기(07:00 전)는 맨 앞에서"
   },
   {
+   "name": "daily-map",
+   "lane": "quick",
+   "priority": 9,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "stay_server": "소재함이 읽는 폴더(/var/lib/soje-map)에 놓음",
+   "after": [
+    "daily-soje",
+    "daily-ask"
+   ],
+   "cron": [
+    "14,30,50 21 * * *",
+    "20 22,23 * * *",
+    "20 0,1,5 * * *"
+   ],
+   "late_ok_min": 60,
+   "log_skip": false,
+   "skip_if": "[ ! -f daily/map/day.py ] || python3 -B daily/map/day.py todo",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "cmd": [
+    "python3 -B daily/map/day.py"
+   ],
+   "commit": {
+    "paths": [
+     "daily/map",
+     "daily/ask"
+    ],
+    "message": "하루 소재를 한 장의 그림으로 {kst_date} {kst_hm}(서버 daily-map)",
+    "always": true
+   },
+   "mem_mb": 30,
+   "timeout_min": 3,
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
+   "note": "1/1 15:03 석스님 \"하루 뉴스의 핵심 키워들들이 마인드맵의 구조로 엮어서 보여주면 좋겠어\": 21:12에 온 소재로 daily/ask/에 물음을 두고, daily-ask가 답하면 검사한 뒤 다른 계정의 확인을 거쳐 소재함이 읽는 자리에 놓음. AI는 daily-ask가 부름. 하루 두 번에서 다섯 번. 설명은 비공개 장부 daily/map/README.md"
+  },
+  {
    "name": "edgar-ask",
    "lane": "signal",
    "priority": 8,
