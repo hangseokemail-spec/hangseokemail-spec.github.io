@@ -22,6 +22,8 @@ if ind:
     bad = [c['n'] for c in ind['cards'] if not c.get('now') or not c.get('side') or len(c.get('why') or '') < 40]
     if not isinstance(ind.get('sum'), list) or [o.get('k') for o in ind['sum']] != ['지금', '이어 보면', '그래서']:
         bad.append('정리 글(지금, 이어 보면, 그래서)')
+    if len(ind['cards']) != 5 or not all(c.get('pick') for c in ind['cards']):
+        bad.append('오늘의 다섯(core/daily/indic.py가 고른 카드와 뽑힌 까닭)')
     if bad:
         sys.exit('지표의 뜻이 빠졌다: ' + ', '.join(bad))
     for c in ind['cards']:
