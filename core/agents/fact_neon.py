@@ -4,12 +4,14 @@
   python3 fact_neon.py <장부 폴더> [todo]
 물음은 장부 command/credit/사실/<이름>.md(장부 daily/문장.py ask가 만드는 모양: 지시, ---, 번호 붙은 문장, 출처). 답은 같은 이름의 .답.md.
 문장을 N개씩 나눠 구글 검색과 주소 열기를 켜고 묻는다. 판정이 빠진 문장은 「못 봄」으로 적는다(맞음으로 치지 않는다).
-구글이 달마다 주는 크레딧만 쓴다: 서버 AI 통로의 fact 앱으로만 묻고, 이 달에 쓴 돈이 CAP에 닿으면 멈춘다. 통로는 주소를 연 몫(toolUse)을 안 세던 때가 있어 여기서 따로 센다."""
-import concurrent.futures as cf, datetime as dt, glob, json, os, re, sys, time, urllib.error, urllib.request
+구글이 달마다 주는 크레딧만 쓴다: 서버 AI 통로의 fact 앱으로만 한 번에 하나씩 묻고, 물음 하나의 가장 큰 값(MOST)을 더해 CAP을 넘을 수 있으면 보내지 않는다.
+도중에 멈추면 받은 판정을 .중간.json에 두고 다음 회차가 남은 문장만 잇는다. 통로는 주소를 연 몫(toolUse)을 안 세던 때가 있어 여기서 따로 센다."""
+import datetime as dt, fcntl, glob, hashlib, json, os, re, sys, tempfile, time, urllib.error, urllib.request
 
 GATE = os.environ.get('SEOKS_AI_GATE', 'http://127.0.0.1:8860')
 MODEL, IN, OUT = 'gemini-4-neon', 3.0, 15.0
-DIR, LOG, N, CAP, WIDE, MINUTES = 'command/credit/사실', 'command/credit/쓴것.jsonl', 30, 7.0, 2, 20
+DIR, LOG, N, MINUTES = 'command/credit/사실', 'command/credit/쓴것.jsonl', 30, 20
+CAP, MOST, LONG = 8.0, 3.4, 24000     # 달 상한, 물음 하나가 가장 많이 쓸 수 있는 돈(읽기 100만 토큰 3달러 + 쓰기 2만 4천 토큰 .36달러), 쓰기 상한
 WHO, GOT = '네온(구글 크레딧)', ('맞음', '틀림', '단서', '못 봄')
 KST = dt.timezone(dt.timedelta(hours=9))
 FORM = '''
@@ -21,7 +23,7 @@ FORM = '''
 
 def ask(text):
     b = {'contents': [{'role': 'user', 'parts': [{'text': text}]}], 'tools': [{'google_search': {}}, {'url_context': {}}],
-         'generationConfig': {'maxOutputTokens': 24000}}
+         'generationConfig': {'maxOutputTokens': LONG}}
     q = urllib.request.Request(f'{GATE}/google/v1beta/models/{MODEL}:generateContent', data=json.dumps(b).encode(), headers={'content-type': 'application/json', 'x-seoks-app': 'fact'})
     try:
         with urllib.request.urlopen(q, timeout=320) as r:
@@ -60,76 +62,97 @@ def rows(t, want):
 
 
 def spent(led):
-    m, s = f'{dt.datetime.now(KST):%Y-%m}', 0
-    try:
-        with open(os.path.join(led, LOG), encoding='utf-8') as f:
-            for x in f:
-                r = json.loads(x) if x.strip() else {}
-                if r.get('ai') == WHO and r['at'][:7] == m:
-                    s += r.get('usd') or 0
-    except OSError:
-        pass
-    return s
+    """이 달에 쓴 돈. 장부가 아직 없을 때만 0이고, 읽지 못하면 오류로 멈춘다(모르고 더 쓰지 않는다)."""
+    m, p = f'{dt.datetime.now(KST):%Y-%m}', os.path.join(led, LOG)
+    if not os.path.lexists(p):
+        return 0
+    with open(p, encoding='utf-8') as f:
+        rs = [json.loads(x) for x in f if x.strip()]
+    return sum(r.get('usd') or 0 for r in rs if r.get('ai') == WHO and r['at'][:7] == m)
 
 
 def todo(led):
-    return [q for q in sorted(glob.glob(os.path.join(led, DIR, '*.md'))) if not q.endswith('.답.md') and not os.path.exists(q[:-3] + '.답.md')]
+    d = os.path.join(led, DIR)
+    if os.path.realpath(d) != os.path.join(os.path.realpath(led), DIR):      # 폴더 밖으로 이어진 것은 읽지 않는다
+        return []
+    return [q for q in sorted(glob.glob(os.path.join(d, '*.md'))) if os.path.isfile(q) and not os.path.islink(q) and not q.endswith('.답.md') and not os.path.lexists(q[:-3] + '.답.md')]
 
 
-def one(led, q, room):
-    with open(q, encoding='utf-8') as f:
-        head, ss, src = read(f.read())
-    nums = list(ss)
-    parts = [nums[i:i + N] for i in range(0, len(nums), N)]
-    whole = '\n'.join(f'{n}. {s}' for n, s in ss.items())
-    t0, usd, seek, got, err = time.time(), 0, 0, {}, None
-
-    def go(p):
-        return ask(f'{head}\n{FORM}\n---\n글 전체\n{whole}\n\n출처\n{src}\n\n이번에 볼 문장: {", ".join(map(str, p))}\n')
-
-    with cf.ThreadPoolExecutor(WIDE) as ex:
-        for i in range(0, len(parts), WIDE):
-            if usd >= room:
-                err = '이 달 몫이 다 됨'
-                break
-            for p, f in [(p, ex.submit(go, p)) for p in parts[i:i + WIDE]]:
-                try:
-                    t, c, k = f.result()
-                    usd, seek = usd + c, seek + k
-                    got.update(rows(t, {n: ss[n] for n in p}))
-                except RuntimeError as e:
-                    err = str(e)
-            if err:
-                break
-    name = os.path.basename(q)[:-3]
+def note(led, name, usd, got, seek):
     with open(os.path.join(led, LOG), 'a', encoding='utf-8') as f:
-        f.write(json.dumps({'at': dt.datetime.now(KST).isoformat(timespec='seconds'), 'what': '올린 글 사실 확인 ' + name, 'ai': WHO, 'usd': round(usd, 4), 'got': f'{len(got)}/{len(ss)}곳의 답', 'left': '문장마다의 판정과 원문 주소', 'search': seek}, ensure_ascii=False) + '\n')
-    if err and len(got) < len(ss) * .6:        # 다음 회차에 처음부터 다시
-        print(name, '못 마침:', err, f'{usd:.2f}달러')
-        return usd, False
-    for n in ss:
-        got.setdefault(n, {'n': n, 'got': '못 봄', 'fix': '', 'why': '판정이 오지 않음', 'src': ''})
+        f.write(json.dumps({'at': dt.datetime.now(KST).isoformat(timespec='seconds'), 'what': '올린 글 사실 확인 ' + name, 'ai': WHO, 'usd': round(usd, 4), 'got': got, 'left': '문장마다의 판정과 원문 주소', 'search': seek}, ensure_ascii=False) + '\n')
+
+
+def put(p, t):
+    with open(p + '.tmp', 'w', encoding='utf-8') as f:
+        f.write(t)
+
+
+def one(led, q, end):
+    """한 장. 다 물었으면 답을 쓰고 True, 도중에 멈췄으면 받은 것을 두고 False."""
+    name, mid, out = os.path.basename(q)[:-3], q[:-3] + '.중간.json', q[:-3] + '.답.md'
+    with open(q, encoding='utf-8') as f:
+        text = f.read()
+    head, ss, src = read(text)
+    key, st = hashlib.sha256(text.encode()).hexdigest()[:16], {}
+    if os.path.isfile(mid) and not os.path.islink(mid):
+        with open(mid, encoding='utf-8') as f:
+            st = json.load(f)
+    if st.get('key') != key:          # 물음이 바뀌었으면 처음부터
+        st = {'key': key, 'asked': [], 'got': {}, 'usd': 0, 'search': 0}
+    whole, err = '\n'.join(f'{n}. {s}' for n, s in ss.items()), None
+    rest = [n for n in ss if n not in st['asked']]
+    for p in (rest[i:i + N] for i in range(0, len(rest), N)):
+        if spent(led) + MOST > CAP:
+            err = '이 달 몫이 다 됨'
+        elif time.time() > end:
+            err = '이번 회차 시간이 다 됨'
+        if err:
+            break
+        try:
+            t, usd, seek = ask(f'{head}\n{FORM}\n---\n글 전체\n{whole}\n\n출처\n{src}\n\n이번에 볼 문장: {", ".join(map(str, p))}\n')
+        except RuntimeError as e:
+            err = str(e)
+            break
+        new = rows(t, {n: ss[n] for n in p})
+        note(led, name, usd, f'{len(new)}/{len(p)}곳의 답', seek)
+        st['asked'] += p
+        st['got'].update({str(n): r for n, r in new.items()})
+        st['usd'], st['search'] = st['usd'] + usd, st['search'] + seek
+        put(mid, json.dumps(st, ensure_ascii=False))
+        os.replace(mid + '.tmp', mid)
+    if err:
+        print(name, f"{len(st['asked'])}/{len(ss)}문장에서 멈춤: {err}")
+        return False
+    got = {n: st['got'].get(str(n)) or {'n': n, 'got': '못 봄', 'fix': '', 'why': '판정이 오지 않음', 'src': ''} for n in ss}
     c = {k: sum(r['got'] == k for r in got.values()) for k in GOT}
-    with open(q[:-3] + '.답.md', 'w', encoding='utf-8') as f:
-        f.write(f'<!-- 답한 AI: {WHO}, {time.time() - t0:.0f}초, {usd:.2f}달러, 검색 {seek}번 -->\n' + ', '.join(f'{k} {v}' for k, v in c.items()) + '\n\n'
-                + '\n'.join(json.dumps(got[n], ensure_ascii=False) for n in sorted(got) if got[n]['got'] != '맞음')
-                + '\n\n## 맞다고 본 문장의 원문\n' + '\n'.join(f"- {n}번 {got[n].get('src', '')} {got[n].get('why', '')}" for n in sorted(got) if got[n]['got'] == '맞음') + '\n')
-    print(name, c, f'{usd:.2f}달러', f'검색 {seek}번')
-    return usd, not err
+    put(out, f"<!-- 답한 AI: {WHO}, {st['usd']:.2f}달러, 검색 {st['search']}번 -->\n" + ', '.join(f'{k} {v}' for k, v in c.items()) + '\n\n'
+        + '\n'.join(json.dumps(got[n], ensure_ascii=False) for n in ss if got[n]['got'] != '맞음')
+        + '\n\n## 맞다고 본 문장의 원문\n' + '\n'.join(f"- {n}번 {got[n].get('src', '')} {got[n].get('why', '')}" for n in ss if got[n]['got'] == '맞음') + '\n')
+    try:
+        os.link(out + '.tmp', out)       # 이미 있는 답은 덮지 않는다
+    except FileExistsError:
+        pass
+    os.remove(out + '.tmp')
+    if os.path.exists(mid):
+        os.remove(mid)
+    print(name, c, f"{st['usd']:.2f}달러", f"검색 {st['search']}번")
+    return True
 
 
 def main(led, look=False):
-    qs = todo(led)
     if look:
-        return 1 if qs and spent(led) < CAP else 0
-    end = time.time() + MINUTES * 60
-    for q in qs:
-        room = CAP - spent(led)
-        if room <= .1 or time.time() > end:
-            print('멈춤: 이 달 몫이나 시간이 다 됨')
-            break
-        if not one(led, q, room)[1]:
-            break
+        return 1 if todo(led) and spent(led) + MOST <= CAP else 0
+    with open(os.path.join(tempfile.gettempdir(), f'fact-neon-{os.getuid()}-{hashlib.sha256(os.path.realpath(led).encode()).hexdigest()[:10]}.lock'), 'a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            print('다른 회차가 도는 중')
+            return 0
+        end = time.time() + MINUTES * 60
+        for q in todo(led):
+            if not one(led, q, end):
+                break
     return 0
 
 
