@@ -131,7 +131,7 @@ def line(cf, text, t, bank, hint, day, row):
             continue
         f = (lambda v: round(v, 3)) if k == 'eps' else m
         o[k + '_q'], o[k + '_q1'] = f(g[k]), f(g[k + '0'])
-        o[k] = round(row[k] + f(g[k]) - f(g[k + '0']), 3) if row.get(k) is not None and not row.get('calc') else None
+        o[k] = round(row[k] + f(g[k]) - f(g[k + '0']), 3) if row.get(k) is not None and (k != 'eps' or not row.get('calc')) else None
         v = g['b'].ttm(g.get(k + 'tag', ''), g['ya'], fin.DUR[k]) if g.get(k + 'tag') else None
         o[k + '_1'] = f(v) if v is not None else None
     if o['eps'] is None and o['net'] is not None and row.get('sh'):

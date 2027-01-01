@@ -133,6 +133,12 @@ def sweep(budget=1e9, fresh=False):
     return True
 
 
+def packs(d):
+    """[팩 전체 MB, 다른 곳과 하드 링크로 함께 쓰는 MB, 팩 수]"""
+    st = [os.lstat(os.path.join(d, n)) for n in (os.listdir(d) if os.path.isdir(d) else [])]
+    return [sum(x.st_blocks for x in st) // 2048, sum(x.st_blocks for x in st if x.st_nlink > 1) // 2048, sum(n.endswith('.pack') for n in (os.listdir(d) if os.path.isdir(d) else []))]
+
+
 def peek(out):
     """재다 만 것까지 그대로 적는다(디스크를 더 읽지 않음, 몇 초). 저장소 사본은 마지막으로 쓴 지 몇 시간인지도."""
     j = load_tree()
@@ -147,7 +153,9 @@ def peek(out):
     for n in sorted(os.listdir(base)) if os.path.isdir(base) else []:
         g = os.path.join(base, n, '.git')
         t = max((os.path.getmtime(q) for q in (os.path.join(g, x) for x in ('index', 'HEAD', 'FETCH_HEAD', 'logs/HEAD')) if os.path.exists(q)), default=0)
-        rep['clones'][n] = {'쉰 시간': round((time.time() - t) / 3600, 1) if t else None, '비움': os.listdir(os.path.join(base, n)) == ['.git']}
+        rep['clones'][n] = {'쉰 시간': round((time.time() - t) / 3600, 1) if t else None, '비움': os.listdir(os.path.join(base, n)) == ['.git'],
+                             '팩MB': packs(os.path.join(g, 'objects', 'pack'))[0]}
+    rep['packs'] = {p: packs(os.path.join(ROOT, p, 'objects', 'pack')) for p in ['hub/.git'] + ['backup/mirror/' + n for n in (sorted(os.listdir(os.path.join(ROOT, 'backup', 'mirror'))) if os.path.isdir(os.path.join(ROOT, 'backup', 'mirror')) else [])]}
     write(out, rep)
 
 
@@ -1042,6 +1050,11 @@ def watch(a):
         except Exception as e:  # noqa
             rec['survey_err'] = str(e)[:120]
     write(state_p, state)
+    if d['pct'] >= 75:   # 무엇이 큰지 바로 보이게(잰 것만 적음, 몇 초)
+        try:
+            peek(os.path.join(os.path.dirname(os.path.abspath(a.out)), 'disk_now.json'))
+        except Exception as e:  # noqa
+            rec['peek_err'] = str(e)[:120]
     try:
         hist = json.load(open(a.out)).get('hist', [])
     except Exception:
