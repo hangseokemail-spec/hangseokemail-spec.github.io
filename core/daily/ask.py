@@ -57,7 +57,8 @@ def first(b, ask=ask, flip=False):
     if os.path.basename(b).startswith('네온-'):        # 코드 검토. agy가 막힌 동안만(1/1 20:52 석스님 "네온, 아스트라 불러서 검증 받아가면서 짜")
         return '<!-- 답한 AI: 네온(구글 크레딧) -->\n' + neon(b)
     if os.path.basename(b).startswith('안티-'):        # 자료를 붙인 초고와 대조. 1/2 07:51 석스님 "언티그래비티 cli로 불러다 많이 시켜"
-        return '<!-- 답한 AI: 안티그래비티의 클로드 오퍼스. 웹 없음 -->\n' + anti(b)
+        who = '네온(안티그래비티)' if '안티-네온-' in b else '안티그래비티의 클로드 오퍼스'   # 네온 몫이 남으면 안티-네온-부터
+        return '<!-- 답한 AI: ' + who + ' -->\n' + anti(b)
     if os.path.basename(b).startswith('크레딧-'):      # 이 길이 사는지 시험할 때
         return '<!-- 답한 계정: 아스트라(오픈AI 크레딧) -->\n' + credit(b)
     two = os.path.expanduser('~/.codex-b')
@@ -122,14 +123,15 @@ def neon(b):
 
 
 def anti(b, run=None, minutes=20):
-    """안티그래비티 구독 가운데 네온과 따로 세는 클로드 몫으로. 웹과 명령은 막혀 있어 붙인 자료만 본다."""
+    """안티그래비티 구독의 클로드 몫으로, 이름이 안티-네온-이면 네온 몫으로. 웹과 명령은 막혀 있어 붙인 자료만 본다."""
     if run is None:
         sys.path.insert(0, os.path.join(HUB, 'core/agents/tasks'))
         import run
-    q = open(b + '.md', encoding='utf-8').read() + '\n\n(도구를 쓰지 말고 위에 붙은 자료만으로 마지막 답을 바로 낸다. 자료에 없는 사실과 숫자는 쓰지 않는다.)'
+    web = '안티-네온-' in b and re.search('문장|판단', os.path.basename(b))   # 네온의 대조는 웹을 열어 본다(서버가 허락한 웹 도구만)
+    q = open(b + '.md', encoding='utf-8').read() + ('' if web else '\n\n(도구를 쓰지 말고 위에 붙은 자료만으로 마지막 답을 바로 낸다. 자료에 없는 사실과 숫자는 쓰지 않는다.)')
     if len(q.encode()) > 120000:
         raise RuntimeError('물음이 너무 긺(12만 바이트까지)')
-    r = run.run_gemini_cli(q, 'md', minutes * 60, 'claude-opus-5-5-high', clean_env=True)
+    r = run.run_gemini_cli(q, 'md', minutes * 60, 'gemini-4-neon-high' if '안티-네온-' in b else 'claude-opus-5-5-high', clean_env=True)
     if not str(r.get('text') or '').strip():
         raise RuntimeError(r.get('error') or '빈 답')
     return r['text']
