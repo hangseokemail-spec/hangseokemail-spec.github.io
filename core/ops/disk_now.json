@@ -1,37 +1,36 @@
 {
- "at": "2027-01-01 18:32",
+ "at": "2027-01-01 19:39",
  "df": {
   "total_gb": 57.1,
-  "used_gb": 47.4,
-  "free_gb": 9.6,
-  "pct": 83.1
+  "used_gb": 45.8,
+  "free_gb": 11.2,
+  "pct": 80.3
  },
  "day": "2027-01-01",
- "done": 72,
- "bad": {},
- "left": [
-  "/srv/seoks/repos/all/seoks-ledger@main+late",
-  "/srv/seoks/repos/all/seoks-ledger@main+long",
-  "/srv/seoks/repos/all/seoks-ledger@main+map",
-  "/srv/seoks/repos/all/seoks-ledger@main+mapd",
-  "/srv/seoks/repos/all/seoks-ledger@main+relay",
-  "/srv/seoks/repos/all/seoks-ledger@main+sask",
-  "/srv/seoks/repos/all/seoks-ledger@main+scredit",
-  "/srv/seoks/repos/all/seoks-ledger@main+spair",
-  "/srv/seoks/repos/all/seoks-ledger@main+spair2",
-  "/srv/seoks/repos/all/seoks-ledger@main+wai",
-  "/srv/seoks/repos/all/seoks-ledger@main+watch",
-  "/srv/seoks/repos/all/seoks-ledger@main+wealth",
-  "/srv/seoks/repos/all/seoks@main",
-  "/srv/seoks/repos/all/seoks@main+map",
-  "/srv/seoks/repos/all/seoks@main+mapd",
-  "/srv/seoks/repos/all/top100@data",
-  "/srv/seoks/repos/all/top100@main",
-  "/srv/seoks/repos/all/top100@main+callkey",
-  "/srv/seoks/repos/all/top100@main+map",
-  "/srv/seoks/repos/all/top100@main+mapd"
- ],
+ "done": 0,
+ "bad": null,
+ "left": [],
  "top": [
+  {
+   "gb": 45.01,
+   "path": "/"
+  },
+  {
+   "gb": 36.93,
+   "path": "/srv"
+  },
+  {
+   "gb": 31.34,
+   "path": "/srv/seoks"
+  },
+  {
+   "gb": 14.47,
+   "path": "/srv/seoks/repos"
+  },
+  {
+   "gb": 14.36,
+   "path": "/srv/seoks/repos/all"
+  },
   {
    "gb": 7.67,
    "path": "/srv/seoks/backup"
@@ -225,6 +224,10 @@
    "path": "/srv/seoks/home/.cache"
   },
   {
+   "gb": 0.57,
+   "path": "/srv/seoks/repos/all/seoks-ledger@main+long"
+  },
+  {
    "gb": 0.56,
    "path": "/srv/album/www"
   },
@@ -238,11 +241,31 @@
   },
   {
    "gb": 0.54,
+   "path": "/srv/seoks/repos/all/seoks-ledger@main+watch"
+  },
+  {
+   "gb": 0.54,
    "path": "/srv/seoks/home/.cache/ms-playwright/chromium-1140"
+  },
+  {
+   "gb": 0.53,
+   "path": "/srv/seoks/repos/all/seoks-ledger@main+wealth"
+  },
+  {
+   "gb": 0.52,
+   "path": "/srv/seoks/repos/all/seoks-ledger@main+late"
   },
   {
    "gb": 0.52,
    "path": "/srv/seoks/repos/all/seoks-ledger@main+firm"
+  },
+  {
+   "gb": 0.51,
+   "path": "/srv/seoks/repos/all/seoks-ledger@main+scredit"
+  },
+  {
+   "gb": 0.51,
+   "path": "/srv/seoks/repos/all/seoks-ledger@main+map"
   },
   {
    "gb": 0.51,
@@ -587,349 +610,305 @@
   {
    "gb": 0.2,
    "path": "/var/log/journal/[가림]"
-  },
-  {
-   "gb": 0.19,
-   "path": "/srv/seoks/node/lib/node_modules/wrangler"
-  },
-  {
-   "gb": 0.18,
-   "path": "/usr/share/fonts"
-  },
-  {
-   "gb": 0.18,
-   "path": "/usr/lib/llvm-18"
-  },
-  {
-   "gb": 0.18,
-   "path": "/usr/lib/llvm-18/lib"
-  },
-  {
-   "gb": 0.17,
-   "path": "/srv/album/www/films/cmp"
-  },
-  {
-   "gb": 0.17,
-   "path": "/srv/seoks/home/.codex"
-  },
-  {
-   "gb": 0.16,
-   "path": "/var/cache"
-  },
-  {
-   "gb": 0.16,
-   "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@stock-kr"
-  },
-  {
-   "gb": 0.16,
-   "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main+ops/.git"
-  },
-  {
-   "gb": 0.16,
-   "path": "/srv/seoks/cache/evo-find"
-  },
-  {
-   "gb": 0.16,
-   "path": "/tmp/api-nova/nova/편집실/issues/2026-12-18"
   }
  ],
  "clones": {
   "ai-manual@main": {
-   "쉰 시간": 63.0,
+   "쉰 시간": 64.2,
    "비움": false,
    "팩MB": 5
   },
   "bioinfo-manual@main": {
-   "쉰 시간": 63.0,
+   "쉰 시간": 64.2,
    "비움": false,
    "팩MB": 5
   },
   "bios@main": {
-   "쉰 시간": 800.2,
+   "쉰 시간": 801.3,
    "비움": false,
    "팩MB": 3
   },
   "etf-tracker@main": {
-   "쉰 시간": 9.5,
+   "쉰 시간": 10.6,
    "비움": false,
    "팩MB": 13
   },
   "guru13f@main": {
-   "쉰 시간": 63.0,
+   "쉰 시간": 64.2,
    "비움": false,
    "팩MB": 12
   },
   "guru13f@main+map": {
-   "쉰 시간": 0.1,
+   "쉰 시간": 0.0,
    "비움": false,
    "팩MB": 12
   },
   "guru13f@main+mapd": {
-   "쉰 시간": 1.5,
-   "비움": false,
+   "쉰 시간": 2.6,
+   "비움": true,
    "팩MB": 12
   },
   "gyeol@main": {
-   "쉰 시간": 63.0,
+   "쉰 시간": 64.2,
    "비움": false,
    "팩MB": 1
   },
   "hangseokemail-spec.github.io@main": {
-   "쉰 시간": 0.1,
+   "쉰 시간": 0.0,
    "비움": false,
-   "팩MB": 42
+   "팩MB": 18
   },
   "hangseokemail-spec.github.io@main+dd": {
-   "쉰 시간": 154.5,
+   "쉰 시간": 155.6,
    "비움": true,
    "팩MB": 41
   },
   "hangseokemail-spec.github.io@main+deploy": {
-   "쉰 시간": 63.0,
+   "쉰 시간": 64.2,
    "비움": false,
    "팩MB": 26
   },
   "hangseokemail-spec.github.io@main+evo": {
-   "쉰 시간": 0.6,
+   "쉰 시간": 0.2,
    "비움": false,
-   "팩MB": 39
+   "팩MB": 43
   },
   "hangseokemail-spec.github.io@main+fund": {
-   "쉰 시간": 96.8,
+   "쉰 시간": 97.9,
    "비움": true,
    "팩MB": 46
   },
   "hangseokemail-spec.github.io@main+gem": {
-   "쉰 시간": 102.8,
+   "쉰 시간": 103.9,
    "비움": true,
    "팩MB": 9
   },
   "hangseokemail-spec.github.io@main+late": {
-   "쉰 시간": 57.1,
+   "쉰 시간": 58.3,
    "비움": true,
    "팩MB": 43
   },
   "hangseokemail-spec.github.io@main+long": {
-   "쉰 시간": 1.6,
-   "비움": false,
+   "쉰 시간": 2.7,
+   "비움": true,
    "팩MB": 27
   },
   "hangseokemail-spec.github.io@main+ops": {
-   "쉰 시간": 0.1,
+   "쉰 시간": 0.4,
    "비움": false,
-   "팩MB": 15
+   "팩MB": 19
   },
   "hangseokemail-spec.github.io@main+pb": {
-   "쉰 시간": 94.5,
+   "쉰 시간": 95.6,
    "비움": true,
    "팩MB": 9
   },
   "hangseokemail-spec.github.io@main+rep": {
-   "쉰 시간": 101.8,
+   "쉰 시간": 102.9,
    "비움": true,
    "팩MB": 0
   },
   "hangseokemail-spec.github.io@main+ta": {
-   "쉰 시간": 152.7,
+   "쉰 시간": 153.8,
    "비움": true,
    "팩MB": 15
   },
   "hangseokemail-spec.github.io@main+tech": {
-   "쉰 시간": 0.2,
+   "쉰 시간": 0.8,
    "비움": false,
-   "팩MB": 30
+   "팩MB": 0
   },
   "hangseokemail-spec.github.io@main+watch": {
    "쉰 시간": 0.1,
    "비움": false,
-   "팩MB": 37
-  },
-  "hangseokemail-spec.github.io@main+wealth": {
-   "쉰 시간": 0.1,
-   "비움": false,
-   "팩MB": 33
-  },
-  "hangseokemail-spec.github.io@main+yf": {
-   "쉰 시간": 0.1,
-   "비움": false,
    "팩MB": 0
   },
+  "hangseokemail-spec.github.io@main+wealth": {
+   "쉰 시간": 0.5,
+   "비움": false,
+   "팩MB": 37
+  },
+  "hangseokemail-spec.github.io@main+yf": {
+   "쉰 시간": 0.4,
+   "비움": false,
+   "팩MB": 14
+  },
   "hangseokemail-spec.github.io@stock-kr": {
-   "쉰 시간": 63.0,
+   "쉰 시간": 64.2,
    "비움": false,
    "팩MB": 2
   },
   "news-data@main": {
-   "쉰 시간": 0.5,
+   "쉰 시간": 0.1,
    "비움": false,
    "팩MB": 0
   },
   "news-data@main+evo": {
-   "쉰 시간": 95.9,
+   "쉰 시간": 97.0,
    "비움": true,
    "팩MB": 0
   },
   "news-data@main+hint": {
-   "쉰 시간": 1.6,
-   "비움": false,
+   "쉰 시간": 2.7,
+   "비움": true,
    "팩MB": 0
   },
   "news-data@main+late": {
-   "쉰 시간": 105.4,
+   "쉰 시간": 106.5,
    "비움": true,
    "팩MB": 0
   },
   "news@main": {
-   "쉰 시간": 63.0,
+   "쉰 시간": 64.2,
    "비움": false,
    "팩MB": 8
   },
   "nova@main": {
-   "쉰 시간": 15.2,
+   "쉰 시간": 16.4,
    "비움": false,
    "팩MB": 0
   },
   "omok@main": {
-   "쉰 시간": 63.0,
+   "쉰 시간": 64.2,
    "비움": false,
    "팩MB": 24
   },
   "seoks-ledger@main": {
    "쉰 시간": 0.0,
    "비움": false,
-   "팩MB": 6
-  },
-  "seoks-ledger@main+dask": {
-   "쉰 시간": 0.3,
-   "비움": false,
-   "팩MB": 10
-  },
-  "seoks-ledger@main+duel": {
-   "쉰 시간": 0.2,
-   "비움": false,
-   "팩MB": 9
-  },
-  "seoks-ledger@main+evo": {
-   "쉰 시간": 0.6,
-   "비움": false,
-   "팩MB": 43
-  },
-  "seoks-ledger@main+firm": {
-   "쉰 시간": 0.4,
-   "비움": false,
    "팩MB": 11
   },
-  "seoks-ledger@main+hint": {
+  "seoks-ledger@main+dask": {
+   "쉰 시간": 0.1,
+   "비움": false,
+   "팩MB": 18
+  },
+  "seoks-ledger@main+duel": {
    "쉰 시간": 0.5,
+   "비움": false,
+   "팩MB": 14
+  },
+  "seoks-ledger@main+evo": {
+   "쉰 시간": 0.1,
+   "비움": false,
+   "팩MB": 50
+  },
+  "seoks-ledger@main+firm": {
+   "쉰 시간": 0.1,
+   "비움": false,
+   "팩MB": 19
+  },
+  "seoks-ledger@main+hint": {
+   "쉰 시간": 1.6,
    "비움": false,
    "팩MB": 30
   },
   "seoks-ledger@main+late": {
-   "쉰 시간": 0.2,
+   "쉰 시간": 0.8,
    "비움": false,
-   "팩MB": 9
+   "팩MB": 15
   },
   "seoks-ledger@main+long": {
    "쉰 시간": 0.2,
    "비움": false,
-   "팩MB": 41
+   "팩MB": 43
   },
   "seoks-ledger@main+map": {
    "쉰 시간": 0.0,
    "비움": false,
-   "팩MB": 10
+   "팩MB": 0
   },
   "seoks-ledger@main+mapd": {
-   "쉰 시간": 1.3,
-   "비움": false,
+   "쉰 시간": 2.4,
+   "비움": true,
    "팩MB": 1
   },
   "seoks-ledger@main+relay": {
-   "쉰 시간": 0.7,
-   "비움": false,
-   "팩MB": 39
-  },
-  "seoks-ledger@main+sask": {
    "쉰 시간": 0.1,
    "비움": false,
-   "팩MB": 4
+   "팩MB": 48
+  },
+  "seoks-ledger@main+sask": {
+   "쉰 시간": 0.5,
+   "비움": false,
+   "팩MB": 9
   },
   "seoks-ledger@main+scredit": {
-   "쉰 시간": 14.5,
+   "쉰 시간": 15.7,
    "비움": false,
    "팩MB": 5
   },
   "seoks-ledger@main+spair": {
-   "쉰 시간": 0.1,
+   "쉰 시간": 0.0,
    "비움": false,
-   "팩MB": 27
+   "팩MB": 5
   },
   "seoks-ledger@main+spair2": {
-   "쉰 시간": 1.2,
+   "쉰 시간": 2.3,
    "비움": false,
    "팩MB": 5
   },
   "seoks-ledger@main+wai": {
-   "쉰 시간": 0.1,
+   "쉰 시간": 0.5,
    "비움": false,
-   "팩MB": 37
+   "팩MB": 0
   },
   "seoks-ledger@main+watch": {
-   "쉰 시간": 0.1,
+   "쉰 시간": 0.0,
+   "비움": false,
+   "팩MB": 9
+  },
+  "seoks-ledger@main+wealth": {
+   "쉰 시간": 0.5,
    "비움": false,
    "팩MB": 1
   },
-  "seoks-ledger@main+wealth": {
-   "쉰 시간": 0.1,
-   "비움": false,
-   "팩MB": 45
-  },
   "seoks@main": {
-   "쉰 시간": 18.6,
+   "쉰 시간": 0.6,
    "비움": false,
    "팩MB": 3
   },
   "seoks@main+map": {
-   "쉰 시간": 0.1,
+   "쉰 시간": 0.0,
    "비움": false,
    "팩MB": 3
   },
   "seoks@main+mapd": {
-   "쉰 시간": 1.5,
-   "비움": false,
+   "쉰 시간": 2.6,
+   "비움": true,
    "팩MB": 5
   },
   "top100@data": {
-   "쉰 시간": 6.3,
+   "쉰 시간": 7.4,
    "비움": false,
    "팩MB": 7
   },
   "top100@main": {
-   "쉰 시간": 2.2,
+   "쉰 시간": 0.9,
    "비움": false,
    "팩MB": 0
   },
   "top100@main+callkey": {
-   "쉰 시간": 4.0,
+   "쉰 시간": 5.1,
    "비움": false,
    "팩MB": 1
   },
   "top100@main+map": {
-   "쉰 시간": 0.1,
+   "쉰 시간": 0.0,
    "비움": false,
-   "팩MB": 3
+   "팩MB": 0
   },
   "top100@main+mapd": {
-   "쉰 시간": 1.5,
-   "비움": false,
+   "쉰 시간": 2.6,
+   "비움": true,
    "팩MB": 3
   }
  },
  "packs": {
   "hub/.git": [
-   2600,
+   2613,
    2058,
-   18
+   19
   ],
   "backup/mirror/agent-post.git": [
    0,
@@ -1002,9 +981,9 @@
    3
   ],
   "backup/mirror/hangseokemail-spec.github.io.git": [
-   2645,
+   2649,
    2469,
-   35
+   36
   ],
   "backup/mirror/inquiry.git": [
    0,
@@ -1052,9 +1031,9 @@
    1
   ],
   "backup/mirror/seoks-ledger.git": [
-   2156,
+   2167,
    1723,
-   21
+   22
   ],
   "backup/mirror/seoks.git": [
    32,
@@ -1079,7 +1058,7 @@
    "첫 기록": [
     "HEAD@{01-01 07:17}"
    ],
-   "쉰 시간": 2.2,
+   "쉰 시간": 3.3,
    "저장소": "seoks-ledger",
    "가지": "main",
    "커밋 안 한 파일": 0,
