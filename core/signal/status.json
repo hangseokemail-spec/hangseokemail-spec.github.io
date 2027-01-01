@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-01T12:37:11+09:00",
+ "updated": "2027-01-01T12:42:06+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261231-1047-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-31T10:51:56+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5rkj6i95J1a4kXfEX"
-  },
   "core/b/inbox/20261231-1045-a-takeover-안전망.md": {
    "app": "b",
    "status": "deferred",
@@ -528,6 +522,12 @@
    "status": "fired",
    "at": "2027-01-01T12:37:11+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20270101-1217-A한도-order-exec.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2027-01-01T12:42:06+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk9KXsBHgZBWJFUNBKG"
   }
  }
 }
