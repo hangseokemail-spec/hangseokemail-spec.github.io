@@ -3,6 +3,7 @@
 
   python3 core/tools/claim.py take <작업키> --by "<누가>" [--ttl 60]   # 0 = 내 차례(선점 푸시함), 1 = 남이 잡고 있음(건너뜀), 5 = 푸시 실패(남이 잡은 것 아님 — 다시 take)
                                                                         # 6 = 작업 갈래에서 돌림(main에 없는 커밋이 함께 올라가므로 멈춤 — main만 받은 깨끗한 사본에서 다시)
+                                                                        # 끝냈는데 PR로만 올렸으면 같은 이름 뒤에 ' · 끝남, 허브 PR #번호'를 붙여 한 번 더 take — 서버가 다시 깨우거나 유료 API로 다시 하지 않음
   python3 core/tools/claim.py release <작업키> --by "<누가>" [--force]
   python3 core/tools/claim.py mine <작업키> --by "<누가>"                 # 일하는 도중: 0 = 아직 내 것, 3 = 남이 이어받음(멈춤), 4 = 비었음
   python3 core/tools/claim.py check <작업키>                           # 0 = 비었음(또는 만료), 1 = 잡혀 있음
@@ -79,6 +80,11 @@ def load(k, text=None):
         return None
 
 
+def same(by, me):
+    """같은 세션인가. 끝낸 세션은 이름 끝에 ' · 끝남, 허브 PR #번호'를 붙여 다시 take 한다(1/1). 서버는 이 표시를 보고 다시 깨우지 않는다."""
+    return str(by or "").split(" · 끝남")[0] == str(me or "").split(" · 끝남")[0]
+
+
 def alive(c):
     if not c:
         return False
@@ -99,7 +105,7 @@ def push_with_retry(msg_paths, k, me):
         if git("push", "-q", "origin", "HEAD:main", check=False).returncode == 0:
             return True
         rc = remote_claim(k)
-        if rc and alive(rc) and rc.get("by") != me:
+        if rc and alive(rc) and not same(rc.get("by"), me):
             return False
         if git("pull", "-q", "--rebase", "origin", "main", check=False).returncode:
             git("rebase", "--abort", check=False)
@@ -163,7 +169,7 @@ def take(k, me, ttl, nogit):
     legacy = os.path.join(DIR, safe_key(k) + ".md.json")   # 옛 '.md' 붙은 선점도 본다
     if not alive(c) and os.path.exists(legacy):
         c = load(k, open(legacy, encoding="utf-8").read())
-    if alive(c) and c.get("by") != me:
+    if alive(c) and not same(c.get("by"), me):
         print(f"잡혀 있음: {c.get('by')} · {c.get('at')} ~ {c.get('until')}")
         return 1
     t = now()
@@ -189,7 +195,7 @@ def take(k, me, ttl, nogit):
             git("restore", "-q", "--staged", "--worktree", "--source=HEAD", "--", *dead, check=False)
     git("checkout", "-q", "origin/main", "--", rel(k), check=False)
     rc = remote_claim(k)
-    if not (alive(rc) and rc.get("by") != me):   # 아무도 안 잡았는데 푸시만 안 된 것 — '잡혀 있음'으로 답하면 일감이 조용히 건너뛰어진다(12/22)
+    if not (alive(rc) and not same(rc.get("by"), me)):   # 아무도 안 잡았는데 푸시만 안 된 것 — '잡혀 있음'으로 답하면 일감이 조용히 건너뛰어진다(12/22)
         if git("ls-files", "--error-unmatch", rel(k), check=False).returncode and os.path.exists(path(k)):
             os.remove(path(k))   # 올라가지 않은 내 선점 파일 — 남겨 두면 다음에 '내 것'처럼 보인다
         print("푸시 실패(남의 선점 아님) — 작업 폴더를 커밋하거나 정리하고 다시 take")
@@ -207,7 +213,7 @@ def release(k, me, force, nogit):
     if not c:
         print("선점 없음")
         return 0
-    if c.get("by") != me and not force and alive(c):
+    if not same(c.get("by"), me) and not force and alive(c):
         print(f"남의 선점이라 풀지 않음: {c.get('by')}")
         return 1
     os.remove(path(k))
@@ -253,7 +259,7 @@ def main(argv):
         return release(k, me, force, nogit)
     if cmd == "mine":   # 12/13 B 대화 — 일하는 도중 '아직 내 일인가' 확인(원격 기준). 0 내 것 · 3 남이 이어받음 · 4 비었음/만료
         c = remote_claim(k) or load(k)
-        if alive(c) and c.get("by") == me:
+        if alive(c) and same(c.get("by"), me):
             print(f"내 것: ~ {c.get('until')}")
             return 0
         if alive(c):
