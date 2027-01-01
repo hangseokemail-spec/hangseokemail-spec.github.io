@@ -14,6 +14,7 @@
 """
 import calendar, datetime as dt, json, os, pwd, re, sys, threading, time, urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'tools'))
@@ -175,8 +176,9 @@ def refused(code, body):
         why = '키가 무효라고 함'
     elif 'spending cap' in low or 'usage limit' in low:   # 클로드는 세계 표준시 1일 0시(한국 9시)에 풀림. 답 글에 날짜가 있으면 그날
         m = re.search(r'regain access on (\d{4}-\d\d-\d\d)', low)
-        nxt = dt.datetime.fromisoformat(m[1]) if m else (t.astimezone(dt.timezone.utc).replace(day=1) + dt.timedelta(days=32)).replace(day=1)
-        nxt = nxt.replace(hour=0, minute=0, second=0, microsecond=0, tzinfo=dt.timezone.utc)
+        z = ZoneInfo('America/Los_Angeles') if 'spending cap' in low else dt.timezone.utc   # 구글의 달 한도는 미국 서부 1일 0시(한국 17시, 여름 16시)에 풀림
+        nxt = dt.datetime.fromisoformat(m[1]) if m else (t.astimezone(z).replace(day=1) + dt.timedelta(days=32)).replace(day=1)
+        nxt = nxt.replace(hour=0, minute=0, second=0, microsecond=0, tzinfo=z)
         return '회사에 걸어 둔 이달 한도를 다 썼다고 함', nxt.timestamp()
     elif 'credit' in low or 'quota' in low or code == 402:
         why = '크레딧이나 할당량이 모자란다고 함'
