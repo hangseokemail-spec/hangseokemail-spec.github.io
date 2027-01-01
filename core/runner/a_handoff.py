@@ -316,7 +316,7 @@ def body(job, at, now, lim, late=()):
             f'- 급함: 즉시\n'
             f'- 실행: {job["run"] if job.get("run") else "B 먼저(막히면 API 실행기)" if lim or not shared(job, at) else "B만"}\n'
             f'- 모델: {job.get("model", "judge")}\n'
-            f'- 선점: 90분까지(claim.py가 자름, 30분마다 늘림). 이 회차에서 끝낸다. 시작 전에 열린 PR에 이 일감의 결과가 이미 있는지 본다. main에 못 올리면 초안 PR 제목에 이 일감 이름을 넣고 선점을 그대로 둔다 — 서버가 {LATE_MIN}분 뒤 본부에 알려 합친다.\n'
+            f'- 선점: 90분까지(claim.py가 자름, 30분마다 늘림). 이 회차에서 끝낸다. 시작 전에 열린 PR에 이 일감의 결과가 이미 있는지 본다. main에 못 올리면 초안 PR 제목에 이 일감 이름을 넣고 main만 받은 깨끗한 사본에서 같은 선점 이름 뒤에 " · 끝남, 허브 PR #번호"를 붙여 한 번 더 take 한다 — 서버가 끝난 일로 다시 깨우거나 유료 API로 다시 하지 않는다. 합치기는 마무리 알림 첫 문장에 적는다.\n'
             f'- 결과 둘 곳: {job.get("result", "core/b/results/<날짜>/").replace("<날짜>", day).replace("<시각>", hm)}\n'
             f'- 까닭: {why}'
             f'A 예약이 이미 해냈으면(결과가 있으면) 처리 줄만 달고 닫는다.\n'
@@ -635,6 +635,8 @@ def unfinished(hub, now):
             if re.search(r'^(?:- )?처리:', f.read(), re.M):
                 continue
         c = _load(os.path.join(hub, 'core', 'claims', f'b-{n[:-3]}.json'), {})
+        if '· 끝남' in str(c.get('by') or '') and limit_until(hub, now):   # 끝났고 PR 합치기만 남음. A가 없는 동안 이 편지는 합칠 수 없는 B만 다시 깨운다(1/1)
+            continue
         out.append((letter, n, f'{c.get("by")}({c.get("at")}부터)' if c.get('by') else '없음'))
     return out
 
