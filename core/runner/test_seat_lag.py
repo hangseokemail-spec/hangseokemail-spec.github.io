@@ -25,4 +25,13 @@ with tempfile.TemporaryDirectory() as d:
     put(f'{d}/state/state-quick.json', {'jobs': {'moved': {'last_end': '2026-12-26T12:59+09:00'}, 'waits': box('2026-12-26T12:30+09:00')}})
     got = {r['job']: r['min'] for r in S.scan(f'{d}/state', T, d)}
     assert got == {'waits': 30, 'odd': 40, 'home': 10}, got
+    import fcntl
+    os.makedirs(f'{d}/state/locks')
+    for n in ('job-moved', 'job-waits', 'server'):
+        open(f'{d}/state/locks/{n}.lock', 'w').close()
+    put(f'{d}/state/state-quick.json', {'jobs': {'moved': {'last_start': '2026-12-26T12:40+09:00'}}})
+    with open(f'{d}/state/locks/job-moved.lock') as a, open(f'{d}/state/locks/server.lock') as b:
+        fcntl.flock(a, fcntl.LOCK_EX); fcntl.flock(b, fcntl.LOCK_EX)
+        r, h = S.busy(f'{d}/state', T)
+    assert [(x['job'], x['min']) for x in r] == [('moved', 20)] and h == ['server'], (r, h)
 print('통과')

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""상황실 「석스님이 하실 일」에 한 줄 더하고 지우기(12/30). 서버는 프로젝트 스레드가 석스님을 기다리는지 볼 수 없어, 기다리는 스레드가 스스로 적는다.
+"""상황실에 이 스레드의 이름을 한 번 알리고, 「석스님이 하실 일」에 한 줄 더하고 지우기(1/1 고침).
+
+  python3 core/workroom/todo.py on "스레드 제목"   스레드를 시작할 때 한 번. 감시기가 함께 떠서, 그 뒤로는 일하는 중과 멈춤을 코드가 스스로 보낸다
+  python3 core/workroom/todo.py off              일이 다 끝나 스레드를 닫을 때. 다시 일하면 저절로 다시 「하는 중」이 된다
+
+석스님께 여쭙고 멈출 때는 아래 add를 쓴다. 답을 받아 다시 일하기 시작하면 그 줄은 저절로 빠지고, 이 스레드의 상태도 「석스님 기다림」으로 바뀐다.
 
   python3 core/workroom/todo.py add <번호> "석스님이 하실 일 한 줄" --why "왜 필요한지" --then "하시면 달라지는 것" --rec "우리 추천" [--url https://... 또는 --where "어디서 하는지"] [--check key:openai]
                                              새 번호면 석스님 텔레그램에도 이 내용이 바로 간다(core/notify/gate.py, 12/31). 그래서 셋을 꼭 적는다.
@@ -16,7 +21,7 @@
 비공개 장부 seoks-ledger의 command/workroom/todo.json을 갈래와 PR로 고치고 바로 합친다(받아 둔 장부가 없어도 됨. 저장소가 안 열리면 add_repo로 붙인다).
 끝난 일은 done을 부르는 즉시 빠진다. 사흘 동안 다시 적지 않은 줄은 화면에서 숨는다. 비밀값, 종목, 금액, 가족, 건강, 학생 이야기는 제목에 쓰지 않고 '자산관리사에서 확인할 것 하나'처럼 적는다.
 """
-import argparse, datetime as dt, json, os, re, secrets, subprocess, sys, tempfile
+import argparse, datetime as dt, json, os, re, secrets, shutil, subprocess, sys, tempfile
 
 REPO, F = 'hangseokemail-spec/seoks-ledger', 'command/workroom/todo.json'
 ABOUT = '상황실 「석스님이 하실 일」. 허브 core/workroom/todo.py로 고친다'
@@ -31,6 +36,33 @@ def edit(items, cmd, i, t=None, url=None, at='', where=None, check=None, keep_at
         at = old['at']
     new = {'id': i, 't': t, **({'url': url} if url else {}), **({'where': where} if where else {}), **({'check': check} if check else {}), **(more or {}), 'at': at}
     return [new if x.get('id') == i else x for x in items] if old else items + [new]
+
+
+CARD = os.path.expanduser('~/.seoks-thread.json')
+
+
+def me():
+    return re.sub(r'\W', '', re.sub(r'^(cse|session)_', '', os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID', '')))[:40]
+
+
+def card(st, t=None):
+    """이 스레드의 이름과 상태를 컨테이너에 적고, 감시기가 안 떠 있으면 띄운다(watch.py가 5초 안에 보낸다). 스레드가 아니면 아무것도 하지 않는다."""
+    if not me():
+        return False
+    try:
+        with open(CARD, encoding='utf-8') as f:
+            old = json.load(f)
+    except (OSError, ValueError):
+        old = {}
+    old = old if old.get('sid') == me() else {}
+    with open(CARD + '.new', 'w', encoding='utf-8') as f:
+        json.dump({'sid': me(), 't': t or old.get('t') or '', 'st': st, 'at': dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='seconds')}, f, ensure_ascii=False)
+    os.replace(CARD + '.new', CARD)
+    d = os.path.expanduser('~/.seoks-watch')   # 저장소 갈래를 바꿔도 감시기가 흔들리지 않게 따로 둔다
+    os.makedirs(d, exist_ok=True)
+    shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'watch.py'), os.path.join(d, 'watch.py'))
+    subprocess.Popen([sys.executable, os.path.join(d, 'watch.py'), 'loop', '--cloud', '--alone'], cwd=d, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    return True
 
 
 def run(*a, cwd=None):
@@ -48,7 +80,7 @@ def once(a, d):
         old = json.load(f).get('items') or []
     if a.cmd == 'list':
         return '\n'.join(f"{x['id']}  {x['t']}  ({x['at'][5:16]})" for x in old) or '없음'
-    new = edit(old, a.cmd, a.id, a.text, a.url, dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='seconds'), a.where, a.check, a.keep_at, {k: v for k, v in (('why', a.why), ('then', a.then), ('rec', a.rec)) if v})
+    new = edit(old, a.cmd, a.id, a.text, a.url, dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='seconds'), a.where, a.check, a.keep_at, {k: v for k, v in (('why', a.why), ('then', a.then), ('rec', a.rec), ('sid', me())) if v})
     if new == old:
         return '바뀐 것 없음'
     with open(p, 'w', encoding='utf-8') as f:
@@ -63,7 +95,7 @@ def once(a, d):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('cmd', choices=['add', 'done', 'list', 'selftest']); p.add_argument('id', nargs='?'); p.add_argument('text', nargs='?'); p.add_argument('--url'); p.add_argument('--where'); p.add_argument('--check')
+    p.add_argument('cmd', choices=['on', 'off', 'add', 'done', 'list', 'selftest']); p.add_argument('id', nargs='?'); p.add_argument('text', nargs='?'); p.add_argument('--url'); p.add_argument('--where'); p.add_argument('--check')
     p.add_argument('--why'); p.add_argument('--then'); p.add_argument('--rec')
     p.add_argument('--keep-at', action='store_true', help='같은 번호를 고쳐 쓸 때 처음 적은 시각 유지')
     a = p.parse_args()
@@ -74,6 +106,10 @@ def main():
         assert edit(L, 'add', 'c', '다', at='3', keep_at=True)[-1]['at'] == '3'
         assert [x['t'] for x in edit(L, 'add', 'a', '다', at='3')] == ['다', '나'] and edit(L, 'done', 'a') == L[1:] and edit(L, 'done', '없음') == L
         return print('통과')
+    if a.cmd in ('on', 'off'):
+        if a.cmd == 'on' and not (a.id and len(a.id) <= 60 and re.search('[가-힣]', a.id)):
+            p.error('on에는 60자 안의 우리말 제목이 필요합니다. 스레드에 보이는 제목 그대로')
+        return print('상황실에 알림' if card(a.cmd, a.id if a.cmd == 'on' else None) else '스레드가 아니라 알릴 것이 없음(컴퓨터는 감시기가 스스로 봄)')
     if a.cmd == 'add' and not (a.id and a.text and len(a.text) <= 80 and re.search('[가-힣]', a.text)) or a.cmd == 'done' and not a.id:
         p.error('add는 번호와 80자 안의 우리말 한 줄, done은 번호가 필요합니다')
     if a.cmd == 'add' and not (a.why and a.then and a.rec):
@@ -85,7 +121,12 @@ def main():
     for k in range(3):   # 여러 스레드가 함께 고쳐 겹치면 새로 읽고 다시 한다
         try:
             with tempfile.TemporaryDirectory() as d:
-                return print(once(a, d))
+                print(once(a, d))
+            if a.cmd != 'list':
+                card('ask' if a.cmd == 'add' else 'on')
+            if a.cmd == 'add':
+                print(f'답을 받으면 바로: python3 core/workroom/todo.py done {a.id}')
+            return
         except RuntimeError as e:
             why = e
     sys.exit(f'세 번 다 못 함. {why}')
