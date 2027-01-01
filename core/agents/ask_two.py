@@ -8,8 +8,8 @@ import glob, os, re, sys, threading, time
 
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [os.path.join(HUB, 'core/daily'), os.path.join(HUB, 'core/runner'), os.path.join(HUB, 'core/home')]
-FOLDER, MINUTES, STOP = 'future/signal/ask', 2, {'A': 5, 'B': 2}
-WIDE = {'A': 0, 'B': 0}   # 12/31 23:30 물음은 모두 집 PC의 codex가 맡음(23:23 석스님 "본체 컴 연산 적극 활용해도 됨", 서버 큰 자리를 비움). PC가 꺼져 서버가 맡아야 하면 {'A': 1, 'B': 2}
+FOLDER, MINUTES, STOP = 'future/signal/ask', 2, {'A': 30, 'B': 30}   # 5시간 몫과 주간 몫 가운데 적은 쪽
+WIDE = {'A': 2, 'B': 0}   # 1/1 10:50 집 PC가 이어질 때까지 서버가 A-만 낮에 둘씩(급락 확인 52장). 이어지면 0으로. 12/31 23:30 물음은 모두 집 PC의 codex가 맡음(23:23 석스님 "본체 컴 연산 적극 활용해도 됨", 서버 큰 자리를 비움). PC가 꺼져 서버가 맡아야 하면 {'A': 1, 'B': 2}
 #  # 12/31 19:31 석스님 "내일 아침에 이벤트로 리셋해준다는 정보가 있으니 걍 질러". 남은 양이 많은 2를 둘씩
 HOME = {'A': os.path.expanduser('~/.codex'), 'B': os.path.expanduser('~/.codex-b')}
 
