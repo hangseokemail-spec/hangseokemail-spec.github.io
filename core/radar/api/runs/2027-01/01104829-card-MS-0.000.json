@@ -1,0 +1,40 @@
+{
+ "at": "2027-01-01T10:48:29+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-01-13-MS",
+ "usd": 0.0,
+ "sec": 28.9,
+ "tokens_in": 13511,
+ "tokens_out": 2185,
+ "tokens": {
+  "in": 13511,
+  "out": 2185,
+  "cache_write": 0,
+  "cache_read": 0
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "MS 추출",
+   "model": "gpt-6.3-astra",
+   "in": 11977,
+   "out": 1924,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  },
+  {
+   "label": "MS 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 1534,
+   "out": 261,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  }
+ ]
+}
