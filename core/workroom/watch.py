@@ -389,6 +389,19 @@ def stamp():
     return os.path.join(tempfile.gettempdir(), 'seoks-watch.stamp')
 
 
+def rise(rc=None, me=None):
+    """컨테이너가 쉬었다 다시 켜지면 파일은 남고 감시기만 꺼진다(1/1 두 스레드가 그랬음). 셸이 처음 열릴 때 다시 뜨도록 한 줄을 걸어 둔다."""
+    rc, me = rc or os.path.expanduser('~/.bashrc'), me or os.path.abspath(__file__)
+    try:
+        old = open(rc, encoding='utf-8', errors='surrogateescape').read() if os.path.exists(rc) else ''
+        if 'loop --cloud' not in old:
+            with open(rc + '.seoks', 'w', encoding='utf-8', errors='surrogateescape') as f:   # 대화형이 아니면 일찍 끝나는 줄이 있으므로 맨 위에 둔다
+                f.write(f"[ -f '{me}' ] && (setsid nohup python3 '{me}' loop --cloud --alone >/dev/null 2>&1 &)\n" + old)
+            os.replace(rc + '.seoks', rc)
+    except OSError:
+        pass
+
+
 def alive():
     try:
         return time.time() - os.path.getmtime(stamp()) < 90
@@ -434,6 +447,8 @@ def loop(hub, kind, alone=False, update=False):
     if alive():
         return
     me = os.path.getmtime(os.path.abspath(__file__))
+    if CLOUD and alone:
+        rise()
     last, sent, cloud = None, 0.0, Cloud() if CLOUD else None
     here, got, used = os.path.dirname(os.path.abspath(__file__)), 0.0, 0.0
     while True:
