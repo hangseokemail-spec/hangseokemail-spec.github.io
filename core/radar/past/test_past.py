@@ -64,6 +64,8 @@ assert B.hint(d, d['flows'][0], L) == ''
 B.save(B.home(L) + '/조사.json', {'글': {'TT': {Q[C[0][0]]['end'][:7]: '소송 비용 777억 달러'}}})
 assert '777' in B.hint(d, d['flows'][0], L) and not any('777' in v for v in B.materials(d, d['flows'][0], L).values())
 
+assert B.bare('그 1년 뒤인 2021년 7월엔 서버가 늘었다.') == '서버가 늘었다.' and B.bare('1년 뒤인 2026년 1월까지 늘었다.').startswith('1년')
+
 # 첫 글이 막히면 고쳐 쓰고, 확인한 AI가 막으면 싣지 않는다
 asked = []
 

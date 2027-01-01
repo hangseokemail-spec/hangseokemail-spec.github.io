@@ -445,6 +445,11 @@ CHECK = '''일감: 다른 AI가 쓴 짧은 분석을 아래 자료와 견준다.
 틀린 사실이나 뒤집히는 결론이 있을 때만 ok를 false로 한다. 답은 JSON 하나: {"ok":true|false,"problem":"틀린 곳과 맞는 값, 없으면 null"}'''
 
 
+def bare(s):
+    """표의 칸 이름이 「1년 뒤」라서 글 머리의 「그 1년 뒤인 2021년 7월에는」은 뺀다. 칸이 좁다"""
+    return re.sub(r'^(그 )?1년 뒤(인 \d{4}년( \d+월)?)?(에는|엔),? ', '', s)
+
+
 def pub(a):
     """확인된 글이 있는 회사만. 원문 글귀는 싣지 않고 주소만 단다"""
     out = {}
@@ -454,7 +459,7 @@ def pub(a):
         f = s and next((f for f in d['flows'] if f['rule'] == s['rule']), None)
         if not f or s['now'] != d['now']['end'] or s.get('v') != WV:
             continue
-        name, why = K.RULES[f['rule']], {c['end']: c['why'] for c in s['cases']}
+        name, why = K.RULES[f['rule']], {c['end']: bare(c['why']) for c in s['cases']}
         rel = {c['end'] for c in s['cases'] if str(c.get('src')).startswith('발표')}      # 까닭을 발표문에서 찾았으면 그 주소를 단다
         url = lambda o: next((w['url'] for w in [jl(os.path.join(home(a.ledger), 'words', o['accn'] + '.json'), {})] if w.get('url')), None)      # noqa: E731
         slim = lambda o: {k: o[k] for k in ('end', 'g', 'om', 'ig')} | {'url': url(o)}      # noqa: E731
