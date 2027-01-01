@@ -756,6 +756,46 @@
    "starve_why": "12/31: 줄이 90분 밀린 날에도 Seoks Daily의 소재 옮기기(21:03), 물음, 판 놓기(07:00 전)는 맨 앞에서"
   },
   {
+   "name": "daily-map",
+   "lane": "quick",
+   "priority": 9,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "stay_server": "소재함이 읽는 폴더(/var/lib/soje-map)에 놓음",
+   "after": [
+    "daily-ask"
+   ],
+   "cron": [
+    "50 21 * * *",
+    "50 22,23 * * *",
+    "20 0,1,5 * * *"
+   ],
+   "cron_why": "21:03~21:12 소재 옮기기와 21:20 Seoks Daily가 먼저라 그 뒤에 물음을 둠. 답은 daily-ask가 00:20부터(core/daily/ask.py LATER)",
+   "late_ok_min": 60,
+   "log_skip": false,
+   "skip_if": "[ ! -f daily/map/day.py ] || python3 -B daily/map/day.py todo",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "cmd": [
+    "python3 -B daily/map/day.py"
+   ],
+   "commit": {
+    "paths": [
+     "daily/map",
+     "daily/ask"
+    ],
+    "message": "하루 소재를 한 장의 그림으로 {kst_date} {kst_hm}(서버 daily-map)",
+    "always": true
+   },
+   "mem_mb": 30,
+   "timeout_min": 3,
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
+   "note": "1/1 15:03 석스님 \"하루 뉴스의 핵심 키워들들이 마인드맵의 구조로 엮어서 보여주면 좋겠어\": 21:12에 온 소재로 daily/ask/에 물음을 두고, daily-ask가 답하면 검사한 뒤 다른 계정의 확인을 거쳐 소재함이 읽는 자리에 놓음. AI는 daily-ask가 부름. 하루 두 번에서 다섯 번. 설명은 비공개 장부 daily/map/README.md"
+  },
+  {
    "name": "edgar-ask",
    "lane": "signal",
    "priority": 8,
@@ -8971,7 +9011,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs threads-post,tech-watch,visit-count,pair-review,org-put,dangol-put,results-media,github-tidy,top100-call-key,fin-read,firm-promises,firm-strength,firm-think,report-pick,feed-blogs,feed-industry,index-watch,customs10,pb-board,pb-evo,disk-watch,brain-use-check,brain-pack-research,top100-earn-watch,flow-check,share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch,fund-heard,regime-reports,share-check,share-news,report-claims,freeze,radar-ko,report-global,chart-sig,prices-swap-test,src-ledger,wealth-council-gemini,tg-getfeed,backup-repos,brain-gate-1225-now,brain-gate-1225-days2,brain-gate-1225-shadow1,brain-gate-1225-nobasket --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs earn-days,threads-post,tech-watch,visit-count,pair-review,org-put,dangol-put,results-media,github-tidy,top100-call-key,fin-read,firm-promises,firm-strength,firm-think,report-pick,feed-blogs,feed-industry,index-watch,customs10,pb-board,pb-evo,disk-watch,brain-use-check,brain-pack-research,top100-earn-watch,flow-check,share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch,fund-heard,regime-reports,share-check,share-news,report-claims,freeze,radar-ko,report-global,chart-sig,prices-swap-test,src-ledger,wealth-council-gemini,tg-getfeed,backup-repos,brain-gate-1225-now,brain-gate-1225-days2,brain-gate-1225-shadow1,brain-gate-1225-nobasket --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
