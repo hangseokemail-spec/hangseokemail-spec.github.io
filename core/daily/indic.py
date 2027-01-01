@@ -374,13 +374,13 @@ def stat(s, dp, slow):
 
 def side(i, v, t):
     """주식에 부담인가. 수준이 먼저고, 한 달 변화는 뚜렷할 때만 판정을 누그러뜨린다. 견주는 기간(3년), 한 달(28일), 뚜렷함(10)은 유동성과 심리 탭과 같다.
-    부담: 3년 가운데 나쁜 쪽 4분의 1에 있고, 한 달 새 자리가 10 넘게 풀리지 않음. VIX는 20 이상도 부담.
+    부담: 3년 가운데 나쁜 쪽 4분의 1에 있고, 한 달 새 자리가 10 넘게 풀리지 않음. VIX는 20, MOVE는 100 이상도 부담.
     안심: 3년의 가운데보다 좋은 쪽에 있고, 한 달 새 자리가 10 넘게 나빠지지 않음. 나머지는 가운데.
     공포와 탐욕은 이미 1년과 견준 점수라 25 이하와 75 이상만 부담. 오르내림이 회사마다 달리 닿는 것(환율, 금, 구리 등)과 3년 자료가 없는 것은 가운데."""
     b = BY[i]['bad']
     if b == 'both':
         return '부담' if v <= 25 or v >= 75 else '가운데'
-    if i == 'vix' and v >= 20:
+    if i == 'vix' and v >= 20 or i == 'move' and v >= 100:
         return '부담'
     r, was = t['rank3y'], t['was3y']
     if r is None or was is None or not b:
@@ -418,7 +418,7 @@ def card(x, gap=None):
     if t['d5'] and gap:
         t['d5'][1] = round(t['d5'][1] - sum(gap.get(r[0], 0) for r in s[-5:]), dp)
     near = [L for L in sorted(c['lines'], key=lambda L: abs(L - v)) if min(y for _, y in h) <= L <= max(y for _, y in h)][:1]
-    o = {'id': c['id'], 'n': c['n'], 'v': num(v, dp, c.get('plus')), 'u': c['u'], 'chg': round(v - s[-2][1] - (gap or {}).get(s[-1][0], 0), dp), 'cu': c['cu'], 'dp': dp, 'date': s[-1][0], 'dl': label(c, s),
+    o = {'id': c['id'], 'n': c['n'], 'v': num(v, dp, c.get('plus')), 'u': c['u'], 'chg': round(v - (next((b for _, b in reversed(s) if b != v), v) if c.get('step') == 'fed' else s[-2][1]) - (gap or {}).get(s[-1][0], 0), dp), 'cu': c['cu'], 'dp': dp, 'date': s[-1][0], 'dl': label(c, s),
          'pick': k, 'now': why, 'hist': [[d, round(y, max(dp, 2))] for d, y in h], 'by': c.get('by', ''), 'per': c.get('per', '날'),
          'rule': [{'v': L, 't': num(L, 0 if L == int(L) else 1)} for L in ((25, 75) if c['id'] == 'fg' else near)], 'why': ' '.join(filter(None, [c['mean'], where(t), c['so']])), 'stat': {**t, 'run': run}}
     o['side'] = side(c['id'], v, t)
