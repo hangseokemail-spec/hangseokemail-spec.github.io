@@ -24,7 +24,7 @@ BOX = {'id': 's_box', 'name': '소재함', 'run': [['daily-soje', '모은 소재
 def boxed(m):
     """지도에 없는 것만 더한다. 지도에 이미 적힌 칸과 길은 그대로 쓴다."""
     F, i = m['frame'], BOX['id']
-    have = {(e.get('f'), e.get('t')) for e in m['edges']}
+    have = [(e.get('f'), e.get('t')) for e in m['edges']]
     return {**m, 'frame': {**F, 'mats': F['mats'] if i in F['mats'] else [*F['mats'], i]},
             'nodes': m['nodes'] if any(n['id'] == i for n in m['nodes']) else [*m['nodes'], {k: BOX[k] for k in ('id', 'name', 'run')}],
             'edges': [*m['edges'], *({'f': i, 't': t, 'w': w, 'st': 'ok'} for t, w in BOX['to'] if (i, t) not in have)]}
