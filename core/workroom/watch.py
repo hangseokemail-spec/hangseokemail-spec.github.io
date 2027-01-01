@@ -409,6 +409,19 @@ def alive():
         return False
 
 
+def only():
+    """셸이 한꺼번에 여럿 열리면 감시기도 여럿 뜬다(1/1 다시 켜진 컨테이너에서 다섯). 먼저 잡은 하나만 남는다. 프로그램이 끝나면 자물쇠도 저절로 풀린다."""
+    try:
+        import fcntl
+        f = open(stamp() + '.lock', 'w')
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return f
+    except ImportError:
+        return True
+    except OSError:
+        return None
+
+
 def fresh_code(d):
     """허브의 새 코드를 받는다. 이 파일이 바뀌었으면 참. 받은 것이 파이썬으로 읽히지 않으면 앞의 것을 그대로 쓴다."""
     new = False
@@ -446,6 +459,9 @@ def loop(hub, kind, alone=False, update=False):
     """새 코드가 오면 스스로 끝나고, 일꾼(worker.py)이 다음 바퀴에 새 코드로 다시 띄운다. 도장이 90초 묵어도 다시 띄운다."""
     if alive():
         return
+    lock = only() if CLOUD else True
+    if not lock:
+        return
     me = os.path.getmtime(os.path.abspath(__file__))
     if CLOUD and alone:
         rise()
@@ -458,6 +474,8 @@ def loop(hub, kind, alone=False, update=False):
                     got = time.time()
                     if fresh_code(here):
                         os.remove(stamp())
+                        if hasattr(lock, 'close'):
+                            lock.close()
                         subprocess.Popen([sys.executable] + sys.argv, cwd=here, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                          **({'creationflags': 0x08000000 | 0x200} if os.name == 'nt' else {'start_new_session': True}))
                         return
