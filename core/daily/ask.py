@@ -10,17 +10,20 @@ import settle
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-def waiting(led):
-    out = []
+LATER = '한눈에'   # 급하지 않은 물음. 늘 맨 뒤에서 묻고, Seoks Daily를 만드는 20~23시와 05~07시에는 아예 안 묻는다(1/1)
+
+
+def waiting(led, hour=None):
+    out, hour = [], int(time.time() // 3600 + 9) % 24 if hour is None else hour
     for q in sorted(glob.glob(os.path.join(led, 'daily/ask/*.md'))):
         b = q[:-3]
-        if b.endswith('.답') or os.path.exists(b + '.답.md'):
+        if b.endswith('.답') or os.path.exists(b + '.답.md') or LATER in os.path.basename(b) and (20 <= hour or 5 <= hour < 8):
             continue
         no = b + '.못함.txt'
         if os.path.exists(no) and len(open(no, encoding='utf-8').read().splitlines()) >= 2:
             continue
         out.append(b)
-    return sorted(out, key=lambda b: asked(led, b))     # 먼저 올린 물음부터(이름 차례로 하면 한글 이름이 늘 맨 뒤)
+    return sorted(out, key=lambda b: (LATER in os.path.basename(b), asked(led, b)))     # 먼저 올린 물음부터(이름 차례로 하면 한글 이름이 늘 맨 뒤)
 
 
 def asked(led, b):
