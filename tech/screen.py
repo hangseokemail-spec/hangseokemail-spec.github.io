@@ -7,7 +7,6 @@ tech/engine.py build(장이 끝난 뒤)와 core/data/fin.py를 도는 서버 작
 - 재무: core/data/fin.json(SEC 10-Q, 10-K). 발표한 날의 빠른 숫자: core/data/fin_quick.json. 회사가 준 다음 분기 전망: core/data/fin_next.json
 - 이익 예상: core/data/yf_est*.json. 시가총액: 공동 회사 표의 값을 그날부터 오늘까지의 주가로 옮긴 것
 - 없는 값은 null. 조건을 걸면 빠지고, 화면이 몇 곳이 비었는지 말한다
-- pat: 차트 모양(tech/data/pat.json, 패턴 셈이 만든다). 재서 합격한 것만 names에 넣는다. 비어 있으면 화면에 나오지 않는다. 모양: {"names": [["tri", "삼각형 모으기"]], "by": {"NVDA": ["tri"]}}
 """
 import datetime as dt, json, math, os, statistics as st, sys
 import sector
@@ -287,7 +286,7 @@ def build():
     rows.sort(key=lambda x: -(x.get('cap') or 0))
     day, new = fresh(rows, ix['asof'], old)
     with open(OUT + '.tmp', 'w', encoding='utf-8') as f:
-        json.dump({'asof': ix['asof'], 'new': new, 'day': day, 'si': si.get('asof'), 'cols': keys, 'rows': [[x.get(k) for k in keys] for x in rows], 'past': (jl('tech', 'data', 'screen_past.json') or {}), 'pat': jl('tech', 'data', 'pat.json') or {'names': [], 'by': {}}, 'anc': anc}, f, ensure_ascii=False, separators=(',', ':'))
+        json.dump({'asof': ix['asof'], 'new': new, 'day': day, 'si': si.get('asof'), 'cols': keys, 'rows': [[x.get(k) for k in keys] for x in rows], 'past': (jl('tech', 'data', 'screen_past.json') or {}), 'anc': anc}, f, ensure_ascii=False, separators=(',', ':'))
     os.replace(OUT + '.tmp', OUT)
     blank = {k: sum(x.get(k) is None for x in rows) for k in keys}
     print('묵어서 비운 곳', len(late), ' '.join(late))
