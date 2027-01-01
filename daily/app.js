@@ -14,7 +14,8 @@ let D = null, SAY = null, OPEN = false;
 const fit = () => { const w = innerWidth, h = innerHeight; document.documentElement.style.setProperty('--u', w <= 800 ? 1 : Math.max(.84, Math.min(1.7, w / 1366, h / 905)).toFixed(3)); };
 /* 앱이 글자를 키운 아이패드에서 지표가 한 화면을 조금 넘치면 배율을 8%까지만 낮춘다 */
 // 네 편인 날 창이 낮으면 그림이 눌린다. 그때는 큰 숫자를 글 안에서만 보인다
-const room = () => { const f = $('.front'); if (!f) return; f.classList.remove('low'); if (innerWidth > 1000 && f.children.length > 3 && f.querySelector('.pic').clientHeight < 140) f.classList.add('low'); };
+// 유동성과 심리의 지도가 눌리면 「다음에 볼 것」을 접고 칸에는 어떻게 할 자리인지만 쓴다
+const room = () => { const w = $('.flow'); if (w) { w.classList.remove('low'); w.classList.toggle('low', innerWidth > 800 && w.querySelector('.plane').clientHeight < 240); } const f = $('.front'); if (!f) return; f.classList.remove('low'); if (innerWidth > 1000 && f.children.length > 3 && f.querySelector('.pic').clientHeight < 140) f.classList.add('low'); };
 const snug = () => { fit(); room(); if (innerWidth < 1001 || !$('.ind')) return; const r = document.documentElement, u = +r.style.getPropertyValue('--u'), over = () => r.scrollHeight > innerHeight; if (!over()) return;
   for (let k = .985; k > .915; k -= .015) { r.style.setProperty('--u', (u * k).toFixed(3)); if (!over()) return; } fit(); };
 fit(); addEventListener('resize', fit);
