@@ -133,7 +133,7 @@ def radar(d, cover, old, now):
 
 
 def tech(ix, one, old, now):
-    """지금 사?: 주가가 평균선과 1년 범위의 어디에 있는지. 사고파는 판단과 조건은 내놓지 않는다"""
+    """Seoks Call: 주가가 평균선과 1년 범위의 어디에 있는지. 사고파는 판단과 조건은 내놓지 않는다"""
     late, out = set(ix.get('late') or []) | set((ix.get('check') or {}).get('hold') or {}), []
     for t in ix['radar']:
         o = one(t)
@@ -149,7 +149,7 @@ def tech(ix, one, old, now):
             L.append(('from_high', f"{n} 주가는 1년 최고 종가" + (f"보다 {abs(o['hip']):g}% 낮다." if o['hip'] else '와 같다.'), o['hip']))
         src = [{'t': f'{n} 주가 그림', 'u': f'https://seoks.app/tech/#{t}'}]
         out.append({'id': key, 'day': o['asof'], 'kind': '주가 자리', 'h': f'{n} 주가의 자리', 'firms': [t], 'facts': [{'id': f'{key}-{k}', 't': s, 'firms': [t], 'when': f"{o['asof']} 종가", 'src': src, 'num': num(k, v, '%')} for k, s, v in L], 'view': '', 'next': []})
-    return shelf('tech', '지금 사?', '/tech/', '주가가 어디에 있는지만 담는다. 사거나 팔 근거는 회사별 카드에서만 본다', out, old, now, late)
+    return shelf('tech', 'Seoks Call', '/tech/', '주가가 어디에 있는지만 담는다. 사거나 팔 근거는 회사별 카드에서만 본다', out, old, now, late)
 
 
 def top100(d, reps, old, now):

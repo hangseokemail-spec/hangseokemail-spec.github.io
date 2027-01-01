@@ -8,7 +8,7 @@ map.json은 코드가 바뀌면 서버 작업 finance-map-daily가 스스로 고
 import datetime as D
 
 CORE = 'core'   # 가운데 몸통: 자료를 모아 두고 살피는 일
-NAME = [('tech', '지금 사?')]   # 화면 이름이 지도와 다른 앱. 이 줄은 tech/name.py가 고친다
+NAME = [('tech', 'Seoks Call')]   # 화면 이름이 지도와 다른 앱. 이 줄은 tech/name.py가 고친다
 OWN = [('daily-', 'daily'), ('brief-', 'brief'), ('radar-', 'radar'), ('tech-', 'tech'), ('top100-', 'top100'), ('firm-', 'top100'), ('wealth-', 'wealth'), ('pb-', 'wealth')]
 SEAT = {'index-watch': 's_big', 'customs10': 's_mac'}   # 지도에서 접힌 앱에만 적힌 재료 작업
 KEEP = {'finance-map': '노선도 새로 그리기', 'finance-map-daily': '노선도의 설명 고치기', 'finance-map-put': '노선도 올리기', 'fresh-map': '자료마다 기준일 살피기', 'dup-check': '겹쳐 받은 자료 찾기',

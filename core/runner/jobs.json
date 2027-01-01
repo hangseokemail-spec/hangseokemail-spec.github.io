@@ -2504,7 +2504,7 @@
    "timeout_min": 10,
    "cmd": [
     "python3 tech/engine.py build",
-    "timeout 20 python3 core/data/apps.py tech || echo \"지금 사?를 풀에 내놓지 못함, 다음 회차에\""
+    "timeout 20 python3 core/data/apps.py tech || echo \"Seoks Call을 풀에 내놓지 못함, 다음 회차에\""
    ],
    "commit": {
     "paths": [
