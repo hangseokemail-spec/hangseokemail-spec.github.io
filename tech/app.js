@@ -20,9 +20,9 @@
     ['mfi','MFI','거래대금이 몰린 쪽'], ['cci','CCI','평균에서 벗어난 정도'], ['wr','윌리엄스 %R','최고가에서 떨어진 정도'], ['cmf','CMF','거래량을 반영한 종가 위치']);
   const catalog = new Map([...IND, ...LOW].map(row => [row[0], row]));
   // 저절로 긋는 선은 engine.py(lines.py)가 셈해 둔 것이다. 다른 지표의 켜는 한도에는 넣지 않는다
-  catalog.set('tl', ['tl', '지지선과 저항선', '여러 번 닿은 고점과 저점을 이은 선', '#8B3FD1']);
+  // 1/1 석스님: 셈법을 새로 짠 뒤에 켠다. 그때 catalog에 tl을 넣고 auto와 row('tl') 둘을 되살린다
   const RAIL = { r: ['저항', '#8B3FD1'], s: ['지지', '#0E86B4'] };
-  let auto = keep('tl') !== '0';
+  let auto = false;
   const first = ['a', 'b', 'w', 'r', 'x'];
   const tabs = [
     ['추세', ['m', 'e', 'ichi', 'trend', 'sar', 'q', 'adx']],
@@ -114,7 +114,7 @@
     const el = host?.el.parentNode.querySelector('.rail'); if (!el) return;
     const big = !!host.wide, top = el.scrollTop, left = el.scrollLeft, has = k => k !== 'x' || cur.t !== 'SPY';
     const row = k => { const [, n, , c] = catalog.get(k); return `<div><button type="button" data-r="${k}" aria-pressed="${lit(k)}"><i style="--c:${c || 'var(--ink)'}"></i>${esc(n)}</button>${big ? `<button type="button" class="q" data-guide="${k}" aria-label="${esc(n)} 설명">?</button>` : ''}</div>` };
-    el.innerHTML = `<h3>보조지표</h3>${row('tl')}${first.filter(has).map(row).join('')}${tabs.map(([n, K]) => `<h4>${n}</h4>${K.map(row).join('')}`).join('')}`;
+    el.innerHTML = `<h3>보조지표</h3>${first.filter(has).map(k => row(k) + (k === 'b' && !big ? '<h4>누르면 크게 열립니다</h4>' : '')).join('')}${tabs.map(([n, K]) => `<h4>${n}</h4>${K.map(row).join('')}`).join('')}`;
     el.scrollTop = top; el.scrollLeft = left;
   }
   const mark = () => document.querySelectorAll('.rail [data-r]').forEach(b => b.setAttribute('aria-pressed', lit(b.dataset.r)));
@@ -176,7 +176,7 @@ const bar = `<div class="bar"><div class="seg" id="span">${Object.keys(SPAN).map
     };
     d.innerHTML = `<div class="pick-head"><h2>보조지표</h2><button type="button" id="shut">닫기</button></div>
       <div class="options"><p>네모를 눌러 켜고 끕니다. 이름을 누르면 설명이 나옵니다.</p>
-      ${row('tl')}<h3>먼저 볼 다섯</h3>${first.map(row).join('')}
+      <h3>먼저 볼 다섯</h3>${first.map(row).join('')}
       <p class="limits">차트에 겹치는 지표는 셋까지, 아래 칸은 둘까지입니다. 더 켜면 먼저 켠 지표가 꺼집니다. 띠는 하나만 켤 수 있어 새 띠가 이전 띠를 대신합니다.</p>
       <div class="tabs" role="tablist" aria-label="다른 보조지표">${tabs.map(([label], i) =>
         `<button type="button" role="tab" id="tab-${i}" data-tab="${i}" aria-controls="panel-${i}" aria-selected="${i === activeTab}" tabindex="${i === activeTab ? 0 : -1}">${label}</button>`).join('')}</div>
