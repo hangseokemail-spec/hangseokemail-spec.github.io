@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-02T00:02:29+09:00",
+ "updated": "2027-01-02T00:07:58+09:00",
  "letters": {
   "core/signal/hq/inbox/20261231-1937-안끝남-command-pickup.md": {
    "app": "hq",
@@ -440,39 +440,11 @@
    "not_before": "2027-01-02T00:05:00+09:00",
    "note": "하루 상한 40"
   },
-  "core/b/inbox/20270101-2003-a-takeover-안전망.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2027-01-01T20:06:01+09:00",
-   "not_before": "2027-01-02T00:05:00+09:00",
-   "note": "하루 상한 40"
-  },
   "core/signal/hq/inbox/20270101-2020-감시-외부자리-일감통로.md": {
    "app": "hq",
    "status": "fired",
    "at": "2027-01-01T20:21:39+09:00",
    "again": "2027-01-02T00:02:29+09:00",
-   "not_before": "2027-01-02T00:05:00+09:00",
-   "note": "하루 상한 40"
-  },
-  "core/b/inbox/20270101-2045-a-takeover-안전망.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2027-01-01T20:46:34+09:00",
-   "not_before": "2027-01-02T00:05:00+09:00",
-   "note": "하루 상한 40"
-  },
-  "core/b/inbox/20270101-2117-A한도-order-exec.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2027-01-01T21:26:28+09:00",
-   "not_before": "2027-01-02T00:05:00+09:00",
-   "note": "하루 상한 40"
-  },
-  "core/b/inbox/20270101-2141-A한도-gmail-daily.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2027-01-01T21:50:11+09:00",
    "not_before": "2027-01-02T00:05:00+09:00",
    "note": "하루 상한 40"
   },
@@ -483,13 +455,6 @@
    "again": "2027-01-02T00:02:29+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
-  "core/b/inbox/20270101-2157-A한도-command-pickup.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2027-01-01T21:59:46+09:00",
-   "not_before": "2027-01-02T00:05:00+09:00",
-   "note": "하루 상한 40"
-  },
   "core/signal/hq/inbox/20270101-1937-안끝남-command-pickup.md": {
    "app": "hq",
    "status": "fired",
@@ -498,26 +463,53 @@
    "not_before": "2027-01-02T00:05:00+09:00",
    "note": "하루 상한 40"
   },
+  "core/b/inbox/20270101-2003-a-takeover-안전망.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2027-01-02T00:07:58+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20270101-2045-a-takeover-안전망.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2027-01-02T00:07:58+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20270101-2117-A한도-order-exec.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2027-01-02T00:07:58+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20270101-2141-A한도-gmail-daily.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2027-01-02T00:07:58+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20270101-2157-A한도-command-pickup.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2027-01-02T00:07:58+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
   "core/b/inbox/20270101-2220-A한도-twin.md": {
    "app": "b",
-   "status": "deferred",
-   "at": "2027-01-01T22:27:14+09:00",
-   "not_before": "2027-01-02T00:05:00+09:00",
-   "note": "하루 상한 40"
+   "status": "fired",
+   "at": "2027-01-02T00:07:58+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20270101-2117-안끝남-order-exec.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2027-01-01T23:51:09+09:00",
-   "not_before": "2027-01-02T00:05:00+09:00",
-   "note": "하루 상한 40"
+   "status": "fired",
+   "at": "2027-01-02T00:07:58+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20270101-2351-API사용량-경보.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2027-01-01T23:52:08+09:00",
-   "not_before": "2027-01-02T00:05:00+09:00",
-   "note": "하루 상한 40"
+   "status": "fired",
+   "at": "2027-01-02T00:07:58+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   }
  }
 }
