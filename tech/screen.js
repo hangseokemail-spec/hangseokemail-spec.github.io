@@ -16,6 +16,7 @@
       ['usd', '하루 거래대금', v => cap(v / 1000), '최근 20일 평균, 달러입니다.', [[1000, null, '10억 달러 위'], [200, null, '2억 위'], [50, null, '5천만 위']]],
       ['ib', '임원이 산 횟수', v => v + '번', '최근 30일에 임원이나 이사가 시장에서 자기 돈으로 산 횟수입니다.', [[1, null, '1번 위'], [3, null, '3번 위']]],
       ['buy', '사라는 증권사', v => v + '%', '의견을 낸 증권사 가운데 사라고 한 곳의 비율입니다.', [[80, null, '80% 위'], [60, null, '60% 위'], [null, 40, '40% 아래']]],
+      ['si', '공매도', pc, '빌려서 판 주식이 회사 전체 주식의 몇 %인지입니다. 한 달에 두 번 바뀌고 출처는 FINRA입니다.', [[3, null, '3% 위'], [5, null, '5% 위'], [10, null, '10% 위']]],
       ['tgt', '목표가까지', sg, '증권사 목표가의 평균이 지금 주가보다 얼마나 높은지입니다.', [[30, null, '30% 위'], [15, null, '15% 위'], [null, 0, '목표가 넘음']]]],
     '실적': [
       ['sq', '매출 성장', sg, '최근 분기 매출을 한 해 전 같은 분기와 견줍니다.', [[30, null, '30% 위'], [15, null, '15% 위'], [5, null, '5% 위'], [null, 0, '줄어듦']]],
@@ -29,7 +30,7 @@
       ['ngd', '다음 분기 이익률', pt, '회사가 직접 말한 다음 분기 영업이익률이나 매출총이익률이 방금 끝난 분기보다 얼마나 높은지입니다. 작은 글자가 회사가 말한 값입니다. 이익률을 말해 준 회사만 있습니다.', [[.1, null, '오른다고 함'], [2, null, '2%p 넘게'], [null, -.1, '내린다고 함']]],
       ['ngr', '다음 분기 매출', sg, '회사가 말한 다음 분기 매출이 방금 끝난 분기보다 얼마나 많은지입니다. 철을 타는 회사는 분기마다 오르내립니다.', [[10, null, '10% 위'], [3, null, '3% 위'], [null, 0, '줄어듦']]],
       ['nxd', '셈한 순이익률', pt, '회사가 말한 다음 분기 매출과 주당 이익으로 우리가 셈한 순이익률이 방금 끝난 분기보다 얼마나 높은지입니다. 회사가 말한 이익률이 아닙니다.', [[1, null, '오름'], [null, -1, '내림']]],
-      ['roic', '투하자본 이익률', pc, '장사에 넣은 돈으로 한 해에 얼마를 벌었는지입니다. 세금을 뺀 값으로 어림합니다.', [[25, null, '25% 위'], [15, null, '15% 위'], [null, 8, '8% 아래']]],
+      ['roic', '투하자본 이익률', v => v >= 300 ? '300% 위' : pc(v), '장사에 넣은 돈으로 한 해에 얼마를 벌었는지입니다. 세금을 뺀 값으로 어림합니다.', [[25, null, '25% 위'], [15, null, '15% 위'], [null, 8, '8% 아래']]],
       ['roe', '자기자본 이익률', pc, '주주 돈으로 한 해에 얼마를 벌었는지입니다. 빚이 많으면 높게 나옵니다.', [[25, null, '25% 위'], [15, null, '15% 위'], [null, 0, '적자']]],
       ['turn', '흑자로 돌아섬', v => v ? '돌아섬' : '아님', '한 해 전 같은 분기는 적자였는데 최근 분기는 흑자인 곳입니다.', [[1, 1, '돌아섬']]]],
     '값과 빚': [
@@ -55,8 +56,8 @@
       ['hip', '1년 고점에서', pc, '지난 1년 가장 높았던 값에서 얼마나 내려왔는지입니다.', [[-5, null, '5% 안'], [null, -20, '20% 넘게 빠짐'], [null, -30, '30% 넘게'], [null, -50, '반 토막']]],
       ['d50', '50일선에서', sg, '50일 평균 주가에서 얼마나 떨어져 있는지입니다.', [[0, null, '위'], [null, 0, '아래'], [-2, 2, '2% 안']]],
       ['d200', '200일선에서', sg, '200일 평균 주가에서 얼마나 떨어져 있는지입니다.', [[0, null, '위'], [null, 0, '아래'], [-3, 3, '3% 안'], [null, -20, '20% 넘게 아래']]],
-      ['x200', '200일선 넘음', v => Math.abs(v) + '일 전 ' + (v > 0 ? '위로' : '아래로'), '최근 20일 안에 200일선을 넘은 곳입니다.', [[1, 20, '위로 올라섬'], [-20, -1, '아래로 깨짐']]],
-      ['gx', '50일선과 200일선', v => Math.abs(v) + '일 전 ' + (v > 0 ? '위로' : '아래로'), '최근 60일 안에 50일선이 200일선을 넘은 곳입니다.', [[1, 60, '위로 넘음'], [-60, -1, '아래로 깨짐']]],
+      ['x200', '200일선 넘음', v => !v ? '없음' : Math.abs(v) + '일 전 ' + (v > 0 ? '위로' : '아래로'), '최근 20일 안에 200일선을 넘은 곳입니다.', [[1, 20, '위로 올라섬'], [-20, -1, '아래로 깨짐']]],
+      ['gx', '50일선과 200일선', v => !v ? '없음' : Math.abs(v) + '일 전 ' + (v > 0 ? '위로' : '아래로'), '최근 60일 안에 50일선이 200일선을 넘은 곳입니다.', [[1, 60, '위로 넘음'], [-60, -1, '아래로 깨짐']]],
       ['rsi', 'RSI(14)', v => String(v), '최근 14일에 오른 폭과 내린 폭을 견준 숫자입니다. 30 아래면 짧게 많이 빠진 것, 70 위면 많이 오른 것입니다.', [[null, 30, '30 아래'], [null, 40, '40 아래'], [60, null, '60 위'], [70, null, '70 위']]],
       ['rv', '거래량', x, '오늘 거래량이 석 달 평균의 몇 배인지입니다.', [[2, null, '2배 위'], [1.3, null, '1.3배 위'], [null, .7, '조용함']]],
       ['nh', '새 고점', v => v ? v + '일 만' : '아님', '', [[20, null, '20일 만'], [50, null, '50일 만'], [200, null, '1년 만']]],
@@ -76,7 +77,7 @@
   const pass = (r, k, v) => k === 'sec' || k === 'ind' ? v.includes(r[k]) : k === 'ix' ? !!r[v[0]] : k === 'pat' ? (D.pat.by[r.t] || []).includes(v[0]) : r[k] != null && (v[0] == null || r[k] >= v[0]) && (v[1] == null || r[k] <= v[1]);
   const sift = (o, skip) => R.filter(r => Object.entries(o).every(([k, v]) => k === skip || pass(r, k, v)));
   const write = () => { const q = Object.entries(on).map(([k, v]) => k + '=' + encodeURIComponent(k === 'sec' || k === 'ind' ? v.join('|') : k === 'ix' || k === 'pat' ? v[0] : `${v[0] ?? ''}~${v[1] ?? ''}`)).join('&'); history.replaceState(null, '', q ? '#' + q : location.pathname) };
-  const read = () => { on = {}; for (const p of location.hash.slice(1).split('&')) { const i = p.indexOf('='), k = p.slice(0, i); let v; try { v = decodeURIComponent(p.slice(i + 1)) } catch { continue } if (k === 'sec' || k === 'ind') on[k] = v.split('|'); else if (k === 'ix' || k === 'pat') on[k] = [v]; else if (ALL.has(k) && v.includes('~')) on[k] = v.split('~').map(a => a === '' || isNaN(a) ? null : +a) } };
+  const read = () => { on = {}; for (const p of location.hash.slice(1).split('&')) { const i = p.indexOf('='), k = p.slice(0, i); let v; try { v = decodeURIComponent(p.slice(i + 1)) } catch { continue } if (k === 'sec' || k === 'ind') on[k] = v.split('|'); else if (k === 'ix' ? ALL.get(k)[4].some(o => o[0] === v) : k === 'pat' && D.pat.names.some(n => n[0] === v)) on[k] = [v]; else if (ALL.has(k) && v.includes('~')) on[k] = v.split('~').map(a => a === '' || isNaN(a) ? null : +a) } };
 
   const label = (k, v) => { const f = ALL.get(k); if (k === 'sec' || k === 'ind') return v.join(', '); if (k === 'pat') return D.pat.names.find(n => n[0] === v[0])?.[1] || ''; if (k === 'ix') return f[4].find(o => o[0] === v[0])[2]; const o = f[4].find(o => o[0] === v[0] && o[1] === v[1]), w = f[2]; return f[1] + ' ' + (o ? o[2] : v[0] != null && v[1] != null ? `${w(v[0])}~${w(v[1])}` : v[0] != null ? w(v[0]) + ' 위' : w(v[1]) + ' 아래') };
   const setOf = b => Object.fromEntries(b.f.map(([k, lo, hi]) => [k, [lo, hi]])), cur = () => S.find(b => same(Object.entries(setOf(b)).sort(), Object.entries(on).sort()));
@@ -124,11 +125,11 @@ ${c ? `<p class="past">${past(c)}</p>` : ''}<div class="tb"><table><thead><tr><t
   const draw = () => { write(); sets(); cond(); out() };
   function help(k) {
     const d = $('#help'), f = ALL.get(k);
-    d.innerHTML = k ? `<h2>${esc(f[1])}</h2><p>${esc(f[3])}</p><p>값이 있는 회사는 ${R.filter(r => r[k] != null).length}곳입니다.</p><button type="button" id="shut">닫기</button>` : `<h2>이 표를 읽는 법</h2>
+    d.innerHTML = k ? `<h2>${esc(f[1])}</h2><p>${esc(f[3])}</p><p>${k === 'si' && D.si ? md(D.si) + ' 기준. ' : ''}못 찾은 값은 0으로 적지 않고 비웁니다. 값이 있는 회사는 ${R.filter(r => r[k] != null).length}곳입니다.</p><button type="button" id="shut">닫기</button>` : `<h2>이 표를 읽는 법</h2>
 <p>미국 회사 ${R.length}곳을 하루에 한 번 셈해 둔 표입니다. 주가는 미국 ${md(D.asof)} 종가입니다.</p>
 <p><b>이익과 빚</b>은 회사가 SEC에 낸 분기, 한 해 보고서에서 옵니다. 최근 네 분기를 더한 값이 기본이고, 새 보고서가 나오면 바뀝니다. 은행과 보험은 유동비율, 부채비율, 영업이익률이 뜻이 없어 비웁니다. 분기 보고서를 내지 않는 해외 회사도 비웁니다.</p>
 <p><b>예상</b>은 증권사들의 평균이고, 다음 분기 이익률은 회사가 직접 말한 것만 씁니다.</p>
-<p><b>묶음의 성적</b>은 2019년부터 한 달마다, 그날 알 수 있던 숫자로만 골라 석 달 뒤를 같은 섹터의 중간 회사와 견준 것입니다. 50%면 아무나 고른 것과 같습니다. 지금 남아 있는 회사만 세어 사라진 회사는 빠졌습니다.</p><button type="button" id="shut">닫기</button>`;
+${D.si ? `<p><b>공매도</b>는 ${md(D.si)} 기준이고 출처는 FINRA입니다. 한 달에 두 번 바뀝니다.</p>\n` : ''}<p><b>묶음의 성적</b>은 2019년부터 한 달마다, 그날 알 수 있던 숫자로만 골라 석 달 뒤를 같은 섹터의 중간 회사와 견준 것입니다. 50%면 아무나 고른 것과 같습니다. 지금 남아 있는 회사만 세어 사라진 회사는 빠졌습니다.</p><button type="button" id="shut">닫기</button>`;
     d.showModal();
   }
   addEventListener('click', e => {

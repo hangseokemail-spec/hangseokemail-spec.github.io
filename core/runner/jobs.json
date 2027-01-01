@@ -2749,6 +2749,7 @@
     "python3 core/data/fin.py --hub .",
     "python3 core/data/fin_quick.py --hub .",
     "python3 core/data/fin_next.py --hub . --ledger \"$RUNNER_TMP/ledger\"",
+    "python3 core/data/short_int.py --hub . || true",
     "python3 tech/screen.py"
    ],
    "timeout_min": 25,
@@ -2760,6 +2761,7 @@
      "core/data/fin.json",
      "core/data/fin_quick.json",
      "core/data/fin_next.json",
+     "core/data/short_int.json",
      "tech/data/screen.json"
     ],
     "message": "지난 실적 발표일과 재무 {kst_date}(서버 earn-days, SEC 접수 시각)",

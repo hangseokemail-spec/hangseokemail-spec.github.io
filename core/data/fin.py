@@ -8,7 +8,7 @@
 - 주식 분할: 같은 기간의 희석 주식 수를 처음 낸 값과 나중에 고쳐 낸 값으로 견주어, 옛 주당 이익을 지금 주식 수에 맞춘다
 - 은행, 보험, 증권은 유동비율과 매출총이익률을 비운다. 없는 값은 null이고 0으로 채우지 않는다. AI를 쓰지 않는다
 """
-import argparse, csv, datetime as dt, json, os, sys, time, urllib.request
+import argparse, csv, datetime as dt, json, os, re, sys, time, urllib.request
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,17 +34,19 @@ DUR = {
     'buy': ['PaymentsForRepurchaseOfCommonStock'],
     'eps': ['EarningsPerShareDiluted', 'EarningsPerShareBasicAndDiluted', 'IncomeLossFromContinuingOperationsPerDilutedShare'],
     'dps': ['CommonStockDividendsPerShareDeclared', 'CommonStockDividendsPerShareCashPaid'],
+    'divp': ['PaymentsOfDividendsCommonStock', 'DividendsCommonStockCash', 'DividendsCommonStock', 'PaymentsOfOrdinaryDividends', 'PaymentsOfDividends'],
 }
 BANK = (['InterestIncomeExpenseNet', 'InterestIncomeExpenseNonoperatingNet'], ['NoninterestIncome'])
 SH = ['WeightedAverageNumberOfDilutedSharesOutstanding', 'WeightedAverageNumberOfShareOutstandingBasicAndDiluted', 'WeightedAverageNumberOfSharesOutstandingBasic']
 INST = {
-    'ca': ['AssetsCurrent'], 'cl': ['LiabilitiesCurrent'], 'inv': ['InventoryNet'],
-    'cash': ['CashAndCashEquivalentsAtCarryingValue', 'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents'],
+    'ca': ['AssetsCurrent'], 'cl': ['LiabilitiesCurrent'], 'inv': ['InventoryNet', 'InventoryNetOfAllowancesCustomerAdvancesAndProgressBillings', 'RetailRelatedInventoryMerchandise', 'AirlineRelatedInventoryNet', 'AirlineRelatedInventory', 'PublicUtilitiesInventory'],
+    'cash': ['CashAndCashEquivalentsAtCarryingValue', 'Cash', 'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents', 'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations'],
     'sti': ['ShortTermInvestments', 'MarketableSecuritiesCurrent', 'AvailableForSaleSecuritiesDebtSecuritiesCurrent'],
     'eq': ['StockholdersEquity', 'StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest'], 'assets': ['Assets'],
-    'ltd': ['LongTermDebtNoncurrent', 'LongTermDebtAndCapitalLeaseObligations', 'LongTermNotesPayable', 'SeniorLongTermNotes', 'LongTermNotesAndLoans', 'ConvertibleLongTermNotesPayable', 'UnsecuredLongTermDebt', 'OtherLongTermDebtNoncurrent'], 'debt': ['LongTermDebt', 'DebtLongtermAndShorttermCombinedAmount', 'LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities', 'NotesPayable', 'SeniorNotes'],
-    'std': ['DebtCurrent', 'NotesAndLoansPayableCurrent'], 'ltc': ['LongTermDebtCurrent', 'LongTermDebtAndCapitalLeaseObligationsCurrent', 'NotesPayableCurrent'], 'sb': ['ShortTermBorrowings', 'CommercialPaper'],
+    'ltd': ['LongTermDebtNoncurrent', 'LongTermDebtAndCapitalLeaseObligations', 'LongTermNotesPayable', 'SeniorLongTermNotes', 'LongTermNotesAndLoans', 'ConvertibleLongTermNotesPayable', 'UnsecuredLongTermDebt', 'ConvertibleDebtNoncurrent', 'ConvertibleNotesPayable', 'OtherLongTermDebtNoncurrent'], 'debt': ['LongTermDebt', 'DebtLongtermAndShorttermCombinedAmount', 'LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities', 'DebtAndCapitalLeaseObligations', 'UnsecuredDebt', 'NotesPayable', 'SeniorNotes'],
+    'std': ['DebtCurrent', 'NotesAndLoansPayableCurrent'], 'ltc': ['LongTermDebtCurrent', 'LongTermDebtAndCapitalLeaseObligationsCurrent', 'NotesPayableCurrent', 'ConvertibleDebtCurrent', 'ConvertibleNotesPayableCurrent'], 'sb': ['ShortTermBorrowings', 'CommercialPaper'],
 }
+DEBTY, NOTDEBT = 'Interest(Expense|Paid)|Debt|Borrow|NotesPay', 'Securit|Unused|Capacity|Maximum|Percent|Rate|Investment|DeferredFinance|Receiv|IncomeTax|Lease|OtherThan'
 D = dt.date.fromisoformat
 
 
@@ -242,6 +244,9 @@ class Book:
         return got[0]
 
     def inst(s, k, end):
+        if k == 'debt':       # 빚 모두. 이름표마다 일부만 적은 곳이 있어 가장 큰 것
+            c = [v[0] for g in INST[k] for (a, b), v in s.rows(g)[0].items() if a is None and abs((D(b) - D(end)).days) <= 8]
+            return max(c, default=None)
         for g in INST[k]:
             c = [(v[1], v[0]) for (a, b), v in s.rows(g)[0].items() if a is None and abs((D(b) - D(end)).days) <= 8]
             if c:
@@ -298,13 +303,27 @@ def line(cf, t, fin=False, hint=None):
         if c is not None and q and (a is None or abs(a * q - c) > max(abs(c) * .1, q * .03)):
             o['eps' + z] = round(c / q, 3)
             o['calc'] = 1
+    # 배당. 주당 값(dps)과 실제로 나간 돈(divp)을 따로 둔다. 분기 배당을 한 해 칸에 적거나 아예 안 적는 회사가 많아 읽는 쪽에서 맞춰 본다.
+    # nodiv는 배당을 낸 자국이 한 해 안에 전혀 없을 때만 적는다. 둘 다 없으면 모르는 것이지 배당이 없는 것이 아니다
+    if (o['divp'] or 0) <= 0:
+        o['divp'] = None
+    if not o['dps'] and not o['divp']:
+        seen = any(x['val'] and x['end'] > ago(1.1) for g in DUR['dps'] + DUR['divp'] + ['DividendsPayableCurrent', 'Dividends', 'DividendsCash'] for u in cf['facts']['us-gaap'].get(g, {}).get('units', {}).values() for x in u)
+        o['nodiv'] = None if seen else 1
     # 세 해 동안 해마다 얼마나 컸나
     a, c = o['rev'], rt and b.ttm(rt, ago(3), DUR['rev']) or b.pick('rev', ago(3), b.ttm)[0]
     o['rev3'] = round(((a / m(c)) ** (1 / 3) - 1) * 100, 1) if a and c and c > 0 and a > 0 else None
     debt = [o.pop(k) for k in ('ltd', 'debt', 'std', 'ltc', 'sb')]
     ltd, al, std, ltc, sb = debt
     cur = std if std is not None else (ltc or 0) + (sb or 0) if (ltc, sb) != (None, None) else None
-    o['debt'] = round(ltd + (cur or 0), 1) if ltd is not None else round(al + (sb or 0), 1) if al is not None else cur
+    a = None if ltd is None else ltd + (cur or 0)
+    o['debt'] = None if a is None and al is None else round(al + (sb or 0) if a is None else al if al and al > a * 1.15 else a, 1)      # 짧은 빚만 적힌 곳은 긴 빚을 못 찾은 것이라 비운다
+    us = cf['facts']['us-gaap']
+    last = lambda rx, no: [abs(x['val']) for g, v in us.items() if re.search(rx, g) and not re.search(no, g) for x in v['units'].get('USD', [])[-4:] if x['end'] > ago(1.1) and x['val']]
+    if o['debt'] is None and not fin and not any(v > 1e7 for v in last(DEBTY, NOTDEBT)):
+        o['debt'] = 0.0      # 빚, 이자, 빌리고 갚은 돈의 자국이 한 해 동안 1천만 달러도 없다
+    if o['inv'] is None and o['ca'] and any(v > o['ca'] * 3e4 for v in last('Inventor', 'Reserve|Increase|Tax|Write|Step')):
+        o['noinv'] = 1       # 재고가 있는데 낯선 이름으로 적은 곳. 재고를 0으로 보면 안 된다
     o.pop('cost'), [o.pop('cost' + z) for z in ('_1', '_q', '_q1')]
     if fin:
         for k in ('gross', 'gross_1', 'gross_q', 'gross_q1', 'ca', 'cl', 'inv', 'op', 'op_1', 'op_q', 'op_q1', 'debt', 'cfo', 'cfo_1', 'cfo_q', 'cfo_q1', 'capex', 'int', 'da'):
@@ -351,6 +370,7 @@ def main():
     ap.add_argument('--hub', default='.')
     ap.add_argument('--only', default='')
     ap.add_argument('--all', action='store_true', help='새 보고서가 없어도 모두 다시')
+    ap.add_argument('--min', type=float, default=5, help='이만큼(분) 지나면 남은 회사는 다음 회차로')
     a = ap.parse_args()
     path = os.path.join(a.hub, 'core/data/fin.json')
     old = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
@@ -361,11 +381,15 @@ def main():
     except OSError:
         hints = {}
     only, new, bad, none = set(filter(None, a.only.split(','))), [], [], []
+    stop, late = time.time() + a.min * 60, 0
     for t, (cik, fin) in universe(a.hub).items():
         if only and t not in only:
             continue
         if not cik:
             none.append(t)
+            continue
+        if time.time() > stop:                              # 서버 줄을 오래 막지 않는다. 남은 곳은 다음 회차
+            late += 1
             continue
         try:
             f = get(f'https://data.sec.gov/submissions/CIK{int(cik):010d}.json', 12 * 3600)['filings']['recent']
@@ -400,10 +424,10 @@ def main():
             bad.append(t)
             print(t, type(e).__name__, str(e)[:120])
     out = {'ver': VER, 'at': dt.datetime.now(KST).isoformat(timespec='minutes'), 'src': 'SEC companyfacts(10-Q, 10-K)', 'note': '돈은 백만 달러. 맨 이름은 최근 네 분기 합, _1은 그 한 해 전, _q는 최근 한 분기, _q1은 지난해 같은 분기. 읽는 법 core/data/fin.py',
-           'none': none if not only else old.get('none', []), 'by': dict(sorted(by.items()))}
+           'none': none if not only and not late else old.get('none', []), 'by': dict(sorted(by.items()))}
     if new or not old:
         save(path, out)
-    print(f'새로 {len(new)}곳, 모두 {len(by)}곳, 분기 보고서가 없는 곳 {len(none)}: {" ".join(none)}. 못 받음 {len(bad)}: {" ".join(bad)}')
+    print(f'새로 {len(new)}곳, 모두 {len(by)}곳, 분기 보고서가 없는 곳 {len(none)}: {" ".join(none)}. 못 받음 {len(bad)}: {" ".join(bad)}. 다음 회차로 {late}')
     return 1 if len(bad) > 30 else 0
 
 

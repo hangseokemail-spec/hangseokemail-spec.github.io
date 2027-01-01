@@ -155,6 +155,7 @@ def main():
     ap.add_argument('--hub', default='.')
     ap.add_argument('--only', default='')
     ap.add_argument('--test', nargs=2)
+    ap.add_argument('--min', type=float, default=5, help='이만큼(분) 지나면 남은 회사는 다음 회차로')
     a = ap.parse_args()
     if a.test:
         return test(a.hub, *a.test)
@@ -174,7 +175,11 @@ def main():
             if abs((D(r['end']) - D(q['end'])).days) <= 21:
                 log.append({'t': t, 'end': r['end'], 'day': q['quick'], 'diff': {k: [q[k + '_q'], r[k + '_q']] for k in ('rev', 'gross', 'op', 'net', 'eps') if None not in (q.get(k + '_q'), r.get(k + '_q')) and abs(q[k + '_q'] - r[k + '_q']) > max(abs(r[k + '_q']) * .005, .011)}})
             del by[t]
+    stop = fin.time.time() + a.min * 60
     for t, (cik, bank) in fin.universe(a.hub).items():
+        if fin.time.time() > stop:
+            print('시간이 다 되어', t, '부터는 다음 회차')
+            break
         if only and t not in only or not cik or t not in F or t in by:
             continue
         try:

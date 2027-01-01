@@ -37,5 +37,7 @@
 * 재무는 `core/data/fin.json`(보고서, `fin.py`), 발표한 날의 빠른 숫자는 `fin_quick.json`(8-K 보도자료, `fin_quick.py`), 회사가 말한 전망은 `fin_next.json`(`fin_next.py`)이다. 다른 앱도 이 셋을 읽는다. 보고서가 나오면 빠른 숫자를 갈아 끼우고 차이를 `log`에 남긴다.
 * 빠른 숫자는 지난해 같은 분기 값이 SEC 값과 맞는 줄만 쓴다. 못 맞추면 비운다. 회사가 말한 값과 우리가 셈한 값(`nx`, `nxd`)은 칸을 나눈다.
 * 묶음은 `screen_sets.json`, 그 성적은 `data/screen_past.json`. 묶음의 조건을 바꾸면 성적도 장부 `future/signal/screen/묶음성적.py`로 다시 센다. 성적이 없으면 세지 못했다고 적힌다.
+* 못 찾은 값은 0으로 적지 않고 비운다(`python3 tech/tests/test_zero.py`). 마지막 분기가 155일 넘게 묵은 회사는 재무를 모두 비운다.
+* 공매도는 `core/data/short_int.py`가 FINRA API로 받는다. 돈을 받지 않는 쓰임만 되고 출처를 적어야 한다. 화면에 광고나 요금을 붙이면 먼저 뺀다.
 * 패턴은 시험에 합격한 것만 `data/pat.json`에 놓는다. 파일이 있으면 「모양」 조건이 생긴다.
 * 시험은 `node tech/tests/test_pick.js`. 핀비즈와 견준 표는 장부 `future/signal/screen/핀비즈표.md`.

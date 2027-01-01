@@ -9,7 +9,7 @@ tech/engine.py build(장이 끝난 뒤)와 core/data/fin.py를 도는 서버 작
 - 없는 값은 null. 조건을 걸면 빠지고, 화면이 몇 곳이 비었는지 말한다
 - pat: 차트 모양(tech/data/pat.json, 패턴 셈이 만든다). 재서 합격한 것만 names에 넣는다. 비어 있으면 화면에 나오지 않는다. 모양: {"names": [["tri", "삼각형 모으기"]], "by": {"NVDA": ["tri"]}}
 """
-import json, math, os, statistics as st, sys
+import datetime as dt, json, math, os, statistics as st, sys
 import sector
 sys.path.insert(0, os.path.join(sector.HUB, 'core', 'data'))
 import fin_quick  # noqa: E402
@@ -60,7 +60,7 @@ def price(o, spy):
                 return None
             if (a > 0) != (b > 0):
                 return (n - i) * (1 if a > 0 else -1)
-        return None
+        return 0                                          # 넘은 적 없음. 자료가 모자란 것(None)과 나눈다
     sw = dict(zip(spy['w']['t'], spy['w']['c']))
     wk = [(w['c'][i] / w['c'][i - 1] - 1, sw[w['t'][i]] / sw[w['t'][i - 1]] - 1) for i in range(1, len(w['t'])) if w['t'][i] in sw and w['t'][i - 1] in sw]
     beta = None
@@ -100,31 +100,43 @@ def split(f, d, was, p):
     return f, [f['filed'], round(was, 2)]
 
 
-def money(f, px, cap, e, usd=True):
+def payout(f, p, px, at, n):
+    """한 해 배당(주당, 달러). 배당이 없으면 0, 모르면 None. 보고서의 주당 값과 나간 돈을 주식 수로 나눈 값 가운데 회사 표의 배당률과 맞는 것을 쓰고,
+    둘 다 어긋나면(한 번뿐인 배당, 다른 주주 몫, 잘못 적은 칸) 회사 표의 값을 쓴다"""
+    c = [x for x in (f.get('dps'), div(f.get('divp'), n)) if x]
+    if p:                                                 # 회사 표에 있는 곳
+        if not p.get('div_yield') or not at:
+            return 0 if not p.get('div_yield') and not f.get('dps') else c[0] if c else None
+        w = p['div_yield'] / 100 * at
+        return min((x for x in c if .74 < x / w < 1.35), key=lambda x: abs(x / w - 1), default=w)
+    return c[0] if c else 0 if f.get('nodiv') else None
+
+
+def money(f, px, cap, e, dps):
     """재무 칸. f는 fin.json 한 줄, cap은 백만 달러"""
     g = f.get
     mix = g('mix')                                        # 사업을 떼어 낸 회사는 네 분기 합에 옛 기준이 섞여 한 분기 값만 쓴다
     eps, eq, debt = g('eps'), g('eq'), g('debt')
-    cash = (g('cash') or 0) + (g('sti') or 0)
+    cash = g('cash') + (g('sti') or 0) if g('cash') is not None else None
     fcf = g('cfo') - g('capex') if None not in (g('cfo'), g('capex')) else None
     ebitda = g('op') + g('da') if None not in (g('op'), g('da')) else None
-    ev = cap + debt - cash if cap and debt is not None else None
+    ev = cap + debt - cash if cap and None not in (debt, cash) else None
     m = lambda k, z='': r(div(g(k + z), g('rev' + z)) * 100) if g(k + z) is not None and (g('rev' + z) or 0) > 0 else None
     ttm = (lambda k: m(k, '_q')) if mix else m
     pe = px / eps if eps and eps > 0 else cap / g('net') if cap and eps is None and (g('net') or 0) > 0 else None
-    inv = (debt or 0) + (eq or 0) - cash
-    o = {'pe': r(pe), 'loss': 1 if (eps if eps is not None else g('net') or 0) < 0 else 0, 'ps': r(div(cap, g('rev')), 2) if (g('rev') or 0) > 0 else None,
+    inv = debt + eq - cash if None not in (debt, eq, cash) else 0
+    o = {'pe': r(pe), 'loss': None if eps is None and g('net') is None else 1 if (eps if eps is not None else g('net')) < 0 else 0, 'ps': r(div(cap, g('rev')), 2) if (g('rev') or 0) > 0 else None,
          'pb': r(div(cap, eq), 2) if (eq or 0) > 0 else None, 'pfcf': r(cap / fcf) if cap and fcf and fcf > 0 else None, 'fcfy': r(div(fcf, cap) * 100) if fcf is not None and cap else None,
          'eve': r(ev / ebitda) if ev and ebitda and ebitda > 0 else None, 'evs': r(ev / g('rev'), 2) if ev and (g('rev') or 0) > 0 else None,
          'sq': r(pct(g('rev_q'), g('rev_q1'))), 'sy': None if mix else r(pct(g('rev'), g('rev_1'))), 's3': None if mix else g('rev3'),
-         'eq1': r(pct(g('eps_q'), g('eps_q1'))), 'ey': None if mix else r(pct(eps, g('eps_1'))), 'turn': 1 if (g('net_q') or 0) > 0 > (g('net_q1') or 0) else 0,
+         'eq1': r(pct(g('eps_q'), g('eps_q1'))), 'ey': None if mix else r(pct(eps, g('eps_1'))), 'turn': None if None in (g('net_q'), g('net_q1')) else 1 if g('net_q') > 0 > g('net_q1') else 0,
          'gm': ttm('gross'), 'om': ttm('op'), 'nm': ttm('net'), 'gmd': None, 'omd': None, 'omq': m('op', '_q'), 'nmq': m('net', '_q'),
          'roe': r(div(g('net'), eq) * 100) if (eq or 0) > 0 and g('net') is not None else None, 'roa': r(div(g('net'), g('assets')) * 100) if g('net') is not None and g('assets') else None,
-         'roic': r(g('op') * .79 / inv * 100) if g('op') is not None and debt is not None and inv > 0 and eq else None,
-         'cr': r(div(g('ca'), g('cl')), 2) if g('ca') is not None else None, 'qr': r(div(g('ca') - (g('inv') or 0), g('cl')), 2) if g('ca') is not None else None,
-         'de': r(div(debt, eq), 2) if debt is not None and (eq or 0) > 0 else None, 'netc': 1 if debt is not None and cash > debt else 0 if debt is not None else None,
+         'roic': r(min(g('op') * .79 / inv * 100, 300) if inv > 0 else 300 if g('op') > 0 else None) if None not in (g('op'), debt, eq, cash) else None,      # 현금이 거의 전부인 곳은 수백 %로 튀어 300에서 끊는다
+         'cr': r(div(g('ca'), g('cl')), 2) if g('ca') is not None else None, 'qr': r(div(g('ca') - (g('inv') or 0), g('cl')), 2) if g('ca') is not None and not g('noinv') else None,
+         'de': r(div(debt, eq), 2) if debt is not None and (eq or 0) > 0 else None, 'netc': None if None in (debt, cash) else 1 if cash > debt else 0,
          'ic': r(min(g('op') / g('int'), 999)) if g('op') is not None and (g('int') or 0) > 0 else None,
-         'dy': r(div(g('dps'), px) * 100, 2) if g('dps') else 0, 'po': r(g('dps') / eps * 100, 0) if g('dps') and eps and eps > 0 else None,
+         'dy': r(dps / px * 100, 2) if dps is not None else None, 'po': r(dps / eps * 100, 0) if dps and eps and eps > 0 else None,
          'shd': r(pct(g('sh'), g('sh_1'))), 'end': f['end'], 'quick': f.get('quick')}
     for k, a in (('gmd', 'gross'), ('omd', 'op')):
         x, y = m(a, '_q'), m(a, '_q1')
@@ -169,6 +181,9 @@ def coming(x, f, e):
     return o
 
 
+TWO = {'GOOGL', 'FOXA', 'NWSA', 'BRK-B', 'BF-B', 'LEN', 'HEI', 'UHAL'}     # 주식 종류가 둘 이상 상장된 곳은 전체 주식과 견줄 수 없어 공매도 비율을 비운다
+
+
 def build():
     ix = jl('tech', 'data', 'index.json')
     sec, cap = sector.book()
@@ -184,18 +199,22 @@ def build():
     with open(os.path.join(HUB, 'chart', 'db', 'sp500.csv'), encoding='utf-8') as f:
         sp = {x['Symbol'].replace('.', '-'): x for x in sector.csv.DictReader(f)}
     spy = jl('tech', 'data', 't', 'SPY.json')
+    si = jl('core', 'data', 'short_int.json') or {}
     old = jl('tech', 'data', 'screen.json') or {}
     was, anc = old.get('anc') or {}, {}
-    rows = []
+    ndx = set((jl('core', 'data', 'index_members.json') or {}).get('ndx100', []))
+    rows, late = [], []
     for t in [x[0] for x in ix['rows'] if x[0] not in SKIP]:
         o = jl('tech', 'data', 't', t + '.json')
         if not o:
             continue
         p, f, e = prof.get(t, {}), F.get(t, {}), E.get(t, {})
+        if f and (dt.date.fromisoformat(ix['asof']) - dt.date.fromisoformat(f['end'])).days > 155:      # 새 분기 보고서가 났을 때인데 못 받은 곳. 묵은 숫자로 PER을 내지 않고 비운다
+            f, late = {}, late + [t]
         usd = ccy.get(t, 'USD') in (None, 'USD')
         px = o['px']
         q = price(o, spy)
-        c = None
+        c = at = None
         if p.get('mcap') and p.get('asof'):
             at = next((o['d']['c'][k] for k in range(len(o['d']['t']) - 1, -1, -1) if o['d']['t'][k] <= p['asof']), None)
             c = p['mcap'] * px / at if at else None
@@ -206,11 +225,12 @@ def build():
         mine = f['sh'] * px if f.get('sh') else None
         if c is None:
             c = mine
-        row = {'t': t, 'n': o['n'], 'sec': sec.get(t), 'ind': p.get('industry_ko'), 'us': 1 if p.get('country', 'USA') == 'USA' else 0,
-               'sp': 1 if t in sp else 0, 'nd': 1 if 'NDX' in (p.get('index') or '') else 0, 'dj': 1 if 'DJIA' in (p.get('index') or '') else 0,
+        row = {'t': t, 'n': o['n'], 'sec': sec.get(t), 'ind': p.get('industry_ko'), 'us': None if not p and not f else 1 if p.get('country', 'USA') == 'USA' else 0,
+               'sp': 1 if t in sp else 0, 'nd': 1 if t in ndx else 0, 'dj': 1 if 'DJIA' in (p.get('index') or '') else 0,
                'cap': r(c / 1000, 1) if c else None, 'left': (o.get('er') or {}).get('left'), 'next': (o.get('er') or {}).get('next'), **q}
+        row['dy'] = (lambda y: r(y / px * 100, 2) if y is not None else None)(payout(f, p, px, at, None))      # 분기 보고서를 안 내는 해외 회사도 배당은 회사 표로
         if f:
-            row.update(money(f, px, c, e))
+            row.update(money(f, px, c, e, payout(f, p, px, at, c / px if c else None)))
         if e:
             row.update(expect(e, px, usd))
         row.update(coming(N.get(t), f, e if usd else None))
@@ -218,13 +238,17 @@ def build():
         row['ib'] = b['buy_n'] if b else 0
         a = (av.get(t) or {}).get('all')
         row['buy'] = r(100 * a['buy'] / a['n'], 0) if a and a.get('n', 0) >= 5 else None
+        s, n = (si.get('by') or {}).get(t), c / px if c and px else None
+        row['si'] = r(s[0] / n / 1e4, 1) if s and n and t not in TWO and (f or row['us']) else None      # 시가총액은 백만 달러. 미국에 예탁증서만 올린 곳은 비운다
+        row['dtc'] = s[2] if s else None
         rows.append(row)
     keys = list(dict.fromkeys(k for x in rows for k in x))
     rows.sort(key=lambda x: -(x.get('cap') or 0))
     with open(OUT + '.tmp', 'w', encoding='utf-8') as f:
-        json.dump({'asof': ix['asof'], 'cols': keys, 'rows': [[x.get(k) for k in keys] for x in rows], 'past': (jl('tech', 'data', 'screen_past.json') or {}), 'pat': jl('tech', 'data', 'pat.json') or {'names': [], 'by': {}}, 'anc': anc}, f, ensure_ascii=False, separators=(',', ':'))
+        json.dump({'asof': ix['asof'], 'si': si.get('asof'), 'cols': keys, 'rows': [[x.get(k) for k in keys] for x in rows], 'past': (jl('tech', 'data', 'screen_past.json') or {}), 'pat': jl('tech', 'data', 'pat.json') or {'names': [], 'by': {}}, 'anc': anc}, f, ensure_ascii=False, separators=(',', ':'))
     os.replace(OUT + '.tmp', OUT)
     blank = {k: sum(x.get(k) is None for x in rows) for k in keys}
+    print('묵어서 비운 곳', len(late), ' '.join(late))
     print('고르기 표', len(rows), '곳, 칸', len(keys), '빈 곳', {k: v for k, v in blank.items() if v})
     return rows
 
