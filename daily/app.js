@@ -205,7 +205,7 @@ const door = window.SeoksDoor.keep({ open: () => load(), paint(s, say, busy) {
 const MINE = 'seoks-daily-mine', was = () => { try { return localStorage.getItem(MINE) === '1'; } catch { return false; } };
 function mine() { if (SAY) try { localStorage.setItem(MINE, '1'); } catch { /* 저장이 막힌 기기 */ } }
 async function load() {
-  if (window.DAILY) { SAY = {}; OPEN = false; return show(window.DAILY); }
+  if (window.DAILY) { if (!window.DAILY_READ) { SAY = {}; OPEN = false; } return show(window.DAILY); }   // DAILY_READ는 읽기만 하는 한 장(preview.py --one)
   let r; try { r = await fetch('/api/radar/daily', { cache: 'no-store', signal: AbortSignal.timeout(20000) }); } catch { return door.at(navigator.onLine === false ? 'net' : 'busy'); }
   if (r.status === 401) return door.at('lock');   // 서버가 옛 코드일 때
   const j = await r.json().catch(() => null);
