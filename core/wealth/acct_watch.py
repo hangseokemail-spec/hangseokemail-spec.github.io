@@ -51,6 +51,7 @@ def _share_facts():
 F = _share_facts()
 CRASH = -15                         # 하루 이만큼(%) 떨어지면 무슨 일인지 확인하는 회의
 AGAIN_H, STUCK_H = 2, 12            # 아스트라에게 다시 묻는 간격 · 이만큼 멈춰 있으면 고장 편지
+AGAIN_N, OVER_H = 3, 36             # 다시 묻는 횟수 · 회의 하나를 붙들고 있을 가장 긴 시간
 WEEK_AT = 8                         # 토요일 이 시각부터 정기 회의
 RETRY_H, TRIES = 20, 3              # 보류로 끝난 신호를 다시 회의에 올리는 간격 · 이만큼 되풀이되면 고장 편지
 SAID = {'의견': ('result', ('그대로', '바꿈', '첫 추천')), '검토': ('ok', ('찬성', '반대'))}
@@ -320,7 +321,8 @@ def due_week(now):
     return PC.week_key(sat.date()), sat
 
 
-def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=None):
+def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=None, wait=False):
+    """신호를 줄에 적고 회의를 연다. wait = 꼭 있어야 할 자료를 못 읽은 때. 신호만 적어 두고, 자료가 돌아온 차례에 연다(빠진 자료로 굳힌 회의는 나중에 자료가 와도 고쳐지지 않는다)."""
     now = now or B.now()
     if A.paused(hub):
         return None
@@ -363,6 +365,8 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
     if not gate:
         if any(e['state'] == '대기' and e['when'] == 'now' for e in q.values()):
             B.alarm(hub, '계좌별추천-급한소식', '추천을 다시 봐야 하는 소식이 왔는데 회의를 저절로 여는 문이 닫혀 있음', '장부 wealth/acct/queue.json에서 대기·now인 신호를 보고 acct_watch.py open으로 회의를 엶. 그동안 그 계좌는 화면에 다시 보는 중으로 나오고 매수 안내가 멈춤', now)
+        return None
+    if wait:
         return None
     busy = {a for m in A.meetings(L) for a in m['accounts']}
     wk, sat = due_week(now)
@@ -422,7 +426,7 @@ RULES = """먼저 볼 것: 우리 자료(ours)로 판단한다. 바깥 의견(�
 - 답의 trades 칸에 추천과 다르게 담긴 종목마다(accounts의 now.rows에서 한쪽이 0이거나 차이가 5 넘는 것 모두) 추천과 실제 가운데 무엇이 나은지 꼭 답한다. "자료가 모자라다"로 미루려면 무엇이 언제 나오면 가릴 수 있는지 적는다. 이미 가진 것이라는 까닭으로 실제가 낫다고 하지 않고, 이미 낸 추천이라는 까닭으로 추천이 낫다고 하지 않는다.
 - 새로 돈이 들어왔다고 치고 처음부터 다시 짠다면 어떤 비중일지 먼저 정한 뒤에 추천과 견준다.
 - old에 적힌 앱은 멈춰 있으니 그 답(scout, ports 안에 있는 것도)은 옛것이고 근거로 쓰지 않는다. look은 실적, 매크로 발표, 지수 종가의 사실이다. bad에 적힌 빠진 자료는 원문으로 확인하고, 못 하면 보류로 한다.
-- 웹에서 찾을 때는 회사 이름과 공개된 숫자만 쓰고 계좌, 보유, 비중, 가족, 목표 이야기는 찾는 말에 넣지 않는다.
+- 웹을 찾지 않는다. 이 자료에는 계좌와 가족의 일이 있어 찾는 말에 섞여 나갈 수 있다. 회사 발표는 계좌를 모르는 쪽이 따로 확인한다.
 석스님 기준(어기면 반영되지 않는다)
 - 큰 뷰(view의 방향 축)에서 출발해 회사로 내려온다. 담거나 새로 고르는 회사마다 어느 축에서 어떻게 돈을 버는지 한 줄로 적고, 못 적으면 고르지 않는다. 이미 나온 좋은 실적은 살 이유로 세지 않고, 뷰가 어긋났는지와 그 회사가 버티는지를 점검하는 데만 쓴다. view의 state가 확정이 아니면 비중을 바꾸는 근거로 쓰지 않는다. 앤트로픽이 걸린 판단은 아스트라의 답을 앞에 둔다.
 - 해자와 지금 주가에 든 기대를 확인한다. 하루 가격으로 답을 뒤집지 않는다. 기계적 손절은 없다.
@@ -637,6 +641,8 @@ def again(L, m, now, who='gpt'):
     """답이 없거나 받을 수 없는 답이면 새 번호로 다시 묻는다. 옛 번호로 늦게 온 답도 같은 자료(sha)면 받는다."""
     if now - ts(m['asked'][who]) < dt.timedelta(hours=AGAIN_H):
         return
+    if m['again'].get(who, 0) >= AGAIN_N:
+        return
     old = m['ids'][who]
     q = B.load(os.path.join(L, 'wealth', 'council-req', old + '.json'))
     if q:
@@ -758,6 +764,12 @@ def advance(L, hub, m, now, live=False):
     shut = {a for a, v in ((B.load(p(L, 'purpose.json'), {}) or {}).get('accounts') or {}).items() if v.get('watch')} & set(m['accounts'])
     if shut and m['step'] != '반영':      # 회의 도중에 지켜보기만 하기로 한 계좌 — 기록할 수 없으니 보류로 닫고, 소식은 줄로 돌아가 남은 계좌만 다시 엶
         m['results'] = dict.fromkeys(m['accounts'], '보류')
+        close(L, m, now)
+        return m['step']
+    if now - ts(m['at']) >= dt.timedelta(hours=OVER_H):      # 답을 못 받거나 규칙에 계속 걸리거나 돈이 떨어진 회의를 끝없이 붙들지 않는다. 기록되지 않은 계좌는 보류로 닫고 앞 추천을 그대로 둔다
+        done = {r['account'] for r in A.read_log(L)[0] if r.get('meet') == key}
+        m['results'], m['change'] = {a: (m.get('results') or {}).get(a, '바꿈') if a in done else '보류' for a in m['accounts']}, sorted(done)
+        B.alarm(hub, f'계좌별추천-못끝냄-{key}', f"계좌별 추천 회의 {key}를 {OVER_H}시간 안에 끝내지 못해 보류로 닫음", f'장부 wealth/acct/meet/{key}/의 errors.json, ai.json, ai_astra.json에서 까닭을 보고 고침. 신호는 줄에 남아 다음에 다시 엶', now)
         close(L, m, now)
         return m['step']
     if m['step'] == '의견':
@@ -960,7 +972,7 @@ def renew(L, hub, fetch):
             if miss:
                 halt = NOT_READ
                 B.alarm(hub, '계좌별추천-못읽음', '실적이나 우리 앱의 자료를 읽지 못해 매수 안내를 모두 멈춤: ' + ', '.join(miss), '적힌 자료를 새로 만드는 서버 작업(share-facts, share-news, tech-build, yf-est)을 확인', None)
-            key, s = scan(L, hub, ctx['now'], fetch, ctx, facts or {}, board or {}, inside), [] if miss else tick(L, hub)      # 실적이나 대세를 읽지 못한 동안에는 회의를 확정하지 않고 다음 실행에서 이어감
+            key, s = scan(L, hub, ctx['now'], fetch, ctx, facts or {}, board or {}, inside, bool(miss)), [] if miss else tick(L, hub)      # 실적이나 대세를 읽지 못한 동안에는 회의를 확정하지 않고 다음 실행에서 이어감
             if gate and any('신호로 옮기지 못함' in str(x) for x in (B.load(p(L, 'status.json'), {}) or {}).get('bad') or []):      # 원천은 읽었는데 신호로 옮기다 깨짐
                 halt = NOT_READ
         except Exception as e:  # noqa: BLE001 소식을 확인하지 못했으면 앞 화면을 남기지 않고 멈춘 화면을 냄
