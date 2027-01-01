@@ -9,7 +9,7 @@ import concurrent.futures as cf, datetime as dt, glob, json, os, re, sys, time, 
 
 GATE = os.environ.get('SEOKS_AI_GATE', 'http://127.0.0.1:8860')
 MODEL, IN, OUT = 'gemini-4-neon', 3.0, 15.0
-DIR, LOG, N, CAP, WIDE, MINUTES = 'command/credit/사실', 'command/credit/쓴것.jsonl', 12, 7.0, 3, 20
+DIR, LOG, N, CAP, WIDE, MINUTES = 'command/credit/사실', 'command/credit/쓴것.jsonl', 30, 7.0, 2, 20
 WHO, GOT = '네온(구글 크레딧)', ('맞음', '틀림', '단서', '못 봄')
 KST = dt.timezone(dt.timedelta(hours=9))
 FORM = '''

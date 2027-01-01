@@ -6,7 +6,7 @@ led = tempfile.mkdtemp(); os.makedirs(os.path.join(led, F.DIR)); q = os.path.joi
 open(q, 'w').write('지시\n---\n' + '\n'.join(f'{i}. 매출은 {i}억 달러다.' for i in range(1, 27)) + '\n\n출처\n[1] 공시 https://a.b\n')
 def ans(t):
     ns = [int(x) for x in t.rsplit('이번에 볼 문장: ', 1)[1].split(',')]
-    return '```\n' + '\n'.join(json.dumps({'n': n, 'got': '틀림' if n == 3 else '맞음', 'fix': '4억', 'why': 'x', 'src': '' if n == 5 else 'https://a.b'}, ensure_ascii=False) for n in ns if n != 7) + '\n```', .5, 2
+    return '```\n' + '\n'.join(json.dumps({'n': n, 'got': '틀림' if n == 3 else '맞음', 'fix': '4억', 'why': 'x', 'src': '' if n == 5 else 'https://a.b'}, ensure_ascii=False) for n in ns if n != 7) + '\n```', 1.5, 6
 assert F.main(led, True) == 1
 F.ask = ans; F.main(led); t = open(q[:-3] + '.답.md').read()
 assert '맞음 23, 틀림 1, 단서 0, 못 봄 2' in t and '{"n": 3' in t and '{"n": 7' in t and '{"n": 5' in t, t
