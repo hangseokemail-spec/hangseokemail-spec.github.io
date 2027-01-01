@@ -76,7 +76,7 @@
 | 대세 협의체(시장 방향) | 자산관리사 행동 요령 맨 위 '지금 대세' 띠 · 브리프 총평 재료 | 허브 `core/stance/`(current.json·log·dossier·seats — 공개, 보유 없음) · 계좌별 할 일·카드 기록은 비공개 seoks-ledger `wealth/stance/` | JUDGE 17절(12/18): 화~토 미국 마감 뒤 `stance-check`(06:10, 서머타임 05:10)가 지수 ±2.5%·무효 조건·실적 큰 날(레이더 1등급)·토 07:00 정기면 엶 → 재료 → 아스트라·네온·뮤즈 → `stance-decide`(55분 뒤, 1등급 장 뒤 실적 날은 07:50) Fable(B top) → `stance-apply` Opus 반영(stance_gate·계좌별 표) + 대세 카드(텔레그램 본문·앱 푸시) |
 | 추천 포트 넷 | 브리프 Model Port 탭·자산관리사 | `core/wealth/ports/` | 공격·방어·노후·올라운드(흑자·성장 기업만, 석스님 포트 기준 아님). 방아쇠 `wealth-ports-watch`(화~금 07:20·08:40, 월~금 22:20)·`wealth-ports-weekly`(토 07:20). 토요일 아침은 weekly가 대신하고 일요일은 둘 다 없으니 빈 칸을 고장으로 보지 않는다(그날 칸이 있는지는 `python3 core/tools/slot_audit.py --due <작업> [--date YYYY-MM-DD]`) → B 판단 일감 → 바꾸면 `port_changes[]`에 까닭(JUDGE 13절). `wealth-ports-track`(화~토 08:05)이 nav·낙폭·백테스트를 `track.json`·공개 `picks.json`에. 2027-01-10 주간 정리에서 계좌 목적별로 따를 포트를 석스님과 정함 |
 | 가판대(홈) | seoks.app/ | 허브 맨 위 · **12/24 13:07 새 첫 화면**: 탭마다 모양이 다르고 앱 겉모습은 `projects.json` `tile`(`tools/GUIDE.md` 맨 위 12/24 상자) · 시장 국면(/regime/)·타점(/ta/)·펀더멘털 저울(/fund/)은 석스 콜 안에서 봄(12/25 카드만 내림, 주소와 서버 작업은 그대로) | 예약 없음 — 카드 요약은 각 앱이 직접. 편지 `## 가판대 카드` 칸은 서버 `card-sync`(15분)가 반영·빠지면 되묻기, 호 있는 앱은 `card-check`(`core/signal/README.md` 2-1절) |
-| Nova·바이오인포·AI 사용설명서·결·오목 | /nova/ 등 | 각 저장소 | Nova 금 22:00 |
+| Nova·바이오인포·AI 사용설명서·결·오목 | /nova/ 등 | 각 저장소 | Nova는 2027-01-01 발행 멈춤 |
 | 계정 B 게임(구구탑·블록팡·칠교·팔도·명화 탐정·몽글시티·헌터 필드·비트 팡팡) | *.seoks.app | 각 앱(서버는 앱 몫) | — |
 - 발행 끝: Seok's Paper·Seok's Bridge(자리는 석스 브리프), 바이오스·Seok's Question, ETF 트래커 화면.
 
@@ -244,7 +244,7 @@
 | 석스 브리프 수정 보완 (brief-chart) | **A 「Seoks 금융 지휘실」(finance)로 합침(12/21)** — 석스님 12/20 21:28 "금융의 로직 파트"; 계정 B 쪽 예약·서버 chart-xsig-monthly는 그대로 돌고 편지는 finance가 읽음 | 브리프 화면 수정·차트 기술적 분석 개선 한 길('검증된 보조 신호') | 허브 chart/ (chart/XSIG.md·chart/MONTHLY.md 2-4) / 서버 chart-xsig-monthly | core/signal/brief-chart/inbox/ |
 | 기업 서재 (top100) | A | TOP100·13F · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | top100-work·top100·guru13f | `core/signal/top100/`·`guru13f/inbox/` |
 | 시간 저금통 (timebank) | 모름(프로젝트 「시간저금통」) | 비공개 앱 — 인수인계서와 코드 묶음은 드라이브 `AI/작업 인수인계서/` 폴더(12/24) | 저장소 없음 | 드라이브 `AI/Seoks App/회신함/timebank/` |
-| Nova (nova) | A(「서아 신문」) | 서아 주간 과학지 /nova/ — 질문 서버 Lightsail nova_ask | hangseokemail-spec/nova / 금 22:00 | `core/signal/nova/inbox/` · 드라이브 `AI/Seoks App/회신함/nova/` |
+| Nova (nova) | A(「서아 신문」) | 서아 주간 과학지 /nova/ — 질문 서버 Lightsail nova_ask | hangseokemail-spec/nova / 2027-01-01 발행 멈춤(켜는 법 `core/a/HANDOFF.json` `nova_stopped_why`) | `core/signal/nova/inbox/` · 드라이브 `AI/Seoks App/회신함/nova/` |
 | 계정 B 게임들 (gugutop 등) | B | 개별 게임 앱 — **지휘는 게임 개발팀(game), 명부 `core/game/README.md`** | 각 앱 / 서버 우편함 | 서버 `out/<앱>/` |
 | GPT (gpt) | 외부 | 코덱스 CLI(서버·텔레그램 창구)·웹 ChatGPT | 지침 `core/agents/AGENTS.md`·`WEB.md` | 서버 `out/gpt/` |
 | 제미나이 (gemini) | 외부 | agy·제미나이 채팅 — 이중 수집·조사 | 지침 `core/agents/GEMINI.md`·`WEB.md` | 서버 `out/gemini/` |
