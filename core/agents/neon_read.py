@@ -11,7 +11,7 @@ import os, shutil, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'tasks'))
 os.environ.setdefault('AGENT_TASKS_BUDGET_S', '7200')
-NEON = 'gemini-4-neon-high'
+NEON, SPARE = 'gemini-4-neon-high', 'claude-sonnet-5-5-medium'
 SHUT = ('--settings', '{"permissions": {"allow": []}}')      # 웹 열기 허용 목록을 붙이지 않는다. 명령과 쓰기는 머리 없는 실행이라 저절로 거부된다
 RULE = '''
 
@@ -27,7 +27,7 @@ def _run():
     return run
 
 
-def read(files, prompt, want='json', timeout=600, model=NEON):
+def read(files, prompt, want='json', timeout=600, model=NEON, spare=True):
     """files: 경로 또는 (보일 이름, 경로). 차례가 곧 읽는 차례다."""
     R, d = _run(), tempfile.mkdtemp(prefix='neon-read-')
     try:
@@ -39,7 +39,11 @@ def read(files, prompt, want='json', timeout=600, model=NEON):
                 return {'error': f'같은 이름의 파일 {name}', 'why': 'input'}
             shutil.copyfile(path, os.path.join(d, name))
             names.append(name)
-        return R.run_gemini_cli(prompt + RULE + ', '.join(names), want, timeout, model=model, cwd=d, clean_env=True, extra_args=SHUT)
+        ask = lambda m: R.run_gemini_cli(prompt + RULE + ', '.join(names), want, timeout, model=m, cwd=d, clean_env=True, extra_args=SHUT)
+        r = ask(model)
+        if r.get('why') == 'quota' and model == NEON and spare:      # 네온의 주간 몫이 다 차면 같은 통로의 소넷 몫으로(1/2 08:30)
+            r = ask(SPARE)
+        return r
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
