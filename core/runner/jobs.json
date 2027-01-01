@@ -8340,6 +8340,68 @@
    "enabled": false
   },
   {
+   "name": "inst-research",
+   "label": "국내외 기관 리서치 받고 읽기",
+   "lane": "codex",
+   "priority": 5,
+   "repo": "seoks-ledger",
+   "own_clone": "long",
+   "own_why": "네온 답을 기다리는 동안 공용 사본을 쥐지 않게(radar-api-card와 같음)",
+   "where": "server",
+   "where_why": "agy 로그인, 원문 두는 곳(share), 드라이브 연결이 서버에만",
+   "cron": [
+    "28 9-18 * * *"
+   ],
+   "cron_why": "받기는 하루 한 번(첫 차례), 봇 소식은 네 시간마다. 나머지 차례는 읽을 것이 남았을 때만이고 다 됐으면 skip_if에서 끝남. 21:20 소재 고르기 전에 끝남",
+   "late_ok_min": 50,
+   "skip_if": "python3 \"$RUNNER_HUB/core/reports/inst.py\" . todo",
+   "skip_on": [
+    "cron"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/inst-research.txt"
+     ]
+    }
+   ],
+   "not_during": [
+    [
+     "00:00",
+     "08:45"
+    ],
+    [
+     "19:00",
+     "23:59"
+    ]
+   ],
+   "cmd": [
+    "rc=0; python3 \"$RUNNER_HUB/core/reports/inst.py\" . run --max 8 --minutes 12 || rc=$?; python3 \"$RUNNER_HUB/core/reports/inst.py\" . pool || echo 창구는 다음 차례에; exit $rc"
+   ],
+   "timeout_min": 58,
+   "est_min": 20,
+   "nice": 10,
+   "mem_mb": 310,
+   "mem_src": "report-card의 실측(같은 agy로 파일 읽기). 쪽 그리기는 agy를 부르기 전에 끝남",
+   "light_if": {
+    "big_busy_min": 10,
+    "stale_min": 180,
+    "free_mb": 450
+   },
+   "commit": [
+    {
+     "paths": [
+      "reports/inst",
+      "pool/inst.json"
+     ],
+     "message": "기관 리서치 {kst_date} {kst_hm}(서버 inst-research)",
+     "always": true
+    }
+   ],
+   "note": "1/2 07:42 석스님 \"리서치 정보들이 매우 소중해서 이거 자동화 시켜서 내용을 확인하고 보고 싶은데\", 07:49 \"읽을 때 들어가는 연산은 뮤즈, 피클, 네온 위주로 … 넣고 말고 판단은 오퍼스가\", 07:51 \"언티그래비티 cli로 불러다 많이 시켜\". 08:22 \"제대로 분석해\", 08:23 \"읽고 요약 정리하는건 너가 직접 하지 말고 다른 애들 시키고 그걸 잘 조합하고 융합해서 정보로 전환하는건 너가 직접해 … 공동 데이터 뱅크 구축\". 원천은 core/reports/inst.json, 카드와 오늘.md는 비공개 장부 reports/inst/. 손 실행 core/runner/kick/inst-research.txt"
+  },
+  {
    "name": "report-univ",
    "lane": "slow",
    "priority": 6,
