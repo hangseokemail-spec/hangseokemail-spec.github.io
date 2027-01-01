@@ -1,51 +1,57 @@
 {
- "at": "2027-01-01T17:05+09:00",
+ "at": "2027-01-01T17:16+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 13,
+ "waiting": 15,
  "late": [
   {
    "job": "report-global",
    "why": "cron",
    "since": "2027-01-01T13:20+09:00",
-   "min": 225
+   "min": 236
   },
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2027-01-01T13:47+09:00",
-   "min": 198
+   "min": 209
   },
   {
    "job": "hq-letter-api",
    "why": "watch",
    "since": "2027-01-01T15:38+09:00",
-   "min": 86
+   "min": 98
   },
   {
    "job": "firm-think",
    "why": "after",
    "since": "2027-01-01T15:38+09:00",
-   "min": 86
+   "min": 98
   },
   {
    "job": "kick-weave",
    "why": "after",
    "since": "2027-01-01T15:38+09:00",
-   "min": 86
+   "min": 98
   },
   {
    "job": "earn-days",
    "why": "queue",
    "since": "2027-01-01T15:44+09:00",
-   "min": 80
+   "min": 91
   },
   {
    "job": "deploy-kick",
    "why": "watch",
    "since": "2027-01-01T16:27+09:00",
-   "min": 38
+   "min": 49
+  },
+  {
+   "job": "card-sync",
+   "why": "watch",
+   "since": "2027-01-01T16:41+09:00",
+   "min": 35
   }
  ],
  "queue": [
@@ -56,40 +62,38 @@
   "kick-weave",
   "earn-days",
   "deploy-kick",
-  "mailbox-bridge",
   "card-sync",
-  "tech-watch",
   "tech-build",
   "radar-gap",
-  "finance-map-put"
+  "finance-map-put",
+  "finance-map",
+  "wealth-book",
+  "grok-long",
+  "tech-watch"
  ],
  "running": [
   {
-   "job": "disk-watch",
-   "since": "2027-01-01T16:56+09:00",
-   "min": 8
-  },
-  {
-   "job": "finance-map-daily",
-   "since": "2027-01-01T17:00+09:00",
+   "job": "tech-watch",
+   "since": "2027-01-01T17:11+09:00",
    "min": 4
   },
   {
+   "job": "wealth-acct-ai",
+   "since": "2027-01-01T17:13+09:00",
+   "min": 2
+  },
+  {
    "job": "seat-lag",
-   "since": "2027-01-01T17:04+09:00",
+   "since": "2027-01-01T17:16+09:00",
    "min": 0
   }
  ],
  "held": [
   "light",
   "light2",
-  "repo-guru13f@main+mapd",
-  "repo-hangseokemail-spec.github.io@main+ops",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-news-data@main",
-  "repo-seoks-ledger@main+mapd",
-  "repo-seoks@main+mapd",
-  "repo-top100@main+mapd",
+  "repo-seoks-ledger@main+long",
+  "repo-seoks-ledger@main+wai",
   "server"
  ],
  "letter_at": "2027-01-01T16:40+09:00"
