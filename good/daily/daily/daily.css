@@ -83,7 +83,7 @@ svg .bar{fill:var(--bar)}svg .bar.on{fill:var(--primary)}
 .ring path:not(.h){fill:none;stroke:var(--ink);stroke-width:2.5}.ring path.vow{stroke-dasharray:6 5}.ring path.chip{stroke:#6a4fd0}.ring .h{fill:var(--ink)}.ring .h.chip{fill:#6a4fd0}
 .key2{display:flex;flex-wrap:wrap;gap:4px 20px;margin-bottom:calc(12px*var(--u));font-size:max(14px,calc(15px*var(--u)))!important}.key2 span:before{content:'';display:inline-block;width:26px;border-top:2.5px solid var(--ink);margin-right:8px;vertical-align:.28em}.key2 .vow:before{border-top-style:dashed}.key2 .chip:before{border-color:#6a4fd0}.key2 .risk:before{width:16px;height:16px;border:1px solid var(--ink);border-radius:4px;background:var(--tint);vertical-align:-.18em}
 .text section+section,.text .hop{margin-top:calc(44px*var(--u))}
-.read .text{scroll-snap-type:y proximity}[data-pg]{scroll-snap-align:start}.text [data-pg]{margin-top:0}.text section[data-pg]{border-top:0;padding-top:0}.foot button:disabled{background:none;border:1px solid var(--line);color:var(--soft);cursor:default}.foot[data-one]{visibility:hidden}.pg{align-self:flex-end;line-height:calc(48px*var(--u));margin-right:calc(6px*var(--u));font-size:max(14px,calc(15px*var(--u)));color:var(--mute)}
+.read .text{scroll-snap-type:y proximity}[data-pg],.pb.at{scroll-snap-align:start}.read .text{position:relative}.pb.at{position:absolute;left:0;width:1px;height:1px}.text [data-pg]{margin-top:0}.text section[data-pg]{border-top:0;padding-top:0}.foot button:disabled{background:none;border:1px solid var(--line);color:var(--soft);cursor:default}.foot[data-one]{visibility:hidden}.pg{align-self:flex-end;line-height:calc(48px*var(--u));margin-right:calc(6px*var(--u));font-size:max(14px,calc(15px*var(--u)));color:var(--mute)}
 .text .pic{height:calc(300px*var(--u));margin-top:calc(24px*var(--u))}
 .text .cap{font-size:max(14px,calc(16px*var(--u)));line-height:1.5}
 .checks,.con{border-top:1px solid var(--line);padding-top:calc(24px*var(--u))}
@@ -217,3 +217,11 @@ svg .rule{stroke:var(--soft);stroke-width:1;stroke-dasharray:4 4}
 .say form:not([hidden]){display:grid;gap:12px;margin-top:16px}.say form button{justify-self:start}.say label{font-weight:700;font-size:16px}
 .say textarea{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--mute);border-radius:var(--radius-mini);background:#fff;color:var(--ink);font:inherit;font-size:max(16px,calc(18px*var(--u)));line-height:1.6;resize:vertical}
 .say textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}.say .told:not(:empty){margin-top:12px;font-size:16px}
+/* 디자인팀 1/1: 숫자가 긴 날에도 칸을 넘지 않게. 이름은 줄을 바꾸고, 그림 아래 글은 두 줄까지 */
+.card .amt{flex-wrap:wrap;row-gap:0}.card .g .cap{flex-wrap:wrap;gap:0 8px}
+/* 세로 아이패드: 큰 숫자 옆에 설명을 나란히 두어 글이 길어도 세 칸이 한 화면에 든다 */
+@media (min-width:801px) and (max-width:1000px){.lead .key{flex-wrap:nowrap;align-items:center}.lead .key .big{flex:none}.lead .key .cap{flex:1;min-width:0;padding-bottom:0;line-height:1.35}}
+@media (min-width:801px) and (max-width:1000px){.card .g{grid-template-rows:minmax(34px,1fr) auto}.card .g .cap{line-height:1.25}}
+/* 세로로 든 아이패드에서 「공개하기」가 보일 때 탭 넷이 잘리지 않게(앱이 글자를 1.12배로 키워도) */
+@media (min-width:801px) and (max-width:1000px){header:has(#pub:not([hidden])){gap:10px}header:has(#pub:not([hidden])) time{font-size:14px;letter-spacing:-.03em}#pub:not([hidden])~nav{gap:10px}#pub:not([hidden])~nav a{font-size:16px;letter-spacing:-.03em}#pub button,#pub a{padding:0 9px;font-size:14px}header:has(#pub:not([hidden])) .name{font-size:25px}}
+@media (max-width:800px){.card .g .cap{white-space:normal}}
