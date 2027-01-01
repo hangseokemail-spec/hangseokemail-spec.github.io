@@ -1,88 +1,64 @@
 {
- "at": "2027-01-01T20:07+09:00",
+ "at": "2027-01-01T20:18+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 15,
+ "waiting": 8,
  "late": [
-  {
-   "job": "hq-letter-api",
-   "why": "watch",
-   "since": "2027-01-01T15:38+09:00",
-   "min": 269
-  },
-  {
-   "job": "kick-weave",
-   "why": "after",
-   "since": "2027-01-01T15:38+09:00",
-   "min": 269
-  },
-  {
-   "job": "finance-map-daily",
-   "why": "watch",
-   "since": "2027-01-01T17:21+09:00",
-   "min": 166
-  },
-  {
-   "job": "mag-research",
-   "why": "watch",
-   "since": "2027-01-01T18:58+09:00",
-   "min": 69
-  },
   {
    "job": "radar-ko",
    "why": "cron",
    "since": "2027-01-01T19:10+09:00",
-   "min": 57
+   "min": 68
   },
   {
    "job": "future-public",
    "why": "cron",
    "since": "2027-01-01T19:35+09:00",
-   "min": 32
+   "min": 43
+  },
+  {
+   "job": "radar-yf",
+   "why": "cron",
+   "since": "2027-01-01T19:45+09:00",
+   "min": 33
   }
  ],
  "queue": [
-  "hq-letter-api",
-  "kick-weave",
-  "finance-map-daily",
-  "mag-research",
   "radar-ko",
   "future-public",
-  "agent-tasks",
-  "share-facts",
-  "deploy-kick",
-  "finance-map",
-  "wealth-book",
-  "wealth-tell",
-  "wealth-acct-ai",
-  "fact-neon",
-  "runner-log"
+  "radar-yf",
+  "finance-map-put",
+  "workroom-todo",
+  "agents-sync",
+  "daily-ask",
+  "wealth-acct"
  ],
  "running": [
   {
-   "job": "daily-ask",
-   "since": "2027-01-01T19:58+09:00",
-   "min": 8
-  },
-  {
-   "job": "log-tail",
-   "since": "2027-01-01T20:07+09:00",
-   "min": 0
+   "job": "firm-past",
+   "since": "2027-01-01T20:13+09:00",
+   "min": 4
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-01T20:07+09:00",
+   "since": "2027-01-01T20:18+09:00",
+   "min": 0
+  },
+  {
+   "job": "wealth-tell",
+   "since": "2027-01-01T20:18+09:00",
    "min": 0
   }
  ],
  "held": [
   "light",
   "light2",
-  "repo-hangseokemail-spec.github.io@main+ops",
+  "repo-hangseokemail-spec.github.io@main+long",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-news-data@main",
-  "repo-seoks-ledger@main+dask",
+  "repo-news-data@main+hint",
+  "repo-seoks-ledger@main+long",
+  "repo-seoks-ledger@main+map",
   "server"
  ],
  "letter_at": "2027-01-01T18:46+09:00"
