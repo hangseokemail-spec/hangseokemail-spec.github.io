@@ -2,11 +2,11 @@
 
 보는 그림이고 사고파는 점수에는 넣지 않는다. 그날까지의 값만 쓴다.
 - 고점과 저점은 앞뒤 5거래일 가운데 가장 높거나 낮은 날. 5거래일이 지나야 확인된 것으로 친다.
-- 기운 선은 고점끼리(저항), 저점끼리(지지) 둘을 이은 것. 셋 넘게 닿아야 긋고, 종가가 하루 변동 폭보다 더 넘어서면 지운다.
-- 가로선은 고점과 저점이 셋 넘게 모인 값.
-- 하루씩 차례로 셈해, 그은 선은 깨지거나 두 번 넘게 더 닿은 선이 나올 때까지 바꾸지 않는다.
+- 기운 선은 고점끼리(저항), 저점끼리(지지) 둘을 이은 것. 셋 이상 닿아야 긋고, 종가가 하루 변동 폭보다 더 넘어서면 지운다.
+- 가로선은 고점과 저점이 셋 이상 모인 값. 마지막으로 뚫린 뒤에 닿은 것만 센다.
+- 하루씩 차례로 셈해, 그은 선은 깨지거나 두 번 이상 더 닿은 선이 나올 때까지 바꾸지 않는다.
 """
-W, NEAR, GAP = 5, .15, 15   # 세 번 넘게 닿은 선만 긋는다. 확인에 드는 날, 지금 값에서 이보다 멀면 안 그음, 이은 두 점의 가장 짧은 간격
+W, NEAR, GAP = 5, .15, 15   # 세 번 이상 닿은 선만 긋는다. 확인에 드는 날, 지금 값에서 이보다 멀면 안 그음, 이은 두 점의 가장 짧은 간격
 
 
 def pivots(h, l):
@@ -37,7 +37,7 @@ def slanted(P, v, c, tol, up):
             k, t = (v[j] - v[i]) / (j - i), tol[j]
             born, end = j + W, n
             for d in range(i + 1, n):
-                if s * (c[d] - v[i] - k * (d - i)) > 2 * t:
+                if s * (c[d] - v[i] - k * (d - i)) > 2 * tol[d]:
                     end = d
                     break
             if end > born:
@@ -76,11 +76,13 @@ def flat(H, L, h, l, c, tol):
             for _, lv in seen:
                 if s * (lv - c[d]) <= 0 or abs(lv / c[d] - 1) > NEAR:
                     continue
-                T = [p for p in seen if abs(p[1] - lv) <= tol[d]]
+                # 종가가 마지막으로 이 값을 뚫은 뒤에 닿은 점만 센다. 뚫린 선이 옛 점 덕에 되살아나지 않게
+                cut = next((j for j in range(d, -1, -1) if s * (c[j] - lv) > 2 * tol[j]), -1)
+                T = [p for p in seen if p[0] > cut and abs(p[1] - lv) <= tol[d]]
                 if len(T) >= 3 and (best is None or (len(T), -abs(lv - c[d])) > (len(best[1]), -abs(best[0] - c[d]))):
                     best = (lv, T)
             if best and (not now[s] or len(best[1]) >= len(now[s][1]) + 2):
-                now[s] = (sorted(p[1] for p in best[1])[len(best[1]) // 2], best[1])
+                now[s] = best
     return now
 
 
