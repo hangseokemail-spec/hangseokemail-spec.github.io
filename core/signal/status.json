@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-01T10:21:10+09:00",
+ "updated": "2027-01-01T11:49:27+09:00",
  "letters": {
-  "core/b/inbox/20261231-0953-hq-실적레이더-현금칸-PR874-검사셋.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-31T09:56:49+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk56oYJLXN56Q2bBpZ5"
-  },
   "core/signal/hq/inbox/20261231-1012-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -528,6 +522,12 @@
    "status": "fired",
    "at": "2027-01-01T10:21:10+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk6KrP8sLoPtqWvXEMj"
+  },
+  "core/b/inbox/20270101-1137-A한도-command-pickup.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2027-01-01T11:49:27+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk4gcVWBLqc9fKQvGVv"
   }
  }
 }
