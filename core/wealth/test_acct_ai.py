@@ -232,14 +232,16 @@ ok('공시를 못 받은 종목은 소식이 없다는 뜻이 아니라고 적�
 os.remove(W.p(L2, 'meet', 'k', 'web.json'))
 AI.filings, AI.opus = lambda ts, now: {}, broken
 ok('밖을 찾지 못하고 공시 답에서 종목이 빠져도 못 받았다고 남김', all(x in AI.look_up(L2, m, T0) for x in ('확인하지 못함', '받지 못한 종목: AAA')))
-AI.opus = fake
+os.remove(W.p(L2, 'meet', 'k', 'web.json'))
+AI.filings, AI.opus = lambda ts, now: {'AAA': ['ㄱ', '이보다 앞선 10건은 줄임']}, fake
+ok('공시를 줄여 본 것도 회의 자료에 남김', '다 보지 못한 종목: AAA' in AI.look_up(L2, m, T0))
 # 공시 목록: 번호를 못 찾음, 분기 보고서뿐, 칸 길이가 다름, 서른 건 넘음
 import types
 REC = lambda f, n, cut=0: {'filings': {'recent': {'filingDate': ['2027-01-05'] * n, 'form': [f] * n, 'items': ['5.02'] * n, 'accessionNumber': ['1-2-3'] * n, 'primaryDocument': ['a.htm'] * (n - cut)}}}      # noqa: E731
-DOC = {'1': REC('10-Q', 2), '2': REC('8-K', 3, 1), '3': REC('8-K', 40), '4': REC('8-K', 1)}
-sys.modules['filings_pull'] = types.SimpleNamespace(cik_map=lambda f: {'Q': '1', 'BAD': '2', 'MANY': '3', 'ONE': '4'}, sec_sym=lambda t: t, shared=lambda u, s: DOC[u.split('CIK')[1][:-5]])
-g = real_filings(['Q', 'BAD', 'MANY', 'ONE', 'NONE'], T0)
-ok('공시를 못 찾은 것, 수시 공시가 없는 것, 잘린 것을 가려 적음', '찾지 못함' in g['NONE'] and '분기와 연간 보고서는' in g['Q'] and '읽지 못함' in g['BAD'] and len(g['MANY']) == 31 and '10건은 줄임' in g['MANY'][-1] and len(g['ONE']) == 1 and '경영진' in g['ONE'][0], g)
+DOC = {'1': REC('10-Q', 2), '2': REC('8-K', 3, 1), '3': REC('8-K', 40), '4': REC('8-K', 1), '5': REC('F-3', 1)}
+sys.modules['filings_pull'] = types.SimpleNamespace(cik_map=lambda f: {'Q': '1', 'BAD': '2', 'MANY': '3', 'ONE': '4', 'F3': '5'}, sec_sym=lambda t: t, shared=lambda u, s: DOC[u.split('CIK')[1][:-5]])
+g = real_filings(['Q', 'BAD', 'MANY', 'ONE', 'NONE', 'F3'], T0)
+ok('공시를 못 찾은 것, 수시 공시가 없는 것, 잘린 것을 가려 적음', '찾지 못함' in g['NONE'] and '분기와 연간 보고서는' in g['Q'] and '읽지 못함' in g['BAD'] and len(g['MANY']) == 31 and '10건은 줄임' in g['MANY'][-1] and len(g['ONE']) == 1 and isinstance(g['F3'], list) and '경영진' in g['ONE'][0], g)
 
 # 늦게 온 옛 답이 있으면 새로 묻지 않고 먼저 받는다
 m9 = {'step': '의견', 'ids': {'gpt': 'new'}, 'old': {'gpt': ['old']}}
