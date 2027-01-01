@@ -225,8 +225,10 @@ def deliver(text, name=''):
 
 # ── 상황실 「석스님이 하실 일」 ──
 def todo(path):
-    """새 줄만 승인으로. 처음 켤 때 있던 줄은 본 것으로 친다."""
-    items = [x for x in (_load(path, {}) or {}).get('items') or [] if x.get('id') and x.get('t')]
+    """새 줄만 승인으로. 처음 켤 때 있던 줄은 본 것으로 친다.
+    show(보일 때)가 있는 줄은 그때가 되어야 보낸다. until(마감)이 있으면 한 시간 전에 한 번만 더 보낸다(지우셨거나 누르셨으면 안 보냄, 1/1 석스님)."""
+    when = lambda x, k: dt.datetime.fromisoformat(x[k]) if x.get(k) else None  # noqa: E731
+    items = [x for x in (_load(path, {}) or {}).get('items') or [] if x.get('id') and x.get('t') and not (x.get('show') and when(x, 'show') > now())]
     with state() as s:
         if 'todo' not in s:
             s['todo'] = [x['id'] for x in items]
@@ -237,17 +239,39 @@ def todo(path):
     for x in items:
         if x['id'] in seen:
             continue
-        r = post('승인', 'todo-' + x['id'] + str(x.get('at') or ''), {
-            '무엇': x['t'], '왜': x.get('why') or '까닭이 적혀 있지 않습니다. 상황실의 이 줄에서 확인하실 수 있습니다.',
-            '승인하면': x.get('then') or '기다리던 일이 이어집니다.', '추천': x.get('rec') or '하시기를 권합니다.',
-            '하는 곳': ' '.join(filter(None, [x.get('where'), x.get('url')])) or '상황실 https://seoks.app/workroom/'})
+        r = post('승인', todo_key(x), todo_card(x))
         if r.startswith('실패'):
             bad += 1
             print(r)
             continue
         with state() as s:
             s['todo'] = s.get('todo', []) + [x['id']]
+    tap = _load(os.path.join(sdir() or '', 'radar-data', 'workroom-beats', 'todo-done.json'), {}) or {}
+    for x in items:
+        end = when(x, 'until')
+        if not end or x.get('check') or not end - dt.timedelta(hours=1) <= now() < end:
+            continue
+        with state() as s:
+            first = s['sent'].get('승인|' + todo_key(x))
+        if first and dt.datetime.fromisoformat(first) > end - dt.timedelta(minutes=90):   # 방금 처음 알린 것은 되풀이하지 않는다
+            continue
+        if tap.get(x['id']) and dt.datetime.fromisoformat(tap[x['id']]) > max(filter(None, (when(x, 'at'), when(x, 'show')))):
+            continue
+        r = post('승인', todo_key(x) + '-again', dict(todo_card(x), 무엇=f"한 시간 남았습니다. {x['t']}"))
+        if r.startswith('실패'):
+            bad += 1
+            print(r)
     return 1 if bad else 0
+
+
+def todo_key(x):
+    return 'todo-' + x['id'] + str(x.get('show') or x.get('at') or '')
+
+
+def todo_card(x):
+    return {'무엇': x['t'], '왜': x.get('why') or '까닭이 적혀 있지 않습니다. 상황실의 이 줄에서 확인하실 수 있습니다.',
+            '승인하면': x.get('then') or '기다리던 일이 이어집니다.', '추천': x.get('rec') or '하시기를 권합니다.',
+            '하는 곳': ' '.join(filter(None, [x.get('where'), x.get('url')])) or '상황실 https://seoks.app/workroom/'}
 
 
 SAMPLE = [
