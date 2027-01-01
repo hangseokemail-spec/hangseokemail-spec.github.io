@@ -956,6 +956,35 @@
    "starve_why": "12/31: 줄이 90분 밀린 날에도 Seoks Daily의 소재 옮기기(21:03), 물음, 판 놓기(07:00 전)는 맨 앞에서"
   },
   {
+   "name": "daily-after",
+   "lane": "quick",
+   "priority": 9,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "where_why": "깃허브의 시각 예약이 몇 시간씩 오지 않아(1/1 확인), 시각을 지키는 서버가 대신 깨운다",
+   "after": [
+    "daily-put"
+   ],
+   "cron": [
+    "35 7 * * *",
+    "10 12,18 * * *",
+    "38 14 * * *",
+    "20 15 * * *"
+   ],
+   "late_ok_min": 40,
+   "env_map": {
+    "GITHUB_TOKEN": "GH_TOKEN"
+   },
+   "cmd": [
+    "[ -f daily/after.sh ] || { echo 할 일이 아직 없음; exit 0; }; bash daily/after.sh"
+   ],
+   "mem_mb": 30,
+   "timeout_min": 3,
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
+   "note": "1/1: 판이 새로 놓이면, 그리고 15:00 앞뒤에 비공개 장부의 daily/after.sh를 돌린다. 무엇을 깨우는지는 그 파일에만 적는다. AI 안 부름"
+  },
+  {
    "name": "dangol-put",
    "lane": "quick",
    "priority": 8,
