@@ -5,7 +5,7 @@
 window.WRRail = (() => {
   const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), lerp = (a, b, t) => a + (b - a) * t;
   const BAD = '#be1220', LATE = '#b9770a', INK = '#1f2c40', AFTER = 30;   // 실패 빨강, 늦음 호박색. 끝난 자국은 AFTER분에 걸쳐 옅어진다
-  const HUE = { src: ['#2a6fdb', '#7d4fd1', '#14994f', '#ee6a1f', '#0b9cbd', '#cf3f97'], app: ['#3d4f78', '#0b7a75', '#93592a', '#7b7f1c', '#3b9fe0'] };   // 노선색. 실패의 빨강과 늦음의 호박색은 쓰지 않는다
+  const HUE = { src: ['#2a6fdb', '#a478f2', '#14994f', '#ee6a1f', '#0b9cbd', '#cf3f97'], app: ['#2a22b4', '#0b6d50', '#9a4100', '#6c1456', '#7d920c'] };   // 노선색. 실패의 빨강과 늦음의 호박색은 쓰지 않는다
   const ICON = {   // 24칸 선 그림
     s_text: 'M4 5h16v11H10l-4 4v-4H4zM8 9h8M8 12h5', s_rep: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7', s_earn: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4M8 21h8', s_px: 'M7 4v4M7 16v4M5 8h4v8H5zM17 3v3M17 13v5M15 6h4v7h-4z',
     s_mac: 'M4 19 20 5M7.5 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM16.5 14a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z', s_big: 'M3 13c0-5 4-8 9-8 4 0 6 3 6 6 1 0 2-1 3-3 0 6-3 10-9 10-5 0-9-1-9-5zM8 11h.01M6 15c2 1 4 1 6 0',
@@ -58,7 +58,7 @@ window.WRRail = (() => {
 
   /* ---------- 상태 ---------- */
   function paint(X, n, c, k = 0) {   // 노선 하나. 만든 것을 풀로 돌려보내는 앱은 오가는 두 줄
-    const { w } = G, W = w * (n.two ? 2.6 : 1.3); if (k) { line(X, n.P, W + w * .5, INK); line(X, n.P, W + w * .2, '#fff'); } line(X, n.P, W, c); if (n.two) line(X, n.P, w * .13, '#fff');
+    const { w } = G, W = w * (n.two ? 2.24 : 1.3); if (k) { line(X, n.P, W + w * .5, INK); line(X, n.P, W + w * .2, '#fff'); } line(X, n.P, W, c); if (n.two) line(X, n.P, w * .5, '#f8f9fa');
   }
   function beads() {   // 노선과 정거장. 작업이 시작되거나 끝날 때와 1분마다 다시 칠한다
     const { W, H, w, C, HW, HH, ph } = G, X = $('#r-bead').getContext('2d'), off = dead(), lit = linked(); X.clearRect(0, 0, W, H);
@@ -66,7 +66,7 @@ window.WRRail = (() => {
     for (const b of G.buds) {
       const j = jobs.get(b.job), n = G.N[b.id]; if (!j) continue; const [x, y] = b.e, run = j.s === 'run' && !off, bad = j.s === 'bad', late = j.s === 'late', age = j.end && !j.skip && !bad ? (clock() - Date.parse(j.end)) / 6e4 : 1e9, a = age < AFTER ? 1 - age / AFTER : 0, big = run || bad || late;
       const dot = (r, f, al = 1) => { X.globalAlpha = al; X.fillStyle = f; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill(); X.globalAlpha = 1; };
-      if (big) { dot(w * .72, bad ? BAD : late ? LATE : n.c); dot(w * .47, bad ? BAD : '#fff'); } else if (a) { dot(w * .52, n.c); dot(w * .33, '#fff'); } else dot(w * .2, '#fff');
+      if (big) { dot(w * .72, bad ? BAD : late ? LATE : n.c); dot(w * .47, bad ? BAD : '#fff'); } else if (a) { dot(w * .52, n.c); dot(w * .33, '#fff'); } else dot(w * .2, n.two ? n.c : '#fff');
       if (a && !big) dot(w * .2, n.c, .3 + .7 * a);
       if (bad) { const z = w * .27; X.strokeStyle = '#fff'; X.lineWidth = w * .16; X.beginPath(); X.moveTo(x - z, y - z); X.lineTo(x + z, y + z); X.moveTo(x + z, y - z); X.lineTo(x - z, y + z); X.stroke(); }
     }
