@@ -229,6 +229,10 @@ for f9 in (AI.LOG, W.p(L2, 'ai.jsonl')):
     if os.path.exists(f9):
         os.remove(f9)
 ok('공시를 못 받은 종목은 소식이 없다는 뜻이 아니라고 적음', '받지 못한 종목: AAA' in AI.look_up(L2, m, T0))
+os.remove(W.p(L2, 'meet', 'k', 'web.json'))
+AI.filings, AI.opus = lambda ts, now: {}, broken
+ok('밖을 찾지 못하고 공시 답에서 종목이 빠져도 못 받았다고 남김', all(x in AI.look_up(L2, m, T0) for x in ('확인하지 못함', '받지 못한 종목: AAA')))
+AI.opus = fake
 # 공시 목록: 번호를 못 찾음, 분기 보고서뿐, 칸 길이가 다름, 서른 건 넘음
 import types
 REC = lambda f, n, cut=0: {'filings': {'recent': {'filingDate': ['2027-01-05'] * n, 'form': [f] * n, 'items': ['5.02'] * n, 'accessionNumber': ['1-2-3'] * n, 'primaryDocument': ['a.htm'] * (n - cut)}}}      # noqa: E731
@@ -242,6 +246,17 @@ m9 = {'step': '의견', 'ids': {'gpt': 'new'}, 'old': {'gpt': ['old']}}
 AI.put(AI.q_path(L2, 'old'), 'ㄱ')
 AI.put(AI.q_path(L2, 'old')[:-3] + '.답.md', 'ㄴ')
 ok('받을 답이 먼저', [x[0] for x in AI.astra_jobs(L2, m9)] == ['받기', '묻기'], AI.astra_jobs(L2, m9))
+
+L, H = world()
+key = scan(L, H, T0, [E1])
+ask = lambda: B.load(W.p(L, 'meet', key, 'ask.json'))      # noqa: E731
+mm = ask()
+mm['old'] = {'gpt': [mm['ids']['gpt'] + '-old']}
+for r9, x9 in ((mm['ids']['gpt'], {**A1['accounts'][0], 'trades': []}), (mm['old']['gpt'][0], A1['accounts'][0])):
+    AI.put(AI.q_path(L, r9), 'ㄱ')
+    AI.put(AI.q_path(L, r9)[:-3] + '.답.md', json.dumps({'sha': mm['sha'], 'accounts': [x9]}, ensure_ascii=False))
+AI.astra(L, mm, at(12, 9, 5))
+ok('새 답이 틀려도 옛 답이 맞으면 다시 묻지 않음', not os.path.exists(AI.q_path(L, mm['ids']['gpt'], 1)) and len(glob.glob(L + '/wealth/council-out/*-old.gpt.json')) == 1)
 
 # 검토를 다 쓴 뒤에는 마지막으로 검토받은 비중과 이유만 받아들인다
 L, H = world()

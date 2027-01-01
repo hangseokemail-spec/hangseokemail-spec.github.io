@@ -208,7 +208,7 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None, busy=()
         if e and keep and not e.get('keep') and e['val'] == val():      # 가져갈 종목의 목록을 아직 셈에 넣지 않던 기준은 한 번만 조용히 바꿔 적음. 그 뒤로는 목록만 바뀌어도 신호
             e['val'] = new
         put(q, a, 'purpose', 'now', new, tell(say('석스님 말씀', '이 계좌의 목적이 바뀌었습니다.')), now, True)
-        if keep and f'{a}|purpose' in q:
+        if f'{a}|purpose' in q:      # 목록이 비어 있어도 새 기준으로 적었다는 표시를 남겨, 첫 종목을 더한 것도 신호가 됨
             q[f'{a}|purpose']['keep'] = True
 
 

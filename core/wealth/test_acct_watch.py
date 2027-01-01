@@ -587,6 +587,10 @@ sig3(at(12, 13), PH(['AAA']), rr)
 ok('가져갈 종목을 셈에 넣지 않던 기준은 조용히 바꿈', qq['a1|purpose']['state'] == '끝' and qq['a1|purpose']['keep'])
 sig3(at(12, 14), PH(['BBB', 'AAA']), rr)
 ok('가져갈 종목의 목록만 바뀌어도 신호', qq['a1|purpose']['state'] == '대기' and qq['a1|purpose']['keep'])
+qq.pop('a1|purpose')
+sig3(at(12, 13), PH([]), rr)
+sig3(at(12, 14), PH(['AAA']), rr)
+ok('빈 목록에 첫 종목을 더한 것도 신호', qq['a1|purpose']['state'] == '대기')
 qq['a1|purpose'] = {'val': 'x', 'state': '끝', 'when': 'now', 'found': 'x'}
 t0 = rr['a1']['rows'][0]['t']
 sig3(at(12, 12), PU('또'), rr, {'ZZZ'})
