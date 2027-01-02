@@ -1,6 +1,7 @@
 /* 회사 화면에 「Daily 소식 / 다른 앱 소식」 단추 하나. 누르면 다른 앱이 그 회사를 다룬 사실, 의견, 볼 날이 뜬다.
    자료는 공동 데이터 풀 core/data/apps/{daily,radar,top100,tech}.json뿐이고 옮겨 적지 않는다. 그래서 거둬들인 것은 저절로 사라진다.
    쓰는 법: 숨긴 단추를 두고 fromDaily('NVDA', 단추, '엔비디아', 단추가 나온 뒤 할 일, 자기 앱 이름). 이름이 없으면(아직 새로 굽지 않은 쪽) 자기 것이 섞이지 않게 daily만 읽는다. 다룬 것이 없으면 숨은 채로 둔다.
+   로그인한 기기에서는 소재함에서 그 회사로 온 것(모은 소재)이 같은 창 아래에 더 붙는다. 비공개라 잠금 서버에서만 읽고, 다른 기기에서는 아무것도 달라지지 않는다(만드는 코드 core/daily/soje_apps.py).
    매매 카드의 값이나 판단에는 쓰지 않는다. 사실과 의견은 나눠 적는다. 꼴은 core/data/apps/README.md */
 (() => {
   const APPS = ['daily', 'radar', 'top100', 'tech'], esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), arr = v => Array.isArray(v) ? v : [];
@@ -12,6 +13,9 @@
     return arr(d.items).filter(x => x && !off.has(x.id)).map(x => ({ ...x, _app: app, _name: an, _url: au, facts: arr(x.facts).filter(f => f?.t && !off.has(f.id) && (f.num == null || f.num.kind === '실제')) }));
   }).catch(() => { delete got[a]; return [] });
   const of = (t, self) => Promise.all((self ? APPS.filter(a => a !== self) : ['daily']).map(pull)).then(S => S.flat().filter(x => arr(x.firms).includes(t)).sort((a, b) => String(b.day ?? '').localeCompare(String(a.day ?? '')))).then(L => { const first = L.filter((x, i) => L.findIndex(y => y._app === x._app) === i); return [...first, ...L.filter(x => !first.includes(x))] });   // 앱마다 가장 새것 하나씩 먼저, 그다음 나머지
+  const kept = {}; let door;   // 이 기기가 로그인했나. 한 화면에서 한 번만 묻는다
+  const ask = u => fetch(u, { cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(8000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+  const soje = (t, self) => ['radar', 'top100', 'tech'].includes(self) ? (door ||= ask('/api/radar/me').then(j => { if (!j) door = null; return !!j?.unlocked })).then(y => y ? (kept[self + t] ||= ask(`/api/radar/soje?app=${self}&t=${encodeURIComponent(t)}`).then(j => { if (!j) delete kept[self + t]; return j })) : null).then(j => arr(j?.items).filter(x => x?.t)) : Promise.resolve([]);
   const css = `.fdl{margin:auto;border:0;border-radius:16px;padding:0;width:min(620px,calc(100vw - 24px));max-height:min(720px,calc(100dvh - 32px));color:#1b2733;background:#fff;box-shadow:0 18px 50px #0b1a2b40;font:400 16px/1.6 Pretendard,system-ui,sans-serif;overflow:hidden}
 .fdl[open]{display:flex;flex-direction:column}.fdl::backdrop{background:#0b1a2b66}
 .fdl header{display:flex;align-items:center;gap:12px;padding:14px 12px 12px 20px;border-bottom:1px solid #e3e8ee}.fdl h2{margin:0;flex:1;font-size:19px;line-height:1.35}
@@ -30,18 +34,22 @@
     const meta = `${onlyD ? '' : `${esc(x._name)} · `}${esc(day(x.day))}${x.kind || isD ? ` ${esc(x.kind || '기사')}` : ''}`;
     return `<article><small>${meta}</small><h3>${lnk(href, esc(x.h))}</h3><dl>${row('사실', F.map(f => `<p>${esc(f.t)}${f.when ? ` <small>${esc(f.when)}</small>` : ''}${src(f)}</p>`).join(''))}${row(isD ? 'Daily 의견' : `${x._name} 의견`, x.view ? esc(x.view) : '')}${row('볼 날', N.map(n => `<p><b>${esc(day(n.d))}</b> ${esc(n.t)}</p>`).join(''))}</dl>${isD && !at ? '<a class="go" href="/daily/">Seoks Daily 열기</a>' : ''}</article>`;
   };
-  function open(t, name, L, onlyD) {
+  const pile = S => S.length ? `<article><small>소재함</small><h3>모은 소재 ${S.length}</h3><dl>${S.map(x => `<dt>${esc(x.k)}</dt><dd>${esc(x.t)}${from(x.u)}<br><small>${esc(day(x.day))} ${esc(x.h)}</small>${arr(x.next).filter(n => n?.t && n.d >= today()).map(n => `<br><small><b>${esc(day(n.d))}</b> ${esc(n.t)}</small>`).join('')}</dd>`).join('')}</dl></article>` : '', from = u => web(u) ? lnk(web(u), '출처') : '';
+  function open(t, name, L, onlyD, S) {
     if (!box) {
       document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
       box = document.createElement('dialog'); box.className = 'fdl'; box.setAttribute('aria-labelledby', 'fdl-h'); document.body.append(box);
       box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-x]')) box.close() });
     }
     const apps = new Set(L.map(x => x._app)), oneApp = apps.size === 1;
-    const ttl = onlyD ? `Seoks Daily가 본 ${esc(name || t)}` : oneApp ? `${esc(L[0]._name)}에서 본 ${esc(name || t)}` : `다른 앱이 본 ${esc(name || t)}`;
-    box.innerHTML = `<header><h2 id="fdl-h">${ttl}</h2><button type="button" data-x>닫기</button></header><div tabindex="0">${L.map(x => one(x, t, onlyD)).join('')}</div>`;
+    const ttl = !L.length ? `소재함에서 본 ${esc(name || t)}` : onlyD ? `Seoks Daily가 본 ${esc(name || t)}` : oneApp && !S.length ? `${esc(L[0]._name)}에서 본 ${esc(name || t)}` : `다른 앱이 본 ${esc(name || t)}`;
+    box.innerHTML = `<header><h2 id="fdl-h">${ttl}</h2><button type="button" data-x>닫기</button></header><div tabindex="0">${L.map(x => one(x, t, onlyD)).join('')}${pile(S)}</div>`;
     innerWidth <= 640 ? box.dataset.textfit = 'off' : delete box.dataset.textfit;   // 좁은 칸에서 양쪽 정렬을 하면 글자 사이가 벌어진다(TOP100 휴대폰)
     box.showModal(); box.querySelector('div').scrollTop = 0;
   }
-  window.fromDaily = (t, el, name, then, self) => { if (!el || !t) return; el.hidden = true; const id = el._daily = {}; of(t, self).then(L => { if (!L.length || !el.isConnected || el._daily !== id) return;   // 그사이 다른 회사로 바뀌었으면 버린다
-    const onlyD = L.every(x => x._app === 'daily'); el.textContent = `${onlyD ? 'Daily' : '다른 앱'} 소식 ${L.length}`; el.hidden = false; el.onclick = () => open(t, name, L, onlyD); then?.() }) };
+  window.fromDaily = (t, el, name, then, self) => { if (!el || !t) return; el.hidden = true; const id = el._daily = {}, all = of(t, self);
+    const show = (L, S) => { if (!L.length && !S.length || !el.isConnected || el._daily !== id) return;   // 그사이 다른 회사로 바뀌었으면 버린다
+      const onlyD = !S.length && L.every(x => x._app === 'daily'); el.textContent = L.length ? `${onlyD ? 'Daily' : '다른 앱'} 소식 ${L.length + S.length}` : `모은 소재 ${S.length}`; el.hidden = false; el.onclick = () => open(t, name, L, onlyD, S); then?.() };
+    all.then(L => show(L, []));
+    Promise.all([all, soje(t, self)]).then(([L, S]) => { const u = new Set(L.flatMap(x => factsOf(x, t)).flatMap(f => arr(f.src).map(s => s?.u))); S = S.filter(x => !x.u || !u.has(x.u)); if (S.length) show(L, S) }) };   // 위에 이미 나온 글의 소재는 두 번 보이지 않는다
 })();

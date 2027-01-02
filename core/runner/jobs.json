@@ -2695,7 +2695,7 @@
     "watch"
    ],
    "cmd": [
-    "rc=0; python3 \"$RUNNER_HUB/core/daily/digest.py\" . || rc=$?; python3 \"$RUNNER_HUB/core/daily/digest.py\" . share || echo 건수 내놓기는 다음 차례에; python3 \"$RUNNER_HUB/core/magazine/lab.py\" . || rc=$?; exit $rc"
+    "rc=0; python3 \"$RUNNER_HUB/core/daily/digest.py\" . || rc=$?; python3 \"$RUNNER_HUB/core/daily/digest.py\" . share || echo 건수 내놓기는 다음 차례에; python3 \"$RUNNER_HUB/core/daily/soje_apps.py\" . --hub \"$RUNNER_HUB\" --put /srv/seoks/state/radar-data || echo 세 앱으로 보내기는 다음 차례에; python3 \"$RUNNER_HUB/core/magazine/lab.py\" . || rc=$?; exit $rc"
    ],
    "commit": [
     {
@@ -2714,7 +2714,7 @@
    "settle": {
     "skip": "AI에게 묻는 작업, 굳는 시각 점검 밖"
    },
-   "note": "1/1 20:49 석스님 \"소재함에 있는 정보들 소화하는거 api 시키자\", 20:50 \"괜찮은건 데일리에서 소화 안되도 다른 곳으로 보낼 수 있을까?\": 소재마다 칸을 채우고 갈 곳을 붙여 비공개 장부 daily/소화/<날짜>.json과 .md에. 달마다 거저 차는 크레딧만, 하루 6달러에서 멈춤. 끄기는 core/ai_gate/apps.json의 digest. 이어서 1/2 06:17 \"소재함의 석스랩 정리도 api 시키고\": 잡지에 맞는 것을 가려 비공개 장부 magazine/정리.md로(core/magazine/lab.py, 밖으로 가는 길 없음)"
+   "note": "1/1 20:49 석스님 \"소재함에 있는 정보들 소화하는거 api 시키자\", 20:50 \"괜찮은건 데일리에서 소화 안되도 다른 곳으로 보낼 수 있을까?\": 소재마다 칸을 채우고 갈 곳을 붙여 비공개 장부 daily/소화/<날짜>.json과 .md에. 달마다 거저 차는 크레딧만, 하루 6달러에서 멈춤. 끄기는 core/ai_gate/apps.json의 digest. 1/2 06:17 \"소재가 저기로 가는 길은 듀엣 시켜\": 레이더, TOP100, Seoks Call 회사 화면의 「모은 소재」를 코드로만 만들어 잠금 서버 자료 폴더에(core/daily/soje_apps.py). 이어서 1/2 06:17 \"소재함의 석스랩 정리도 api 시키고\": 잡지에 맞는 것을 가려 비공개 장부 magazine/정리.md로(core/magazine/lab.py, 밖으로 가는 길 없음)"
   },
   {
    "name": "kpmg-new",

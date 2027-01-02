@@ -57,8 +57,8 @@ ids = lambda m: [x['id'] for x in m['app']]  # noqa: E731
 one = lambda m, i: next(x for x in m['src'] + m['app'] + [m['core']] if x['id'] == i)  # noqa: E731
 m = go()
 assert [x['id'] for x in m['src']] == MAP['frame']['mats'] + ['s_box'] and m['live']
-assert [e[:2] for e in m['edges'] if 's_box' in e] == [['s_box', 'daily']] and m['jobs']['daily-soje']['at'] == ['s_box']   # 소재함: 실제로 읽는 앱만, 작업은 소재함 자리
-assert one(m, 's_box')['q'] == '12월 29일 소재 31건, 읽은 것 23건, Seoks Daily로 갈 것 18건' and M.count(None) == M.count({'day': 'x'}) == ''
+assert [e[:2] for e in m['edges'] if 's_box' in e] == [['s_box', a] for a in ('daily', 'radar', 'top100', 'tech')] and m['want'] == [] and m['jobs']['daily-soje']['at'] == ['s_box']   # 소재함: 실제로 읽는 앱만, 작업은 소재함 자리
+assert one(m, 's_box')['q'] == f"12월 29일 소재 31건, 읽은 것 23건. 갈 곳은 {M.shelf()['daily']} 18건, {M.shelf()['radar']} 7건" and M.count(None) == M.count({'day': 'x'}) == ''
 assert 's_box' not in [x['id'] for x in go(turn(['daily-soje', 'soje-digest'], False))['src']] and M.boxed(M.boxed(MAP)) == M.boxed(MAP)   # 끄면 사라지고, 지도에 생기면 두 번 그리지 않는다
 full = M.boxed(MAP)
 for part in ({**MAP, 'nodes': full['nodes']}, {**MAP, 'frame': full['frame']}, {**MAP, 'edges': full['edges']}):   # 지도에 일부만 생겨도 나머지를 채운다

@@ -28,14 +28,14 @@ BROKEN = ('fail', 'oom')   # oom = 메모리 부족으로 끊김. 고장으로 �
 BACKUP = {'top100-daily-late': 'top100-daily'}   # 예비 작업: 놓친 차례 뒤에 본 작업이 성공했으면 늦음으로 세지 않는다
 
 
-# 소재함(1/1 20:51 석스님 "그거 노선도에도 공유해서"). 지도는 코드가 있는 금융 자료만 알아서 여기서 더한다. 지금 소화를 읽는 금융 앱은 Seoks Daily뿐이라 길도 하나다(장부 daily/매일.md). 다른 앱이 읽기 시작하면 to에 더한다
-BOX = {'id': 's_box', 'name': '소재함', 'run': [['daily-soje', '모은 소재 받기'], ['soje-digest', '소재 읽고 정리하기']], 'to': [('daily', '그날의 소재')]}
+# 소재함(1/1 20:51 석스님 "그거 노선도에도 공유해서"). 지도는 코드가 있는 금융 자료만 알아서 여기서 더한다. Seoks Daily는 글감으로(장부 daily/매일.md), 세 앱은 회사 화면의 「모은 소재」로 읽는다(core/daily/soje_apps.py가 soje-digest 안에서 놓고 core/ui/from-daily.js가 보임). 그 코드를 걷으면 to에서도 지운다
+BOX = {'id': 's_box', 'name': '소재함', 'run': [['daily-soje', '모은 소재 받기'], ['soje-digest', '소재 읽고 정리하기']], 'to': [('daily', '그날의 소재'), *((t, '회사에 맞는 소재') for t in ('radar', 'top100', 'tech'))]}   # 1/1 20:50 "다른 곳에서는 그 정보가 의미가 있을수도 있는데"
 
 # 공동 데이터 풀에서 다른 앱의 것을 읽는 길. 읽는 코드가 화면 쪽(core/ui/from-daily.js)이라 지도가 못 찾아 여기서 더한다. 그 코드를 걷으면 이 줄도 지운다
 POOL = [('daily', t, '그 회사를 다룬 글') for t in ('radar', 'top100', 'tech')]   # 1/1 20:48 "데일리가 만든 것들이 다른 곳으로도 가야지"
 
 # 석스님이 이으라고 하신 길 가운데 아직 읽는 코드가 없는 것. 점선으로 그린다. 지도에 길이 생기면 저절로 이어진 선이 된다
-WANT = [['s_box', 'radar', '회사에 맞는 소재'], ['s_box', 'top100', '회사에 맞는 소재'], ['s_box', 'tech', '회사에 맞는 소재']]   # 1/1 20:50 "다른 곳에서는 그 정보가 의미가 있을수도 있는데"
+WANT = []
 
 
 def boxed(m):
@@ -51,8 +51,9 @@ def boxed(m):
 def count(b):
     """소재함의 건수 한 줄. core/data/apps/soje.json(날짜와 건수만 든 공개 파일)에서 센다."""
     try:
-        d, n = D.date.fromisoformat(b['day']), (b.get('sent') or {}).get('daily')
-        return f"{d.month}월 {d.day}일 소재 {int(b['in'])}건, 읽은 것 {int(b['read'])}건" + (f", Seoks Daily로 갈 것 {int(n)}건" if n is not None else '')
+        d, n, name = D.date.fromisoformat(b['day']), b.get('sent') or {}, {**dict(NAME), **shelf()}
+        go = ', '.join(f"{name.get(t, t)} {int(n[t])}건" for t, _ in BOX['to'] if n.get(t) is not None)
+        return f"{d.month}월 {d.day}일 소재 {int(b['in'])}건, 읽은 것 {int(b['read'])}건" + (f". 갈 곳은 {go}" if go else '')
     except (TypeError, KeyError, ValueError, AttributeError, OverflowError):   # 건수 한 줄 때문에 노선도가 통째로 빠지지 않게
         return ''
 
