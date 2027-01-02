@@ -1,0 +1,9 @@
+{
+ "about": "잠근 로그(log/)는 고치지 않는다. 화면 자료(fore/data.json, fore/list.json)를 만들 때만 바로잡는다. calendar는 날짜|이름, items는 예보 id",
+ "calendar": {
+  "2027-01-28|4분기 GDP 속보치": {"watch": "애틀랜타 연방준비은행의 GDPNow는 0.8%다(12월 23일, 연율)", "src": "https://fred.stlouisfed.org/series/GDPNOW", "was": "현재 추정치는 1.5%다(12월 21일 호의 숫자가 남은 것)"}
+ },
+ "items": {
+  "2026-12-24/spx_up.ye": {"instead": {"id": "2026-12-21/spx_up.ye", "p": 0.68, "level": 7349, "text": "연간 전망은 기자에게 물은 12월 21일의 68%(7,349 기준)다. 이 값은 과거 비율과 통계만으로 낸 참고값이다"}}
+ }
+}
