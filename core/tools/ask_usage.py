@@ -119,7 +119,7 @@ def bucket_table(CA, month):
         return ''
     out = [f"\n## 칸별 ({month}, 예산판 core/agents/api_budget.json — 통로 장부 기준)", '| 칸 | 하는 일 | 등급 | 이번 달 | 상한 | % |', '|---|---|---|---|---|---|']
     for k, v in bk.items():
-        u, cap = CA.bucket_spent(k, month), float(v.get('cap') or 0)
+        u, cap = CA.bucket_spent(k, month), float((v.get('cap_month') or {}).get(month) or v.get('cap') or 0)   # 그 달만 다른 상한이 먼저(api_exec.cap과 같게)
         out.append(f"| {k} | {v.get('what', '')} | {v.get('tier', '')}{'·batch' if v.get('batch') else ''} | ${u:.2f} | ${cap:.0f} | {(u / cap * 100 if cap else 0):.0f}% |")
     nob = round(sum(float(r.get('usd') or 0) for r in CA.rows(month) if not r.get('bucket')), 2)
     if nob:
