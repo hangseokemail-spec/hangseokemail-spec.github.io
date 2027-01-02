@@ -1099,13 +1099,14 @@
         "img": "/icons/tile/seokslab.webp",
         "wide": "/icons/tile/seokslab-w.webp",
         "spine": "/icons/tile/seokslab-s.webp",
-        "bg": "#ff5a3c",
-        "tone": "dark",
-        "pos": "50% 50%",
+        "bg": "#4c5278",
+        "tone": "light",
+        "pos": "50% 100%",
         "face": "black",
         "lock": true,
+        "hush": true,
         "find": "잡지 과학 기술 바이오 석스랩",
-        "about": "일요일마다 읽는\n기술과 생명"
+        "about": "일요일 아침\n깊이 읽는 과학"
       }
     },
     {
