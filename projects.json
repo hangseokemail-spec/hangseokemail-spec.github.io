@@ -48,7 +48,7 @@
           "ids": [
             "paldo",
             "mongle",
-            "gugutop",
+            "hunter",
             "omok"
           ]
         },
@@ -59,7 +59,7 @@
             "plane",
             "gugudan",
             "ururung",
-            "hunter",
+            "gugutop",
             "beat"
           ]
         }
@@ -1081,8 +1081,7 @@
       "shelf": "read",
       "url": "/lab/",
       "accent": "#2457d6",
-      "added": "2027-01-03",
-      "from": "2027-01-03T08:00:00+09:00",
+      "added": "2027-01-02",
       "noAI": true,
       "source": {
         "type": "static",
@@ -1199,7 +1198,8 @@
         "img": "/icons/tile/gugutop-battle.webp",
         "bg": "#33456b",
         "tone": "light",
-        "pos": "42% 60%",
+        "pos": "72% 18%",
+        "lead": true,
         "find": "구구단 게임",
         "face": "jua"
       }
@@ -1506,8 +1506,7 @@
         "spine": "/icons/tile/ururung-s.webp",
         "slim": "/icons/tile/ururung-ft.webp",
         "slimRatio": 0.62,
-        "ratio": 1.27,
-        "lead": 1
+        "ratio": 1.27
       }
     },
     {
@@ -1541,8 +1540,7 @@
         "tone": "light",
         "pos": "62% 66%",
         "find": "구구단 곱셈 풍선 퐁당 레이저 팝콘 물수제비 한칼 막차 배고픈 구멍 구슬 항아리 땅따먹기 번개 계단",
-        "face": "black",
-        "lead": true
+        "face": "black"
       }
     },
     {
