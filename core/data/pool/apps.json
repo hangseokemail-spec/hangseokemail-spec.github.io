@@ -17,7 +17,9 @@
     "kick"
    ],
    "reads": {
-    "daily": "core/radar/v3/company.html"
+    "daily": "core/radar/v3/company.html",
+    "top100": "core/radar/v3/company.html",
+    "tech": "core/radar/v3/company.html"
    },
    "direct": [
     "top100"
@@ -27,21 +29,23 @@
    "gives": [
     "top100"
    ],
-   "reads": {},
+   "reads": {
+    "daily": "core/radar/v3/company.html",
+    "radar": "core/radar/v3/company.html",
+    "tech": "core/radar/v3/company.html"
+   },
    "direct": [
     "radar"
-   ],
-   "wait": {
-    "why": "회사 화면의 Daily 소식은 이어졌고, 레이더의 결과를 창구에서 읽게 옮긴다",
-    "by": "2027-01-17"
-   }
+   ]
   },
   "tech": {
    "gives": [
     "tech"
    ],
    "reads": {
-    "daily": "tech/plan.js"
+    "daily": "tech/index.html",
+    "radar": "tech/index.html",
+    "top100": "tech/index.html"
    },
    "direct": [
     "radar",
