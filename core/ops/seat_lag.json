@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T13:44+09:00",
+ "at": "2027-01-02T14:00+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
@@ -9,43 +9,49 @@
    "job": "finance-map-daily",
    "why": "watch",
    "since": "2027-01-02T09:46+09:00",
-   "min": 238
+   "min": 254
   },
   {
    "job": "firm-think",
    "why": "after",
    "since": "2027-01-02T09:46+09:00",
-   "min": 238
+   "min": 254
   },
   {
    "job": "kick-weave",
    "why": "after",
    "since": "2027-01-02T11:27+09:00",
-   "min": 137
+   "min": 152
   },
   {
    "job": "top100-call-key",
    "why": "after",
    "since": "2027-01-02T11:56+09:00",
-   "min": 108
+   "min": 123
   },
   {
    "job": "radar-ko",
    "why": "after",
    "since": "2027-01-02T11:56+09:00",
-   "min": 108
+   "min": 123
   },
   {
    "job": "agent-tasks",
    "why": "watch",
    "since": "2027-01-02T12:30+09:00",
-   "min": 74
+   "min": 90
   },
   {
    "job": "hq-letter-api",
    "why": "watch",
    "since": "2027-01-02T12:30+09:00",
-   "min": 74
+   "min": 90
+  },
+  {
+   "job": "report-global",
+   "why": "cron",
+   "since": "2027-01-02T13:20+09:00",
+   "min": 40
   }
  ],
  "queue": [
@@ -56,22 +62,27 @@
   "radar-ko",
   "agent-tasks",
   "hq-letter-api",
-  "agy-usage",
+  "report-global",
   "daily-ask",
   "finance-map",
-  "finance-map-put",
-  "wealth-acct-ai",
-  "wealth-acct"
+  "deploy-kick",
+  "share-facts",
+  "top100-fund"
  ],
  "running": [
   {
-   "job": "radar-yf",
-   "since": "2027-01-02T13:43+09:00",
-   "min": 1
+   "job": "fin-read",
+   "since": "2027-01-02T13:57+09:00",
+   "min": 3
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T13:44+09:00",
+   "since": "2027-01-02T14:00+09:00",
+   "min": 0
+  },
+  {
+   "job": "todo-tell",
+   "since": "2027-01-02T14:00+09:00",
    "min": 0
   }
  ],
@@ -79,7 +90,9 @@
   "light",
   "light2",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-hangseokemail-spec.github.io@main+yf",
+  "repo-news-data@main+hint",
+  "repo-seoks-ledger@main+hint",
+  "repo-seoks-ledger@main+map",
   "server"
  ],
  "letter_at": "2027-01-02T13:32+09:00"
