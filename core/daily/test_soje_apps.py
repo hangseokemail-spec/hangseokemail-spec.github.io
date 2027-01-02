@@ -29,10 +29,12 @@ k = lambda **x: (day('2027-01-05', [('1', '제목', x)]), go()['radar'].get('AAA
 assert [k(**x)[0]['k'] for x in ({'source': '확인 전'}, {'stage': '발표한 계획'}, {'stage': '전망이나 의견'}, {'stage': '모르는 말'}, {'check': '그림이나 PDF에서 읽은 숫자 3'}, {'eye': [{'at': 'stage'}]})] == ['확인 전', '계획', '의견', '의견', '확인 전', '의견']
 # 다른 눈이 짚은 것, 원문에 없는 숫자
 assert not k(eye=[{'at': 'firms[0].how'}]) and not k(eye=[{'at': 'title'}]) and not k(eye=[{'at': 'what'}]) and k(eye=[{'at': 'who[0].kind'}]) and not k(when=[{'date': '2027-02-01', 'what': 'x'}], eye=[{'at': 'when[0].date'}])[0]['next']
+assert k(check='원문에서 못 찾은 숫자 99, 1200', when=[{'date': '2027-02-01', 'what': '1,200억 원 발표'}, {'date': '2027-02-03', 'what': '실적'}])[0]['next'] == [{'d': '2027-02-03', 't': '실적'}]
 assert not k(check='원문에서 못 찾은 숫자 1200', firms=[firm('AAA', '1,200억 원을 쓴다')]) and k(check='원문에서 못 찾은 숫자 12', firms=[firm('AAA', '1,200억 원을 쓴다')])
 # 개인 이야기와 메모는 어느 칸에 숨어도 나가지 않는다
 assert not k(private=True) and not k(firms=[firm('AAA', '석스님이 보신 회사')]) and not k(thought='이 회사 공장을 언제 짓는지 알고 싶다', firms=[firm('AAA', '공장을 언제 짓는지 알고 싶다는 글')]) and k(thought='전혀 다른 물음입니다 정말로')
 day('2027-01-05', [('1', '하나', {'thought': '다른 소재에 남긴 긴 메모 글이다', 'go': ['보관만']}), ('2', '둘', {'firms': [firm('AAA', '다른 소재에 남긴 긴 메모 글이다')]})]); assert not go()['radar']
+s = day('2027-01-05', [('1', '하나', {})]); s['items']['1']['eye'] = [{'at': 'firms[0].how'}]; json.dump(s, open(os.path.join(led, S.DIR, '2027-01-05.json'), 'w')); assert not go()['radar']      # 앱 몫을 만든 뒤에 짚은 잘못도 듣는다
 s = day('2027-01-05', [('1', '하나', {})]); s['items']['1']['private'] = True; json.dump(s, open(os.path.join(led, S.DIR, '2027-01-05.json'), 'w')); assert not go()['radar']      # 뒤에 개인으로 바뀐 것
 os.remove(os.path.join(led, S.DIR, '2027-01-05.json')); assert not go()['radar']      # 원본이 없어 맞춰 볼 수 없으면 내보내지 않는다
 # 주소: 그 글로 가는 것만
@@ -46,6 +48,8 @@ hub = tempfile.mkdtemp(); os.makedirs(hub + '/tech/data'); json.dump({'rows': [[
 t = str(dt.datetime.now(S.KST).date()); [os.remove(os.path.join(led, S.DIR, f)) for f in os.listdir(os.path.join(led, S.DIR))]; day(t, [('1', '오늘 것', {}), ('2', '다른 것', {'urls': []})])
 S.main([led, '--hub', hub, '--put', put]); m = os.stat(out).st_mtime_ns; S.main([led, '--hub', hub, '--put', put]); assert os.stat(out).st_mtime_ns == m and ids(S.get(put + '/daily/soje.json', 'radar', 'aaa')) == ['2', '1']
 S.main([led, '--hub', hub, 'drop', f'soje-{t}-2']); S.main([led, '--hub', hub, '--put', put]); assert ids(S.get(put + '/daily/soje.json', 'radar', 'AAA')) == ['1'] and S.get(put + '/daily/soje.json', 'cut', 'AAA') == []
+pub = tempfile.mkdtemp(); open(pub + '/projects.json', 'w').write('{}'); assert subprocess.run([sys.executable, S.__file__, led, '--hub', hub, '--put', pub + '/a/b'], capture_output=True).returncode and not os.path.exists(pub + '/a')
+R = [subprocess.Popen([sys.executable, S.__file__, led, '--hub', hub, 'drop', f'soje-{t}-{i}'], stdout=subprocess.DEVNULL) for i in range(20, 32)]; [r.wait() for r in R]; assert len(S.load(out)['cut']) == 13 and not [f for f in os.listdir(os.path.dirname(out)) if f.endswith('.tmp')]      # 한꺼번에 거둬도 번호를 잃지 않는다
 open(led + '/projects.json', 'w').write('{}'); assert subprocess.run([sys.executable, S.__file__, led], capture_output=True).returncode      # 공개 저장소에는 쓰지 않는다
 assert D.share.__doc__ and not any(f.startswith('20') for f in [os.path.basename(S.OUT)])      # 건수를 세는 쪽이 이 파일을 하루치로 읽지 않는다
 assert {a for g in D.GO for w, a in S.TO if w in g} == set(S.APPS) == {D.NAME[g] for g in D.GO for w, _ in S.TO if w in g}      # 소화가 이름을 바꿔 길이 끊기면 여기서 걸린다

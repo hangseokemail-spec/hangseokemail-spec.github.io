@@ -13,9 +13,9 @@
     return arr(d.items).filter(x => x && !off.has(x.id)).map(x => ({ ...x, _app: app, _name: an, _url: au, facts: arr(x.facts).filter(f => f?.t && !off.has(f.id) && (f.num == null || f.num.kind === '실제')) }));
   }).catch(() => { delete got[a]; return [] });
   const of = (t, self) => Promise.all((self ? APPS.filter(a => a !== self) : ['daily']).map(pull)).then(S => S.flat().filter(x => arr(x.firms).includes(t)).sort((a, b) => String(b.day ?? '').localeCompare(String(a.day ?? '')))).then(L => { const first = L.filter((x, i) => L.findIndex(y => y._app === x._app) === i); return [...first, ...L.filter(x => !first.includes(x))] });   // 앱마다 가장 새것 하나씩 먼저, 그다음 나머지
-  const kept = {}; let door;   // 이 기기가 로그인했나. 한 화면에서 한 번만 묻는다
+  let door;   // 이 기기가 로그인했나. 한 화면에서 한 번만 묻는다
   const ask = u => fetch(u, { cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(8000) }).then(r => r.ok ? r.json() : null).catch(() => null);
-  const soje = (t, self) => ['radar', 'top100', 'tech'].includes(self) ? (door ||= ask('/api/radar/me').then(j => { if (!j) door = null; return !!j?.unlocked })).then(y => y ? (kept[self + t] ||= ask(`/api/radar/soje?app=${self}&t=${encodeURIComponent(t)}`).then(j => { if (!j) delete kept[self + t]; return j })) : null).then(j => arr(j?.items).filter(x => x?.t)) : Promise.resolve([]);
+  const soje = (t, self) => ['radar', 'top100', 'tech'].includes(self) ? (door ||= ask('/api/radar/me').then(j => { if (!j) door = null; return !!j?.unlocked })).then(y => y ? grab(t, self) : []) : Promise.resolve([]), grab = (t, self) => ask(`/api/radar/soje?app=${self}&t=${encodeURIComponent(t)}`).then(j => arr(j?.items).filter(x => x?.t));
   const css = `.fdl{margin:auto;border:0;border-radius:16px;padding:0;width:min(620px,calc(100vw - 24px));max-height:min(720px,calc(100dvh - 32px));color:#1b2733;background:#fff;box-shadow:0 18px 50px #0b1a2b40;font:400 16px/1.6 Pretendard,system-ui,sans-serif;overflow:hidden}
 .fdl[open]{display:flex;flex-direction:column}.fdl::backdrop{background:#0b1a2b66}
 .fdl header{display:flex;align-items:center;gap:12px;padding:14px 12px 12px 20px;border-bottom:1px solid #e3e8ee}.fdl h2{margin:0;flex:1;font-size:19px;line-height:1.35}
@@ -39,6 +39,7 @@
     if (!box) {
       document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
       box = document.createElement('dialog'); box.className = 'fdl'; box.setAttribute('aria-labelledby', 'fdl-h'); document.body.append(box);
+      box.addEventListener('close', () => { box.innerHTML = '' });   // 비공개 글을 닫은 창에 남겨 두지 않는다
       box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-x]')) box.close() });
     }
     const apps = new Set(L.map(x => x._app)), oneApp = apps.size === 1;
@@ -47,9 +48,12 @@
     innerWidth <= 640 ? box.dataset.textfit = 'off' : delete box.dataset.textfit;   // 좁은 칸에서 양쪽 정렬을 하면 글자 사이가 벌어진다(TOP100 휴대폰)
     box.showModal(); box.querySelector('div').scrollTop = 0;
   }
-  window.fromDaily = (t, el, name, then, self) => { if (!el || !t) return; el.hidden = true; const id = el._daily = {}, all = of(t, self);
-    const show = (L, S) => { if (!L.length && !S.length || !el.isConnected || el._daily !== id) return;   // 그사이 다른 회사로 바뀌었으면 버린다
-      const onlyD = !S.length && L.every(x => x._app === 'daily'); el.textContent = L.length ? `${onlyD ? 'Daily' : '다른 앱'} 소식 ${L.length + S.length}` : `모은 소재 ${S.length}`; el.hidden = false; el.onclick = () => open(t, name, L, onlyD, S); then?.() };
-    all.then(L => show(L, []));
-    Promise.all([all, soje(t, self)]).then(([L, S]) => { const u = new Set(L.flatMap(x => factsOf(x, t)).flatMap(f => arr(f.src).map(s => s?.u))); S = S.filter(x => !x.u || !u.has(x.u)); if (S.length) show(L, S) }) };   // 위에 이미 나온 글의 소재는 두 번 보이지 않는다
+  window.fromDaily = (t, el, name, then, self) => { if (!el || !t) return; el.hidden = true; const id = el._daily = {}, all = of(t, self), here = () => el.isConnected && el._daily === id;   // 그사이 다른 회사로 바뀌었으면 버린다
+    const fresh = (L, S) => { const u = new Set(L.flatMap(x => factsOf(x, t)).flatMap(f => arr(f.src).map(s => s?.u))); return S.filter(x => !x.u || !u.has(x.u)) };   // 위에 이미 나온 글의 소재는 두 번 보이지 않는다
+    const show = (L, n) => { if (!here()) return; el.hidden = !(L.length + n);
+      el.textContent = L.length ? `${!n && L.every(x => x._app === 'daily') ? 'Daily' : '다른 앱'} 소식 ${L.length + n}` : `모은 소재 ${n}`;
+      el.onclick = async () => { const S = n ? fresh(L, await grab(t, self)) : []; if (!here()) return; if (S.length !== n) show(L, S.length);   // 비공개라 쥐고 있지 않고 누를 때마다 다시 받는다. 로그인이 풀렸으면 공개 소식만 남는다
+        if (L.length + S.length) open(t, name, L, !S.length && L.every(x => x._app === 'daily'), S) }; then?.() };
+    all.then(L => { if (L.length) show(L, 0) });
+    Promise.all([all, soje(t, self)]).then(([L, S]) => { const n = fresh(L, S).length; if (n) show(L, n) }) };
 })();

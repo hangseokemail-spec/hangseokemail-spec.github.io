@@ -5,7 +5,7 @@
   python3 soje_apps.py <장부> drop soje-2027-01-01-3 ...                 틀린 소재를 거둔다. 다시 만들어도 돌아오지 않는다
 소재 내용은 비공개다(core/data/POOL.md). 장부와 잠금 서버에만 두고, 화면은 로그인한 기기에서만 /api/radar/soje로 읽는다. 공개 파일에는 digest.py의 share()가 내는 건수뿐이다.
 대부분 원문을 확인하지 못한 남의 말이라 「사실」은 원문을 읽은 일어난 일에만 붙인다. 매매 값과 판단에는 쓰지 않는다."""
-import datetime as dt, glob, json, os, re, sys
+import contextlib, datetime as dt, glob, json, os, re, sys, tempfile
 
 KST = dt.timezone(dt.timedelta(hours=9))
 DIR, OUT = 'daily/소화', 'daily/소화/세앱.json'
@@ -20,9 +20,33 @@ sym = lambda t: str(t or '').strip().upper().replace('.', '-')                  
 
 
 def put(p, obj):
-    with open(p + '.tmp', 'w', encoding='utf-8') as f:
+    t = f'{p}.{os.getpid()}.tmp'
+    with open(t, 'w', encoding='utf-8') as f:
         json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
-    os.replace(p + '.tmp', p)
+    os.replace(t, p)
+
+
+def secret(p):
+    """비공개 글을 쓸 자리가 공개 저장소 안이면 쓰기 전에 멈춘다. 가판대 목록이 있는 곳이 허브다"""
+    q = os.path.realpath(p)
+    while True:
+        if os.path.exists(os.path.join(q, 'projects.json')):
+            sys.exit('공개 저장소 안에는 쓰지 않습니다: ' + p)
+        if os.path.dirname(q) == q:
+            return p
+        q = os.path.dirname(q)
+
+
+@contextlib.contextmanager
+def alone():
+    """밤 작업과 거두기가 겹쳐도 거둔 번호가 서로 덮이지 않게 한 번에 하나만"""
+    with open(os.path.join(tempfile.gettempdir(), f'soje_apps.{os.getuid() if hasattr(os, "getuid") else 0}.lock'), 'w') as f:
+        try:
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_EX)
+        except ImportError:      # 윈도우에는 없다
+            pass
+        yield
 
 
 def pairs(s):
@@ -54,16 +78,17 @@ def lines(day, x, know, today):
         return []
     hit = lambda k: {int(n) for a in eye for n in re.findall(k + r'\[(\d+)\]', a)}      # noqa: E731
     bad, late, F = hit('firms'), hit('when'), x.get('firms') or []
-    lost = [n for n in re.findall(r'\d[\d.]*', x['check'])] if '못 찾은' in str(x.get('check')) else []      # 원문에 없는 숫자가 든 줄은 옮기지 않는다
-    if any(n in re.findall(r'\d[\d.]*', x['title'].replace(',', '')) for n in lost):
+    nums = lambda s: set(re.findall(r'\d+(?:\.\d+)?', re.sub(r'(?<=\d),(?=\d)', '', str(s or ''))))      # noqa: E731
+    lost = nums(x['check']) if '못 찾은' in str(x.get('check')) else set()      # 원문에 없는 숫자가 든 글은 제목이든 일정이든 옮기지 않는다
+    if lost & nums(x['title']):
         return []
     out = []
     for i, f in enumerate(F):
         t, how = sym(f.get('ticker')) or know['name'].get(str(f.get('name') or '').strip(), ''), str(f.get('how') or '').strip()
-        if i in bad or t not in know['all'] or not how or set(lost) & set(re.findall(r'\d[\d.]*', how.replace(',', ''))) or any(t == s for s, _ in out):
+        if i in bad or t not in know['all'] or not how or lost & nums(how) or any(t == s for s, _ in out):
             continue
         names = {n for n in (f.get('name'), know['all'][t], t) if n and len(n) > 1}
-        nxt = [{'d': w['date'], 't': w['what']} for j, w in enumerate(x.get('when') or []) if j not in late and re.fullmatch(r'20\d\d-\d\d-\d\d', str(w.get('date'))) and w['date'] >= today and (len(F) == 1 or any(n in str(w.get('what')) for n in names))]
+        nxt = [{'d': w['date'], 't': w['what']} for j, w in enumerate(x.get('when') or []) if j not in late and re.fullmatch(r'20\d\d-\d\d-\d\d', str(w.get('date'))) and w['date'] >= today and not lost & nums(w.get('what')) and (len(F) == 1 or any(n in str(w.get('what')) for n in names))]
         u = next((u for u in x.get('urls') or [] if LINK.match(u)), '')
         out.append((t, {'id': f'soje-{day}-{x["id"]}', 'day': day, 'k': label(x, 'stage' in eye), 'h': x['title'], 't': how + '.' * how.endswith('다'), 'u': u, 'next': nxt[:2]}))
     return out
@@ -78,12 +103,13 @@ def build(led, know, old=None, now=None):
         if day < first or not full or not d.get('done'):      # 원본과 맞춰 볼 수 없으면 내보내지 않는다
             continue
         memos = [flat(x.get('thought')) for x in full['items'].values() if x.get('thought')]
-        for x in sorted(d['items'], key=lambda x: -int(x['id'])):
+        ok = {x['id'] for x in d['items']}      # 소화가 앱에 내도 된다고 한 것만. 내용과 잘못 짚은 표시는 늘 원본에서 읽는다
+        for x in sorted((x for x in full['items'].values() if x['id'] in ok), key=lambda x: -int(x['id'])):
             to = {a for g in x.get('go') or [] for w, a in TO if w in g}
             if not to or x.get('source') == '못 읽음':
                 continue
             log['본 소재'] += 1
-            if (full['items'].get(x['id']) or {}).get('private') is not False or mine(x, memos):
+            if x.get('private') is not False or mine({k: v for k, v in x.items() if k not in ('thought', 'ask', 'why')}, memos):
                 log['개인 이야기라 뺌'] += 1
                 continue
             if f'soje-{day}-{x["id"]}' in cut:
@@ -119,8 +145,13 @@ def main(a):
     led, out = a[0], os.path.join(a[0], OUT)
     opt = lambda k, v=None: a[a.index(k) + 1] if k in a else v      # noqa: E731
     hub = opt('--hub', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-    if os.path.exists(os.path.join(led, 'projects.json')):
-        sys.exit('장부 자리가 공개 저장소입니다')
+    for p in filter(None, (led, opt('--put'))):
+        secret(p)
+    with alone():
+        work(a, led, out, hub, opt('--put'))
+
+
+def work(a, led, out, hub, to):
     old = load(out)
     if 'drop' in a:
         ids = [i for i in a[a.index('drop') + 1:] if i.startswith('soje-')]
@@ -130,8 +161,8 @@ def main(a):
     new, log = build(led, firms(hub), old)
     if not old or any(old.get(k) != new[k] for k in ('by', 'cut')):
         put(out, new)
-    if opt('--put'):
-        d = os.path.join(opt('--put'), 'daily')
+    if to:
+        d = os.path.join(to, 'daily')
         os.makedirs(d, exist_ok=True)
         put(os.path.join(d, 'soje.json'), load(out))
     print('소재함에서 세 앱으로:', ', '.join(f'{k} {v}' for k, v in log.items()))
