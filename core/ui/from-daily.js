@@ -17,7 +17,7 @@
 .fdl header{display:flex;align-items:center;gap:12px;padding:14px 12px 12px 20px;border-bottom:1px solid #e3e8ee}.fdl h2{margin:0;flex:1;font-size:19px;line-height:1.35}
 .fdl header button{min-width:56px;min-height:44px;border:0;border-radius:10px;background:#eef2f6;color:inherit;padding:0 12px;text-align:center;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .fdl div{overflow:auto;padding:4px 20px 16px}.fdl article{padding:16px 0}.fdl article+article{border-top:1px solid #e3e8ee}
-.fdl h3 a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}.fdl h3{margin:2px 0 10px;font-size:18px;line-height:1.4;text-wrap:balance}.fdl small{color:#5b6875;font-size:14px}
+.fdl h3 a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}.fdl h3{word-break:keep-all;margin:2px 0 10px;font-size:18px;line-height:1.4;text-wrap:balance}.fdl small{color:#5b6875;font-size:14px}
 .fdl dl{display:grid;grid-template-columns:78px 1fr;gap:8px 12px;margin:0}.fdl dt{grid-column:1;margin:0;padding:0;border:0;color:#5b6875;font-weight:600;font-size:15px}.fdl dd{grid-column:2;margin:0;padding:0;border:0;word-break:keep-all}.fdl dl>tf-j{display:none}.fdl dd p{margin:0 0 6px}.fdl dd b{font-weight:700}.fdl dd a{color:#24539b;font-size:14px;margin-left:6px}
 .fdl footer{padding:0 20px 14px}.fdl footer a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:#1b2733;color:#fff;text-decoration:none;font-weight:600}`;
   const su = f => arr(f.src).map(s => web(s?.u)).find(Boolean), lnk = (u, s) => u ? `<a href="${esc(u)}"${web(u) ? ' target="_blank" rel="noopener"' : ''}>${s}</a>` : s;
