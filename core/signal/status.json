@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-02T13:06:56+09:00",
+ "updated": "2027-01-02T13:24:29+09:00",
  "letters": {
   "core/signal/hq/inbox/20270101-1219-자리밀림.md": {
    "app": "hq",
@@ -336,6 +336,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2027-01-02T12:17:34+09:00",
+   "again": "2027-01-02T13:24:29+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk4vZQ8dnXor7Aq5NXY"
   },
   "core/signal/hq/inbox/20270101-1350-b-결과.md": {
