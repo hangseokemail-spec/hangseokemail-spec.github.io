@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2027-01-02T08:50+09:00",
+ "built": "2027-01-02T09:23+09:00",
  "days": 30,
  "n": 8,
  "about": "실적 레이더 어닝콜 묶음(core/radar/events.py, 레이더가 새로 그릴 때마다). 인용 원문 없음 — 요지·숫자만. 브리프 Front earn·cal_look, TOP100, 석코노미가 녹취를 다시 열지 않고 이것을 읽는다.",
@@ -151,7 +151,7 @@
    "period": "FY2027 2분기",
    "chain": "ai_infra",
    "node": "cloud",
-   "rank": 34,
+   "rank": 35,
    "verdict": {
     "tag": null,
     "label": null,
@@ -735,17 +735,17 @@
      "at": "2026-12-09"
     },
     {
-     "ticker": "PG",
-     "rel": "partner",
-     "conf": "said",
-     "line": "어도비 콜(12/9): 포장 디자인 AI 공동 개발",
-     "at": "2026-12-09"
-    },
-    {
      "ticker": "KO",
      "rel": "customer",
      "conf": "said",
      "line": "어도비 콜(12/9): 이번 분기 계약 고객",
+     "at": "2026-12-09"
+    },
+    {
+     "ticker": "PG",
+     "rel": "partner",
+     "conf": "said",
+     "line": "어도비 콜(12/9): 포장 디자인 AI 공동 개발",
      "at": "2026-12-09"
     },
     {
@@ -871,7 +871,7 @@
    "period": "FY2026 4분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 85,
+   "rank": 86,
    "verdict": {
     "tag": null,
     "label": null,
