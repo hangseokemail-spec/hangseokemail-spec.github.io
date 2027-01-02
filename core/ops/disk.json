@@ -1,31 +1,35 @@
 {
- "at": "2027-01-02 04:13",
+ "at": "2027-01-02 10:14",
  "total_gb": 57.1,
- "used_gb": 46.7,
- "free_gb": 10.3,
- "pct": 81.9,
+ "used_gb": 47.5,
+ "free_gb": 9.5,
+ "pct": 83.3,
  "level": "warn",
  "clones": {
-  "n": 1,
-  "gb": 0.02
+  "n": 2,
+  "gb": 0.05
+ },
+ "dedupe": {
+  "n": 22610,
+  "gb": 0.33
  },
  "share": {
   "n": 10,
-  "gb": 0.64,
-  "busy": 1,
+  "gb": 1.85,
+  "busy": 2,
   "bad": []
  },
  "rest": {
-  "n": 2,
-  "gb": 1.01,
+  "n": 6,
+  "gb": 0.0,
   "kept": []
  },
  "offload": {
-  "pct": 81.9,
+  "pct": 83.6,
   "urgent": false,
-  "moved": 0,
-  "gb": 0.0,
-  "kept_secret": 103,
+  "moved": 541,
+  "gb": 0.12,
+  "kept_secret": 30,
   "unverified": 0,
   "items": [
    {
@@ -35,8 +39,9 @@
    },
    {
     "path": "home/.gemini/antigravity-cli/brain",
-    "files": 0,
-    "gb": 0.0
+    "files": 151,
+    "gb": 0.01,
+    "moved": 151
    },
    {
     "path": "home/.gemini/antigravity-cli/conversations",
@@ -45,28 +50,44 @@
    },
    {
     "path": "home/.codex/sessions",
-    "files": 0,
-    "gb": 0.0
+    "files": 61,
+    "gb": 0.02,
+    "moved": 61
+   },
+   {
+    "path": "home/.codex-b/sessions",
+    "files": 15,
+    "gb": 0.0,
+    "moved": 15
    },
    {
     "path": "home/.claude/projects",
-    "files": 0,
-    "gb": 0.0
+    "files": 170,
+    "gb": 0.07,
+    "moved": 170
    },
    {
     "path": "logs",
     "files": 0,
     "gb": 0.0
+   },
+   {
+    "path": "data/kiwoom",
+    "files": 93,
+    "gb": 0.01,
+    "moved": 93
+   },
+   {
+    "path": "data/alpaca",
+    "files": 51,
+    "gb": 0.0,
+    "moved": 51
    }
   ],
-  "after": 81.9
+  "after": 83.3
  },
  "goal": "50% 아래(12/17 석스님)",
  "hist": [
-  {
-   "at": "2026-12-28 00:13",
-   "pct": 69.2
-  },
   {
    "at": "2026-12-28 01:13",
    "pct": 68.7
@@ -254,6 +275,10 @@
   {
    "at": "2027-01-02 04:13",
    "pct": 81.9
+  },
+  {
+   "at": "2027-01-02 10:14",
+   "pct": 83.3
   }
  ]
 }
