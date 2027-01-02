@@ -1,57 +1,51 @@
 {
- "at": "2027-01-02T09:32+09:00",
+ "at": "2027-01-02T09:40+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 14,
+ "waiting": 11,
  "late": [
   {
    "job": "radar-ko",
    "why": "cron",
    "since": "2027-01-02T08:32+09:00",
-   "min": 60
+   "min": 68
   },
   {
    "job": "agy-usage",
    "why": "watch",
    "since": "2027-01-02T08:40+09:00",
-   "min": 51
+   "min": 59
   },
   {
    "job": "agent-tasks",
    "why": "watch",
    "since": "2027-01-02T08:42+09:00",
-   "min": 49
+   "min": 57
   },
   {
    "job": "report-card",
    "why": "after",
    "since": "2027-01-02T08:45+09:00",
-   "min": 47
+   "min": 55
   },
   {
    "job": "radar-yf",
    "why": "cron",
    "since": "2027-01-02T08:45+09:00",
-   "min": 47
+   "min": 55
   },
   {
    "job": "pair-review-cli",
    "why": "cron",
    "since": "2027-01-02T08:45+09:00",
-   "min": 47
+   "min": 55
   },
   {
    "job": "etf-us-changes",
    "why": "cron",
    "since": "2027-01-02T08:45+09:00",
-   "min": 47
-  },
-  {
-   "job": "kpmg-new",
-   "why": "queue",
-   "since": "2027-01-02T08:56+09:00",
-   "min": 35
+   "min": 55
   }
  ],
  "queue": [
@@ -62,28 +56,25 @@
   "radar-yf",
   "pair-review-cli",
   "etf-us-changes",
-  "kpmg-new",
   "radar-rebuild",
+  "peer-ideas-collect",
   "finance-map",
-  "deploy-kick",
-  "wealth-book",
-  "wealth-tell",
   "wealth-acct"
  ],
  "running": [
   {
    "job": "finance-map-daily",
    "since": "2027-01-02T09:11+09:00",
-   "min": 21
+   "min": 29
   },
   {
    "job": "inst-research",
    "since": "2027-01-02T09:25+09:00",
-   "min": 7
+   "min": 15
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T09:32+09:00",
+   "since": "2027-01-02T09:40+09:00",
    "min": 0
   }
  ],
