@@ -1,65 +1,60 @@
 {
- "at": "2027-01-02T23:50+09:00",
+ "at": "2027-01-03T00:02+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 6,
+ "waiting": 7,
  "late": [
-  {
-   "job": "report-global",
-   "why": "cron",
-   "since": "2027-01-02T21:20+09:00",
-   "min": 150
-  },
   {
    "job": "firm-past",
    "why": "watch",
    "since": "2027-01-02T22:03+09:00",
-   "min": 107
+   "min": 119
   },
   {
    "job": "top100-call-key",
    "why": "after",
    "since": "2027-01-02T22:40+09:00",
-   "min": 70
+   "min": 82
   },
   {
    "job": "radar-ko",
    "why": "after",
    "since": "2027-01-02T23:17+09:00",
-   "min": 33
+   "min": 44
+  },
+  {
+   "job": "hq-letter-api",
+   "why": "watch",
+   "since": "2027-01-02T23:24+09:00",
+   "min": 38
   }
  ],
  "queue": [
-  "report-global",
   "firm-past",
   "top100-call-key",
   "radar-ko",
   "hq-letter-api",
+  "radar-rebuild",
+  "wealth-acct",
   "deploy-kick"
  ],
  "running": [
   {
-   "job": "agy-usage",
-   "since": "2027-01-02T23:47+09:00",
-   "min": 3
-  },
-  {
-   "job": "radar-yf",
-   "since": "2027-01-02T23:49+09:00",
-   "min": 1
+   "job": "polish-daily",
+   "since": "2027-01-03T00:01+09:00",
+   "min": 0
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T23:50+09:00",
+   "since": "2027-01-03T00:01+09:00",
    "min": 0
   }
  ],
  "held": [
-  "light",
+  "control",
   "light2",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-hangseokemail-spec.github.io@main+yf",
   "repo-hangseokemail-spec.github.io@main",
   "server"
  ],
