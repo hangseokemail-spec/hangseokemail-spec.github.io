@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T09:20+09:00",
+ "at": "2027-01-02T09:32+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
@@ -9,49 +9,49 @@
    "job": "radar-ko",
    "why": "cron",
    "since": "2027-01-02T08:32+09:00",
-   "min": 48
+   "min": 60
   },
   {
    "job": "agy-usage",
    "why": "watch",
    "since": "2027-01-02T08:40+09:00",
-   "min": 39
+   "min": 51
   },
   {
    "job": "agent-tasks",
    "why": "watch",
    "since": "2027-01-02T08:42+09:00",
-   "min": 37
+   "min": 49
   },
   {
    "job": "report-card",
    "why": "after",
    "since": "2027-01-02T08:45+09:00",
-   "min": 35
+   "min": 47
   },
   {
    "job": "radar-yf",
    "why": "cron",
    "since": "2027-01-02T08:45+09:00",
-   "min": 35
+   "min": 47
   },
   {
    "job": "pair-review-cli",
    "why": "cron",
    "since": "2027-01-02T08:45+09:00",
-   "min": 35
+   "min": 47
   },
   {
    "job": "etf-us-changes",
    "why": "cron",
    "since": "2027-01-02T08:45+09:00",
-   "min": 35
+   "min": 47
   },
   {
-   "job": "inst-research",
+   "job": "kpmg-new",
    "why": "queue",
-   "since": "2027-01-02T08:48+09:00",
-   "min": 31
+   "since": "2027-01-02T08:56+09:00",
+   "min": 35
   }
  ],
  "queue": [
@@ -62,28 +62,28 @@
   "radar-yf",
   "pair-review-cli",
   "etf-us-changes",
-  "inst-research",
-  "a-copy-check",
-  "radar-rebuild",
   "kpmg-new",
-  "wealth-acct-ai",
+  "radar-rebuild",
   "finance-map",
-  "deploy-kick"
+  "deploy-kick",
+  "wealth-book",
+  "wealth-tell",
+  "wealth-acct"
  ],
  "running": [
   {
    "job": "finance-map-daily",
    "since": "2027-01-02T09:11+09:00",
-   "min": 9
+   "min": 21
   },
   {
-   "job": "wealth-acct-ai",
-   "since": "2027-01-02T09:14+09:00",
-   "min": 5
+   "job": "inst-research",
+   "since": "2027-01-02T09:25+09:00",
+   "min": 7
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T09:20+09:00",
+   "since": "2027-01-02T09:32+09:00",
    "min": 0
   }
  ],
@@ -93,8 +93,8 @@
   "repo-guru13f@main+mapd",
   "repo-hangseokemail-spec.github.io@main+watch",
   "repo-news-data@main",
+  "repo-seoks-ledger@main+long",
   "repo-seoks-ledger@main+mapd",
-  "repo-seoks-ledger@main+wai",
   "repo-seoks@main+mapd",
   "repo-top100@main+mapd",
   "server"
