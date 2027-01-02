@@ -4486,7 +4486,8 @@
    ],
    "late_ok_min": 40,
    "after": [
-    "top100-daily"
+    "top100-daily",
+    "top100-rank"
    ],
    "skip_if": "cd scripts && SITE_DIR=.. python3 refresh_px.py --check",
    "author": [
