@@ -18,7 +18,8 @@
   "fund"
  ],
  "done": [
-  "fund"
+  "fund",
+  "tech"
  ],
  "rcs": {
   "fund": [
@@ -26,9 +27,20 @@
    0,
    0,
    0
+  ],
+  "tech": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
   ]
  },
  "claimed": true,
+ "ok": true,
+ "end": true,
+ "sec": 1654,
  "lines": [
   "09:09 CPU 45.0% · 남은 메모리 9.8GB · 그래픽 0% · chrome 16% · 그 밖 13% · claude 3%",
   "09:11 CPU 24.7% · 남은 메모리 9.7GB · 그래픽 0% · chrome 27% · 그 밖 12% · webkit 0% · claude 0%",
@@ -50,6 +62,10 @@
   "fund webkit 2/2: 끝 코드 0 · 848초",
   "09:33 CPU 100.0% · 남은 메모리 10.0GB · 그래픽 0% · webkit 82% · 그 밖 10% · playwright 1% · git 0% · chrome 0%",
   "tech webkit 1/3: 끝 코드 0 · 326초",
-  "fund 적음: brief 새 판을 통과한 판으로 삼음\nmap 새 판을 통과한 판으로 삼음\ndaily 새 판을 통과한 판으로 삼음"
+  "fund 적음: brief 새 판을 통과한 판으로 삼음\nmap 새 판을 통과한 판으로 삼음\ndaily 새 판을 통과한 판으로 삼음",
+  "tech webkit 2/3: 끝 코드 0 · 263초",
+  "09:35 CPU 100.0% · 남은 메모리 10.8GB · 그래픽 0% · webkit 88% · 그 밖 6% · git 4% · node 0% · playwright 0%",
+  "tech webkit 3/3: 끝 코드 0 · 255초",
+  "tech 적음: tech 통과"
  ]
 }
