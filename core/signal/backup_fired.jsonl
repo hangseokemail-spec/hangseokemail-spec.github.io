@@ -684,3 +684,4 @@
 {"rel": "core/signal/hq/inbox/20270102-0916-b-결과.md", "at": "2027-01-02T17:29:56+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20270102-1008-b-결과.md", "at": "2027-01-02T17:29:56+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20270102-2009-수신기판정-20270101-2014.md", "at": "2027-01-02T21:48:09+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20270101-2259-api-결과.md", "at": "2027-01-02T23:27:57+09:00", "app": "hq", "status": "fired", "http": 200}
