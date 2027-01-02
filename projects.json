@@ -1101,11 +1101,11 @@
         "spine": "/icons/tile/seokslab-s.webp",
         "bg": "#ff5a3c",
         "tone": "dark",
-        "pos": "50% 47%",
+        "pos": "50% 50%",
         "face": "black",
         "lock": true,
         "find": "잡지 과학 기술 바이오 석스랩",
-        "about": "일요일마다 읽는\n과학과 물건"
+        "about": "일요일마다 읽는\n기술과 생명"
       }
     },
     {
