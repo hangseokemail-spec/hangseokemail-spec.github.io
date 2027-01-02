@@ -1,7 +1,7 @@
 {
- "at": "2027-01-02T09:36:58+09:00",
- "run": "77af8268-1798850218",
- "sha": "77af8268e81f",
+ "at": "2027-01-02T09:51:22+09:00",
+ "run": "2945e96c-1798851082",
+ "sha": "2945e96c3ce4",
  "by": "home-desktop-knu9eat",
  "lane": "fast",
  "lane_apps": [
@@ -14,22 +14,16 @@
   "daily"
  ],
  "apps": [
-  "tech",
-  "daily"
+  "tech"
  ],
  "done": [
-  "daily",
   "tech"
  ],
  "rcs": {
-  "daily": [
-   0,
-   0
-  ],
   "tech": [
-   1,
-   1,
-   1,
+   0,
+   0,
+   0,
    1,
    1,
    1
@@ -38,24 +32,20 @@
  "claimed": true,
  "ok": true,
  "end": true,
- "sec": 853,
+ "sec": 733,
  "lines": [
-  "09:37 CPU 99.5% · 남은 메모리 12.9GB · 그래픽 0% · webkit 45% · 그 밖 27% · claude 3% · node 3% · playwright 2%",
-  "daily chromium: 끝 코드 0 · 18초",
-  "daily webkit: 끝 코드 0 · 21초",
-  "09:39 CPU 100.0% · 남은 메모리 10.1GB · 그래픽 0% · 그 밖 28% · chrome 18% · webkit 13% · git 8% · node 0%",
-  "daily 적음: daily 통과\ndaily 새 판을 통과한 판으로 삼음",
-  "09:42 CPU 58.9% · 남은 메모리 12.1GB · 그래픽 0% · 그 밖 19% · chrome 14% · git 10% · webkit 6% · claude 1%",
-  "09:44 CPU 82.0% · 남은 메모리 9.0GB · 그래픽 0% · 그 밖 36% · chrome 20% · webkit 19% · playwright 1% · node 1%",
-  "tech chromium 1/3: 끝 코드 1 · 411초",
-  "tech chromium 2/3: 끝 코드 1 · 416초",
-  "tech chromium 3/3: 끝 코드 1 · 413초",
-  "09:46 CPU 100.0% · 남은 메모리 11.0GB · 그래픽 0% · webkit 70% · 그 밖 16% · node 2% · git 0% · python 0%",
-  "09:48 CPU 99.7% · 남은 메모리 13.4GB · 그래픽 0% · webkit 73% · 그 밖 18% · node 2% · python 1% · playwright 1%",
-  "tech webkit 1/3: 끝 코드 1 · 327초",
-  "09:50 CPU 45.6% · 남은 메모리 14.3GB · 그래픽 0% · 그 밖 15% · webkit 14% · python 8% · playwright 0%",
-  "tech webkit 2/3: 끝 코드 1 · 315초",
-  "tech webkit 3/3: 끝 코드 1 · 319초",
+  "09:51 CPU 26.6% · 남은 메모리 14.9GB · 그래픽 0% · 그 밖 21% · git 0% · python 0% · chrome 0% · claude 0%",
+  "09:53 CPU 54.4% · 남은 메모리 12.2GB · 그래픽 0% · chrome 27% · 그 밖 8% · git 1% · claude 0%",
+  "09:55 CPU 34.1% · 남은 메모리 12.3GB · 그래픽 0% · 그 밖 8% · chrome 7% · claude 0% · node 0%",
+  "09:57 CPU 87.9% · 남은 메모리 12.5GB · 그래픽 0% · chrome 65% · 그 밖 23% · node 1% · git 0% · claude 0%",
+  "tech chromium 3/3: 끝 코드 0 · 338초",
+  "tech chromium 1/3: 끝 코드 0 · 338초",
+  "tech chromium 2/3: 끝 코드 0 · 340초",
+  "09:59 CPU 100.0% · 남은 메모리 12.5GB · 그래픽 0% · webkit 75% · 그 밖 14% · playwright 1% · claude 1% · node 0%",
+  "10:01 CPU 18.8% · 남은 메모리 14.4GB · 그래픽 0% · webkit 33% · 그 밖 15% · chrome 8% · node 3% · playwright 1%",
+  "tech webkit 1/3: 끝 코드 1 · 318초",
+  "tech webkit 2/3: 끝 코드 1 · 319초",
+  "tech webkit 3/3: 끝 코드 1 · 321초",
   "tech 적음: tech 통과 못 함(조각 6/6)"
  ]
 }
