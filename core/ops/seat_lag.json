@@ -1,18 +1,31 @@
 {
- "at": "2027-01-03T02:30+09:00",
- "state": "늦음",
+ "at": "2027-01-03T02:40+09:00",
+ "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 2,
+ "waiting": 3,
  "late": [
+  {
+   "job": "agy-usage",
+   "why": "cron",
+   "since": "2027-01-03T01:47+09:00",
+   "min": 53
+  },
   {
    "job": "cover-watch",
    "why": "cron",
    "since": "2027-01-03T02:00+09:00",
+   "min": 40
+  },
+  {
+   "job": "now",
+   "why": "cron",
+   "since": "2027-01-03T02:10+09:00",
    "min": 30
   }
  ],
  "queue": [
+  "agy-usage",
   "cover-watch",
   "now"
  ],
@@ -20,16 +33,16 @@
   {
    "job": "backup-drive",
    "since": "2027-01-03T01:48+09:00",
-   "min": 42
-  },
-  {
-   "job": "bank-take",
-   "since": "2027-01-03T02:30+09:00",
-   "min": 0
+   "min": 52
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-03T02:30+09:00",
+   "since": "2027-01-03T02:40+09:00",
+   "min": 0
+  },
+  {
+   "job": "wealth-port-sync",
+   "since": "2027-01-03T02:40+09:00",
    "min": 0
   }
  ],
@@ -38,8 +51,8 @@
   "light2",
   "repo-hangseokemail-spec.github.io@main+watch",
   "repo-hangseokemail-spec.github.io@main",
-  "repo-seoks-ledger@main+late",
+  "repo-seoks-ledger@main",
   "server"
  ],
- "letter_at": "2027-01-02T23:50+09:00"
+ "letter_at": "2027-01-03T02:40+09:00"
 }
