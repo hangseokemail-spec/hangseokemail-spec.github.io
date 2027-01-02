@@ -30,7 +30,8 @@ UNITS = tuple(T.jload(os.path.join(HUB, 'core', 'ui', 'gate', 'units.json'), {})
 LANES = {'fast': tuple(a for a in UNITS if a != SLOW), 'brief': (SLOW,)}
 # 앱마다 조각 수. 깃허브(4코어, 조각 셋)에서 브리프 한 조각이 크롬 5분·사파리 8~11분이라 통째로는 12코어에서도 15분쯤 걸린다.
 # 조각마다 창 GATE_JOBS개, 줄마다 GATE_PROCS조각만 함께 돌린다. 전에는 조각마다 코어 수만큼(12개) 창을 열어 서로 밀리다 모두 시간을 넘겼다(12/25 13:30)
-PARTS = {'brief': 6, 'pb': 4, 'ta': 3, 'fund': 2, 'regime': 2}
+# tech는 화면 1512장이라 통째로는 사파리가 846초 걸렸고, 컴퓨터가 바쁠 때 900초를 넘겨 처음부터 다시 쟀다(1/1 14:47)
+PARTS = {'brief': 6, 'pb': 4, 'ta': 3, 'tech': 3, 'fund': 2, 'regime': 2}
 GATE_JOBS, GATE_PROCS = 4, 3
 GATE_MAX_S = {'fast': 900, 'brief': 1200, 'pr': 1200}     # 조각 하나 상한 — 넘으면 끊고 한 번 더
 RUN_MAX_MIN = 120            # 한 바퀴 상한 — 넘으면 죽은 것으로 보고 끊음

@@ -42,7 +42,8 @@ def tickers(hub):
     import events
     R = events.read_R(os.path.join(hub, 'radar', 'index.html'))
     # 12/19 석스님 "이건 해야 하는 거니까 그냥 하면 됨" — 삼성전자(005930.KS)·폭스콘(2317.TW)처럼 거래소 꼬리 붙은 외국 티커도(통화는 ccy로 밝힘)
-    return sorted(t for t in (R.get('companies') or {}) if re.match(r'^[A-Z0-9][A-Z0-9\-]*(\.[A-Z]{1,3})?$', t))
+    import top_list      # 기업 TOP150도 같이(2027-01-02 "150개 수집하자 앞으로")
+    return sorted(t for t in set(R.get('companies') or {}) | set(top_list.tickers()) if re.match(r'^[A-Z0-9][A-Z0-9\-]*(\.[A-Z]{1,3})?$', t))
 
 
 def _num(v):

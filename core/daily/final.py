@@ -3,6 +3,7 @@
   python3 core/daily/final.py <판.json | 글.md | 글.txt> ...   막음이 있으면 끝 코드 1
 목록의 원본은 프로젝트 파일 지적.md이고 번호가 같다. 여기에는 코드로 잡을 수 있는 것만 있다. 0이 나와도 나머지는 글을 쓰지 않은 AI가 목록과 견준다.
 서버 작업 daily-put도 판을 놓기 전에 이 검사를 돌린다."""
+import datetime as dt
 import importlib.util
 import json
 import os
@@ -13,6 +14,9 @@ HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 S = importlib.util.spec_from_file_location('check', os.path.join(HUB, 'core/skills/seoks-writing/check.py'))
 check = importlib.util.module_from_spec(S)
 S.loader.exec_module(check)
+S = importlib.util.spec_from_file_location('day', os.path.join(HUB, 'core/daily/day.py'))
+day = importlib.util.module_from_spec(S)
+S.loader.exec_module(day)
 # (번호, 막음인가, 찾는 말, 이렇게 고친다)
 RULES = [
     (14, 1, r'[가-힣]니다(?=[.?!]|$)(?<!아니다)|[가-힣](?:까요|세요|[어아여해]요|네요|지요|죠)(?=[.?!]|$)', '"~다"로 맺는다'),
@@ -32,6 +36,10 @@ RULES = [
     (25, 1, r'(?:라고|다고|자고) (?:썼다|쓴다|적었다|적는다)(?=[.,\n]|$)', '말했다, 주장했다, 언급했다, 밝혔다'),
     (26, 1, r'(?:판단|의견|생각|말|주장)(?:을|를|은|는)? ?[^.\n]{0,6}거(?:둔다|뒀다|두었다)|새 고리|솜씨가', '늘 쓰는 말로. 주어와 서술어만 읽어도 뜻이 통하게'),
     (29, 1, r'투기 등급 ?(?:바로 위|직전|한 칸 위)(?![^.\n]{0,24}BB)', '등급(BBB- 등)과 매긴 날, 매긴 곳을 적는다'),
+    (52, 1, r'(?:확인하지|확인할 수|찾지|찾을 수) (?:못했다|없었다)|(?:자료|보도|발표)에는? 없었다', '못 찾았다는 말을 쓰지 않는다. 받쳐지는 사실로 바꾸거나 그 문장을 뺀다'),
+    # 1/2 09:12 "가운데값이 뭐야? 무슨 의미인지 모르겠음", 09:13 "주어가 애매함"
+    (53, 1, r'(?:가운데|중간|중앙|중위)[ -]?(?:값|수치)|중위수|한가운데(?:로|는|값)|표준편차|사분위', '"스물네 번 가운데 열두 번은 15%포인트 넘게 뒤졌다"처럼 몇 번 가운데 몇 번인지로 푼다'),
+    (54, 0, r'(?:^|[.\]*"] ?)(?:이 |그 )?회사(?:는|가) |(?<![가-힣])이 회사(?:는|가|의) ', '회사가 둘 이상 나오는 문단이면 회사 이름을 주어로 쓴다'),
     (0, 1, r'daily/inbox|평단가|(?<![가-힣])[내제] (?:계좌|평단|보유)', '누구나 읽는 판이다. 보유 이야기와 파일 자리를 뺀다'),
 ]
 
@@ -44,9 +52,17 @@ def look(t):
 def edition(d):
     """판의 짜임에서 보이는 것"""
     out, L = [], d.get('articles') or []
-    if len(L) != 3:
+    week = day.fill(dt.date.fromisoformat(d['date']))   # 1/2 06:46 석스님: 미국 장이 쉰 다음 날은 Seoks Weekly, 다른 탭 없이 두세 편
+    flag = d.get('week', 0)   # 빈 객체나 true를 파이썬과 화면이 다르게 읽는다. 0이나 1만 받는다
+    if type(flag) is not int or flag != int(week):
+        out.append((30, 1, f"{d['date']}은 {'Seoks Weekly' if week else 'Seoks Daily'}인 날", 'week 표시를 day.py에 맞춘다(python3 core/daily/day.py <날짜> --fix <판.json>)'))
+    if week and any(k in d for k in ('ind', 'flow', 'res')):   # 빈 칸도 화면은 탭으로 연다
+        out.append((30, 1, 'Seoks Weekly에 다른 탭이 남음', '경제 지표, 유동성과 심리, 리서치를 뺀다'))
+    if week and not 2 <= len(L) <= 3:
+        out.append((30, 1, f'핵심 글 {len(L)}편', '두세 편만 낸다'))
+    if not week and len(L) != 3:
         out.append((30, 1, f'심층 기사 {len(L)}편', '세 편만 낸다'))
-    if not 1 <= len(d.get('res') or []) <= 2:
+    if not week and not 1 <= len(d.get('res') or []) <= 2:
         out.append((38, 1, f"리서치 분석 {len(d.get('res') or [])}편", '한 편, 많아야 두 편'))
     if d.get('sample') or '견본' in json.dumps(d, ensure_ascii=False):
         out.append((0, 1, '견본 표시가 남음', '실제 글로 바꾼다'))

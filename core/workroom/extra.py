@@ -2,7 +2,7 @@
 """작업실 상태(/api/workroom/state)에 얹는 칸들. 모두 이미 있는 기록에서 만들고 모델을 부르지 않는다.
 
   usage  AI마다 남은 사용량   core/ops/ai_usage*.json (core/runner/ai_usage.py가 서버와 집 PC에서 잰 값)
-  map    금융 노선도          core/runner/jobs.json, core/ops/runner_status.json, 자료 폴더 workroom/now (map_state.py)
+  map    금융 노선도          core/runner/jobs.json, core/ops/runner_status.json, 자료 폴더 workroom/now, 장부 finance-map/map.json (map_state.py)
   relay  넘기고 받는 흐름      core/design/desk/box (디자인 검수 장부의 맡긴 시각과 답한 시각)
   next   다음 일정            core/ops/fin_stop/plan.json, B가 쉬는 시간의 끝, 편지의 마감 (board.py)
   alarm  먼저 볼 것            승인실 질문, 전달 안 된 답, 정기 업무 누락, 막힌 것. 줄마다 이어받을 글(take)
@@ -27,7 +27,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 SEAT = {'오퍼스': 'ca', '클로드': 'ca', '아스트라': 'astra', '네온': 'gem', '뮤즈': 'muse', '피클': 'pickle', '그록': 'grok'}
-USAGE = {'claude-a': 'ca', 'claude-b': 'cb', 'astra': 'astra', 'astra-b': 'astra-b', 'neon': 'gem', 'grok': 'grok', 'muse': 'muse', 'pickle': 'pickle', 'api': 'api', 'neon-chat': 'gem-chat'}
+USAGE = {'claude-a': 'ca', 'claude-b': 'cb', 'astra': 'astra', 'astra-b': 'astra-b', 'neon': 'gem', 'grok': 'grok', 'muse': 'muse', 'pickle': 'pickle', 'api': 'api', 'neon-chat': 'gem-chat', 'agy-claude': 'gem-claude'}
 NAMES = {'ca': '클로드 A가', 'astra': '아스트라가', 'gem': '네온이', 'grok': '그록이', 'muse': '뮤즈가', 'pickle': '피클이'}
 OLD_MIN = 100     # 서버가 30분마다 잰다(12/30 석스님 "남은 용량 확인 텀은 주기가 어찌 되지?"). 긴 작업 하나에 막혀도 견디게 잡았고, 그보다 오래된 값은 '마지막 값'
 HAND_MIN = 130    # 뮤즈, 피클, 제미나이 채팅은 한 시간마다(12/30 석스님 "아무리 못해도 1시간"). 한 번 거르면 흐리게
@@ -353,13 +353,14 @@ def bad_now(L, api):
     return get(L, api, 30).get('bad') or []
 
 
-def running(folder, now):
-    out = []
+def now_files(folder, now):
+    """실행기가 작업의 시작과 끝마다 적는 파일 → {작업: {phase, start, end}}. 시작만 남고 오래된 것은 죽은 작업이라 뺀다."""
+    out = {}
     for p in glob.glob(os.path.join(folder, '*.json')):
         b = load(p, {})
-        t = ts(b.get('start') or b.get('at')) if isinstance(b, dict) else None
-        if t and b.get('phase') == 'run' and 0 <= (now - t).total_seconds() < RUN_MIN * 60:
-            out.append(os.path.basename(p)[:-5])
+        t = ts(b.get('start')) if isinstance(b, dict) else None
+        if t and (b.get('phase') != 'run' or 0 <= (now - t).total_seconds() < RUN_MIN * 60):
+            out[os.path.basename(p)[:-5]] = b
     return out
 
 
@@ -513,7 +514,7 @@ def get(L, api, keep=10):
     folders = (os.environ.get('GATE_LEDGER') or os.path.join(os.path.dirname(GATE), 'ledger'), core('ops', 'ask', 'ledger'))
     for k, f in (('usage', lambda: usage([load(p) for p in glob.glob(core('ops', 'ai_usage*.json')) + glob.glob(os.path.join(L, 'workroom-beats', 'usage-*.json'))] + ledger_usage(), now)),
                  ('credits', lambda: credits(gate, now, (load(os.path.join(api._LEDGER, 'command', 'credit', '일감.json')) or {}).get('credits') or [], folders)),
-                 ('map', lambda: mod('map_state').build(jobs, rs, running(os.path.join(L, 'workroom', 'now'), now), now, missed, cron_times, {x['name'] for x in (load(core('ops', 'fin_stop', '20261228.json')) or {}).get('server') or []})),
+                 ('map', lambda: mod('map_state').build(load(os.path.join(api._LEDGER, 'finance-map', 'map.json')), jobs, rs, now_files(os.path.join(L, 'workroom', 'now'), now), now, missed, cron_times, {x['name'] for x in (load(core('ops', 'fin_stop', '20261228.json')) or {}).get('server') or []}, load(core('data', 'apps', 'soje.json')))),
                  ('relay', lambda: relay([d for d in (load(p) for p in glob.glob(core('design', 'desk', 'box', '*.json'))) if isinstance(d, dict)], now)),
                  ('todo', lambda: todo(load(todo_file(L, api)), now, L, gate)),
                  ('next', lambda: upcoming(b, now)),

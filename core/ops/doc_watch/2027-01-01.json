@@ -1,0 +1,105 @@
+{
+ "date": "2027-01-01",
+ "made_at": "2027-01-01T22:03+09:00",
+ "by": "서버 Claude API(work)",
+ "docs": [
+  "core/daily/README.md",
+  "tech/README.md",
+  "core/NOW.md",
+  "core/notify/README.md",
+  "tools/GUIDE.md",
+  "core/runner/README.md",
+  "core/storage/README.md",
+  "core/ops/fin_stop/README.md",
+  "core/review/README.md",
+  "CLAUDE.md",
+  "core/workroom/README.md",
+  "core/game/README.md",
+  "core/design/README.md",
+  "core/skills/seoks-design/SKILL.md",
+  "core/skills/seoks-filings/SKILL.md",
+  "core/ops/ask/README.md",
+  "core/skills/seoks-storage/SKILL.md"
+ ],
+ "missing_paths": [
+  {
+   "file": "tools/GUIDE.md",
+   "path": "wealth/db"
+  },
+  {
+   "file": "core/storage/README.md",
+   "path": "core/storage/hub_archive.jsonl"
+  },
+  {
+   "file": "core/game/README.md",
+   "path": "core/signal/a-takeover/inbox/20261223-1010"
+  }
+ ],
+ "untested": [
+  "core/daily/passed.py",
+  "tech/engine.py",
+  "tech/screen.py",
+  "core/runner/disk.py",
+  "core/tools/deploy_cf.py",
+  "core/radar/past/build.py"
+ ],
+ "partial": false,
+ "conflicts": [
+  {
+   "file": "core/ops/fin_stop/README.md",
+   "rule": "자산관리사 계좌별 추천 회의를 새로 켜고 wealth-acct, wealth-acct-ai 등을 돌린다.",
+   "clash": "같은 표의 「자산관리사」 줄은 아직 '계좌별 추천, 매매 알림, 협의체, AI 글은 계속 끔'이라고 적고 있다.",
+   "fix": "기존 줄을 '매매 알림, share-board, 석스 콜, 대세 협의체는 계속 끔. 계좌별 추천 회의는 1/1부터 켬(아래 줄)'로 고친다."
+  },
+  {
+   "file": "core/daily/README.md",
+   "rule": "서버의 확인 코드가 들어오기 전에는 석스님이 보시기 전의 호를 latest.json에 넣지 않는다.",
+   "clash": "같은 문서의 올리는 차례 1번은 판을 daily/<날짜>.json에 쓰고 같은 내용을 바로 daily/latest.json으로 두라고 한다.",
+   "fix": "1번을 '판을 daily/<날짜>.json에 쓰고, 석스님이 보신 뒤에 같은 내용을 daily/latest.json으로 둔다'로 고친다."
+  },
+  {
+   "file": "core/skills/seoks-storage/SKILL.md",
+   "rule": "계좌번호나 잔고가 보이는 화면은 석스뱅크에 넣지 않고 bank.py stay로 남긴다(core/storage/README.md).",
+   "clash": "스킬의 「정리하는 차례」 1번은 설명 없는 파일을 하나씩 add로 적어 0개가 될 때까지 하라고만 한다.",
+   "fix": "1번에 '계좌번호나 잔고가 보이는 화면은 add 대신 bank.py stay <파일> --why \"<이유>\"로 남긴다'를 더한다."
+  }
+ ],
+ "tidy": [
+  {
+   "file": "core/workroom/README.md",
+   "what": "맨 위 절은 지시 흐름 판을 뺐다고 하는데, 아래에는 일감을 '지도와 지시 흐름에 함께 표시한다'는 옛 설명이 남아 있다.",
+   "fix": "'지도와 지시 흐름에 함께 표시한다'를 '지도에 표시한다'로 고친다."
+  },
+  {
+   "file": "core/storage/README.md",
+   "what": "백업 거울 줄에서 괄호 두 개가 잇달아 붙어, '다른 때 하면'이 작은 팩 150개 예외를 설명하는 것처럼 읽힌다.",
+   "fix": "'01~02시대에만 한다(다른 때 하면 옛 팩이 다음 백업까지 남아 두 벌이 됨). 다만 작은 팩이 150개를 넘으면 아무 때나 합친다'로 순서를 바꾼다."
+  },
+  {
+   "file": "tools/GUIDE.md",
+   "what": "문서에 적힌 wealth/db 경로가 저장소에 없다.",
+   "fix": "지금 쓰는 경로로 바꾸고, 서버나 비공개 자리의 경로라면 그 위치를 함께 적는다."
+  },
+  {
+   "file": "core/storage/README.md",
+   "what": "문서에 적힌 core/storage/hub_archive.jsonl 파일이 없다.",
+   "fix": "파일이 처음 실행될 때 생기는지 확인해 그렇다면 '처음 옮길 때 생김'을 적고, 아니면 지금 기록 경로로 바꾼다."
+  },
+  {
+   "file": "core/game/README.md",
+   "what": "문서에 적힌 core/signal/a-takeover/inbox/20261223-1010 경로가 없다.",
+   "fix": "옮겨진 위치를 확인해 경로를 바꾸고, 지워진 기록이면 해당 참조를 뺀다."
+  }
+ ],
+ "tests": [
+  {
+   "file": "tech/engine.py",
+   "test_file": "tech/tests/test_engine.py",
+   "draft": "import os, sys\nsys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))\nimport engine\n\nassert abs(engine.sma([1, 2, 3, 4, 5], 3)[-1] - 4) < 1e-9\nassert abs(engine.ema([7.0] * 20, 5)[-1] - 7) < 1e-9\nprint('ok')\n"
+  }
+ ],
+ "cost": {
+  "calls": 1,
+  "usd": 0.1022
+ }
+}

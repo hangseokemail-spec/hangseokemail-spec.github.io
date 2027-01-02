@@ -43,10 +43,10 @@ body.cut .map,body.cut .mgoing .nl{filter:grayscale(.85);opacity:.6}
 @media (min-width:1500px) and (min-aspect-ratio:3/2){
   /* 넓은 창: 남은 사용량을 왼쪽 아래 빈 곳으로 올려 집이 창 바닥까지 커진다(1/1 디자인팀) */
   #app{grid-template:44px auto minmax(0,1fr)/340px minmax(0,1fr) 360px;grid-template-areas:"top top top" "todo map work" "fuel map work";gap:8px 10px}
-  .top{grid-area:top}.main{display:contents}.col{max-height:50vh}
+  .top{grid-area:top}.main{display:contents}.col{max-height:50vh}.mdo.on{min-height:0}   /* 하실 일이 적은 날은 그 높이만 쓰고 남은 자리를 사용량에 넘긴다. 다섯이면 다섯 다 보인다(1/2 디자인팀) */
   .bar:has(#fuel){grid-area:fuel;display:block;height:auto;padding:12px 14px;border-radius:16px;overflow:auto;flex-wrap:wrap;scrollbar-width:thin}.bar:has(#fuel) .connect{display:none}.bar:has(#fuel) .bsky{display:block;margin-top:10px;white-space:normal}
-  .bar:has(#fuel) .bteams{display:block;overflow:visible}#fuel{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;width:100%;padding:0}#fuel>b{font-size:16px;font-weight:800;margin-bottom:2px}
-  #fuel .fu,#fuel .fu:is(.low,.soon,.duo,.none,.api){width:100%;min-height:42px;gap:8px;padding:5px 10px 5px 6px}#fuel .fu .slot{flex:1;min-width:0}#fuel .fu.duo,#fuel .fu.api{display:grid;grid-template-columns:auto minmax(0,1fr)}#fuel .fu.duo .mav{grid-row:span 2}#fuel .fu.api .apl{display:none}#fuel .fu.api .slot,#fuel .fu.duo .slot{grid-column:2;margin:0;border-left:0}
+  .bar:has(#fuel) .bteams{display:block;overflow:visible}#fuel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;padding:0}#fuel>b{font-size:16px;font-weight:800;margin-bottom:2px}#fuel>b,#fuel>small,#fuel .fu:is(.low,.soon,.duo,.none,.api){grid-column:1/-1}
+  #fuel .fu,#fuel .fu:is(.low,.soon,.duo,.none,.api){width:100%;min-height:42px;gap:8px;padding:5px 10px 5px 6px}#fuel .fu .slot{flex:1;min-width:0}#fuel .fu.duo,#fuel .fu.api{display:grid;grid-template-columns:auto minmax(0,1fr)}#fuel .fu.duo{grid-template-columns:auto repeat(2,minmax(0,1fr))}#fuel .fu.api .apl{display:none}#fuel .fu.api .slot{grid-column:2}#fuel .fu:is(.api,.duo) .slot{margin:0;border-left:0}
   #fuel .slot>b{font-size:13.5px}#fuel .slot small,#fuel .funum{font-size:12.5px}
 }
 @media (max-aspect-ratio:1/1){
@@ -80,5 +80,3 @@ body.cut .map,body.cut .mgoing .nl{filter:grayscale(.85);opacity:.6}
 /* 디자인팀 1/1: 휴대폰 방 창의 글이 반쪽으로 눌리던 것, 하실 일 줄의 누르는 높이 */
 .mlog{overflow:auto}.mlog .lg{flex:none}
 .ntx{min-height:44px}
-/* 옛 노선도가 좁은 아이패드에서 보기 단추에 가리던 것. 새 노선도(PR 1063)가 들어오면 이 줄을 지운다 */
-@media (min-width:641px) and (max-width:1250px){body.rail .mapbox #rail{margin-top:40px}}

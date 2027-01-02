@@ -1,0 +1,31 @@
+name: 정보 창구 검사(새 금융 앱도 예외 없이)
+# 2027-01-02 08:24 석스님 "앞으로 내가 금융쪽에서 무슨 새로운 앱을 만들든 이 룰은 절대룰이야". 가판대에 금융 앱이 오르거나 창구의 정보가 바뀌는 PR에서만 돈다. AI를 부르지 않는다.
+on:
+  pull_request:
+    paths:
+      - "projects.json"
+      - "core/data/info.py"
+      - "core/data/test_info.py"
+      - "core/data/pool/apps.json"
+      - "core/data/apps/**"
+      - "core/radar/v3/company.html"
+      - "tech/index.html"
+      - ".github/workflows/pool-check.yml"
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /projects.json
+            /core/data/
+            /core/radar/v3/company.html
+            /radar/kick.json
+            /tech/index.html
+          sparse-checkout-cone-mode: false
+      - run: python3 core/data/info.py test
+      - run: python3 core/data/info.py check

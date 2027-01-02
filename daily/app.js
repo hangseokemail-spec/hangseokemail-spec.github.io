@@ -5,11 +5,12 @@ const e = s => String(s ?? '').replace(/%(?=[가-힣])/g, '%\u2060').replace(/[&
 const day = d => { const [y, m, n] = d.split('-').map(Number); return `${y}년 ${m}월 ${n}일 ${'일월화수목금토'[new Date(y, m - 1, n).getDay()]}요일`; };
 const md = d => { if (!/^\d/.test(d) || !d.includes('-')) return d; const p = d.split('-').map(Number); return `${p.at(-2)}월 ${p.at(-1)}일`; };
 // 본문 표시: **핵심 문장**, [3]은 src의 세 번째 원문을 여는 작은 번호(읽는 차례대로 다시 매긴다), [이름](/주소)
-let REF = null; const rich = t => e(t).replace(/\*\*(.+?)\*\*/g, '<b class="hl">$1</b>').replace(/\[([^\]\d][^\]]*)\]\((\/[^)\s]+)\)/g, '<a class="in" href="$2">$1</a>')
-  .replace(/\[(\d+)\]/g, (m, n) => { const s = REF?.src?.[n - 1]; if (!s?.u) return ''; if (!REF.no[n]) REF.no[n] = Object.keys(REF.no).length + 1; return `<a class="ref" href="${e(s.u)}" target="_blank" rel="noopener" title="${e(s.t)}" aria-label="출처 ${REF.no[n]}. ${e(s.t)}">${REF.no[n]}</a>`; });
+let REF = null; const rich = t => e(t).replace(/\*\*(.+?)\*\*/g, '<b class="hl">$1</b>').replace(/\[([^\]\d][^\]]*)\]\((\/[^)\s]+)\)|\[(\d+)\]/g,   // 한 번에 바꾼다. 나누면 주소 안의 [1]까지 바뀐다
+  (m, label, path, n) => { if (path) return /^\/(?![\/\\])/.test(path) ? `<a class="in" href="${path}">${label}</a>` : label; const s = REF?.src?.[n - 1]; if (!/^(?:https?:\/\/|\/(?![\/\\]))/i.test(s?.u || '')) return ''; if (!REF.no[n]) REF.no[n] = Object.keys(REF.no).length + 1; return `<a class="ref" href="${e(s.u)}" target="_blank" rel="noopener" title="${e(s.t)}" aria-label="출처 ${REF.no[n]}. ${e(s.t)}">${REF.no[n]}</a>`; });
 const ps = a => (a || []).map(t => `<p>${rich(t)}</p>`).join('');
 const big = n => `<span class="big">${e(n.v)}${n.u ? `<small>${e(n.u)}</small>` : ''}</span>`;
-let D = null, SAY = null, OPEN = null;   // OPEN이 null이면 서버가 공개 여부를 가르지 않는 때라 단추를 보이지 않는다
+let D = null, SAY = null, OPEN = null, OLD = false, NEW = null;   // OLD: 지난 호를 보는 중, NEW: 가장 새 호
+const ASK = window.DAILY ? null : new URLSearchParams(location.search).get('d');   // OPEN이 null이면 서버가 공개 여부를 가르지 않는 때라 단추를 보이지 않는다
 /* 글자와 간격의 배율. 넓은 화면은 창에 맞춰 함께 커지고, 내려 읽는 좁은 화면은 1이다(daily.css의 갈림과 같은 조건) */
 const fit = () => { const w = innerWidth, h = innerHeight; document.documentElement.style.setProperty('--u', w <= 800 ? 1 : Math.max(.84, Math.min(1.7, w / 1366, h / 905)).toFixed(3)); };
 /* 앱이 글자를 키운 아이패드에서 지표가 한 화면을 조금 넘치면 배율을 8%까지만 낮춘다 */
@@ -59,18 +60,26 @@ function draw(box) {
   }
   box.innerHTML = `<svg class="fig" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(f.t || '')}">${s}</svg>`;
 }
-/* 짝 막대: 이름마다 두 값을 나란히(옅은 것, 짙은 것). 이름은 바닥에, 값은 막대 끝에 */
+/* 짝 막대: 이름마다 두 값을 나란히(옅은 것, 짙은 것). 막대보다 넓은 숫자는 바깥쪽으로 뻗어 짝끼리 겹치지 않는다. 이름은 바닥에, 값은 막대 끝에 */
 const wide = t => [...t].reduce((n, c) => n + (c > '~' ? .92 : c === ' ' ? .28 : .62), 0);
 function pair(box, f, W, H) {
-  const P = f.pts, v = P.flatMap(p => [p[1], p[2]]), w = W / P.length, b = Math.min(w * .3, 62), say = x => (x > 0 && Math.min(...v) < 0 ? '+' : '') + x.toFixed(f.dp ?? 0).replace('-', '−') + (f.unit || '');
-  const fs = Math.max(W < 320 ? 11 : 13, Math.min(18, H / 13, (b * 1.2) / Math.max(...v.map(x => wide(say(x)))))), two = P.some(p => p[0].includes(' ')), ls = Math.max(12, Math.min(17, (w - 4) / Math.max(...P.flatMap(p => p[0].split(' ').map(wide))))), bot = ls * (two ? 2.5 : 1.5) + (Math.min(...v) < 0 ? fs * 1.3 : 0), top = fs * 1.5;
-  const lo = Math.min(0, ...v), hi = Math.max(0, ...v), y = x => top + (hi - x) / (hi - lo || 1) * (H - top - bot);
-  box.innerHTML = `<svg class="fig" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(f.t || '')}"><line class="base" x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}"/>${P.map((p, i) => { const c = w * (i + .5), L = p[0].split(' ');
-    return [1, 2].map(k => { const x = p[k], h = Math.max(2, Math.abs(y(0) - y(x))), X = c + (k === 1 ? -b - 2 : 2), Y = y(Math.max(0, x)); return `<rect class="bar${k === 2 ? ' on' : ''}" x="${X}" y="${Y}" width="${b}" height="${h}"/><text class="${k === 2 ? 'end' : ''}" x="${X + b / 2}" y="${x < 0 ? Y + h + fs * 1.05 : Y - fs * .4}" font-size="${fs}" text-anchor="middle">${e(say(x))}</text>`; }).join('') + L.map((t, k) => `<text x="${c}" y="${H - 4 - (L.length - 1 - k) * ls * 1.2}" font-size="${ls}" text-anchor="middle">${e(t)}</text>`).join(''); }).join('')}</svg>`;
+  const ok = x => typeof x === 'number' && isFinite(x), P = f.pts.map(p => [p[0], ...[p[1], p[2]].map(x => ok(x) && !+x.toFixed(f.dp ?? 0) ? 0 : x)]), v = P.flatMap(p => [p[1], p[2]]), nums = v.filter(ok), w = W / P.length, b = Math.min(w * .3, 62), min = W < 420 ? 11 : 13, neg = Math.min(0, ...nums) < 0; let unit = f.unit || '', dp = f.dp ?? 0;
+  const say = x => { if (!ok(x)) return '없음'; const n = Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp }), z = !/[1-9]/.test(n); return (z ? '' : x < 0 ? '−' : neg ? '+' : '') + n + unit; };
+  const tw = (x, z) => wide(say(x)) * z * 1.12, most = z => Math.max(...v.map(x => tw(x, z))), tight = () => 2 * most(min) + 10 > w;
+  /* 가장 작은 글자로도 옆 짝과 부딪히면 단위를 숫자에서 떼어 그림 제목 뒤에 한 번만 적는다 */
+  const ft = box.parentNode.querySelector('.ft'); if (ft) delete ft.dataset.u; if (unit && ft && tight()) { ft.dataset.u = ` (${unit})`; unit = ''; }
+  /* 그래도 부딪히면 두 숫자를 위아래로 쌓는다(옅은 것이 위). 그래도 넓으면 소수점 아래를 뗀다 */
+  const pile = tight(), twin = s => pile && P.some(p => [p[1], p[2]].every(x => (ok(x) && x < 0) === s)); if (pile && most(min) + 4 > w) dp = 0;
+  const fs = Math.max(min, Math.min(18, H / 13, pile ? (w - 4) / most(1) : Math.min((b * 1.2) / Math.max(...v.map(x => wide(say(x)))), (w - 10) / 2 / most(1)))), lh = fs * 1.3, two = P.some(p => p[0].includes(' ')), ls = Math.max(12, Math.min(17, (w - 4) / Math.max(...P.flatMap(p => p[0].split(' ').map(wide))))), bot = ls * (two ? 2.5 : 1.5) + (neg ? lh * (twin(true) ? 2 : 1) : 0), top = fs * 1.5 + (twin(false) ? lh : 0);
+  const lo = Math.min(0, ...nums), hi = Math.max(0, ...nums), y = x => top + (hi - x) / (hi - lo || 1) * (H - top - bot);
+  box.innerHTML = `<svg class="fig" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(f.t || '')}"><line class="base" x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}"/>${P.map((p, i) => { const c = w * (i + .5), L = p[0].split(' '), dn = k => ok(p[k]) && p[k] < 0, same = dn(1) === dn(2);
+    return [1, 2].map(k => { const x = ok(p[k]) ? p[k] : 0, h = Math.max(2, Math.abs(y(0) - y(x))), X = c + (k === 1 ? -b - 2 : 2), Y = y(Math.max(0, x)), out = !pile && tw(p[k], fs) > b, far = pile && same ? (x < 0 ? y(Math.min(p[1], p[2])) : y(Math.max(0, p[1] || 0, p[2] || 0))) : x < 0 ? Y + h : Y, up = pile && same ? (x < 0 ? (k - 1) * lh : (k - 2) * lh) : 0;
+      return `${ok(p[k]) ? `<rect class="bar${k === 2 ? ' on' : ''}" x="${X}" y="${Y}" width="${b}" height="${h}"/>` : ''}<text class="${k === 2 ? 'end' : ''}" x="${pile ? c : out ? (k === 1 ? X + b : X) : X + b / 2}" y="${(x < 0 ? far + fs * 1.05 : far - fs * .4) + up}" font-size="${fs}" text-anchor="${out ? (k === 1 ? 'end' : 'start') : 'middle'}">${e(say(p[k]))}</text>`; }).join('') + L.map((t, k) => `<text x="${c}" y="${H - 4 - (L.length - 1 - k) * ls * 1.2}" font-size="${ls}" text-anchor="middle">${e(t)}</text>`).join(''); }).join('')}</svg>`;
 }
 /* 돈의 흐름: 가운데 한 회사, 위와 아래에 하나씩, 왼쪽과 오른쪽에 둘씩. 그 글이 걱정하는 곳(risk)에 글의 색을 칠한다. 좁은 화면에서는 한 줄씩 읽는 목록으로 바뀐다 */
 const WAY = { money: '돈', vow: '약속(보증, 대출 한도)', chip: '물건' };
 function flowmap(f) {
+  if (!Array.isArray(f.edges) || !f.edges.every(x => Array.isArray(x) && typeof x[2] === 'string' && Object.hasOwn(WAY, x[2]))) return '<p>그림을 표시할 수 없습니다.</p>';   // 선의 종류는 화면 글에 그대로 들어간다
   const box = { top: [265, 0, 170, 46], c: [265, 104, 170, 212], bot: [245, 368, 210, 66], lt: [0, 104, 156, 74], lb: [0, 242, 156, 74], rt: [544, 104, 156, 74], rb: [544, 242, 156, 74] }, [c1, ...c2] = f.core, mid = k => k[1] + k[3] / 2, t = (x, y, s, a = 'middle', c = '') => s ? `<text x="${x}" y="${y}" font-size="15" text-anchor="${a}" class="${c}">${e(s)}</text>` : '';
   const node = (k, n) => { const [x, y, w, h] = box[k]; return `<rect class="nd${(f.risk || []).includes(k) ? ' risk' : ''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>${t(x + w / 2, y + h / 2 + (n[1] ? -4 : 6), n[0], 'middle', 'nm')}${t(x + w / 2, y + h / 2 + 20, n[1])}`; };
   const par = {}; const line = ([a, b, k, l1, l2]) => { const A = box[a], B = box[b], side = a[0] === b[0] && a !== 'c' && b !== 'c';
@@ -97,7 +106,7 @@ const story = (a, c, id, hop) => { REF = { src: a.src, no: {} }; const f = a.fig
     <div class="read"><div class="text" tabindex="0" aria-label="본문">${a.body.map((s, i) => { const k = s.fig?.after != null ? s.fig.after + 1 : s.p.length; return `<section class="b" id="s${i}"><h2>${e(s.h)}</h2>${ps(s.p.slice(0, k))}${inset(s.fig)}${ps(s.p.slice(k))}</section>`; }).join('')}
     ${a.checks?.length ? `<section class="checks"><h2>숫자와 주장을 따로 확인했습니다</h2>${[['ok', '확인됨'], ['mix', '엇갈림'], ['no', '확인 못 함']].map(([k, t]) => { const L = a.checks.filter(c => c.k === k); return L.length ? `<div class="${k}"><h3>${t}</h3><ul>${L.map(c => `<li>${e(c.t)}</li>`).join('')}</ul></div>` : ''; }).join('')}</section>` : ''}
     ${a.con ? `<section class="con"><h2>이 답이 틀릴 수 있는 이유</h2>${ps([a.con].flat())}</section>` : ''}
-    ${a.next?.length ? `<section><h2>다음에 볼 날</h2><ul class="days">${a.next.map(x => `<li><b>${e(md(x.d))}</b><span>${e(x.t)}</span></li>`).join('')}</ul></section>` : ''}${SAY ? `<section class="say" data-id="${id}"${SAY[id]?.ok ? ' data-ok' : ''}>${said(id)}</section>` : was() ? '<section class="say"><p class="how"><a href="#login">비밀번호를 넣으면 「올리기」와 「고칠 곳」이 나옵니다</a></p></section>' : ''}${hop}</div><div class="foot"><span class="pg no-fit" role="status"></span><button type="button" class="pgup" aria-label="앞쪽으로">↑</button><button type="button" class="pgdn" aria-label="다음 쪽으로">↓</button></div></div></article>`; };
+    ${a.next?.length ? `<section><h2>다음에 볼 날</h2><ul class="days">${a.next.map(x => `<li><b>${e(md(x.d))}</b><span>${e(x.t)}</span></li>`).join('')}</ul></section>` : ''}${SAY ? `<section class="say" data-id="${id}"${SAY[id]?.ok ? ' data-ok' : ''}>${said(id)}</section>` : ''}${hop}</div><div class="foot"><span class="pg no-fit" role="status"></span><button type="button" class="pgup" aria-label="앞쪽으로">↑</button><button type="button" class="pgdn" aria-label="다음 쪽으로">↓</button></div></div></article>`; };
 
 /* 글마다 석스님의 답(12/31 "내가 오케이 할 때 등록하면 됨.. 각 글별로"). 기사는 올리기와 고칠 곳, 리서치는 고칠 곳만 */
 // 적던 글은 보낼 때까지 이 기기에 둔다. 다른 글에 다녀오거나 다시 열어도 남는다
@@ -107,22 +116,26 @@ const said = id => { const s = SAY[id] || { ok: false, fix: [] }, a = id[0] === 
   return `<h2>${s.fix.length ? '고쳐서 다시 보여 드립니다' : a ? s.ok ? '올리기로 하셨습니다' : s.again ? '고친 글을 올릴까요?' : '이 글을 올릴까요?' : '고칠 곳이 있나요?'}</h2>${a && (s.ok || s.fix.length) ? `<p class="how">${s.ok ? '홈페이지에 나가기 전까지 취소할 수 있습니다.' : '고친 글을 보시고 「올리기」를 누르셔야 올립니다.'}</p>` : ''}${s.fix.length ? `<ul>${s.fix.map(t => `<li>${e(t)}</li>`).join('')}</ul>` : ''}
   <div class="do">${a && !s.fix.length ? `<button type="button" class="${s.ok ? '' : 'go'}" data-op="${s.ok ? 'undo' : 'ok'}">${s.ok ? '올리기 취소' : '올리기'}</button>` : ''}<button type="button" data-op="open">${s.fix.length ? '고칠 곳 더 적기' : '고칠 곳 적기'}</button></div>
   <form ${old ? '' : 'hidden'}><label for="fix-${id}">고칠 곳</label><textarea id="fix-${id}" rows="4" maxlength="3000">${e(old)}</textarea><button class="go">보내기</button></form><p class="told" role="status"></p>`; };
-async function tell(box, op, text) {
+let writing = 0, sends = 0; const write = f => async (...a) => { writing++; sends++; try { return await f(...a); } finally { writing--; } };   // 답이나 공개를 보내는 동안과 그 앞에 시작한 새로 받기는 버린다
+const tell = write(async (box, op, text) => {
+  const sent = D;
   const id = box.dataset.id, B = [...box.querySelectorAll('button')], say = (t, bad) => { const p = box.querySelector('.told'); p.textContent = t; p.classList.toggle('bad', !!bad); }; if (box._t > Date.now()) return; B.forEach(b => { b.disabled = true; }); say('보내는 중입니다.');
   let r, j; if (window.DAILY) { const s = SAY[id] ||= { ok: false, fix: [] }; if (op === 'fix') { s.fix.push(text); s.ok = false; } else s.ok = op === 'ok'; r = { ok: true }; j = { say: SAY }; }   // 시안에서는 보내지 않고 모양만
   else try { r = await fetch('/api/radar/daily/say', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date: D.date, id, op, text, h: (id[0] === 'r' ? D.res : D.articles)[id[1] - 1].h }), signal: AbortSignal.timeout(20000) }); j = await r.json(); } catch { /* 아래에서 알린다 */ }
+  if (D !== sent || OLD) return;   // 보내는 사이 다른 호를 열었으면 그 화면을 건드리지 않는다
   if (r?.ok && j?.say) { SAY = j.say; if (op === 'fix') keep.set(id, ''); box.toggleAttribute('data-ok', !!SAY[id]?.ok); box.innerHTML = said(id); box._t = Date.now() + 700; box.querySelector('.told').textContent = op === 'fix' ? '받았습니다.' : keep.get(id) ? '적으신 고칠 곳은 아직 보내지 않았습니다.' : ''; return; }   // 두 번 연달아 눌러도 바로 취소되지 않게
   B.forEach(b => { b.disabled = false; }); say(r?.status === 401 ? '전하지 못했습니다. 화면을 새로 열어 비밀번호를 넣어 주세요. 적으신 글은 이 기기에 남아 있습니다.' : r?.status === 400 && j?.error ? j.error : { ok: '아직 올리기로 되지 않았습니다. 다시 눌러 주세요.', undo: '아직 취소되지 않았습니다. 다시 눌러 주세요.' }[op] || '아직 보내지 못했습니다. 적으신 글은 이 기기에 남아 있습니다. 다시 눌러 주세요.', true);
-}
+});
 
 /* 새 호는 석스님께 먼저(1/1 "비공개 판으로 내게 먼저 보여줘"). 이 칸은 잠금이 풀린 기기에만 나온다 */
-function pub(msg) { const b = $('#pub'); b.hidden = OPEN === null; if (b.hidden) return;
+function pub(msg) { const b = $('#pub'); b.hidden = OLD || OPEN === null; if (b.hidden) return;
   b.innerHTML = !SAY ? '<a href="#login">새 호 먼저 보기</a>' : `<button type="button" class="${OPEN ? '' : 'go'}">${msg || (OPEN ? '공개 되돌리기' : '공개하기')}</button>`; }
-$('#pub').addEventListener('click', async v => { const b = v.target.closest('button'); if (!b || b.disabled) return; b.disabled = true; const op = OPEN ? 'shut' : 'open'; let r, j;
+$('#pub').addEventListener('click', write(async v => { const b = v.target.closest('button'); if (!b || b.disabled) return; b.disabled = true; const op = OPEN ? 'shut' : 'open', sent = D; let r, j;
   if (window.DAILY) { r = { ok: true }; j = { open: !OPEN }; }   // 시안에서는 보내지 않고 모양만
   else try { r = await fetch('/api/radar/daily/say', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date: D.date, id: 'ed', op }), signal: AbortSignal.timeout(20000) }); j = await r.json(); } catch { /* 아래에서 알린다 */ }
+  if (D !== sent || OLD) return;
   if (r?.ok && typeof j?.open === 'boolean') { OPEN = j.open; pub(); const n = $('#pub button'); n.disabled = true; setTimeout(() => { n.disabled = false; }, 700); return; }   // 두 번 연달아 눌러도 바로 되돌아가지 않게
-  pub(r?.status === 401 ? '비밀번호 다시 넣기' : r?.status === 400 && j?.error ? '새 호가 나옴, 다시 열기' : '안 됐습니다. 다시 누르기'); });
+  pub(r?.status === 401 ? '비밀번호 다시 넣기' : r?.status === 400 && j?.error ? '새 호가 나옴, 다시 열기' : '안 됐습니다. 다시 누르기'); }));
 
 /* 글마다 제 색: 기사 c1~c3, 리서치 cr */
 const tint = (k, i) => k === 'r' ? 'cr' : 'c' + (i + 1);
@@ -190,7 +203,7 @@ addEventListener('scroll', mark, { passive: true });
 let at = null, wait = 0; const again = () => { clearTimeout(wait); wait = setTimeout(go, 200); };
 addEventListener('resize', again); document.fonts?.addEventListener('loadingdone', again);   // 글꼴이 늦게 오면 줄 수가 달라진다
 // 리서치가 한 편인 날은 목록을 거치지 않고 바로 글을 연다
-const at0 = () => { const h = location.hash.slice(1); return h === 'res' && D.res?.length === 1 ? 'r1' : h; };
+const at0 = () => { const h = location.hash.slice(1); if (D.week) return /^a[1-9]$/.test(h) ? h : 'front'; return h === 'res' && D.res?.length === 1 ? 'r1' : h; };
 function go() {
   if (!D) return;
   if ($('.say form:not([hidden])') && at === at0()) return;   // 적는 중에 화면을 새로 그려 글을 잃지 않게
@@ -203,28 +216,49 @@ function go() {
   if (at !== h) scrollTo(0, 0); pages(); if (back && i >= 0) hold(); wide0 = innerWidth; if (i >= 0) { size.observe($('.text')); document.querySelectorAll('.text>section>*:not(.pic)').forEach(x => size.observe(x)); } at = h; mark();
 }
 function show(o) { D = o; $('#gate').hidden = true; $('#app').hidden = false; $('#date').textContent = day(o.date) + (o.sample ? ', 견본' : ''); $('#date').dateTime = o.date; pub();
-  $('#tabs a[href="#ind"]').hidden = !o.ind; $('#tabs a[href="#flow"]').hidden = !o.flow; $('#tabs a[href="#res"]').hidden = !o.res?.length; go(); }
+  // 미국 장이 쉰 다음 날은 Weekly다(1/2 06:46 석스님). 짜임은 같고 심층 기사 탭만 있다
+  $('#day b').textContent = (OLD ? '지난 ' : '') + (o.week ? 'Weekly' : 'Daily'); document.documentElement.toggleAttribute('data-week', !!o.week); $('.name').href = OLD && !window.DAILY ? '/daily/' : '#front';
+  $('#tabs a[href="#ind"]').hidden = !!o.week || !o.ind; $('#tabs a[href="#flow"]').hidden = !!o.week || !o.flow; $('#tabs a[href="#res"]').hidden = !!o.week || !o.res?.length; go(); count(); }
+/* 지난 호(1/2 06:50 석스님 "daily, weekly 각각 과월호 보기 버튼"). 목록은 서버가 공개한 호만 준다. 고르면 그 호가 낸 날 그대로 열린다 */
+const pane = $('#pane'), shut = () => { pane.hidden = true; document.querySelectorAll('#past button').forEach(b => b.setAttribute('aria-expanded', 'false')); };
+async function issues() { if (window.DAILY) return (window.DAILY_PAST || []).map(x => ({ date: x.date, week: !!x.week, h: x.articles.map(a => a.h) }));
+  try { const r = await fetch('/api/radar/daily/past', { cache: 'no-store', signal: AbortSignal.timeout(20000) }); return r.ok && (await r.json()).issues; } catch { return null; } }
+const older = (L, w) => L.filter(x => x.week === w && x.date !== D.date && (!NEW || x.date !== NEW.date));
+/* 단추에 지난 호가 몇 개 있는지 적는다(1/2 10:47 석스님 "데일리 우리 지난호 있잖아. 그거 잘 표시해주고") */
+async function count() { const was = D, L = await issues(); if (!L || was !== D) return; document.querySelectorAll('#past button').forEach(b => { const n = older(L, !!b.dataset.w).length; b.querySelector('i')?.remove(); if (n) b.insertAdjacentHTML('beforeend', `<i aria-label="${n}개">${n}</i>`); b.toggleAttribute('data-has', !!n || OLD); }); }
+async function past(b) {
+  const open = b.getAttribute('aria-expanded') === 'true'; shut(); if (open) return; const w = !!b.dataset.w, name = w ? 'Weekly' : 'Daily'; b.setAttribute('aria-expanded', 'true'); pane.hidden = false; pane.innerHTML = '<p>불러오는 중입니다.</p>';
+  const L = await issues();
+  if (b.getAttribute('aria-expanded') !== 'true') return;
+  const back = OLD ? `<a class="now" href="/daily/" data-d="">새 호로 돌아가기</a>` : '', P = L && older(L, w);
+  pane.innerHTML = back + (!L ? '<p>목록을 불러오지 못했습니다. 다시 눌러 주세요.</p>' : P.length ? `<ul>${P.map(x => `<li><a href="/daily/?d=${e(x.date)}" data-d="${e(x.date)}"><b>${e(day(x.date))}</b>${x.h.map(t => `<span>${e(t)}</span>`).join('')}</a></li>`).join('')}</ul>` : `<p>${OLD && !!D.week === w ? `지난 ${name}는 지금 보시는 한 호뿐입니다.` : `지난 ${name}가 아직 없습니다. 다음 호가 나오면 여기에 쌓입니다.`}</p>`);
+}
+let held = null;   // 시안에서 지난 호를 보는 동안 새 호의 답을 맡아 둔다
+$('#past').addEventListener('click', v => { const b = v.target.closest('button'), a = v.target.closest('a[data-d]'); if (b) return past(b); if (!a || !window.DAILY) return; v.preventDefault(); const d = a.dataset.d, o = d ? window.DAILY_PAST.find(x => x.date === d) : NEW; if (!o) return;
+  if (d && !OLD) { held = [SAY, OPEN]; SAY = OPEN = null; } else if (!d && OLD) [SAY, OPEN] = held;
+  OLD = !!d; shut(); at = null; if (location.hash && location.hash !== '#front') history.replaceState(null, '', '#front'); show(o); });
+document.addEventListener('click', v => { if (pane.hidden || v.target.closest('#pane, #past button')) return; v.preventDefault(); v.stopPropagation(); shut(); }, true); document.addEventListener('keydown', v => { if (v.key === 'Escape') shut(); }); addEventListener('hashchange', shut);
 const door = window.SeoksDoor.keep({ open: () => load(), paint(s, say, busy) {
   $('#app').hidden = true; $('#gate').hidden = false; $('#gate label').hidden = $('#pw').hidden = !!busy; $('#pw').required = !busy;
   $('#how').innerHTML = busy; $('#how').hidden = !busy; $('#gate button').textContent = busy ? '지금 다시 열기' : '열기'; $('#gmsg').textContent = say;
   if (s === 'soon') { $('#gate label').hidden = $('#pw').hidden = $('#gate button').hidden = true; $('#how').hidden = false; $('#how').textContent = '첫 호를 만들고 있습니다. 1월 1일 아침 7시에 열립니다.'; }
 } });
-// 답 칸을 쓰던 기기에서 잠금이 풀리면, 그 기기에만 다시 들어가는 길을 보인다
-const MINE = 'seoks-daily-mine', was = () => { try { return localStorage.getItem(MINE) === '1'; } catch { return false; } };
-function mine() { if (SAY) try { localStorage.setItem(MINE, '1'); } catch { /* 저장이 막힌 기기 */ } }
 async function load() {
-  if (window.DAILY) { if (!window.DAILY_READ) { SAY = {}; OPEN = false; } return show(window.DAILY); }   // DAILY_READ는 읽기만 하는 한 장(preview.py --one)
+  if (window.DAILY) { if (!window.DAILY_READ) { SAY = {}; OPEN = false; } NEW = window.DAILY; return show(NEW); }   // DAILY_READ는 읽기만 하는 한 장(preview.py --one)
+  if (ASK) { try { const r = await fetch('/api/radar/daily/past/' + encodeURIComponent(ASK), { cache: 'no-store', signal: AbortSignal.timeout(20000) }), j = r.ok ? await r.json() : null; if (j?.daily?.date === ASK) { OLD = true; SAY = OPEN = null; return show(j.daily); } } catch { if (navigator.onLine === false) return door.at('net'); }
+    return location.replace('/daily/'); }   // 없는 날짜이거나 서버가 지난 호를 못 주면 새 호로
   let r; try { r = await fetch('/api/radar/daily', { cache: 'no-store', signal: AbortSignal.timeout(20000) }); } catch { return door.at(navigator.onLine === false ? 'net' : 'busy'); }
   if (r.status === 401) return door.at('lock');   // 서버가 옛 코드일 때
   const j = await r.json().catch(() => null);
   if (j?.soon) return door.at('soon');
   if (!r.ok || !j?.daily) return door.at('busy');
-  $('#pw').value = ''; SAY = j.say || (j.mine ? {} : null); OPEN = j.open ?? null; mine(); show(j.daily);
+  $('#pw').value = ''; SAY = j.say || (j.mine ? {} : null); OPEN = j.open ?? null; NEW = j.daily; show(NEW);
   if (location.hash === '#login' && !SAY) door.at('lock');
 }
 $('#gate').addEventListener('submit', async x => { x.preventDefault(); const b = $('#gate button'); b.disabled = true; await door.push($('#pw').value); b.disabled = false; });
 addEventListener('hashchange', () => location.hash === '#login' && !SAY && D ? door.at('lock') : ($('#app').hidden && D && ($('#gate').hidden = true, $('#app').hidden = false), go()));
 load();
 /* 열어 둔 채 다음 날이 되면 새 판을 저절로 받는다 */
-document.addEventListener('visibilitychange', async () => { if (document.hidden || !D || window.DAILY || $('.say textarea')?.value) return; try { const r = await fetch('/api/radar/daily', { cache: 'no-store' }); if (r.status === 401 || !$('#gate').hidden) return; const j = r.ok && await r.json(); if (j?.daily && JSON.stringify([j.daily, j.say || (j.mine ? {} : null), j.open ?? null]) !== JSON.stringify([D, SAY, OPEN])) { SAY = j.say || (j.mine ? {} : null); OPEN = j.open ?? null; show(j.daily); } } catch { /* 다음에 볼 때 다시 */ } });
+const busy = () => writing > 0 || !!$('.say form:not([hidden])') || !!$('.say textarea')?.value;   // 고칠 곳을 적는 중에는 판을 바꾸지 않는다
+document.addEventListener('visibilitychange', async () => { if (document.hidden || !D || OLD || window.DAILY || busy() || !$('#gate').hidden) return; const was0 = D, sends0 = sends; try { const r = await fetch('/api/radar/daily', { cache: 'no-store' }); if (!r.ok) return; const j = await r.json(); if (!j?.daily || D !== was0 || sends !== sends0 || OLD || busy() || !$('#gate').hidden) return; const say = j.say || (j.mine ? {} : null), open = j.open ?? null; if (JSON.stringify([j.daily, say, open]) === JSON.stringify([D, SAY, OPEN])) return; if (j.daily.date !== D.date) at = null; SAY = say; OPEN = open; NEW = j.daily; show(NEW); } catch { /* 다음에 볼 때 다시 */ } });
 })();

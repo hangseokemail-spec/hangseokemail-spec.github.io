@@ -23,6 +23,9 @@ AGY = {'command': {'data': {'groups': [{'name': 'Gemini Models', 'limits': [
 w = U.agy_rows(AGY)['windows']
 assert [(x['name'], x['left_pct'], x['reset']) for x in w] == [('주간', 68.9, '2027-01-03T08:29:11+09:00'), ('5시간', 0.0, '2026-12-29T01:09:25+09:00')], w
 
+AGY2 = {'groups': AGY['command']['data']['groups'] + [{'limits': [{'id': '3p-weekly', 'window': 'weekly', 'remaining_fraction': 0.5, 'reset_time': '2027-01-08T23:11:00Z'}]}]}
+assert {x['name']: x['left_pct'] for x in U.agy_rows(AGY2, 'agy-claude')['windows']} == {'5시간': 100.0, '주간': 50.0} and U.agy_rows(AGY2) == U.agy_rows(AGY)   # 네온과 클로드의 몫은 섞이지 않는다
+
 P = {'start': '2026-12-25T00:00:00Z', 'end': '2027-01-01T00:00:00Z'}
 assert U.grok_rows({'config': {'creditUsagePercent': 42.5, 'currentPeriod': P}}) == {'windows': [{'name': '주간', 'left_pct': 57.5, 'reset': '2027-01-01T09:00:00+09:00'}]}
 try:
@@ -64,6 +67,9 @@ assert U.by_lane([W('claude-a', '2027-01-04T20:00:00+09:00'), W('astra', '2027-0
 ln = U.by_lane([W('claude-a', '2027-01-07T06:59:00+09:00'), W('astra', '2027-01-05T08:40:36+09:00'), W('neon', '2027-01-06T01:00:00+09:00'), {'id': 'claude-a', 'miss': {}}], h)
 assert [r['id'] for r in ln[0]] == ['claude-b', 'astra-b', 'claude-a'] and ln[1] == {'claude': 'b', 'astra': 'b', 'neon': None}, ln
 assert U.lane(W('claude-a', '2027-01-02T12:00:00+09:00'), h) is None and U.lane(W('claude-a', None), h) is None
+
+C = {'id': 'agy-claude', 'windows': [{'name': '주간', 'left_pct': 100.0, 'reset': None}]}
+assert [[r['id'] for r in U.by_lane([W('neon', e), C], h)[0]] for e in ('2027-01-03T08:29:11+09:00', '2027-01-06T01:00:00+09:00')] == [['neon', 'agy-claude'], []]   # 네온과 같은 계정일 때만
 
 assert [(r['id'], bool(r.get('windows'))) for r in U.one_each([{'id': 'claude-b'}, W('claude-b', 'x'), W('claude-a', 'y'), W('claude-a', 'z')])] == [('claude-b', True), ('claude-a', True)]
 

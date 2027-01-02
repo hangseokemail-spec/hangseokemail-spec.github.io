@@ -1,10 +1,14 @@
-# Seoks Daily (`/daily/`)
+# Seoks Daily & Weekly (`/daily/`)
 아침 신문이다. 놓는 순간 누구나 읽는다. 「새 호는 석스님께 먼저」(1/1 09:04)를 가르는 서버 코드는 다른 AI의 검토를 지나는 중이라, **들어오기 전에는 석스님이 보시기 전의 호를 `latest.json`에 넣지 않는다.** 공개될 글이니 보유 종목과 비중, 가족, 학생 정보를 넣지 않는다. 화면 코드만 여기 있고 글과 숫자는 비공개 장부 `seoks-ledger/daily/`에 있다. **석스님 원문, 소재 번호, 파일 이름은 판에도 이 저장소에도 넣지 않는다.**
 
 ## 나가는 길
 1. 판을 장부 `daily/<날짜>.json`에 쓰고 같은 내용을 `daily/latest.json`으로 둔다.
 2. 장부 main에 들어가면 서버 작업 `daily-put`이 자료 폴더에 놓고, `/api/radar/daily`가 준다. 답(`say`)은 로그인한 기기에만.
 3. 되돌리기: `latest.json`을 앞 날짜의 판으로 바꾼다.
+
+## Weekly와 지난 호(1/2 06:46~06:50 석스님)
+- 미국 장이 쉰 다음 날 호는 Weekly다. 심층 기사 탭 하나에 두세 편, Daily보다 깊게. `python3 core/daily/day.py <날짜> --fix <판.json>`이 `week: 1`을 넣고 `ind`, `flow`, `res`를 뺀다. 날짜와 어긋나면 `final.py`가 막는다. 화면 검사는 `gate.js dailyfull --dir <폴더> --solo`.
+- 「지난 Daily」와 「지난 Weekly」: `daily-put`이 호를 놓을 때 `past.py keep`이 자료 폴더 `past/<날짜>.json`에도 남긴다. 목록과 `/daily/?d=<날짜>`는 이 폴더만 읽으니 공개 전 호는 나오지 않는다. 냈던 호를 내리려면 그 파일을 지운다. 시안에서는 `preview.py --past <공개한 판>`.
 
 ## 판의 칸
 | 칸 | 담는 것 | 알맞은 길이 |
@@ -24,8 +28,10 @@
 
 ## 도구
 - `python3 core/daily/final.py <판.json>`: 석스님이 짚으신 것이 다시 나왔는지 본다. 막음이 있으면 서버(`daily-put`)도 판을 놓지 않으니 올리기 전에 먼저 돌린다.
+- `python3 core/daily/passed.py <판.json>`: 글이 다른 AI의 대조를 지난 그대로인지 본다(1/1 19:39 석스님). 기록은 장부 `daily/문장.py pass`가 적는다. 기록이 없거나 글이 바뀌었으면 서버가 판을 놓지 않고 앞의 판이 남는다.
 - `python3 core/daily/indic.py --hub . --out <파일> [--fred <폴더>]`: 그날의 지표 다섯을 고르고 카드를 만든다(`INDIC.md`). `--back 120`은 지난 날마다 무엇이 뽑혔을지 보여 준다.
 - `python3 core/daily/day.py <나오는 날> --ledger <장부>`: 전날 미국 장이 쉬었는지(채움, 평소)와 엮을 만한 최근 리포트 카드. 쓰는 법은 장부 `daily/리서치-분석.md`.
 - `python3 core/daily/preview.py <판.json> <허브 바깥 폴더>` 뒤 `node core/ui/gate/gate.js dailyfull --dir <폴더>`: 올리기 전 검사. "통과"여야 한다.
 - 같은 명령에 `--one`을 붙이면 석스님께만 보낼 한 장짜리 `<폴더>/one/index.html`이 나온다. 비공개 아티팩트로 올린다(답 칸은 없음).
+- `python3 core/daily/settle.py <장부> check|todo|show`: 글에서 세운 방향을 확인할 날이 지나면 서버 `daily-ask`가 아스트라에게 묻고 장부 `daily/견줌.jsonl`에 맞음, 늦음, 끊어짐을 적는다. `todo`는 글 쓴 쪽이 새 날짜나 고친 방향을 적을 것. 적는 모양은 장부 `daily/매일.md`.
 - `node core/daily/edges.js <폴더>`: 줄 끝 글자가 단 밖으로 잘리는지 잰다. 화면 검사가 못 잡아서 따로 둔다. 실제 글을 넣은 판으로 돌려 "줄 끝 넘침 0"이어야 한다.

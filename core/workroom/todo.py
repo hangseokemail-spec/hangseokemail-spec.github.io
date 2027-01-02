@@ -12,7 +12,7 @@
   python3 core/workroom/todo.py add <번호> "브로드컴 글 읽고 좋다고 하시거나 고칠 곳 말씀하시기" --day 2027-01-03 --url … --why … --then … --rec …
                                              그날만 보이는 일(1/1 석스님 "그 날짜 되어 글이 준비되면 바로 올려줘"). 미리 걸어 두면 그날 09:00에 저절로 상황실에 오르고
                                              텔레그램이 함께 간다. 09:00이 지나 걸면 바로 오른다. 마감은 14:00이고 제목 끝에 저절로 붙는다. 13:00까지 답이 없으면 한 번 더 알린다.
-                                             때를 바꾸려면 --show 10:00 --until 16:00. 글이 다 된 뒤에만 건다. 답을 받으면 바로 done.
+                                             때를 바꾸려면 --show 10:00 --until 16:00. 읽을거리처럼 승인할 것이 아니면 --board(상황실에만, 텔레그램은 안 감). 글이 다 된 뒤에만 건다. 답을 받으면 바로 done.
   python3 core/workroom/todo.py done <번호>     석스님이 하셨거나 필요 없어졌을 때
   python3 core/workroom/todo.py list
 
@@ -93,7 +93,7 @@ def once(a, d):
         old = json.load(f).get('items') or []
     if a.cmd == 'list':
         return '\n'.join(f"{x['id']}  {x['t']}  ({x['at'][5:16]})" for x in old) or '없음'
-    new = edit(old, a.cmd, a.id, a.text, a.url, dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='seconds'), a.where, a.check, a.keep_at, {k: v for k, v in (('why', a.why), ('then', a.then), ('rec', a.rec), ('sid', me())) if v} | (a.when or {}))
+    new = edit(old, a.cmd, a.id, a.text, a.url, dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='seconds'), a.where, a.check, a.keep_at, {k: v for k, v in (('why', a.why), ('then', a.then), ('rec', a.rec), ('sid', me())) if v} | (a.when or {}) | ({'tel': False} if a.board else {}))
     if new == old:
         return '바뀐 것 없음'
     with open(p, 'w', encoding='utf-8') as f:
@@ -102,7 +102,11 @@ def once(a, d):
     run('git', '-c', 'user.name=hangseokemail-spec', '-c', 'user.email=hangseokemail-spec@users.noreply.github.com', 'commit', '-qam', msg, cwd=d)
     run('git', 'push', '-q', 'origin', 'HEAD:refs/heads/' + br, cwd=d)
     n = run('gh', 'api', f'repos/{REPO}/pulls', '-f', 'title=' + msg, '-f', 'head=' + br, '-f', 'base=main', '-f', 'body=core/workroom/todo.py가 올림', '-q', '.number').strip()
-    run('gh', 'api', '-X', 'PUT', f'repos/{REPO}/pulls/{n}/merge', '-f', 'merge_method=squash')
+    try:
+        run('gh', 'api', '-X', 'PUT', f'repos/{REPO}/pulls/{n}/merge', '-f', 'merge_method=squash')
+    except RuntimeError:   # 다른 스레드와 겹쳐 못 합치면 새로 읽고 다시 한다. 못 쓰게 된 PR은 남기지 않는다
+        run('gh', 'api', '-X', 'PATCH', f'repos/{REPO}/pulls/{n}', '-f', 'state=closed')
+        raise
     return f'적음: {len(new)}줄'
 
 
@@ -112,6 +116,7 @@ def main():
     p.add_argument('--why'); p.add_argument('--then'); p.add_argument('--rec')
     p.add_argument('--day', help='그날만 보이게. 2027-01-03'); p.add_argument('--show', default='09:00'); p.add_argument('--until', default='14:00')
     p.add_argument('--keep-at', action='store_true', help='같은 번호를 고쳐 쓸 때 처음 적은 시각 유지')
+    p.add_argument('--board', action='store_true', help='상황실에만. 텔레그램으로는 보내지 않음')
     a = p.parse_args()
     a.when = None
     if a.cmd == 'selftest':
