@@ -591,11 +591,11 @@
       },
       "tile": {
         "line": "살 때와 사지 말 때",
-        "img": "/icons/tile/jigeumsa.webp",
-        "wide": "/icons/tile/jigeumsa-w.webp",
-        "bg": "#2a1a1a",
+        "img": "/icons/tile/seokscall.webp",
+        "wide": "/icons/tile/seokscall-w.webp",
+        "bg": "#fe7a76",
         "tone": "light",
-        "pos": "50% 60%",
+        "pos": "50% 50%",
         "find": "지금 사 석스콜 차트 주가 이동평균선 추세 타점 매수 매도 기술적 분석",
         "face": "black",
         "about": "살 때인지\n아닌지"
