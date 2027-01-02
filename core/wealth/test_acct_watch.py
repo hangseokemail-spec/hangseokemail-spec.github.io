@@ -810,6 +810,20 @@ measure(at(12, 11, 35), 7)
 ok('다시 닿으면 다시 멈춤', state(at(12, 11, 36))[0])
 measure(at(12, 12, 5), 7)
 ok('재는 일이 세 시간 넘게 멈추면 멈춤', '멈춰 있어' in A.unpledged(L, 'a1', at(12, 15, 30)))
+# 재던 작업(wealth-triggers)이 꺼져 있어도 이 작업이 스스로 재서 추천이 화면에 남음
+pf_, pr_ = PL.facts, PL.run
+PL.facts = lambda L_, hub, want, now: {'today': now.date(), 'est_at': now.date(), 'axes': {}, 'hold': {'a1': {'AAA': 1}}, 'bars': {}, 'est': {'AAA': {'eps_trend': {'+1y': {'current': 10, '30daysAgo': 10}}}}}
+W.pledges(L, H, at(12, 15, 30))
+ok('회의 작업이 스스로 재면 멈춰 있다는 말이 사라짐', '멈춰 있어' not in A.unpledged(L, 'a1', at(12, 15, 31), (B.load(W.p(L, 'queue.json')) or {}).get('items')) and B.load(L + '/wealth/turn/pledge_state.json')['at'][:16] == at(12, 15, 30).isoformat()[:16])
+PL.run = lambda *a, **k: 1 / 0
+W.pledges(L, H, at(12, 19))
+ok('재다 고장 나도 회의는 나아가고, 묵은 값이라 추천은 내려감', '멈춰 있어' in A.unpledged(L, 'a1', at(12, 19)) and any('산이유못잼' in f for f in os.listdir(H + '/core/signal/hq/inbox')))
+seen_ = []
+PL.run, sc_ = (lambda *a, **k: seen_.append('재기') or pr_(*a, **k)), W.scan
+W.scan = lambda *a, **k: seen_.append('찾기')
+W.run(L, H, False)
+PL.run, PL.facts, W.scan = pr_, pf_, sc_
+ok('새 신호를 찾기 전에 먼저 잼', seen_[:1] == ['재기'], seen_)
 # 참고 의견: 이번 물음에, 그 AI가, 물은 뒤에 보낸 답만. '막힘'은 답이 아님
 raw_ = '끝남\n[결과:muse] i1\n1 | 회사(AAA) | 이익 전망이 오르고 있습니다. 주문이 늘었습니다. | 주문이 줄면 | 주소'
 o_, n_ = at(12, 9), at(12, 10)

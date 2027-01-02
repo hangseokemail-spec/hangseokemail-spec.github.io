@@ -977,9 +977,21 @@ def run(L, hub, fetch=True):
         print(f'계좌별 추천: 고장({type(e).__name__}) · 매수 안내 모두 멈춤')
 
 
+def pledges(L, hub, now):
+    """산 이유가 깨지는 조건(장부 wealth/why)을 잰다. 이 값이 없거나 세 시간 넘게 묵으면 acct.unpledged가 모든 추천을 화면에서 내린다.
+    재던 작업 wealth-triggers는 금융 멈춤(2026-12-28)으로 꺼져 있고, 거기 있는 표결 일감과 실적 알림은 켜지 않는다. 추천에 꼭 필요한 이것만 여기서 잰다(AI를 부르지 않고 휴대폰 알림도 없음).
+    못 재도 회의와 기록은 그대로 나아간다. 추천은 unpledged가 막고 있으므로 잘못 나가지 않는다."""
+    try:
+        PL.run(L, hub, now)
+    except Exception as e:  # noqa: BLE001
+        B.alarm(hub, '계좌별추천-산이유못잼', f'산 이유가 아직 맞는지 재지 못함({type(e).__name__})', 'python3 core/wealth/pledges.py show --ledger <장부>로 원인을 찾아 고침. 그동안 모든 계좌의 추천이 화면에서 내려감', None)
+        print(f'산 이유를 재지 못함: {type(e).__name__}: {e}', file=sys.stderr)
+
+
 def renew(L, hub, fetch):
     new, held, key, s, halt = [], {}, None, [], ''
     if not A.paused(hub):
+        pledges(L, hub, B.now())      # 신호를 찾기(scan) 전에 재야 새로 닿은 것이 이번 회차의 회의에 선다
         new, held = A.sync(L, hub)
         for a, x in held.items():
             if a != '기록':

@@ -21412,6 +21412,7 @@
      "checkout": "{tmp}/ledger",
      "paths": [
       "wealth/acct",
+      "wealth/turn",
       "wealth/council-req"
      ],
      "message": "계좌별 추천 기록 {kst_date} {kst_hm}(서버 wealth-acct)",
