@@ -18,6 +18,7 @@ HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, HERE)
 sys.path.insert(1, os.path.dirname(HERE))   # y1.py
 import company as old  # noqa: E402  (브로드컴 손질판 — 8-K·답 요지·번역)
+import cash_gap  # noqa: E402
 
 SINCE = '2026-11-15'
 MET = {  # 콜 카드 지표 → (한국어, 영어 약어)
@@ -830,6 +831,10 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
          'chain': {'id': (ch or {}).get('id'), 'name': (ch or {}).get('name'), 'q': (ch or {}).get('question')}, 'web': webd,
          'tenq': C.get('tenq'), **({'scout': C['scout']} if C.get('scout') else {}), 'top100': C.get('group') == 'top100', 'built': R.get('built_at'),
          'src': {'xbrl': bool(xq), 'cards': [c['call_date'] for c in cs]}}
+    # 이익은 느는데 영업현금이 따라오지 않으면 현금흐름 칸에 세 문장(12/30 석스님 "현금 칸만 넣기"). 점수와 판단 기준에는 넣지 않는다
+    cg = cash_gap.say(cash_gap.gap(xq, t, dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date()))
+    if cg:
+        D['cash_gap'] = cg
     return D
 
 
