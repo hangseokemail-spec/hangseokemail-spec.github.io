@@ -1,42 +1,27 @@
 {
- "at": "2027-01-03T02:51+09:00",
- "state": "고장",
+ "at": "2027-01-03T03:04+09:00",
+ "state": "정상",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 3,
- "late": [
-  {
-   "job": "cover-watch",
-   "why": "cron",
-   "since": "2027-01-03T02:00+09:00",
-   "min": 51
-  },
-  {
-   "job": "now",
-   "why": "cron",
-   "since": "2027-01-03T02:10+09:00",
-   "min": 41
-  }
- ],
+ "waiting": 1,
+ "late": [],
  "queue": [
-  "cover-watch",
-  "now",
-  "backup-drive"
+  "finance-map-put"
  ],
  "running": [
   {
    "job": "deploy-site",
    "since": "2027-01-03T02:44+09:00",
-   "min": 7
+   "min": 20
   },
   {
-   "job": "card-sync",
+   "job": "backup-drive",
    "since": "2027-01-03T02:51+09:00",
-   "min": 0
+   "min": 12
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-03T02:51+09:00",
+   "since": "2027-01-03T03:03+09:00",
    "min": 0
   }
  ],
