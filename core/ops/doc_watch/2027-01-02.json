@@ -1,0 +1,122 @@
+{
+ "date": "2027-01-02",
+ "made_at": "2027-01-02T21:39+09:00",
+ "by": "서버 Claude API(work)",
+ "docs": [
+  "core/NOW.md",
+  "CLAUDE.md",
+  "core/agents/AGENTS.md",
+  "core/agents/GEMINI.md",
+  "core/skills/seoks-start/SKILL.md",
+  "core/data/apps/README.md",
+  "tech/README.md",
+  "core/ops/fin_stop/README.md",
+  "core/b/CHANNEL.md",
+  "core/storage/README.md",
+  "core/reports/README.md",
+  "core/map/README.md",
+  "core/workroom/README.md",
+  "tools/GUIDE.md",
+  "core/daily/README.md",
+  "core/notify/README.md",
+  "core/ops/ask/README.md"
+ ],
+ "missing_paths": [
+  {
+   "file": "core/b/CHANNEL.md",
+   "path": "core/b/LIMIT.json"
+  },
+  {
+   "file": "core/storage/README.md",
+   "path": "core/storage/hub_archive.jsonl"
+  },
+  {
+   "file": "core/reports/README.md",
+   "path": "core/seokonomy/hold/2026-12-12"
+  },
+  {
+   "file": "core/map/README.md",
+   "path": "wealth/acct/log.jsonl"
+  },
+  {
+   "file": "core/map/README.md",
+   "path": "wealth/bigview/view_log.jsonl"
+  },
+  {
+   "file": "tools/GUIDE.md",
+   "path": "wealth/db"
+  }
+ ],
+ "untested": [
+  "core/radar/past/build.py",
+  "core/radar/yf_fin.py",
+  "core/magazine/bundle.py",
+  "core/runner/runner.py",
+  "core/workroom/todo.py",
+  "tools/check.py"
+ ],
+ "partial": false,
+ "conflicts": [
+  {
+   "file": "CLAUDE.md",
+   "rule": "8번은 금융 앱이 예외 없이 만든 정보를 한 창구에 내도록 정했다(AGENTS.md, GEMINI.md, seoks-start도 같다).",
+   "clash": "core/data/apps/README.md의 '자산관리사의 결과는 내놓지 않는다', '석스님만 보시는 판은 내지 않는다'와 부딪힌다.",
+   "fix": "네 문서의 8번에 '공개 폴더에 낼 수 없는 정보(자산관리사 결과, 석스님만 보시는 판)는 뺀다'를 덧붙인다."
+  },
+  {
+   "file": "core/b/CHANNEL.md",
+   "rule": "2027-01-04 20:00 뒤에 온 A 일감은 5분 안에 안 잡히면 다음 확인 때 실행기를 부른다.",
+   "clash": "같은 파일의 안전망 줄은 마감이 1시간 안이거나 지난 일감(마감 없으면 3시간)만 대신하도록 했다.",
+   "fix": "안전망 줄 첫머리에 '2027-01-04 20:00 뒤에 온 일감은 위의 5분 규칙을 먼저 따른다'를 적는다."
+  },
+  {
+   "file": "tech/README.md",
+   "rule": "Seoks Call 첫 화면을 1/2 08:50부터 새 화면으로 바꿨다.",
+   "clash": "core/ops/fin_stop/README.md의 'share-board, 석스 콜, 대세 협의체는 켜지 않음'은 석스 콜 화면까지 멈춘 것으로 읽힐 수 있다.",
+   "fix": "fin_stop 문구의 '석스 콜'을 켜지 않은 서버 작업 이름으로 바꿔 화면 공개와 구분한다."
+  }
+ ],
+ "tidy": [
+  {
+   "file": "core/storage/README.md",
+   "what": "'하루만 둔다' 규칙이 위의 90일·30일·7일 기한을 대신하는데 옛 기한이 함께 남아 있는 것으로 보인다.",
+   "fix": "옛 기한 문구를 지우고 하루 기한과 남기는 예외만 한곳에 적는다."
+  },
+  {
+   "file": "core/ops/ask/README.md",
+   "what": "ask 칸의 이번 달 사용액이 33.20달러로 상한 30달러를 넘어 111%다.",
+   "fix": "1월 사용 내역을 확인해 상한을 넘긴 호출을 찾고, 상한에서 호출이 멈추는지 점검한다."
+  },
+  {
+   "file": "core/b/CHANNEL.md",
+   "what": "본문이 가리키는 core/b/LIMIT.json이 없다.",
+   "fix": "필요할 때만 생기는 파일이면 그렇게 적고, 없앤 파일이면 경로를 지운다."
+  },
+  {
+   "file": "core/reports/README.md",
+   "what": "없는 옛 날짜 경로 core/seokonomy/hold/2026-12-12를 가리킨다.",
+   "fix": "지금 쓰는 경로로 바꾸거나 끝난 일이면 해당 문구를 지운다."
+  },
+  {
+   "file": "tools/GUIDE.md",
+   "what": "본문이 가리키는 wealth/db 경로가 없다.",
+   "fix": "비공개 장부나 서버에 있는 경로면 위치를 밝히고, 없앤 자료면 문구를 지운다."
+  }
+ ],
+ "tests": [
+  {
+   "file": "core/runner/runner.py",
+   "test_file": "core/runner/test_runner_json.py",
+   "draft": "import os, sys, tempfile\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nimport runner\n\nwith tempfile.TemporaryDirectory() as d:\n    p = os.path.join(d, 'a.json')\n    assert runner.jload(p, default={'x': 0}) == {'x': 0}\n    o = {'name': '시험', 'n': [1, 2]}\n    runner.jdump(o, p)\n    assert runner.jload(p) == o\nprint('ok')\n"
+  },
+  {
+   "file": "core/radar/past/build.py",
+   "test_file": "core/radar/past/test_build_json.py",
+   "draft": "import os, sys, tempfile\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nimport build\n\nwith tempfile.TemporaryDirectory() as d:\n    p = os.path.join(d, 'a.json')\n    assert build.jl(p, d={'x': 0}) == {'x': 0}\n    o = {'name': '시험', 'n': [1, 2]}\n    build.save(p, o)\n    assert build.jl(p) == o\nprint('ok')\n"
+  }
+ ],
+ "cost": {
+  "calls": 1,
+  "usd": 0.111
+ }
+}
