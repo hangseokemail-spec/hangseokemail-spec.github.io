@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T09:40+09:00",
+ "at": "2027-01-02T09:50+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
@@ -9,85 +9,76 @@
    "job": "radar-ko",
    "why": "cron",
    "since": "2027-01-02T08:32+09:00",
-   "min": 68
-  },
-  {
-   "job": "agy-usage",
-   "why": "watch",
-   "since": "2027-01-02T08:40+09:00",
-   "min": 59
+   "min": 78
   },
   {
    "job": "agent-tasks",
    "why": "watch",
    "since": "2027-01-02T08:42+09:00",
-   "min": 57
+   "min": 67
   },
   {
    "job": "report-card",
    "why": "after",
    "since": "2027-01-02T08:45+09:00",
-   "min": 55
+   "min": 65
   },
   {
    "job": "radar-yf",
    "why": "cron",
    "since": "2027-01-02T08:45+09:00",
-   "min": 55
+   "min": 65
   },
   {
    "job": "pair-review-cli",
    "why": "cron",
    "since": "2027-01-02T08:45+09:00",
-   "min": 55
+   "min": 65
   },
   {
    "job": "etf-us-changes",
    "why": "cron",
    "since": "2027-01-02T08:45+09:00",
-   "min": 55
+   "min": 65
   }
  ],
  "queue": [
   "radar-ko",
-  "agy-usage",
   "agent-tasks",
   "report-card",
   "radar-yf",
   "pair-review-cli",
   "etf-us-changes",
   "radar-rebuild",
-  "peer-ideas-collect",
-  "finance-map",
-  "wealth-acct"
+  "agy-usage",
+  "finance-map-daily",
+  "firm-think",
+  "finance-map"
  ],
  "running": [
   {
-   "job": "finance-map-daily",
-   "since": "2027-01-02T09:11+09:00",
-   "min": 29
-  },
-  {
-   "job": "inst-research",
-   "since": "2027-01-02T09:25+09:00",
-   "min": 15
+   "job": "daily-ask",
+   "since": "2027-01-02T09:46+09:00",
+   "min": 4
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T09:40+09:00",
+   "since": "2027-01-02T09:50+09:00",
+   "min": 0
+  },
+  {
+   "job": "union-room-out",
+   "since": "2027-01-02T09:50+09:00",
    "min": 0
   }
  ],
  "held": [
   "light",
   "light2",
-  "repo-guru13f@main+mapd",
   "repo-hangseokemail-spec.github.io@main+watch",
   "repo-news-data@main",
-  "repo-seoks-ledger@main+long",
-  "repo-seoks-ledger@main+mapd",
-  "repo-seoks@main+mapd",
-  "repo-top100@main+mapd",
+  "repo-seoks-ledger@main+dask",
+  "repo-seoks-ledger@main+relay",
   "server"
  ],
  "letter_at": "2027-01-02T09:20+09:00"
