@@ -230,6 +230,7 @@ svg .rule{stroke:var(--soft);stroke-width:1;stroke-dasharray:4 4}
 #day{line-height:1.3;padding-top:calc(3px*var(--u))}#day b{display:block;font-size:calc(17px*var(--u));font-weight:700}#day #date{display:block;padding:0;font-size:calc(15px*var(--u))}
 #past{position:relative;display:flex;gap:calc(8px*var(--u))}
 #past button{min-height:44px;padding:0 calc(13px*var(--u));font:inherit;font-size:calc(15px*var(--u));font-weight:600;color:var(--ink);background:none;border:1px solid var(--line);border-radius:var(--radius-mini);cursor:pointer;white-space:nowrap}
+#past button[data-has]{border-color:var(--ink)}#past button i{display:inline-block;min-width:1.5em;margin-left:.45em;padding:0 .35em;border-radius:1em;background:var(--ink);color:var(--paper);font-style:normal;font-size:.87em;line-height:1.5;text-align:center;font-variant-numeric:tabular-nums}#past button[aria-expanded=true] i{background:var(--paper);color:var(--ink)}
 #past button[aria-expanded=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
 #pane{position:absolute;z-index:5;top:calc(100% + 8px);left:0;width:min(440px,calc(100vw - 40px));max-height:min(62vh,560px);overflow:auto;padding:8px 20px;background:var(--paper);border:1px solid var(--ink);border-radius:var(--radius-mini)}
 #pane ul{list-style:none;margin:0;padding:0}#pane p{padding:12px 0;font-size:16px;color:var(--mute)}#pane li+li{border-top:1px solid var(--line)}#pane a{display:block;padding:12px 0;min-height:44px}#pane b{display:block;font-size:16px;margin-bottom:4px}#pane span{display:block;font-size:15px;line-height:1.5;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pane .now{font-size:16px;font-weight:700;border-bottom:1px solid var(--ink)}
@@ -240,3 +241,12 @@ svg .rule{stroke:var(--soft);stroke-width:1;stroke-dasharray:4 4}
 #pane span{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;text-wrap:pretty;padding-left:.8em;text-indent:-.8em}
 #pane span:before{content:'·';display:inline-block;width:.8em;text-indent:0}
 #pane span+span{margin-top:4px}
+/* 디자인팀 1/2: 지난 호 단추는 「지난 Daily 1개」와 펼침 화살표로 */
+#past button:after{content:'';display:inline-block;width:.42em;height:.42em;margin-left:.5em;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-.2em) rotate(45deg)}
+#past button[aria-expanded=true]:after{transform:translateY(.05em) rotate(225deg)}
+#past button i,#past button[aria-expanded=true] i{min-width:0;margin-left:.35em;padding:0;background:none;color:inherit;font-size:1em}
+#past button i:after{content:'개'}
+#past button:not([data-has]){color:var(--mute)}
+/* 넓어진 단추 때문에 탭이 밀려나지 않게 */
+@media (min-width:1001px) and (max-width:1500px){html:not([data-week]) header{gap:calc(11px*var(--u))}html:not([data-week]) header .name{font-size:calc(25px*var(--u))}html:not([data-week]) header nav{gap:calc(13px*var(--u))}html:not([data-week]) header nav a{font-size:calc(17px*var(--u));letter-spacing:-.03em}html:not([data-week]) header #past{gap:calc(6px*var(--u))}html:not([data-week]) header #past button,html:not([data-week]) header #pub>*{padding:0 calc(9px*var(--u))}}
+@media (min-width:801px) and (max-width:1000px){header:has(#pub:not([hidden])){flex-wrap:wrap;gap:0 7px}header:has(#pub:not([hidden])) nav{width:100%;margin:0;justify-content:space-between}header:has(#pub:not([hidden])) #past button,header:has(#pub:not([hidden])) #pub>*{padding:0 6px}header:has(#pub:not([hidden])) #past{gap:5px}header:has(#pub:not([hidden])) .name{font-size:24px}header:has(#pub:not([hidden])) #past button:after{content:none}}

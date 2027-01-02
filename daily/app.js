@@ -218,14 +218,19 @@ function go() {
 function show(o) { D = o; $('#gate').hidden = true; $('#app').hidden = false; $('#date').textContent = day(o.date) + (o.sample ? ', 견본' : ''); $('#date').dateTime = o.date; pub();
   // 미국 장이 쉰 다음 날은 Weekly다(1/2 06:46 석스님). 짜임은 같고 심층 기사 탭만 있다
   $('#day b').textContent = (OLD ? '지난 ' : '') + (o.week ? 'Weekly' : 'Daily'); document.documentElement.toggleAttribute('data-week', !!o.week); $('.name').href = OLD && !window.DAILY ? '/daily/' : '#front';
-  $('#tabs a[href="#ind"]').hidden = !!o.week || !o.ind; $('#tabs a[href="#flow"]').hidden = !!o.week || !o.flow; $('#tabs a[href="#res"]').hidden = !!o.week || !o.res?.length; go(); }
+  $('#tabs a[href="#ind"]').hidden = !!o.week || !o.ind; $('#tabs a[href="#flow"]').hidden = !!o.week || !o.flow; $('#tabs a[href="#res"]').hidden = !!o.week || !o.res?.length; go(); count(); }
 /* 지난 호(1/2 06:50 석스님 "daily, weekly 각각 과월호 보기 버튼"). 목록은 서버가 공개한 호만 준다. 고르면 그 호가 낸 날 그대로 열린다 */
 const pane = $('#pane'), shut = () => { pane.hidden = true; document.querySelectorAll('#past button').forEach(b => b.setAttribute('aria-expanded', 'false')); };
+async function issues() { if (window.DAILY) return (window.DAILY_PAST || []).map(x => ({ date: x.date, week: !!x.week, h: x.articles.map(a => a.h) }));
+  try { const r = await fetch('/api/radar/daily/past', { cache: 'no-store', signal: AbortSignal.timeout(20000) }); return r.ok && (await r.json()).issues; } catch { return null; } }
+const older = (L, w) => L.filter(x => x.week === w && x.date !== D.date && (!NEW || x.date !== NEW.date));
+/* 단추에 지난 호가 몇 개 있는지 적는다(1/2 10:47 석스님 "데일리 우리 지난호 있잖아. 그거 잘 표시해주고") */
+async function count() { const was = D, L = await issues(); if (!L || was !== D) return; document.querySelectorAll('#past button').forEach(b => { const n = older(L, !!b.dataset.w).length; b.querySelector('i')?.remove(); if (n) b.insertAdjacentHTML('beforeend', `<i aria-label="${n}개">${n}</i>`); b.toggleAttribute('data-has', !!n || OLD); }); }
 async function past(b) {
   const open = b.getAttribute('aria-expanded') === 'true'; shut(); if (open) return; const w = !!b.dataset.w, name = w ? 'Weekly' : 'Daily'; b.setAttribute('aria-expanded', 'true'); pane.hidden = false; pane.innerHTML = '<p>불러오는 중입니다.</p>';
-  let L; if (window.DAILY) L = (window.DAILY_PAST || []).map(x => ({ date: x.date, week: !!x.week, h: x.articles.map(a => a.h) })); else try { const r = await fetch('/api/radar/daily/past', { cache: 'no-store', signal: AbortSignal.timeout(20000) }); L = r.ok && (await r.json()).issues; } catch { /* 아래에서 알린다 */ }
+  const L = await issues();
   if (b.getAttribute('aria-expanded') !== 'true') return;
-  const back = OLD ? `<a class="now" href="/daily/" data-d="">새 호로 돌아가기</a>` : '', P = L && L.filter(x => x.week === w && x.date !== D.date && (!NEW || x.date !== NEW.date));
+  const back = OLD ? `<a class="now" href="/daily/" data-d="">새 호로 돌아가기</a>` : '', P = L && older(L, w);
   pane.innerHTML = back + (!L ? '<p>목록을 불러오지 못했습니다. 다시 눌러 주세요.</p>' : P.length ? `<ul>${P.map(x => `<li><a href="/daily/?d=${e(x.date)}" data-d="${e(x.date)}"><b>${e(day(x.date))}</b>${x.h.map(t => `<span>${e(t)}</span>`).join('')}</a></li>`).join('')}</ul>` : `<p>${OLD && !!D.week === w ? `지난 ${name}는 지금 보시는 한 호뿐입니다.` : `지난 ${name}가 아직 없습니다. 다음 호가 나오면 여기에 쌓입니다.`}</p>`);
 }
 let held = null;   // 시안에서 지난 호를 보는 동안 새 호의 답을 맡아 둔다
