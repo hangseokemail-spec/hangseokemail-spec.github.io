@@ -5,7 +5,7 @@
 import os, re, sys
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 # 파일, 이름이 든 자리(가운데 괄호가 이름)
-SPOT = [('tech/index.html', r'(<title>)([^<]+)(</title>)'), ('tech/index.html', r'(<h1>)([^<]+)(</h1>)'), ('tech/plan.js', r'(<h1>)([^<]+)(</h1>)'), ('tech/plan.js', r"(document\.title = ')([^']+)(';)"), ('tech/sector.html', r'(<h1>)([^<]+)(</h1>)'), ('tech/README.md', r'(\A# )([^\n]+)(\n)'),
+SPOT = [('tech/index.html', r'(<title>)([^<]+)(</title>)'), ('tech/index.html', r'(class="name" data-go="">)([^<]+)(</button>)'), ('tech/chart.html', r'(<title>큰 차트 - )([^<]+)(</title>)'), ('tech/plan.js', r'(<h1>)([^<]+)(</h1>)'), ('tech/plan.js', r"(document\.title = ')([^']+)(';)"), ('tech/sector.html', r'(<h1>)([^<]+)(</h1>)'), ('tech/README.md', r'(\A# )([^\n]+)(\n)'),
         ('projects.json', r'("id": "tech",\s+"name": ")([^"]+)(")'), ('home.js', r"(\[/\^\\/tech\\//, ')([^']+)('\])"),
         ('core/ui/gate/units.json', r'("tech": \{"name": ")([^"]+)(")'), ('core/workroom/map_state.py', r"(\('tech', ')([^']+)(')"),
         ('tools/GUIDE.md', r'(\| 금융 \| tech \| )([^|]+?)( \|)'), ('wealth/look/view.js', r'(seoks\.app/tech/#\$\{c\.t\}"[^>]*>)([^<]+)(</a>)'),
