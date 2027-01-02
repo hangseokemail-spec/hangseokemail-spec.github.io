@@ -3,8 +3,8 @@
  "by": "home-desktop-knu9eat",
  "pr": 1266,
  "sha": "a2f4cc953f07",
- "state": "pending",
- "why": "",
+ "state": "failure",
+ "why": "막힘: tech",
  "lines": [
   "09:07 CPU 33.9% · 남은 메모리 14.3GB · 그래픽 0% · 그 밖 23% · claude 1% · git 0%",
   "09:09 CPU 34.9% · 남은 메모리 10.3GB · 그래픽 0% · chrome 26% · 그 밖 16% · git 2%",
@@ -25,6 +25,10 @@
   "09:37 CPU 99.2% · 남은 메모리 12.8GB · 그래픽 0% · webkit 64% · 그 밖 17% · chrome 6% · playwright 2% · python 2%",
   "09:39 CPU 100.0% · 남은 메모리 10.0GB · 그래픽 0% · chrome 30% · 그 밖 28% · webkit 11% · git 6% · node 1%",
   "09:42 CPU 60.2% · 남은 메모리 12.0GB · 그래픽 0% · 그 밖 18% · chrome 15% · git 10% · webkit 7% · claude 0%",
-  "09:44 CPU 82.6% · 남은 메모리 9.0GB · 그래픽 0% · 그 밖 37% · chrome 20% · webkit 17% · playwright 1% · node 1%"
+  "09:44 CPU 82.6% · 남은 메모리 9.0GB · 그래픽 0% · 그 밖 37% · chrome 20% · webkit 17% · playwright 1% · node 1%",
+  "09:46 CPU 100.0% · 남은 메모리 11.0GB · 그래픽 0% · webkit 79% · 그 밖 12% · playwright 1% · node 1% · git 0%",
+  "tech webkit 2/3: 끝 코드 1 · 1159초",
+  "tech webkit 3/3: 끝 코드 1 · 1165초",
+  "tech webkit 1/3: 끝 코드 1 · 1182초"
  ]
 }
