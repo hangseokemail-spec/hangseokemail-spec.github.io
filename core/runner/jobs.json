@@ -829,6 +829,35 @@
    "own_why": "dangol-put과 같은 까닭(공용 사본 잠금을 기다리지 않게)"
   },
   {
+   "name": "lab-put",
+   "tidy": true,
+   "lane": "quick",
+   "priority": 8,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "stay_server": "서버 자료 폴더(/srv/seoks/state/radar-data)에 일요일 잡지를 놓음(허브 /lab/이 읽음)",
+   "cmd": [
+    "D=/srv/seoks/state/radar-data/lab; mkdir -p $D && python3 -c 'import json,sys; [json.load(open(\"lab/%d.json\" % x[\"no\"])) for x in json.load(open(\"lab/issues.json\"))[\"issues\"]]' && for f in lab/[0-9]*.json lab/issues.json; do cp $f $D/.tmp && mv $D/.tmp $D/${f#lab/} || exit 1; done && echo 놓음"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "lab"
+     ]
+    }
+   ],
+   "cron": [
+    "31 * * * *"
+   ],
+   "mem_mb": 30,
+   "timeout_min": 2,
+   "late_ok_min": 60,
+   "note": "1/2 09:02 석스님 \"가판대에도 올릴 디자인도 만들고\": 비공개 장부 lab/의 일요일 잡지를 잠금 서버(qa_api /radar/lab) 자료 폴더에 놓기만. 여는 때가 안 된 호는 서버가 내지 않음. AI 안 부름. 묶는 법은 core/magazine/bundle.py",
+   "own_clone": "map",
+   "own_why": "dangol-put과 같은 까닭(공용 사본 잠금을 기다리지 않게)"
+  },
+  {
    "name": "daily-soje",
    "lane": "quick",
    "priority": 10,
@@ -1154,6 +1183,58 @@
    "own_clone": "map",
    "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
    "note": "12/31 10:31 석스님 \"유동성과 심리를 확인할 수 있는 정량 데이터들을 잘 엮고 분석해서 한 탭으로 변화를 확인할 수 있게\": 판의 flow 칸을 코드로 계산해 비공개 장부 daily/flow.json에 둔다. 06:34(미국 마감 뒤 값이 나오는 때부터 07:00까지 여유)는 미국 마감 자료(macro-us 06:42, macro-more 06:36) 뒤, 08:14는 늦게 온 값을 줍는 회차. 바뀌면 daily-put이 판에 끼운다. AI 안 부름"
+  },
+  {
+   "name": "daily-open",
+   "lane": "quick",
+   "priority": 10,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "where_why": "비공개 장부의 파일만 읽고 씀. 아침 시각을 지켜야 해 서버에서",
+   "cron": [
+    "58 6 * * *",
+    "4,15,35 7 * * *"
+   ],
+   "late_ok_min": 60,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/daily/open.py\" go ."
+   ],
+   "commit": {
+    "paths": [
+     "daily/latest.json",
+     "daily/답"
+    ],
+    "message": "Seoks Daily 허락받은 호 열기 {kst_date}(서버 daily-open)"
+   },
+   "mem_mb": 30,
+   "timeout_min": 3,
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
+   "starve_min": 5,
+   "starve_why": "07:00에 나와야 하는 호. 몇 초짜리",
+   "note": "1/2 08:38 석스님 \"내일과 월요일 석스 데일리 발간만 신경써\": 허락 파일(장부 daily/예약/<날짜>.json)이 있고 그 뒤 판이 바뀌지 않은 호만 그날 아침 daily/latest.json에 놓는다. 허락이 없으면 아무것도 안 함. 여러 번 불러도 한 번만 엶. AI 안 부름"
+  },
+  {
+   "name": "daily-late",
+   "lane": "quick",
+   "priority": 10,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "where_why": "비공개 장부의 파일만 읽음",
+   "cron": [
+    "30 6 * * *"
+   ],
+   "late_ok_min": 25,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/daily/open.py\" late ."
+   ],
+   "mem_mb": 20,
+   "timeout_min": 2,
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
+   "starve_min": 5,
+   "starve_why": "06:30에 알려야 07:00 전에 손쓸 수 있음",
+   "note": "1/2 08:39 석스님 \"데일리를 매일 오전 7시에 줘\": 06:30까지 보실 판의 주소(장부 daily/보실곳/<날짜>.json)가 없으면 실패로 끝나 상황실에 막힘으로 뜬다. AI 안 부름"
   },
   {
    "name": "daily-say",
@@ -23023,6 +23104,170 @@
     "message": "모은 글 읽기 {kst_date} {kst_hm}(서버 fin-read)"
    },
    "note": "12/29 석스님 10:36 \"우리가 그냥 받은 api가 양이 꽤 많은데.. 적극적으로 활용할 방법\", 13:04 \"시작해\". 하루 한 번 새 글만 오퍼스가 묶음(반값)으로 읽음. 예산판 fin_daily 한 달 40달러. 묶음은 보내 놓고 다음 회차에 받아 서버 자리를 쥐지 않음. 2027-01-01 전에는 양만 셈. 쓰는 법 장부 future/claims/README.md"
+  },
+  {
+   "name": "call-find",
+   "lane": "codex",
+   "priority": 7,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "nice": 15,
+   "settle": {
+    "skip": "과거 시험. 굳은 지난 시세만 봄"
+   },
+   "where_why": "네온 로그인이 서버에 있고 결과를 비공개 장부에 적음",
+   "own_clone": "callfind",
+   "own_why": "AI 답을 기다리는 동안 다른 작업이 쓰는 장부 사본을 쥐지 않게",
+   "cron": [
+    "10 9-23 * * 0",
+    "15 0-3 * * 1"
+   ],
+   "cron_why": "일요일 09시에 묻고, 답이 오는 대로 읽고, 17시가 지나면 온 것까지만 시험함. 다 끝난 주에는 skip_if에서 끝남",
+   "late_ok_min": 600,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/call-find.txt"
+     ]
+    }
+   ],
+   "skip_if": "[ ! -f future/signal/plan/find/find.py ] || python3 -B future/signal/plan/find/find.py todo --hub \"$RUNNER_HUB\"",
+   "skip_on": [
+    "cron"
+   ],
+   "cmd": [
+    "python3 -B future/signal/plan/find/find.py all --hub \"$RUNNER_HUB\""
+   ],
+   "mem_mb": 400,
+   "mem_src": "추정(회사 12곳씩 받아 셈하고 버림, agy 300MB). 첫 회차에 잰 값으로 고침",
+   "timeout_min": 60,
+   "est_min": 25,
+   "commit": {
+    "paths": [
+     "future/signal/plan/find",
+     "daily/ask",
+     "command/grok/long"
+    ],
+    "message": "Seoks Call 새 지표 찾기 {kst_date} {kst_hm}(서버 call-find)",
+    "always": true
+   },
+   "note": "1/2 08:32 석스님 \"매주 일요일 모든 ai들에게 새로운 지표나 인자가 있는지 조사하게 해 … 백테스트 돌려서 조건 되면 바로바로 업데이트 하게 해줘\". 설명은 비공개 장부 future/signal/plan/find/README.md. 손 실행 core/runner/kick/call-find.txt"
+  },
+  {
+   "name": "call-find-seal",
+   "lane": "quick",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "nice": 15,
+   "settle": {
+    "skip": "과거 시험. 굳은 지난 시세만 봄"
+   },
+   "where_why": "서버 상태로 안 돈 것을 알아챔",
+   "own_clone": "map",
+   "cron": [
+    "40 3 * * 1",
+    "20 9 * * 1"
+   ],
+   "late_ok_min": 300,
+   "cmd": [
+    "python3 -B future/signal/plan/find/find.py sealed"
+   ],
+   "mem_mb": 40,
+   "timeout_min": 3,
+   "note": "그 주의 지표 찾기가 끝까지 갔을 때만 성공. 성공이 한 주 넘게 없으면 outage-watch가 석스님께 알림(core/notify/outages.json)"
+  },
+  {
+   "name": "call-month",
+   "lane": "signal",
+   "priority": 8,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "nice": 15,
+   "settle": {
+    "skip": "과거 시험. 굳은 지난 시세만 봄"
+   },
+   "where_why": "시세를 받고 비공개 장부에 적음",
+   "own_clone": "callfind",
+   "own_why": "call-find와 같은 사본",
+   "cron": [
+    "20 9 1 * *",
+    "20 15 1 * *",
+    "20 9 2 * *"
+   ],
+   "cron_why": "매달 1일. 뒤의 둘은 예비이고 그 달 것이 있으면 바로 끝남",
+   "late_ok_min": 600,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/call-month.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 -B future/signal/plan/find/month.py --hub \"$RUNNER_HUB\""
+   ],
+   "mem_mb": 400,
+   "mem_src": "추정(call-find와 같은 셈)",
+   "timeout_min": 40,
+   "est_min": 12,
+   "commit": {
+    "paths": [
+     "future/signal/plan/find"
+    ],
+    "message": "Seoks Call 지표 달마다 평가 {kst_date}(서버 call-month)"
+   },
+   "note": "1/2 08:32 석스님 \"1달에 한번 지표들 평가해서 … 잘 안되는 것들은 조건에서 빼고 … 1달에 한번 나한테 보고해\". AI 안 부름"
+  },
+  {
+   "name": "call-revive",
+   "lane": "codex",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "nice": 15,
+   "settle": {
+    "skip": "과거 시험. 굳은 지난 시세만 봄"
+   },
+   "where_why": "네온 로그인이 서버에 있고 조건 이름이 비공개",
+   "own_clone": "callfind",
+   "own_why": "call-find와 같은 사본",
+   "cron": [
+    "25 9-23 2 1 *",
+    "25 0-7 3 1 *"
+   ],
+   "cron_why": "네온의 주간 몫이 1/3 08:29에 새로 차기 전에 남은 몫으로 한 번만 함. 끝나면 이 작업은 지움",
+   "late_ok_min": 120,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/call-revive.txt"
+     ]
+    }
+   ],
+   "skip_if": "[ ! -f future/signal/plan/find/revive.py ] || python3 -B future/signal/plan/find/revive.py todo",
+   "skip_on": [
+    "cron",
+    "watch"
+   ],
+   "cmd": [
+    "python3 -B future/signal/plan/find/revive.py --hub \"$RUNNER_HUB\""
+   ],
+   "mem_mb": 350,
+   "mem_src": "agy 300MB(call-find와 같음)",
+   "timeout_min": 70,
+   "est_min": 45,
+   "commit": {
+    "paths": [
+     "future/signal/plan/find"
+    ],
+    "message": "지난 시험 조건을 식으로 옮김 {kst_date} {kst_hm}(서버 call-revive)",
+    "always": true
+   },
+   "note": "1/2 05:44 석스님 \"이상한 비교때문에 빠진 조건들 찾아다가 더 풍부하게 넣어\". 네온에게 이름을 식으로 옮기게만 하고, 옛 켜진 날과 견줘 맞는 것만 나중에 시험에 넣음"
   }
  ],
  "server": {

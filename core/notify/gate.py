@@ -228,9 +228,10 @@ def deliver(text, name=''):
 # ── 상황실 「석스님이 하실 일」 ──
 def todo(path):
     """새 줄만 승인으로. 처음 켤 때 있던 줄은 본 것으로 친다.
-    show(보일 때)가 있는 줄은 그때가 되어야 보낸다. until(마감)이 있으면 한 시간 전에 한 번만 더 보낸다(지우셨거나 누르셨으면 안 보냄, 1/1 석스님)."""
+    show(보일 때)가 있는 줄은 그때가 되어야 보낸다. until(마감)이 있으면 한 시간 전에 한 번만 더 보낸다(지우셨거나 누르셨으면 안 보냄, 1/1 석스님).
+    tel이 false인 줄은 상황실에만 둔다(읽을거리처럼 승인할 것이 아닌 일. todo.py --board)."""
     when = lambda x, k: dt.datetime.fromisoformat(x[k]) if x.get(k) else None  # noqa: E731
-    items = [x for x in (_load(path, {}) or {}).get('items') or [] if x.get('id') and x.get('t') and not (x.get('show') and when(x, 'show') > now())]
+    items = [x for x in (_load(path, {}) or {}).get('items') or [] if x.get('id') and x.get('t') and x.get('tel') is not False and not (x.get('show') and when(x, 'show') > now())]
     with state() as s:
         if 'todo' not in s:
             s['todo'] = [x['id'] for x in items]
