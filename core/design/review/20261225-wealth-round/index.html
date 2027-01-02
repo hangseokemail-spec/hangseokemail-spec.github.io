@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>계좌 화면 본보기(예시 숫자)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><link rel="stylesheet" href="page.css"></head>
+<body><div class="app">
+<nav class="top"><b>자산관리사</b><a href="more.html">오늘</a><a class="on" href="#">계좌</a><a href="more.html#reco">추천</a><a>성적</a><em>모두 지어낸 예시 숫자</em></nav>
+<header class="say"><h1>반도체와 AI가 절반입니다</h1><p>넓은 지수가 30%를 받치고 있습니다. 그래도 반도체가 내리면 ETF 셋이 함께 내립니다.</p><div class="sw" id="sw"><button data-m="pie">원형</button><button data-m="bar">기둥</button></div></header>
+<main class="body"><div><div class="fig" id="fig" style="height:100%"></div><div class="keys" id="keys"></div></div>
+<section class="txt" id="txt">
+<div class="sec warn"><h2>주의할 점</h2><button class="it" data-k="w"></button></div>
+<div class="sec"><h2>좋은 점</h2><button class="it" data-k="g1"></button><button class="it" data-k="g2"></button></div>
+<div class="sec"><h2>아쉬운 점</h2><button class="it" data-k="b1"></button><button class="it" data-k="b2"></button></div>
+<div class="sec ask"><h2>확인할 것</h2><div class="rows"><button class="it" data-k="q1"></button><button class="it" data-k="q2"></button></div></div>
+<div class="sec do"><h2>권고안</h2><button class="mv" data-k="do"><div class="s"><span><i>팔 것</i>반도체 ETF 나</span><strong><s>15</s> → 0%</strong></div><div class="b"><span><i>살 것</i>넓은 지수 ETF</span><strong><s>30</s> → 45%</strong></div></button><p>옮기면 반도체와 AI 비중이 50%에서 35%로 줄어듭니다.</p><div class="two" id="two"></div></div>
+</section></main></div>
+<script src="round.js"></script><script>
+const S=[{id:'sa',w:20,fam:'업종',nm:'반도체 ETF 가',full:'예시 미국필라델피아반도체나스닥(H)'},{id:'sb',w:15,fam:'업종',nm:'반도체 ETF 나',full:'예시 글로벌AI반도체핵심공정TOP10'},{id:'ai',w:15,fam:'업종',nm:'AI 액티브',full:'예시 미국AI테크TOP10타겟액티브'},{id:'ix',w:30,fam:'넓은지수',nm:'넓은 지수 ETF',full:'예시 미국S&P500TR(H)'},{id:'ca',w:12,fam:'회사',nm:'회사 A'},{id:'cb',w:8,fam:'회사',nm:'회사 B'}];
+/* 글마다 가리키는 조각 */
+const K={w:{on:['sa','sb','ai'],t:'ETF는 셋이지만 <u>내릴 때는 한 종목처럼</u> 움직입니다.',m:'반도체와 AI'},g1:{on:['ix'],t:'넓은 지수가 <u>가장 큰 비중</u>입니다.',m:'넓은 지수'},g2:{on:['ca'],t:'가장 큰 회사도 <u>12%라 버팁니다.</u>',m:'회사 A'},b1:{on:['sa','sb'],t:'반도체 ETF 둘은 <u>담은 회사가 겹칩니다.</u>',m:'반도체 ETF 둘'},b2:{on:['ai'],t:'AI 액티브는 <u>담는 회사가 자주</u> 바뀝니다.',m:'AI 액티브'},q1:{on:['ca'],h:'회사 A',t:'다음 실적에서도 <u>매출이 느는지</u>',m:'회사 A'},q2:{on:['ai'],h:'AI 액티브',t:'이달에 <u>새로 담은 회사</u>',m:'AI 액티브'},do:{on:['sb','ix'],m:'옮길 두 조각'}};
+const W=(a)=>S.filter(s=>a.includes(s.id)).reduce((x,s)=>x+s.w,0),C=Object.fromEntries(Round.paint(S).map(s=>[s.id,s.c])),q=new URLSearchParams(location.search);
+let k=q.get('k')||'w',m=q.get('m')||'pie';if(q.get('z'))document.documentElement.style.setProperty('--z',q.get('z'));
+document.querySelectorAll('.it').forEach(b=>{const x=K[b.dataset.k];b.style.setProperty('--c',C[x.on[0]]);b.innerHTML=`<b>${x.h||W(x.on)+'<i>%</i>'}</b><span>${x.t}</span>`});
+const F=[['반도체·AI',Round.FAM.업종[0]],['지수',Round.FAM.넓은지수[0]],['회사',Round.FAM.회사[0]]];two.innerHTML=[['지금',[50,30,20]],['옮긴 뒤',[35,45,20]]].map(([n,v])=>`<p>${n}<span>${v.map((x,i)=>`<i style="width:${x}%;background:${F[i][1]};color:#fff">${n==='지금'?F[i][0]+'&nbsp;':''}${x}</i>`).join('')}</span></p>`).join('');
+function go(){const x=k&&K[k];fig.classList.toggle('bar',m==='bar');if(innerWidth<=640)fig.style.height='';else fig.style.height='100%';
+Round.draw(fig,S,{mode:m,on:x?x.on:null,mid:x?[W(x.on)+'<small style="font-size:.5em">%</small>',x.m]:['6','가지로 나눔'],pick:id=>{k=Object.keys(K).find(n=>K[n].on.includes(id)&&n!==k)||'w';go()}});
+document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+keys.innerHTML=S.map(s=>`<button class="${x&&!x.on.includes(s.id)?'dim':''}"><i style="background:${x&&!x.on.includes(s.id)?Round.mix(C[s.id],.74):C[s.id]}"></i><b>${s.w}%</b><span>${s.nm}${s.full?`<small>${Round.cut(s.full)}</small>`:''}</span></button>`).join('')}
+txt.onclick=e=>{const b=e.target.closest('[data-k]');if(b){k=b.dataset.k;go();if(innerWidth<=640)fig.scrollIntoView({behavior:'smooth',block:'center'})}};sw.onclick=e=>{const b=e.target.closest('[data-m]');if(b){m=b.dataset.m;go()}};go();addEventListener('resize',go);
+</script></body></html>
