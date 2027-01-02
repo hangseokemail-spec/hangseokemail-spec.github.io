@@ -190,21 +190,20 @@
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2027-01-01T23:11:52+09:00",
+  "at": "2027-01-02T19:42:54+09:00",
   "customs": "ok",
-  "customs_nation": "오늘 받음",
+  "customs_nation": "주말 건너뜀",
   "customs_nation_rows_added": 0,
   "customs_rows_added": 0,
   "dram_rows_added": 0,
   "error_sample": [
-   "scout hsimp: Comtrade 2026-08: HTTPError",
    "scout domn: HTTP Error 403: Forbidden",
    "scout erco: HTTPError 403",
    "scout2 ergis: HTTPError HTTP Error 403: Forbidden"
   ],
-  "errors": 4,
+  "errors": 3,
   "fail_streak": 0,
-  "last_ok": "2027-01-01T23:11:52+09:00",
+  "last_ok": "2027-01-02T19:42:54+09:00",
   "mem_cn": {
    "cfm_date": "2026-12-29",
    "cxmt": [
@@ -221,11 +220,11 @@
      8.98
     ]
    ],
-   "date": "2027-01-01",
-   "ddr5_16g_7d": -0.58,
+   "date": "2027-01-02",
+   "ddr5_16g_7d": -0.22,
    "filled": 0,
-   "items": 274,
-   "rows_added": 0
+   "items": 273,
+   "rows_added": 13
   },
   "mem_lead_points": 426,
   "mem_public_points": 800,
@@ -3451,7 +3450,7 @@
   "ok": true,
   "taiwan_rows_added": 0,
   "tw_odm_filled": 0,
-  "vast_rows_added": 6
+  "vast_rows_added": 8
  },
  "feed-macro": {
   "at": "2027-01-02T18:16:01+09:00",
