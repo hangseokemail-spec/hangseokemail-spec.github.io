@@ -104,3 +104,4 @@
 {"at": "2027-01-02T06:40+09:00", "job": "macro-tga-daily", "calls": {"fiscal": 3}}
 {"at": "2027-01-02T06:46+09:00", "job": "macro-event-odds", "calls": {"polymarket": 4}}
 {"at": "2027-01-02T19:03+09:00", "job": "macro-event-odds", "calls": {"kalshi": 4, "polymarket": 5}}
+{"at": "2027-01-02T19:40+09:00", "job": "macro-tga-daily", "calls": {"fiscal": 3}}
