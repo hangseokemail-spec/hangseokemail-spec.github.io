@@ -1,29 +1,25 @@
 {
- "at": "2027-01-02 13:13",
+ "at": "2027-01-02 16:13",
  "total_gb": 57.1,
- "used_gb": 47.1,
- "free_gb": 10.0,
- "pct": 82.5,
+ "used_gb": 49.3,
+ "free_gb": 7.8,
+ "pct": 86.3,
  "level": "warn",
- "dedupe": {
-  "n": 5671,
-  "gb": 0.08
- },
  "share": {
-  "n": 13,
-  "gb": 1.18,
-  "busy": 1,
+  "n": 1,
+  "gb": 0.18,
+  "busy": 0,
   "bad": []
  },
  "rest": {
-  "n": 4,
-  "gb": 2.06,
+  "n": 2,
+  "gb": 0.92,
   "kept": []
  },
  "offload": {
-  "pct": 82.5,
+  "pct": 86.3,
   "urgent": false,
-  "moved": 68,
+  "moved": 25,
   "gb": 0.0,
   "kept_secret": 30,
   "unverified": 0,
@@ -35,9 +31,9 @@
    },
    {
     "path": "home/.gemini/antigravity-cli/brain",
-    "files": 68,
+    "files": 20,
     "gb": 0.0,
-    "moved": 68
+    "moved": 20
    },
    {
     "path": "home/.gemini/antigravity-cli/conversations",
@@ -56,8 +52,9 @@
    },
    {
     "path": "home/.claude/projects",
-    "files": 0,
-    "gb": 0.0
+    "files": 5,
+    "gb": 0.0,
+    "moved": 5
    },
    {
     "path": "logs",
@@ -75,14 +72,10 @@
     "gb": 0.0
    }
   ],
-  "after": 82.5
+  "after": 86.3
  },
  "goal": "50% 아래(12/17 석스님)",
  "hist": [
-  {
-   "at": "2026-12-28 06:14",
-   "pct": 66.6
-  },
   {
    "at": "2026-12-28 12:19",
    "pct": 68.8
@@ -270,6 +263,10 @@
   {
    "at": "2027-01-02 13:13",
    "pct": 82.5
+  },
+  {
+   "at": "2027-01-02 16:13",
+   "pct": 86.3
   }
  ]
 }
