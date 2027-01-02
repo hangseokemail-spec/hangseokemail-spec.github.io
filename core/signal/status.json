@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-02T15:20:38+09:00",
+ "updated": "2027-01-02T15:26:36+09:00",
  "letters": {
   "core/b/inbox/20270101-1937-A한도-command-pickup.md": {
    "app": "b",
@@ -497,31 +497,27 @@
   },
   "core/signal/hq/inbox/20270102-0056-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2027-01-02T15:20:38+09:00",
-   "not_before": "2027-01-02T15:25:38+09:00",
-   "note": "5분 간격"
+   "status": "fired",
+   "at": "2027-01-02T15:26:36+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20270102-0109-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2027-01-02T15:20:38+09:00",
-   "not_before": "2027-01-02T15:25:38+09:00",
-   "note": "5분 간격"
+   "status": "fired",
+   "at": "2027-01-02T15:26:36+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20270102-0916-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2027-01-02T15:20:38+09:00",
-   "not_before": "2027-01-02T15:25:38+09:00",
-   "note": "5분 간격"
+   "status": "fired",
+   "at": "2027-01-02T15:26:36+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20270102-1008-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2027-01-02T15:20:38+09:00",
-   "not_before": "2027-01-02T15:25:38+09:00",
-   "note": "5분 간격"
+   "status": "fired",
+   "at": "2027-01-02T15:26:36+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   }
  }
 }
