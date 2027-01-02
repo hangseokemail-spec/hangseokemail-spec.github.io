@@ -81,6 +81,7 @@
       "note": "나만의 단골 책방, 읽은 책을 쌓는 독서기록장, AI 동료들이 함께 일하는 상황실.",
       "order": [
         "nova",
+        "seokslab",
         "reading",
         "dangol",
         "aimanual",
@@ -1068,6 +1069,41 @@
         "face": "song",
         "spine": "/icons/tile/dangol-real-s.webp",
         "about": "취향에 맞는\n책과 영화"
+      }
+    },
+    {
+      "id": "seokslab",
+      "name": "Seoks Lab",
+      "kind": "일요일 잡지 · 잠김",
+      "desc": "일요일 아침에 읽는 과학과 기술, 바이오 (비밀번호)",
+      "group": "weekly",
+      "tab": "library",
+      "shelf": "read",
+      "url": "/lab/",
+      "accent": "#2457d6",
+      "added": "2027-01-03",
+      "from": "2027-01-03T08:00:00+09:00",
+      "noAI": true,
+      "source": {
+        "type": "static",
+        "label": "일요일 08:00",
+        "title": "비공개 · 잠김",
+        "summary": "일요일 아침마다 기술과 바이오, 생명과학을 그림과 함께 깊이 읽는다. 지난 호도 본다."
+      },
+      "cover": {
+        "style": "plain"
+      },
+      "summaryTone": "한다체",
+      "tile": {
+        "line": "일요일에 깊이 읽는 과학",
+        "img": "/icons/tile/seokslab.webp",
+        "wide": "/icons/tile/seokslab-w.webp",
+        "bg": "#eceff3",
+        "tone": "dark",
+        "pos": "50% 45%",
+        "lock": true,
+        "find": "잡지 과학 기술 바이오 석스랩",
+        "about": "일요일 아침\n깊이 읽는 과학"
       }
     },
     {

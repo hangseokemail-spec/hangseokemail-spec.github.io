@@ -1767,7 +1767,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                         except (KeyError, ValueError, TypeError):
                             print('잡지 여는 때를 못 읽음:', x.get('no'), flush=True)
                     if not live and wait and not lm[1]:
-                        return self._send(200, {'ok': True, 'soon': wait[-1]['open']})
+                        return self._send(200, {'ok': True, 'soon': min(x['open'] for x in wait)})
                     it = next((x for x in live if not lm[1] or x['no'] == int(lm[1])), None)
                     if it is None:
                         return self._send(404, {'ok': False, 'error': '그 호가 없음'})
