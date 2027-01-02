@@ -689,3 +689,5 @@
 {"rel": "core/signal/hq/inbox/20270103-0016-자료실-줍기-멈춤.md", "at": "2027-01-03T00:21:21+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20270102-2141-A한도-gmail-daily.md", "at": "2027-01-03T00:26:55+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20270101-2259-api-결과.md", "at": "2027-01-03T00:51:36+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20270102-0001-노선도-점검-설명밀림.md", "at": "2027-01-03T01:50:58+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20270103-0016-자료실-줍기-멈춤.md", "at": "2027-01-03T01:50:58+09:00", "app": "hq", "status": "fired", "http": 200}
