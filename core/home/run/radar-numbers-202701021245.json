@@ -1,0 +1,8 @@
+{
+ "job": "radar-numbers",
+ "why": "cron",
+ "slot": "11:40",
+ "slot_date": "2027-01-02",
+ "changed": [],
+ "at": "2027-01-02T12:46:00+09:00"
+}
