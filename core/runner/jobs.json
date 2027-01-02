@@ -13585,7 +13585,8 @@
     {
      "repo": "top100",
      "paths": [
-      "data/reports.json"
+      "data/reports.json",
+      "data/rank_week.json"
      ]
     }
    ],

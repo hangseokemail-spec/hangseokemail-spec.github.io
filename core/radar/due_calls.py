@@ -13,7 +13,7 @@
 
   python3 core/radar/due_calls.py --hub . --ledger <seoks-ledger> --stage call [--check] [--now 2026-12-18T09:30+09:00]
 """
-import argparse, datetime as dt, json, os, sys
+import argparse, datetime as dt, json, os, sys, zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import top_list  # noqa: E402
@@ -52,8 +52,11 @@ def due(hub, led, stage, now):
         todo = list(dict.fromkeys([t for t in sc if t not in have] + list(stale(hub, led)) + [t for t in top_list.tickers() if t not in have]))
         if len(todo) <= 8:
             return todo
-        k = (now.toordinal() * 2 + (now.astimezone(KST).hour >= 12)) * 8 % len(todo)   # 하루 두 번, 회차마다 다음 여덟 곳. 못 받는 회사가 줄을 막지 않게
-        return (todo + todo)[k:k + 8]
+        # 하루 두 번, 회차마다 다음 묶음. 티커로 묶음을 정해 두니 목록이 줄어도 차례가 튀지 않고, 묶음 안 차례는 날마다 섞여 못 받는 회사가 줄을 막지 않는다
+        kst = now.astimezone(KST)
+        turn, day = kst.toordinal() * 2 + (kst.hour >= 12), kst.date().isoformat()
+        h = lambda x: zlib.crc32(x.encode())  # noqa: E731
+        return sorted(todo, key=lambda t: ((h(t) % 8 - turn) % 8, h(t + day)))[:8]
     pages = json.load(open(os.path.join(hub, 'radar', 'v3', 'pages.json'), encoding='utf-8'))
     radar = set((pages.get('pages') or {}).keys())
     if stage == 'call':

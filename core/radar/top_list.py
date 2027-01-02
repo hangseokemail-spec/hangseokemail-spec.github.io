@@ -15,17 +15,20 @@ URL = 'https://seoks.app/top100/data/top100.json'
 
 
 def tickers():
-    p = os.environ.get('TOP_LIST_FILE')
-    try:
-        if p:
-            d = json.load(open(p, encoding='utf-8'))
-        else:
-            req = urllib.request.Request(URL, headers={'User-Agent': 'SeoksRadar top-list'})
-            d = json.loads(urllib.request.urlopen(req, timeout=20).read())
-        return [r['t'] for r in d.get('rows') or [] if r.get('t')]
-    except Exception as e:
-        print('TOP150 목록 못 읽음:', type(e).__name__, file=sys.stderr)
-        return []
+    for src in (os.environ.get('TOP_LIST_FILE'), URL):
+        if not src:
+            continue
+        try:
+            if src == URL:
+                raw = urllib.request.urlopen(urllib.request.Request(URL, headers={'User-Agent': 'SeoksRadar top-list'}), timeout=20).read()
+            else:
+                raw = open(src, encoding='utf-8').read()
+            out = [r['t'] for r in json.loads(raw).get('rows') or [] if r.get('t')]
+            if out:
+                return out
+        except Exception as e:
+            print('TOP150 목록 못 읽음:', type(e).__name__, file=sys.stderr)
+    return []
 
 
 if __name__ == '__main__':
