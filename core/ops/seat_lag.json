@@ -1,62 +1,103 @@
 {
- "at": "2027-01-02T09:03+09:00",
- "state": "늦음",
+ "at": "2027-01-02T09:20+09:00",
+ "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 19,
+ "waiting": 14,
  "late": [
   {
    "job": "radar-ko",
    "why": "cron",
    "since": "2027-01-02T08:32+09:00",
+   "min": 48
+  },
+  {
+   "job": "agy-usage",
+   "why": "watch",
+   "since": "2027-01-02T08:40+09:00",
+   "min": 39
+  },
+  {
+   "job": "agent-tasks",
+   "why": "watch",
+   "since": "2027-01-02T08:42+09:00",
+   "min": 37
+  },
+  {
+   "job": "report-card",
+   "why": "after",
+   "since": "2027-01-02T08:45+09:00",
+   "min": 35
+  },
+  {
+   "job": "radar-yf",
+   "why": "cron",
+   "since": "2027-01-02T08:45+09:00",
+   "min": 35
+  },
+  {
+   "job": "pair-review-cli",
+   "why": "cron",
+   "since": "2027-01-02T08:45+09:00",
+   "min": 35
+  },
+  {
+   "job": "etf-us-changes",
+   "why": "cron",
+   "since": "2027-01-02T08:45+09:00",
+   "min": 35
+  },
+  {
+   "job": "inst-research",
+   "why": "queue",
+   "since": "2027-01-02T08:48+09:00",
    "min": 31
   }
  ],
  "queue": [
   "radar-ko",
-  "grok-long",
+  "agy-usage",
   "agent-tasks",
-  "finance-map-daily",
   "report-card",
-  "feed-sec",
-  "earnings-collect",
-  "tr-event",
+  "radar-yf",
   "pair-review-cli",
   "etf-us-changes",
-  "agents-sync",
   "inst-research",
   "a-copy-check",
   "radar-rebuild",
-  "finance-map",
-  "top100-fund",
-  "deploy-kick",
   "kpmg-new",
-  "wealth-acct-ai"
+  "wealth-acct-ai",
+  "finance-map",
+  "deploy-kick"
  ],
  "running": [
   {
-   "job": "tech-watch",
-   "since": "2027-01-02T08:52+09:00",
-   "min": 10
+   "job": "finance-map-daily",
+   "since": "2027-01-02T09:11+09:00",
+   "min": 9
   },
   {
-   "job": "bank-day",
-   "since": "2027-01-02T08:56+09:00",
-   "min": 6
+   "job": "wealth-acct-ai",
+   "since": "2027-01-02T09:14+09:00",
+   "min": 5
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T09:02+09:00",
+   "since": "2027-01-02T09:20+09:00",
    "min": 0
   }
  ],
  "held": [
   "light",
   "light2",
+  "repo-guru13f@main+mapd",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-seoks-ledger@main+late",
-  "repo-seoks-ledger@main+long",
+  "repo-news-data@main",
+  "repo-seoks-ledger@main+mapd",
+  "repo-seoks-ledger@main+wai",
+  "repo-seoks@main+mapd",
+  "repo-top100@main+mapd",
   "server"
  ],
- "letter_at": "2027-01-02T04:50+09:00"
+ "letter_at": "2027-01-02T09:20+09:00"
 }
