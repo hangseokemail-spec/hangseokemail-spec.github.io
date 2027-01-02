@@ -335,3 +335,6 @@
 {"key": "SCCO:2026-10-21", "by": "server:radar-api-card", "at": "2027-01-02T11:54+09:00"}
 {"key": "SPOT:2026-10-22", "by": "server:radar-api-card", "at": "2027-01-02T11:55+09:00"}
 {"key": "BA:2026-10-27", "by": "server:radar-api-card", "at": "2027-01-02T11:56+09:00"}
+{"key": "BTI:2026-07-30", "by": "server:radar-api-card", "at": "2027-01-02T22:35+09:00"}
+{"key": "RIO:2026-10-13", "by": "server:radar-api-card", "at": "2027-01-02T22:36+09:00"}
+{"key": "SPGI:2026-10-27", "by": "server:radar-api-card", "at": "2027-01-02T22:36+09:00"}

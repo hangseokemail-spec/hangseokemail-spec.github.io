@@ -1,0 +1,40 @@
+{
+ "at": "2027-01-02T22:34:55+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-07-30-BTI",
+ "usd": 0.0,
+ "sec": 35.7,
+ "tokens_in": 14126,
+ "tokens_out": 2381,
+ "tokens": {
+  "in": 14126,
+  "out": 2381,
+  "cache_write": 0,
+  "cache_read": 0
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "BTI 추출",
+   "model": "gpt-6.3-astra",
+   "in": 12628,
+   "out": 1958,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  },
+  {
+   "label": "BTI 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 1498,
+   "out": 423,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  }
+ ]
+}

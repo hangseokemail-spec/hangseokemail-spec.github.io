@@ -1,0 +1,49 @@
+{
+ "at": "2027-01-02T22:36:01+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-10-27-SPGI",
+ "usd": 0.0,
+ "sec": 32.9,
+ "tokens_in": 20709,
+ "tokens_out": 2515,
+ "tokens": {
+  "in": 20709,
+  "out": 2515,
+  "cache_write": 0,
+  "cache_read": 0
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "SPGI 추출",
+   "model": "gpt-6.3-astra",
+   "in": 13361,
+   "out": 2020,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  },
+  {
+   "label": "SPGI 인용 다시",
+   "model": "gpt-6.3-astra",
+   "in": 5898,
+   "out": 80,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  },
+  {
+   "label": "SPGI 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 1450,
+   "out": 415,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  }
+ ]
+}

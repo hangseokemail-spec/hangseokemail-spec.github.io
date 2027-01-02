@@ -1,26 +1,9 @@
 {
- "at": "2027-01-02T11:56:04+09:00",
+ "at": "2027-01-02T22:36:34+09:00",
  "mode": "auto",
  "cards": [
   {
-   "key": "2026-10-21-SCCO",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 1,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "calls": 3,
-   "in": 17422,
-   "cache_read": 0,
-   "out": 2386,
-   "astra_tokens": 19808,
-   "opus_tokens": 0,
-   "usd": 0.0,
-   "sec": 35.4
-  },
-  {
-   "key": "2026-10-22-SPOT",
+   "key": "2026-07-30-BTI",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
@@ -28,16 +11,33 @@
    "check_ok": true,
    "errors": [],
    "calls": 2,
-   "in": 13459,
+   "in": 14126,
    "cache_read": 0,
-   "out": 2452,
-   "astra_tokens": 15911,
+   "out": 2381,
+   "astra_tokens": 16507,
    "opus_tokens": 0,
    "usd": 0.0,
-   "sec": 30.4
+   "sec": 35.7
   },
   {
-   "key": "2026-10-27-BA",
+   "key": "2026-10-13-RIO",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "calls": 2,
+   "in": 11344,
+   "cache_read": 0,
+   "out": 2305,
+   "astra_tokens": 13649,
+   "opus_tokens": 0,
+   "usd": 0.0,
+   "sec": 29.8
+  },
+  {
+   "key": "2026-10-27-SPGI",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 1,
@@ -45,13 +45,13 @@
    "check_ok": true,
    "errors": [],
    "calls": 3,
-   "in": 17924,
+   "in": 20709,
    "cache_read": 0,
-   "out": 2822,
-   "astra_tokens": 20746,
+   "out": 2515,
+   "astra_tokens": 23224,
    "opus_tokens": 0,
    "usd": 0.0,
-   "sec": 35.9
+   "sec": 32.9
   }
  ],
  "stop": "",
@@ -61,6 +61,6 @@
   "cards": 3,
   "quote_pass": 1.0,
   "usd_per_card": 0.0,
-  "sec_per_card": 33.9
+  "sec_per_card": 32.8
  }
 }

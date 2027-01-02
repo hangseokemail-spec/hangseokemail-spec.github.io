@@ -1,0 +1,40 @@
+{
+ "at": "2027-01-02T22:35:31+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-10-13-RIO",
+ "usd": 0.0,
+ "sec": 29.8,
+ "tokens_in": 11344,
+ "tokens_out": 2305,
+ "tokens": {
+  "in": 11344,
+  "out": 2305,
+  "cache_write": 0,
+  "cache_read": 0
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "RIO 추출",
+   "model": "gpt-6.3-astra",
+   "in": 9913,
+   "out": 1997,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  },
+  {
+   "label": "RIO 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 1431,
+   "out": 308,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  }
+ ]
+}
