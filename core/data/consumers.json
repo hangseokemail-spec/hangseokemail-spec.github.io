@@ -361,6 +361,17 @@
       "mode": "shadow",
       "adapter": "core/model/engine.py bars(t, start) → get_daily"
     },
+    "firm": {
+      "name": "지금 주가가 요구하는 실적(실적 레이더·TOP100 회사 화면)",
+      "jobs": ["firm-expect"],
+      "universe": [{"repo": "hangseokemail-spec/seoks-ledger", "path": "future/firm/expect/rules.json", "pick": "{keys}"}],
+      "daily_from": "2026-01-01",
+      "needs": "마지막 종가",
+      "live_min": 0,
+      "max_age": {"daily": "마지막 미국 거래일"},
+      "mode": "pool",
+      "adapter": "장부 future/firm/expect/inputs.py price()"
+    },
     "paper": {
       "name": "Seok's Paper·SEOKONOMY 지표",
       "jobs": ["nd-close(collect_markets.py)"],
