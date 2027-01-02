@@ -1,39 +1,37 @@
 {
- "at": "2027-01-02T20:24+09:00",
- "state": "늦음",
+ "at": "2027-01-02T20:33+09:00",
+ "state": "정상",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 1,
- "late": [
-  {
-   "job": "radar-yf",
-   "why": "cron",
-   "since": "2027-01-02T19:45+09:00",
-   "min": 39
-  }
- ],
+ "waiting": 2,
+ "late": [],
  "queue": [
-  "radar-yf"
+  "now",
+  "deploy-kick"
  ],
  "running": [
   {
-   "job": "radar-ko",
-   "since": "2027-01-02T20:13+09:00",
-   "min": 10
+   "job": "a-late",
+   "since": "2027-01-02T20:32+09:00",
+   "min": 0
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T20:24+09:00",
+   "since": "2027-01-02T20:33+09:00",
+   "min": 0
+  },
+  {
+   "job": "todo-tell",
+   "since": "2027-01-02T20:32+09:00",
    "min": 0
   }
  ],
  "held": [
   "light",
   "light2",
-  "repo-hangseokemail-spec.github.io@main+long",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-news-data@main+hint",
-  "repo-seoks-ledger@main+long",
+  "repo-hangseokemail-spec.github.io@main",
+  "repo-seoks-ledger@main+map",
   "server"
  ],
  "letter_at": "2027-01-02T19:40+09:00"
