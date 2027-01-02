@@ -393,19 +393,53 @@ def room(now=None):
     return '아스트라2에 남은 몫 ' + ', '.join(low) if low else ''
 
 
+def by_credit(led):
+    """구독 몫이 모자랄 때 곧 사라지는 API 크레딧으로 쓰고 확인한다(1/2 19:55 석스님 "지금 해야 할 연산에 우선적으로 적용해").
+    장부 command/credit/일감.json의 past {credit, max, urgent, about_usd}가 켜 있고 오늘 몫이 있을 때만. → (설정, 까닭)"""
+    d = jl(os.path.join(led, 'command/credit/일감.json')) or {}
+    c = d.get('past') or {}
+    if not c.get('credit'):
+        return None, '크레딧 길은 꺼 둠'
+    sys.path.insert(0, os.path.join(HUB, 'core/agents'))
+    import ask_credit as AC
+    try:
+        can = AC.purses(AC.http('/status', timeout=20), d.get('credits') or [], c.get('urgent', 1)).get('openai', 0)
+    except (RuntimeError, OSError, KeyError, ValueError) as e:
+        return None, f'크레딧 통로를 못 봄({str(e)[:100]})'
+    if can < c.get('about_usd', 1.5):
+        return None, f'오늘 크레딧 몫이 없음({can}달러)'
+    return c, ''
+
+
+def credit_ask(_, rid, text):
+    """P.caller와 같은 모양. 부를 때마다 앞 대화를 모르는 새 물음이다"""
+    import ask_credit as AC
+    try:
+        t = AC.ask('openai', text)
+        return json.loads(t[t.index('{'):t.rindex('}') + 1]), AC.ASTRA + ' 크레딧'
+    except (RuntimeError, ValueError) as e:
+        raise RuntimeError(f'답 없음: 크레딧 {str(e)[:200]}')
+
+
 def write(a):
     sys.path.insert(0, os.path.join(a.ledger, 'future', 'firm'))
     import promises as P
     ask, fail, end = P.caller(HUB), 0, time.time() + a.minutes * 60
-    miss = 0
+    miss, paid = 0, 0
     for d in pending(a.ledger, set(a.only.split(',')) if a.only else None)[:a.max]:
         if time.time() > end:
             print('시간이 다 되어 나머지는 다음 회차에')
             break
-        low = room()
+        low, credit = room(), None
         if low:
-            print(low + ', 나머지는 다음 회차에')
-            break
+            credit, why = by_credit(a.ledger)
+            if not credit or paid >= credit.get('max', 1):
+                print(f'{low}, {why or "이번 회차 크레딧 몫을 채움"}, 나머지는 다음 회차에')
+                break
+            paid += 1
+            import ask_credit as AC
+            spent = AC.used_today('openai', 'credit')
+        say = credit_ask if credit else ask
         f, t = d['flows'][0], d['t']
         src, tab = materials(d, f, a.ledger), table(d, f)
         text = f"일감: 이 회사의 이번 실적과 닮은 과거를 견주어 짧은 분석을 쓴다. 미국 주식에 투자하는 사람이 읽는다.\n{RULES}\n\n답은 JSON 하나:\n{SHAPE}\n\n{tab}\n\n" + '\n\n'.join(f'[{k}]\n{v}' for k, v in src.items())
@@ -416,10 +450,10 @@ def write(a):
             r, bad, by = None, None, None
             for turn in 'abc':
                 more = f"\n\n[먼저 쓴 글]\n{json.dumps(r, ensure_ascii=False)}\n[고칠 곳. 나머지는 그대로 둔다]\n" + '\n'.join(bad) if bad else ''
-                r, by = ask('gpt', f"past-{t.lower()}-{d['now']['end'].replace('-', '')}-{turn}", text + more)
+                r, by = say('gpt', f"past-{t.lower()}-{d['now']['end'].replace('-', '')}-{turn}", text + more)
                 bad = faults(r, d, f, src, tab)
                 if not bad:
-                    c, by2 = confirm(CHECK + f"\n\n[쓴 글]\n{json.dumps(r, ensure_ascii=False)}\n\n{tab}\n\n" + '\n\n'.join(f'[{k}]\n{v}' for k, v in src.items()) + tip, ask, f"past-{t.lower()}-{d['now']['end'].replace('-', '')}-{turn}-n")
+                    c, by2 = (lambda text, ask, rid: ask('gpt', rid, text) if credit else confirm(text, ask, rid))(CHECK + f"\n\n[쓴 글]\n{json.dumps(r, ensure_ascii=False)}\n\n{tab}\n\n" + '\n\n'.join(f'[{k}]\n{v}' for k, v in src.items()) + tip, say, f"past-{t.lower()}-{d['now']['end'].replace('-', '')}-{turn}-n")
                     bad = [] if c.get('ok') is True else ['확인한 AI: ' + str(c.get('problem'))]
                 if not bad:
                     break
@@ -437,6 +471,11 @@ def write(a):
                 d['held'] = [d['now']['end'], WV]
             print(t, '못 함:', str(e)[:400], flush=True)
         save(os.path.join(home(a.ledger), t + '.json'), d)
+        if credit:      # 든 돈과 나온 것을 남긴다
+            usd = round(AC.used_today('openai', 'credit') - spent, 4)
+            with open(os.path.join(home(a.ledger), 'credit.jsonl'), 'a', encoding='utf-8') as g:
+                g.write(json.dumps({'at': AC.now().isoformat(timespec='seconds'), 't': t, 'usd': usd, 'ok': d.get('held_why') is None}, ensure_ascii=False) + '\n')
+            print(t, '크레딧', usd, '달러', flush=True)
         miss = miss + 1 if off else 0
         if miss == 2:      # AI가 안 불리는 회차에 다른 회사까지 헛돌지 않는다
             break
