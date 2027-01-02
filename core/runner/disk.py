@@ -855,6 +855,16 @@ def old_versions(conf, dry=False):
     return round(gb, 2)
 
 
+def has_pair(q):
+    """데이터베이스와 그 짝(-wal, -shm, -journal)은 따로 떼면 상한다. 짝이 남아 있으면 둘 다 그대로 둔다."""
+    return bool(re.search(r'-(wal|shm|journal)$', q)) or any(os.path.exists(q + x) for x in ('-wal', '-shm', '-journal'))
+
+
+def same(st):
+    """올린 그 파일이 맞는지: 크기, 고친 때, 자리 번호, 바뀐 때. 앞의 둘은 크기 셈에도 쓴다."""
+    return st.st_size, st.st_mtime_ns, st.st_dev, st.st_ino, st.st_ctime_ns
+
+
 def offload(dry=False, urgent=None, conf_path=None, routine=False):
     """core/ops/offload.json 목록만: 캐시는 비우고, 오래된 파일은 드라이브로 옮긴다(올림 → md5 대조가 맞은 것만 서버에서 지움).
     70%를 넘으면 시작하고 90%면 더 가까운 날짜까지. 50% 아래로 내려가면 멈춘다. 확인이 안 된 파일은 하나도 지우지 않는다.
@@ -864,7 +874,7 @@ def offload(dry=False, urgent=None, conf_path=None, routine=False):
     rep = {'pct': pct, 'urgent': pct >= conf['urgent_pct'] if urgent is None else urgent, 'moved': 0, 'gb': 0, 'kept_secret': 0, 'unverified': 0, 'items': []}
     if pct < conf['start_pct'] and not dry and not routine:
         return rep
-    opened, me, total = open_paths(), os.getuid(), 0
+    opened, me, total, held = open_paths(), os.getuid(), 0, []
 
     def inside(rel):
         p = os.path.realpath(os.path.join(ROOT, rel))
@@ -888,7 +898,17 @@ def offload(dry=False, urgent=None, conf_path=None, routine=False):
         p = inside(m['path'])
         if not p:
             continue
-        cut, files = time.time() - (m['urgent_days'] if rep['urgent'] else m['days']) * 86400, {}
+        days, kept, at = (m['urgent_days'] if rep['urgent'] else m['days']), set(), None
+        if m.get('keep'):   # 아직 쓸 차례가 안 온 파일의 목록(만드는 작업이 적음). 목록이 없거나 상했으면 예전 기한대로
+            try:
+                with open(os.path.join(ROOT, m['keep']), encoding='utf-8') as f:
+                    k = json.load(f)
+                if not isinstance(k['files'], list) or not all(isinstance(x, str) for x in k['files']) or not 0 < float(k['at']) < time.time() + 86400:
+                    raise ValueError
+                kept, at = set(k['files']), float(k['at'])
+            except (OSError, ValueError, KeyError, TypeError):
+                days = m['days_no_keep']
+        cut, files = time.time() - days * 86400, {}
         for dp, _, fns in os.walk(p):
             for n in fns:
                 q = os.path.join(dp, n)
@@ -896,12 +916,15 @@ def offload(dry=False, urgent=None, conf_path=None, routine=False):
                     st = os.lstat(q)
                 except OSError:
                     continue
-                if not os.path.isfile(q) or os.path.islink(q) or st.st_uid != me or st.st_mtime > cut or not st.st_size or q in opened or DB_NAME.search(n) or '\n' in q:
+                if not os.path.isfile(q) or os.path.islink(q) or st.st_uid != me or st.st_mtime > cut or not st.st_size or q in opened or (DB_NAME.search(n) and not m.get('db')) or has_pair(q) or '\n' in q:
+                    continue
+                if m.get('keep') and (q in kept or st.st_ctime > (cut if at is None else min(cut, at))):   # 드라이브에서 받은 파일은 고친 날이 옛날이라 서버에 놓인 때로 잰다. 목록을 적은 뒤에 온 것은 아직 안 본 것
                     continue
                 if looks_secret(q):
                     rep['kept_secret'] += 1
+                    held.append(os.path.relpath(q, ROOT))
                     continue
-                files[os.path.relpath(q, p)] = (st.st_size, st.st_mtime_ns)
+                files[os.path.relpath(q, p)] = same(st)
         size = sum(x[0] for x in files.values())
         item = {'path': m['path'], 'files': len(files), 'gb': round(size / GB, 2)}
         rep['items'].append(item)
@@ -939,11 +962,22 @@ def offload(dry=False, urgent=None, conf_path=None, routine=False):
             match = set()
         finally:
             shutil.rmtree(work, ignore_errors=True)
+        seen_at, late_kept = 0, set()
+        if m.get('keep') and days != m.get('days_no_keep'):   # 올리는 사이 새로 적힌 것도 남긴다. 다시 못 읽으면 이번에는 지우지 않는다
+            try:
+                with open(os.path.join(ROOT, m['keep']), encoding='utf-8') as f:
+                    late_kept = set(json.load(f)['files'])
+            except (OSError, ValueError, KeyError, TypeError):
+                match = set()
         for rel in match:
             q = os.path.join(p, rel)
+            if time.time() - seen_at > 1:      # 올리거나 지우는 사이에 열린 것은 남긴다(1초마다 다시 봄)
+                opened, seen_at = open_paths(), time.time()
+            if q in opened or has_pair(q) or q in late_kept:
+                continue
             try:
                 st = os.lstat(q)
-                if (st.st_size, st.st_mtime_ns) != files[rel]:   # 올리는 사이 바뀜 — 남긴다
+                if same(st) != files[rel]:   # 올리는 사이 바뀌거나 다른 파일로 갈림 — 남긴다
                     continue
                 os.remove(q)
                 rep['moved'] += 1
@@ -952,6 +986,14 @@ def offload(dry=False, urgent=None, conf_path=None, routine=False):
                 pass
         item['moved'] = len(match)
         rep['unverified'] += len(files) - len(match)
+    if not dry:   # 키로 보여 안 올리고 남긴 파일의 이름. 허브는 공개라 서버에만 적고, 석스뱅크(core/storage/day.py)가 비공개 장부로 옮긴다
+        hp = os.path.join(ROOT, 'state', 'offload_held.json')
+        try:
+            with open(hp, encoding='utf-8') as f:
+                held += [x for x in json.load(f) if os.path.exists(os.path.join(ROOT, x))]
+        except (OSError, ValueError, TypeError):
+            pass
+        write(hp, sorted(set(held)))
     rep['gb'] = round(total / GB, 2)
     rep['after'] = df('/')['pct']
     print(('(시험) ' if dry else '') + f"서버 보관: {pct}% → {rep['after']}% · {rep['gb']}GB · 드라이브로 옮김 {rep['moved']}개 · 키로 보여 남김 {rep['kept_secret']} · 확인 안 돼 남김 {rep['unverified']}")
