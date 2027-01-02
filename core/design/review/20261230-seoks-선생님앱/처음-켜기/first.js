@@ -1,0 +1,87 @@
+// 눌러 보는 시안. 학교와 공문은 모두 지어낸 것이고 고른 파일은 읽지 않습니다.
+// ?s=cover|school|first|one|line|ai|many|none|scan|day 로 장면을 바로 열고, ?f=many|none|scan 이면 '파일 고르기'가 그 장면으로 갑니다. ?ai=1 은 AI를 연결한 뒤입니다.
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],st=$('#stage'),q=new URLSearchParams(location.search);
+const SCH=[['푸른들초등학교','가상도 새벽시 들꽃로 12'],['푸른들중학교','가상도 새벽시 들꽃로 40'],['푸른들고등학교','가상도 새벽시 들꽃로 88'],['푸른들여자고등학교','가상도 노을군 강변길 5']];
+const HOL={'2027-01-01':'새해','2027-02-06':'설 연휴','2027-02-07':'설날','2027-02-08':'설 연휴','2027-02-09':'대체휴일'};
+const EV={'2026-12-31':'방학식','2027-02-03':'개학식','2027-02-04':'졸업식','2027-02-05':'종업식'},VAC=[['2027-01-01','2027-02-02','겨울방학','2027-01-02'],['2027-02-06','2027-02-28','봄방학','2027-02-10']],inVac=s=>school&&VAC.find(v=>s>=v[0]&&s<=v[1]),SRC='나이스 교육정보 개방 포털의 학사일정, 2월 27일까지';let goal=false,AI=0,U=0,LK=0;const say=(a,b)=>{$('#s1').innerHTML=a.replace(/<\/?u>/g,'');$('#s2').textContent=b};
+const T='2026-12-29',W='일월화수목금토',day=s=>new Date(s+'T00:00:00Z'),iso=d=>d.toISOString().slice(0,10),left=s=>Math.round((day(s)-day(T))/864e5),ko=s=>`${+s.slice(5,7)}월 ${+s.slice(8)}일 ${W[day(s).getUTCDay()]}요일`,md=s=>`${+s.slice(5,7)}월 ${+s.slice(8)}일`,rest=n=>n?`${n}일 남음`:'오늘까지';
+const DS=[['2026-12-31','참가 신청서는','2026. 12. 31.(목)까지','제출합니다.'],['2027-01-05','공동 연수는','2027. 1. 5.(화)','과학실에서 엽니다.'],['2027-01-22','운영 결과는','2027. 1. 22.(금)까지','제출합니다.']];
+let school='',L=[],pick=[],sel='',scene='cover';
+// 달력: 점선은 아직 넣지 않은 날짜, 주황은 넣은 날짜, 연한 띠는 오늘부터 낼 날까지
+function cal({maybe=[],due=[],picks=[],trail=''}={}){let h='';for(let i=0;i<63;i++){const d=day('2026-12-27');d.setUTCDate(d.getUTCDate()+i);const s=iso(d),w=d.getUTCDay(),o=HOL[s];const v=inVac(s),e=school&&EV[s];let c='d',x=o||'';if(v){c+=' vac';if(s==v[3]){c+=' vac0';x=v[2]}}if(e){c+=' ev';x=e}
+const u=x;if(s<T)c+=' old';else if(w==0||o)c+=' we';else if(w==6)c+=' sat';if(trail&&s>T&&s<trail)c+=' trail';if(s==T){c+=' tod';x='오늘'}if(maybe.includes(s)){c+=' may';x='맞나요?'}if(picks.includes(s)){c+=' pk';x='넣을 날'}if(due.includes(s)){c+=' due';x='마감'}if(goal&&s=='2026-12-31'&&!due.includes(s)){c+=' aim';x='끝낼 날'}
+const two=u&&x!=u&&s!=T;if(two)c=c.replace(' ev','')+' dbl';
+h+=`<div class="${c}" data-d="${s}"><span>${d.getUTCDate()==1?`<em>${d.getUTCMonth()+1}월 1</em>`:d.getUTCDate()}</span>${x?`<small${two?' class="a"':''}>${x}</small>`:''}${two?`<small class="u${e?' e':''}">${u}</small>`:''}</div>`}$('#g9').innerHTML=h}
+const top_=(a,b)=>$('#ct').innerHTML=`<b>${a}</b><span>${b}</span>`,dash='점선은 아직 넣지 않은 날짜입니다';
+const BIG={first:'공문 하나만 넣어 보세요',one:'이 날짜가 맞나요?',line:'이 날짜가 맞나요?',ai:'초안을 써 두었습니다',many:'날짜 3개를 찾았습니다. 낼 것만 골라 주세요',none:'낼 날짜를 찾지 못했습니다',scan:'글자를 읽지 못했습니다'};
+// 장면마다 미리 채우는 할 일 이름과 날짜. 이름을 만들지 못하면 공문 제목을 그대로 둠
+const PRE={one:['탐구 활동 결과보고서 내기','1월 8일'],line:['탐구 활동 결과보고서 내기','1월 8일'],ai:['탐구 활동 결과보고서 내기','1월 8일'],many:['',''],none:['과학실 안전 물품 지원 안내',''],scan:['실험실 안전교육 안내','']};
+const when=v=>{const m=v.match(/^\s*(?:(\d{4})\s*[.\-\/년]\s*)?(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/);if(!m)return'';let y=+(m[1]||2026);const f=y=>`${y}-${m[2].padStart(2,0)}-${m[3].padStart(2,0)}`;if(!m[1]&&f(y)<T)y++;const d=new Date(f(y)+'T00:00:00Z');return isNaN(d)||iso(d)!=f(y)||f(y)<T?'':f(y)};
+function ask(){const d=when($('#cd').value),n=$('#cj').value.trim(),y=$('#cy'),k=scene=='many'?pick.length+(d&&n?1:0):0;$('#cd').classList.toggle('bad',!!$('#cd').value.trim()&&!d);
+if(scene=='many'){y.disabled=!k;y.textContent=k?`맞음, ${k}개 달력에 넣기`:'맞는 날짜를 골라 주세요';cal({maybe:DS.map(x=>x[0]).filter(s=>!pick.includes(s)),picks:d?[...pick,d]:pick});top_(k?`고르신 날짜 <u>${k}개</u>`:'맞는 것을 골라 주세요','점선은 아직 고르지 않은 날짜입니다');const mv=DS.map(z=>z[0]).filter(inVac);$('#mv').classList.toggle('hide',!mv.length);$('#mv').textContent=mv.length?`${mv.map(z=>md(z)).join('과 ').replace('일과 1월','일과')}은 방학 중입니다. 방학식은 12월 31일 목요일입니다`:'';return}
+y.disabled=!(d&&n);y.textContent=!d?'날짜를 적어 주세요':!n?'할 일을 적어 주세요':`맞음, ${md(d)}에 넣기`;cal({maybe:d?[d]:[]});top_(d?`맞으면 <u>${md(d)}</u>에 들어갑니다`:'달력에서 날짜를 누르셔도 됩니다',d?dash:'누른 날짜가 왼쪽 칸에 들어갑니다');
+for(const e of [$('#bd'),$('#bd2')])e.innerHTML=d?`${ko(d)}<small>${rest(left(d))}</small>`:'날짜를 적어 주세요';if(!d||!inVac(d)||d>'2027-02-02')goal=false;$('#tip').classList.toggle('hide',!(d&&inVac(d)&&d<'2027-02-03'))}
+function go(s){scene=s;st.dataset.s=s;$$('[data-on]').forEach(e=>e.classList.toggle('hide',!e.dataset.on.split(' ').includes(s)));st.classList.toggle('none',s=='day'&&!L.length);
+$('.who').textContent=school||'학교를 고르지 않음';AI=q.get('ai')||s=='ai'||LK;$('#t1').classList.toggle('on',!['link','conn','set'].includes(s));$('#t3').classList.toggle('on',s=='link'||s=='conn');$('#t5').classList.toggle('on',s=='set');$('#how').textContent=AI?'낼 날짜를 찾고, 내실 공문의 초안을 씁니다':'한글, PDF, 워드 파일에서 낼 날짜로 보이는 곳을 찾습니다';$('#safe').textContent=AI?'공문의 글을 연결하신 AI로 보냅니다. 학생 자료로 보이면 먼저 여쭙니다':'파일은 이 컴퓨터 안에서만 읽습니다. 밖으로 보내지 않습니다';$('.when [data-d="2026-12-31"]').textContent=school?'31일 방학식':'31일 목요일';$('#big').textContent=BIG[s]||'';$('#or').textContent='파일이 없으면 직접 적으세요';
+if(s=='first'){sel='';cal();top_(school?`${school} 일정을 채웠습니다`:'낼 날짜가 이 달력에 들어갑니다',school?SRC:'지금은 공휴일만 적혀 있습니다')}
+if(s=='first'){$$('#when button').forEach(x=>x.classList.remove('on'));$('#other').textContent='달력에서 고르기';chk()}
+if(PRE[s]){goal=false;goalb();$('#cj').value=PRE[s][0];$('#cd').value=PRE[s][1];$('#cjl').textContent={many:'여기에 없으면 직접 넣으세요',none:'할 일(공문 제목을 그대로 두었습니다)',scan:'할 일(파일 이름을 그대로 두었습니다)'}[s]||'할 일(고치실 수 있습니다)';$('#c2').textContent=s=='ai'?'초안 열기':'다른 파일';$('#c2').onclick=()=>s!='ai'&&go('first');s=='many'?many():ask()}
+if(s=='day'&&!L.length)return go('first');if(s=='day')first();if(s=='cover')setTimeout(()=>$('#sc').focus(),50)}
+const NM={'2026-12-31':'참가 신청서 내기','2027-01-05':'과학실 공동 연수 운영 안내','2027-01-22':'운영 결과 내기'};
+function many(){$('#ds').innerHTML=DS.map((d,i)=>`<div class="ds ${pick.includes(d[0])?'on':''}"><button type="button" role="checkbox" aria-checked="${pick.includes(d[0])}" data-i="${d[0]}"><i></i><span>${d[1]} <mark>${d[2]}</mark> ${d[3]}</span><b>${inVac(d[0])?'<em>방학 중</em>':''}${rest(left(d[0]))}</b></button>${pick.includes(d[0])?`<label>할 일<input data-n="${d[0]}"></label>`:''}</div>`).join('');$$('.ds button').forEach(b=>b.onclick=()=>{const s=b.dataset.i;pick=pick.includes(s)?pick.filter(x=>x!=s):[...pick,s];many()});$$('.ds input').forEach(e=>{e.value=NM[e.dataset.n];e.oninput=()=>NM[e.dataset.n]=e.value});ask()}
+function first(){const a=L[0];$('#tn').textContent=L.length+U;const M=L.slice(1);$('#more').classList.toggle('hide',!M.length);$('#more').innerHTML=`<h3>그다음${M.length>3?`<small>${M.length-3}개 더</small>`:''}</h3>`+M.slice(0,3).map(()=>'<div><i style="font-style:normal"></i><span></span></div>').join('');$$('#more div').forEach((e,i)=>{e.firstChild.textContent=M[i].job;e.lastChild.textContent=`${ko(M[i].due)}까지, ${rest(left(M[i].due))}`});$('#nx').textContent='다음 공문도 여기에 놓으세요';const t=$('#t');t.style.cssText='';
+
+const n=left(a.due);cal({due:L.map(x=>x.due),trail:a.goal&&goal?'2026-12-31':a.due});say(L.length>1?`할 일 <u>${L.length}개</u>가 들어갔습니다`:'첫 할 일이 들어갔습니다',n?goal&&a.goal?`12월 31일까지 끝내기로 잡으셨습니다. 마감은 ${md(a.due)}입니다`:`${L.length>1?'가장 빠른 것은 ':''}${md(a.due)}까지, 오늘부터 ${n}일 남았습니다`:'오늘까지 하실 일입니다');
+t.textContent=a.job;if(a.job.length>17)t.style.cssText='width:400px;font-size:18px;line-height:29px';$('#lf').innerHTML=n?`${ko(a.due)}까지<b>${n}일 남음</b>`:'<i class="sp"></i><b>오늘까지</b>';
+$('#inf').innerHTML=a.no?`<span><small>보낸 곳</small>가상교육청 과학교육과</span><span><small>공문</small>${a.no}</span>`:'<span><small>넣은 날</small>12월 29일, 직접 적음</span>';$('#wn').innerHTML=a.src?`<small>찾은 줄</small>${a.src}`:'';$('#openf').textContent=a.ai?'초안 열기':a.no?'공문 열기':'내용 보기'}
+// 맞음을 누르면 새가 날짜 쪽지를 물고 달력의 그날에 놓은 뒤 달력 위로 돌아와 말함(bird.js)
+function fly(d,n,done){const m=$$('.bird').find(x=>x.offsetParent&&!x.closest('.cover')),c=$(`.d[data-d="${d}"]`);if(still()||!m||!c)return done();$('#cy').disabled=true;toDay(m,c,n>1?`날짜 ${n}개`:md(d),()=>{st.classList.add('wait1');done()},[748,144],()=>{st.classList.remove('wait1')})}
+// 맡기기: AI를 연결하기 전에 누르면 안내
+// 셋 모두 흉내입니다. 로그인 창은 열리지 않고 적은 키는 어디에도 두지 않습니다
+let CN=[],from='link';const CO=['Claude','ChatGPT','Gemini'];
+// Claude Code: ok 있음, no 없음, ing 설치 중, bad 막힘, later 나중에. cc=guide는 설치를 대신하지 않는 판
+const cq=q.get('cc'),AUTO=cq!='guide';let CC={none:'no',guide:'no',block:'bad',lost:'lost'}[cq]||'ok',GD=false,KD='모르겠음';
+function claude(){const e=$('.co[data-c=Claude]'),on=CN.includes('Claude'),g=e.querySelector('.go2'),w=e.classList.contains('wt2'),no=!on&&!w&&CC!='ok';e.dataset.cc=no?CC:'';
+$('#ct').innerHTML=!no?'설치된 Claude Code의 로그인 창이 브라우저에서 열립니다.<br>Claude Pro 이상을 쓰실 때 연결됩니다':{no:'Claude를 쓰려면 Anthropic의 Claude Code가 필요합니다.<br>'+(AUTO?'설치할까요?':'설치하신 뒤에 연결됩니다'),ing:'Anthropic의 공식 설치 프로그램을 받아 설치하고 있습니다.<br>끝나면 로그인 창이 열립니다',bad:'이 컴퓨터에서는 설치가 막혔습니다.<br>직접 설치하시거나 다른 AI를 연결하셔도 됩니다',lost:'설치된 Claude Code를 찾지 못했습니다.<br>앱을 닫았다가 다시 열어 주세요',later:'Claude Code가 없어 아직 연결할 수 없습니다.<br>설치하지 않으셔도 다른 AI는 연결됩니다'}[CC];
+if(no){g.textContent={no:'설치하기',ing:'그만두기',bad:'다시 해 보기',later:'설치 알아보기'}[CC];e.querySelector('em').textContent=CC=='ing'?'설치하는 중':CC=='bad'?'설치 막힘':CC=='lost'?'찾지 못함':''}
+g.hidden=no&&(CC=='bad'||CC=='lost'||CC=='no'&&!AUTO);$('#how2').hidden=!no||!['no','bad','lost'].includes(CC);$('#lat').hidden=!no||!['no','bad','lost'].includes(CC);
+const gd=GD&&no;$('.lk3').classList.toggle('gdo',gd);$('#rh').textContent=gd?'Claude Code 직접 설치하기':'키로 연결';
+$$('.kd button').forEach(b=>{const y=b.dataset.v==KD;b.classList.toggle('on',y);b.setAttribute('role','radio');b.setAttribute('aria-checked',y)});$('#fr').hidden=KD=='결제를 켠 키'}
+function conn(){LK=CN.length;$$('.co[data-c]').forEach(e=>{const k=e.dataset.c,on=CN.includes(k),b=e.querySelector('.go2'),w=e.classList.contains('wt2');e.classList.toggle('ok',on);e.querySelector('em').textContent=on?'연결됨':w?'브라우저에서 기다리는 중':'';b.textContent=on?'연결 끊기':w?'그만두기':k=='Gemini'?'연결':'브라우저에서 로그인';if(k=='Gemini')b.disabled=!on&&!$('#gk').value.trim()});
+$('#gk').disabled=CN.includes('Gemini');$('#gk').placeholder=CN.includes('Gemini')?'연결된 키가 있습니다':'여기에 붙여 넣기';
+$('#od').innerHTML=CN.length?CN.map((k,i)=>`<button data-k="${k}">${i?'':'먼저 '}${k}</button>`).join('<i>›</i>')+`<p>${CN.length>1?'앞의 AI가 한도에 막히면 다음 AI가 이어받습니다. 누르면 맨 앞으로 옵니다':'하나 더 연결해 두면 한도에 막힐 때 이어받습니다'}</p>`:'<p>아직 연결한 AI가 없습니다. 둘 이상 연결해 두면<br>한 곳이 한도에 막힐 때 다른 AI가 이어받습니다</p>';$$('#od button').forEach(b=>b.onclick=()=>{CN=[b.dataset.k,...CN.filter(x=>x!=b.dataset.k)];conn()});
+$('#cd2').disabled=!CN.length;$('#cs').textContent=CN.length?`${CN.at(-1)} 연결을 마쳤습니다`:'하나만 연결하셔도 됩니다';
+$('#sr').innerHTML=CO.map(k=>`<div><span><small>${k=='Gemini'?CN.includes(k)?KD=='모르겠음'?'키로 연결, 무료 키로 봄':'키로 연결, '+KD:'키로 연결':'로그인으로 연결'}</small><b>${k}</b></span><em class="${CN.includes(k)?'y':''}">${CN.includes(k)?CN[0]==k?'연결됨, 먼저 맡김':'연결됨':'연결 안 함'}</em></div>`).join('');$('#sg').textContent=CN.length?'연결 고치기':'AI 연결하기';claude()}
+const login=(e,k)=>{e.classList.add('wt2');conn();setTimeout(()=>{if(!e.classList.contains('wt2'))return;e.classList.remove('wt2');CN.push(k);conn()},1400)};
+$$('.co[data-c] .go2').forEach(b=>b.onclick=()=>{const e=b.closest('.co'),k=e.dataset.c;if(CN.includes(k)){CN=CN.filter(x=>x!=k);return conn()}if(e.classList.contains('wt2')){e.classList.remove('wt2');return conn()}if(k=='Gemini'){$('#gk').value='';CN.push(k);return conn()}if(k=='Claude'&&CC!='ok'){if(CC=='ing'||CC=='later'){CC='no';return conn()}CC='ing';GD=false;conn();setTimeout(()=>{if(CC!='ing')return;CC='ok';login(e,k)},1800);return}login(e,k)});
+$('#how2').onclick=()=>{GD=true;conn()};$('#gcl').onclick=()=>{GD=false;conn()};$('#lat').onclick=()=>{CC='later';GD=false;conn()};$('#gdn').onclick=()=>{GD=false;if(cq=='lost'){CC='lost';return conn()}CC='ok';login($('.co[data-c=Claude]'),'Claude')};$('#cp').onclick=()=>{navigator.clipboard?.writeText('irm https://claude.ai/install.ps1 | iex').catch(()=>{});$('#cp').textContent='복사됨'};$$('.kd button').forEach(b=>b.onclick=()=>{KD=b.dataset.v;conn()});
+$('#gk').oninput=conn;conn();
+const toConn=f=>{from=f;go('conn')};$('#t3').onclick=()=>LK?toConn('day'):go('link');$('#t5').onclick=()=>go('set');$('#t1').onclick=$('#nolk').onclick=()=>go('day');$('#dolk').onclick=()=>toConn('link');$('#cb').onclick=()=>go(from);
+$('#sg').onclick=()=>CN.length?toConn('set'):(from='set',go('link'));$('#cd2').onclick=()=>{go('day');say('AI를 연결했습니다','다음 공문부터 초안까지 써 둡니다')};
+// 표지
+function find(){const v=$('#sc').value.trim(),p=$('#pick'),on=v.length>1;p.classList.toggle('hide',!on);$('#rest').classList.toggle('hide',on);if(!on)return;const r=SCH.filter(x=>x[0].includes(v)).slice(0,4);p.innerHTML='';r.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.className=i?'':'on';b.innerHTML='<b></b><small></small>';const at=x[0].indexOf(v),em=document.createElement('em');em.textContent=v;b.firstChild.append(x[0].slice(0,at),em,x[0].slice(at+v.length));b.lastChild.textContent=x[1];b.onclick=()=>open_(x[0]);p.append(b)});
+const f=document.createElement('div');f.className='pf2';f.innerHTML=`<a>${r.length?'찾는 학교가 없으면':'찾지 못했습니다.'} 학교 없이 시작하기</a><span>학교 정보: 나이스 교육정보 개방 포털</span>`;f.firstChild.onclick=()=>open_('');p.append(f)}
+$('#sc').oninput=find;$('#skip').onclick=()=>open_('');
+function open_(n){school=n;$('#pick').classList.add('hide');if(n){$('#sc').value=n;$('#ask').textContent='다이어리를 엽니다'}setTimeout(()=>{go(L.length?'day':'first');$('#ask').textContent='어느 학교에 계세요?'},q.get('still')||!n?0:420)}
+$('#sc').onkeydown=e=>{const b=[...$('#pick').querySelectorAll('button')];if(e.isComposing)return;if(e.key=='Enter'){e.preventDefault();const c=!$('#pick').classList.contains('hide')&&$('#pick button.on');if(c)c.click();return}if(!b.length||!/Arrow(Up|Down)/.test(e.key))return;e.preventDefault();const i=b.findIndex(x=>x.classList.contains('on'));b[i].classList.remove('on');b[(i+(e.key=='ArrowDown'?1:-1)+b.length)%b.length].classList.add('on')};
+// 첫 할 일
+const one=()=>go(AI?'ai':'one'),add=a=>{L=[...L,...a].sort((x,y)=>x.due<y.due?-1:1);go('day')};
+$('#file').onclick=()=>go(q.get('f')||(AI?'ai':'one'));$('#att').onclick=one;const tr=$('#tray');tr.ondragover=e=>{e.preventDefault();tr.classList.add('over')};tr.ondragleave=()=>tr.classList.remove('over');tr.ondrop=e=>{e.preventDefault();tr.classList.remove('over');$('#file').click()};
+const A1={job:'탐구 활동 결과보고서 내기',due:'2027-01-08',src:'2027. 1. 8.(금)까지 공문으로 제출하여 주시기 바랍니다.',no:'과학-1204'};
+const DOC={one:['과학-1204','2027. 1. 8.(금)까지 공문으로 제출하여 주시기 바랍니다.','1월 8일'],none:['과학-1188']};DOC.ai=DOC.one;DOC.line=['과학-1204','제출 기한 2027. 1. 8.(금)까지','1월 8일'];
+$('#cy').onclick=()=>{const d=when($('#cd').value),n=$('#cj').value.trim(),k=DOC[scene]||[];if(scene=='many'){const all=([...DS.filter(x=>pick.includes(x[0])).map(x=>({job:NM[x[0]].trim()||'과학실 공동 연수 운영 안내',due:x[0],src:x.slice(1).join(' '),no:'과학-1231'})),...(d&&n?[{job:n,due:d}]:[])]);return fly(all.map(z=>z.due).sort()[0],all.length,()=>add(all))}const a={job:n,due:d,goal,ai:scene=='ai',no:k[0],src:k[2]==md(d)?k[1]:''};fly(d,1,()=>add([a]))};
+$('#cj').oninput=$('#cd').oninput=ask;$('#cj').onkeydown=$('#cd').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing&&!$('#cy').disabled)$('#cy').click()};
+function goalb(){$('#goal').textContent=goal?'31일까지로 잡음 ✓':'31일까지 끝내기로 잡기';$('#goal').setAttribute('aria-pressed',goal)}
+function chk(){$('#put').disabled=!(sel&&$('#job').value.trim())}$('#job').oninput=chk;
+function pickD(s,b){sel=s;$$('#when button').forEach(x=>x.classList.toggle('on',x==b));$('#other').textContent=b==$('#other')?md(s):'달력에서 고르기';cal({picks:[s],trail:s});chk()}
+$$('#when [data-d]').forEach(b=>b.onclick=()=>pickD(b.dataset.d,b));$('#g9').onclick=e=>{const c=e.target.closest('.d');if(!c||c.dataset.d<T)return;if(scene=='first')pickD(c.dataset.d,$('#other'));else if(PRE[scene]){$('#cd').value=md(c.dataset.d);ask()}};
+$('#put').onclick=()=>add([{job:$('#job').value.trim(),due:sel}]);$('#job').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing&&!$('#put').disabled)$('#put').click()};
+$$('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;go(g)});
+// 옮겨 적기: 줄 앞의 날짜를 읽고, 없으면 날짜 없는 일로 둠
+$('#wt').oninput=()=>$('#wb').disabled=!$('#wt').value.trim();
+$('#wb').onclick=()=>{const A=[],r=$('#wt').value.split('\n').map(x=>x.trim()).filter(Boolean);let u=0;for(const x of r){const d=when(x),j=x.replace(/^(\d{4}\s*[.\-\/년]\s*)?\d{1,2}\s*[.\-\/월]\s*\d{1,2}\s*일?\s*(까지)?[.\s]*/,'');d&&j?A.push({job:j,due:d}):u++}U+=u;$('#wt').value='';$('#wb').disabled=true;add(A);$('#wm').textContent=u?`${r.length}개를 넣었습니다. 그중 ${u}개는 날짜 없는 일로 두었습니다`:`${r.length}개를 넣었습니다`};
+$('#file2').onclick=()=>$('#file').click();$('#goal').onclick=()=>{goal=!goal;goalb();ask()};
+$('#coil').innerHTML=Array.from({length:13},(_,i)=>`<i style="top:${22+i*54}px"></i>`).join('');
+function fit(){const k=Math.min(innerWidth/1440,innerHeight/820);st.style.transform=`scale(${k}) translate(-50%,-50%)`}addEventListener('resize',fit);fit();
+if(q.get('still'))document.head.insertAdjacentHTML('beforeend','<style>*{transition:none!important;animation:none!important}</style>');if(q.get('blur'))document.body.style.filter=`blur(${q.get('blur')}px) grayscale(1)`;
+const s0=q.get('s')||'cover';if(s0!='cover')school='푸른들고등학교';if(s0=='school'){go('cover');$('#sc').value='푸른들';find()}else if(['day','link','conn','set'].includes(s0)){add([A1]);if(s0!='day')go(s0);if(q.get('on')){CN=q.get('on').split(',');conn()}if(q.get('gd')){GD=true;conn()}if(q.get('kd')){KD=q.get('kd');conn()}}else{if(s0=='many')pick=['2026-12-31'];go(s0)}
