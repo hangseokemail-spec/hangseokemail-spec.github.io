@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>미주동석스 새 화면 세 안</title>
+<meta name="claude:search" content="미주동석스 블로그의 새 화면 세 안을 눌러 보며 견주는 미리보기. 위에서 1안, 4안, 5안과 PC, 휴대폰을 고르면 아래에 실제로 눌리는 화면이 나온다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;display:flex;flex-direction:column;background:#e9e9e7;color:#111;font:600 16px/1.4 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;color-scheme:light}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:8px 12px;background:#fff;border-bottom:1px solid #ccc}
+div{display:flex;gap:4px}button{font:inherit;min-height:44px;min-width:56px;padding:0 14px;border:0;border-radius:6px;background:none;color:#111;cursor:pointer}
+button[aria-pressed=true]{background:#111;color:#fff}button:focus-visible{outline:3px solid #06c}
+p{margin:0;font-weight:400;font-size:14px;color:#444}
+main{flex:1;min-height:0;overflow:hidden;position:relative}iframe{border:0;background:#fff;position:absolute;left:50%;top:0;transform-origin:0 0}
+@media(max-width:700px){#size,p{display:none}}
+</style></head><body>
+<header><div id="plan"><button data-v="1">1안</button><button data-v="4">4안</button><button data-v="5">5안</button></div>
+<div id="size"><button data-v="pc">PC</button><button data-v="m">휴대폰</button></div>
+<p>메뉴와 글을 눌러 보세요. 글은 어느 것을 눌러도 본보기 한 편이 열립니다.</p></header>
+<main><iframe title="블로그 미리보기"></iframe></main>
+<script>{
+const f=document.querySelector('iframe'),box=document.querySelector('main'),st={plan:'1',size:'pc'};
+const h=location.hash.slice(1);if(/^plan-[145]$/.test(h))st.plan=h.slice(5);
+const fit=()=>{const W=box.clientWidth,H=box.clientHeight,small=innerWidth<=700,w=small?W:st.size==='m'?390:Math.max(1280,W),k=Math.min(1,W/w);
+f.style.width=w+'px';f.style.height=H/k+'px';f.style.transform=`scale(${k})`;f.style.left=(W-w*k)/2+'px'};
+const mark=()=>{for(const g of ['plan','size'])for(const b of document.querySelectorAll('#'+g+' button'))b.setAttribute('aria-pressed',b.dataset.v===st[g])};
+for(const g of ['plan','size'])document.getElementById(g).addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;st[g]=v;if(g==='plan'){f.src=v+'/home.html';history.replaceState(null,'','#plan-'+v)}mark();fit()});
+new ResizeObserver(fit).observe(box);f.src=st.plan+'/home.html';mark();fit()}
+</script></body></html>

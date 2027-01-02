@@ -1,0 +1,79 @@
+
+/* 12/30 고침: 왼쪽 칸을 노란 공책 표지로, 책은 모두 세로 표지로 */
+:root{--sun:#ffe45c;--pen:"Nanum Pen Script",cursive}
+body.layout-split{background:linear-gradient(to right,var(--sun) 0 50%,#fff 50% 100%)}
+.shell{grid-template-columns:300px minmax(0,1fr)}
+.spine{background:var(--sun)}
+.spine-inner{justify-content:flex-start;gap:26px;padding:44px 32px}
+.brand-name{font-size:38px;letter-spacing:-.06em;font-weight:700}
+.brand-desc{font:400 24px/1.25 var(--pen);color:#111;margin-top:8px}
+.brand-desc-line{display:block}
+.nav-link{font-size:18px;font-weight:600;color:#111;justify-content:flex-start;gap:8px}
+.nav-count,.nav-link.is-active .nav-count{color:#4d4520;font-size:14px;font-weight:500}
+.nav-link.is-active{font-size:18px}
+.nav-link.is-active span:first-child{background:#111;color:var(--sun);padding:1px 9px 2px;margin-left:-9px}
+.archive-link{color:#111}
+.recent-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.recent-section{padding-top:44px}
+.recent-title{font-size:16px}
+.hero-title{font-size:34px}
+.books-band{background:#fff;padding-top:24px}
+.shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 22px}
+.book img{width:100%;aspect-ratio:2/3;object-fit:cover;object-position:60% center}
+.book h3{font-size:17px;line-height:1.4;font-weight:700;margin-top:13px;text-wrap:balance}
+.book-by{font-size:14px;font-weight:600;color:var(--ink-sub);margin-top:3px}
+.book-line{font-size:14px;line-height:1.6;color:var(--ink-sub);margin-top:7px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.visual-item.plain{align-self:center}
+.visual-item.plain .visual-title{font-size:23px}
+.visual-item.plain:first-child{display:block}
+.menu-books{grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 28px}
+.menu-books .visual-item:first-child{grid-column:auto;display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.menu-books .visual-item:first-child .visual-title,.menu-books .visual-title{font-size:18px}
+.menu-books .visual-item .visual-excerpt{font-size:14.5px;-webkit-line-clamp:3}
+.menu-books .visual-thumb img{aspect-ratio:2/3;object-fit:cover;object-position:60% center}
+.menu-company,.menu-series,.menu-basics{grid-template-columns:minmax(0,1fr);gap:34px;max-width:960px}
+:is(.menu-company,.menu-series,.menu-basics) .visual-item:not(.plain),:is(.menu-company,.menu-series,.menu-basics) .visual-item:first-child:not(.plain){display:grid;grid-column:auto;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:center}
+:is(.menu-company,.menu-series,.menu-basics) .visual-item .visual-title,:is(.menu-company,.menu-series,.menu-basics) .visual-item:first-child .visual-title{font-size:21px}
+:is(.menu-company,.menu-series,.menu-basics) .visual-thumb img{max-height:200px;object-fit:contain}
+.recent-section + .ad-slot{height:56px}
+.entry-figure figcaption{word-break:keep-all;text-wrap:balance}
+.reader-header{background:var(--sun)}
+.reader-brand{font-size:26px;letter-spacing:-.06em}
+.reader-nav-link,.reader-search-btn{color:#111;font-size:16px;font-weight:600}
+.reader-nav-link.is-active{background:none}
+.reader-nav-link.is-active{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+.article-header{padding-top:40px}
+@media (max-width:1120px){.shell{grid-template-columns:250px minmax(0,1fr)}.spine-inner{padding:36px 24px}.recent-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){
+ body.layout-split{background:#fff}
+ .spine-inner{padding:16px 20px 10px;gap:0}
+ .brand-name{font-size:29px}
+ .brand-desc{font-size:21px;margin:0 0 6px}
+ .nav-list,.reader-nav-list{grid-template-columns:auto auto auto;justify-content:space-between;column-gap:6px}
+ .nav-link,.nav-link.is-active,.reader-nav-link{font-size:15px;gap:4px}
+ .nav-count,.nav-link.is-active .nav-count{display:inline;font-size:12.5px}
+ .nav-item-all,.reader-mobile-all{display:none}
+ .nav-link.is-active span:first-child{padding:0 6px 1px;margin-left:-6px}
+ .hero-title{font-size:26px}
+ .recent-grid{grid-template-columns:1fr;gap:16px}
+ .recent-title{font-size:17px}
+ .books-band{padding-top:12px}
+ .shelf{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:38%;gap:14px;overflow-x:auto;margin-right:-20px;padding-right:20px;scroll-snap-type:x proximity}
+ .shelf .book{scroll-snap-align:start}
+ .reader-header{background:var(--sun)}
+ .reader-brand{font-size:29px}
+ .article-header{padding:16px 0 20px}
+ .visual-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px}
+ .visual-item:first-child{grid-column:1/-1}
+ .visual-item:not(:first-child) .visual-excerpt{display:none}
+ .visual-title{font-size:17px}
+ .visual-item.plain{grid-column:1/-1}
+ .visual-item.plain .visual-title{font-size:20px}
+ .pagination{gap:0;flex-wrap:nowrap}
+ .page-link{min-width:0;flex:1;padding:0;white-space:nowrap}
+ .menu-books{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .menu-company,.menu-series,.menu-basics{grid-template-columns:minmax(0,1fr);gap:24px}
+ :is(.menu-company,.menu-series,.menu-basics) .visual-item:not(.plain),:is(.menu-company,.menu-series,.menu-basics) .visual-item:first-child:not(.plain){grid-template-columns:112px minmax(0,1fr);gap:14px}
+ :is(.menu-company,.menu-series,.menu-basics) .visual-item .visual-title,:is(.menu-company,.menu-series,.menu-basics) .visual-item:first-child .visual-title{font-size:17px}
+}
+@media (max-width:360px){.nav-count{display:none}}

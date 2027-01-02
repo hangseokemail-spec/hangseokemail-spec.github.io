@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>미주동석스 — 미국 주식을 쉽게 푸는 공부 노트</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="notebook">
+    <header class="site-header">
+      <div class="header-top">
+        <div class="site-brand">
+          <h1 class="site-title"><a href="home.html">미주동석스</a></h1>
+          <p class="site-tagline">미국 주식을 쉽게 푸는 공부 노트</p>
+        </div>
+        <button class="search-toggle" id="searchToggle" type="button" aria-expanded="false" aria-controls="searchForm">검색</button>
+        <form class="search-form" id="searchForm" role="search">
+          <label class="sr-only" for="searchInput">글 검색</label>
+          <input class="search-input" id="searchInput" type="search" name="q" placeholder="글 검색" autocomplete="off">
+          <button class="search-submit" type="submit">검색</button>
+        </form>
+      </div>
+      <nav class="site-nav" aria-label="주 메뉴">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="list.html">오늘의 미국 주식<span class="nav-count">91</span></a></li>
+          <li><a class="nav-link" href="list.html">기업 이야기<span class="nav-count">97</span></a></li>
+          <li><a class="nav-link" href="list.html">기획 연재<span class="nav-count">133</span></a></li>
+          <li><a class="nav-link" href="list.html">주식 기초<span class="nav-count">40</span></a></li>
+          <li><a class="nav-link" href="list.html">책과 일상<span class="nav-count">56</span></a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="mainContent">
+      <div class="search-status" id="searchStatus" hidden>
+        <span id="searchStatusText"></span>
+        <button class="search-reset" id="searchReset" type="button">전체 보기</button>
+      </div>
+
+      <!-- 첫 쪽: 오늘의 미국 주식 최신 1편 (제목 위, 그림 880 전체 폭, 요약 아래) -->
+      <article class="lead-page" data-searchable>
+        <div class="lead-head">
+          <span class="page-menu">오늘의 미국 주식</span>
+          <h2 class="lead-title"><a href="post.html">구글이 쓰려고 만든 AI 칩을 메타가 빌려 간다</a></h2>
+        </div>
+        <div class="page-frame">
+          <time class="page-date" datetime="2026-12-30"><span class="date-md">12.30</span> <span class="date-y">2026</span></time>
+          <a class="page-link-media" href="post.html">
+            <img src="../../실제글/01.jpg" alt="구글이 쓰려고 만든 AI 칩을 메타가 빌려 간다">
+          </a>
+        </div>
+        <p class="lead-excerpt">구글이 내년에 자기가 설계한 인공지능 칩을 엔비디아(NVDA)만큼이나 찍어낼 계획인 모양이다. 12월 29일 로이터가 구글의 생산 계획을 아는 사람 두 명에게 들은 얘기다. 구글이 만든 인공지능 칩을 TPU라고 한다. 구글이 이걸 어디에 다 쓰나 했더</p>
+      </article>
+
+      <!-- 다음 쪽들: 오늘 2, 기업 2, 기획 1, 기초 1, 책 1, 그 뒤 최신순 -->
+      <section class="note-stream" aria-label="노트 목록">
+        <article class="note-page" data-searchable>
+          <div class="note-media">
+            <div class="page-frame">
+              <time class="page-date" datetime="2026-12-30"><span class="date-md">12.30</span> <span class="date-y">2026</span></time>
+              <a class="page-link-media" href="https://zzipzukk.tistory.com/entry/머크-키트루다-큐렉스">
+                <img src="../../실제글/02.jpg" alt="머크는 키트루다 주사 놓는 방법을 왜 바꿨을까">
+              </a>
+            </div>
+          </div>
+          <div class="note-body">
+            <h2 class="note-title"><a href="https://zzipzukk.tistory.com/entry/머크-키트루다-큐렉스">머크는 키트루다 주사 놓는 방법을 왜 바꿨을까</a></h2>
+            <span class="page-menu">오늘의 미국 주식</span>
+            <p class="note-excerpt">미국 제약회사 머크(MRK)가 작년에 면역항암제 키트루다를 팔아 올린 매출이 317억 달러다. 피부 밑에 주사를 놓는 제품까지 합친 건데 머크 전체 매출의 49%가 이 약에서 나왔다. 머크가 연례보고서에 적어 놓은 키트루다의 미국 핵심 특허 만료 시기</p>
+          </div>
+        </article>
+
+        <article class="note-page" data-searchable>
+          <div class="note-media">
+            <div class="page-frame">
+              <time class="page-date" datetime="2026-12-30"><span class="date-md">12.30</span> <span class="date-y">2026</span></time>
+              <a class="page-link-media" href="https://zzipzukk.tistory.com/entry/시스코-보안주-통신장비">
+                <img src="../../실제글/03.jpg" alt="보안주 따라 오른 시스코는 뭘 팔아 돈을 버나">
+              </a>
+            </div>
+          </div>
+          <div class="note-body">
+            <h2 class="note-title"><a href="https://zzipzukk.tistory.com/entry/시스코-보안주-통신장비">보안주 따라 오른 시스코는 뭘 팔아 돈을 버나</a></h2>
+            <span class="page-menu">오늘의 미국 주식</span>
+            <p class="note-excerpt">12월 29일 미국 증시에서 시스코(CSCO)가 2.1% 올라 최근 1년 사이 가장 높은 종가로 마감했다. 이날 S&amp;P 500 지수를 따라가는 펀드(SPY)는 0.3% 내렸다. 인베스팅닷컴에 따르면 미국 시각으로 12월 29일 아침 증시가 열리기 전에</p>
+          </div>
+        </article>
+
+        <article class="note-page" data-searchable>
+          <div class="note-media">
+            <div class="page-frame">
+              <time class="page-date" datetime="2025-02-28"><span class="date-md">02.28</span> <span class="date-y">2025</span></time>
+              <a class="page-link-media" href="https://zzipzukk.tistory.com/entry/엔비디아NVDA-2025-4Q-어닝콜-완벽-정리2-QA">
+                <img src="../../실제글/16.jpg" alt="엔비디아(NVDA) 2025-4Q 어닝콜 완벽 정리2 - Q&amp;A">
+              </a>
+            </div>
+          </div>
+          <div class="note-body">
+            <h2 class="note-title"><a href="https://zzipzukk.tistory.com/entry/엔비디아NVDA-2025-4Q-어닝콜-완벽-정리2-QA">엔비디아(NVDA) 2025-4Q 어닝콜 완벽 정리2 - Q&amp;A</a></h2>
+            <span class="page-menu">기업 이야기</span>
+            <p class="note-excerpt">Q1. 훈련과 추론의 경계가 모호해지고 있는 상황에서 추론 전용 클러스터의 미래와 NVIDIA 및 고객에 대한 영향은 어떻게 될까요?현재 AI 계산에는 세 가지 다른 스케일링 법칙이 있습니다. 첫째는 사전 훈련(pre-training) 스케일링으로, </p>
+          </div>
+        </article>
+
+        <article class="note-page note-page--outside" data-searchable>
+          <div class="note-media">
+            <div class="page-frame page-frame--outside">
+              <time class="page-date" datetime="2025-02-28"><span class="date-md">02.28</span> <span class="date-y">2025</span></time>
+              <a class="page-link-media" href="https://zzipzukk.tistory.com/entry/엔비디아NVDA-2025-4Q-어닝콜-완벽-정리1-실적-분석">
+                <img src="../../실제글/17.jpg" alt="엔비디아(NVDA) 2025-4Q 어닝콜 완벽 정리1 - 실적 분석">
+              </a>
+            </div>
+          </div>
+          <div class="note-body">
+            <h2 class="note-title"><a href="https://zzipzukk.tistory.com/entry/엔비디아NVDA-2025-4Q-어닝콜-완벽-정리1-실적-분석">엔비디아(NVDA) 2025-4Q 어닝콜 완벽 정리1 - 실적 분석</a></h2>
+            <span class="page-menu">기업 이야기</span>
+            <p class="note-excerpt">NVIDIA의 2025년 4분기는 또 다시 기록적인 분기였습니다. 분기 매출은 393억 달러로, 전 분기 대비 12% 증가했고, 전년 동기 대비 78% 상승했습니다. 이는 회사가 예상했던 375억 달러를 초과 달성한 수치입니다. 2025 회계연도 전체</p>
+          </div>
+        </article>
+
+        <article class="note-page" data-searchable>
+          <div class="note-media">
+            <div class="page-frame">
+              <time class="page-date" datetime="2025-03-22"><span class="date-md">03.22</span> <span class="date-y">2025</span></time>
+              <a class="page-link-media" href="https://zzipzukk.tistory.com/entry/2025-1Q-테슬라-All-Hands-행사-내용-정리">
+                <img src="../../실제글/20.jpg" alt="2025 1Q 테슬라 All-Hands 행사 내용 정리">
+              </a>
+            </div>
+          </div>
+          <div class="note-body">
+            <h2 class="note-title"><a href="https://zzipzukk.tistory.com/entry/2025-1Q-테슬라-All-Hands-행사-내용-정리">2025 1Q 테슬라 All-Hands 행사 내용 정리</a></h2>
+            <span class="page-menu">기획 연재</span>
+            <p class="note-excerpt">1. 테슬라의 현재 성과테슬라는 현재까지 전 세계적으로 700만 대 이상의 차량을 생산했습니다. 향후 계획으로는 내년에 누적 생산량 1,000만 대를 돌파할 예정입니다. 모델 Y는 2년 연속 세계에서 가장 많이 팔린 차량이며, 올해도 1위를 유지할 것</p>
+          </div>
+        </article>
+
+        <article class="note-page note-page--outside" data-searchable>
+          <div class="note-media">
+            <div class="page-frame page-frame--outside">
+              <time class="page-date" datetime="2025-02-17"><span class="date-md">02.17</span> <span class="date-y">2025</span></time>
+              <a class="page-link-media" href="https://zzipzukk.tistory.com/entry/은행-예대율로-읽는-리세션-신호-예대율이-알려주는-경제-위기">
+                <img src="../../실제글/27.jpg" alt="은행 예대율로 읽는 리세션 신호: 예대율이 알려주는 경제 위기">
+              </a>
+            </div>
+          </div>
+          <div class="note-body">
+            <h2 class="note-title"><a href="https://zzipzukk.tistory.com/entry/은행-예대율로-읽는-리세션-신호-예대율이-알려주는-경제-위기">은행 예대율로 읽는 리세션 신호: 예대율이 알려주는 경제 위기</a></h2>
+            <span class="page-menu">주식 기초</span>
+            <p class="note-excerpt">1. 예대율(Loan-to-Deposit Ratio, LDR)의 정의와 기본 개념예대율은 은행의 총대출금액을 총예금액으로 나눈 값에 100을 곱해 백분율로 표시한 비율입니다.이 수치를 통해 은행이 예금 대비 어느 정도의 자금을 대출에 운용하는지를 직관</p>
+          </div>
+        </article>
+
+        <article class="note-page note-page--outside" data-searchable>
+          <div class="note-media">
+            <div class="page-frame page-frame--outside has-tall">
+              <time class="page-date" datetime="2024-10-27"><span class="date-md">10.27</span> <span class="date-y">2024</span></time>
+              <a class="page-link-media" href="https://zzipzukk.tistory.com/entry/일인-군단이-된-천재-신궁평점-85점-신">
+                <img class="is-tall" src="../../실제글/35.jpg" alt="일인 군단이 된 천재 신궁(평점 : 8.5점) - 신율">
+              </a>
+            </div>
+          </div>
+          <div class="note-body">
+            <h2 class="note-title"><a href="https://zzipzukk.tistory.com/entry/일인-군단이-된-천재-신궁평점-85점-신">일인 군단이 된 천재 신궁(평점 : 8.5점) - 신율</a></h2>
+            <span class="page-menu">책과 일상</span>
+            <p class="note-excerpt">평점: 8.5점 한줄평중세 군대의 리얼리티와 주인공의 천재적인 궁술로 대륙 정복을 향해 나아가는 전형적인 성장물, 다만 팀원 간의 감정선이 조금 더 깊이 있었으면 좋았을 작품 읽으면 흥미를 느낄 것 같은 사람중세 군대와 전쟁을 배경으로 한 성장물이나 </p>
+          </div>
+        </article>
+
+        <div class="ad-slot" aria-hidden="true"></div>
+
+        <!-- 880px 펼침 쪽 (4:3 콜라주 그림 04) -->
+        <article class="note-page note-page--wide" data-searchable>
+          <div class="wide-head">
+            <span class="page-menu">오늘의 미국 주식</span>
+            <h2 class="wide-title"><a href="https://zzipzukk.tistory.com/entry/구글-코드-유출-가중치">구글이 도둑맞은 파일에 가중치도 들어 있을까</a></h2>
+          </div>
+          <div class="page-frame">
+            <time class="page-date" datetime="2026-12-30"><span class="date-md">12.30</span> <span class="date-y">2026</span></time>
+            <a class="page-link-media" href="https://zzipzukk.tistory.com/entry/구글-코드-유출-가중치">
+              <img src="../../실제글/04.jpg" alt="구글이 도둑맞은 파일에 가중치도 들어 있을까">
+            </a>
+          </div>
+          <p class="wide-excerpt">구글이 미국 시각으로 12월 29일 아침에 인공지능 모델인 제미나이 4 하이드로젠과 카본의 코드를 도둑맞았다고 밝혔다. 구글의 모회사 알파벳(GOOGL)은 구글이 이 얘기를 하고 24분 뒤에 미국 증권거래위원회에 중대한 사이버 보안 사고가 났다고 공시</p>
+        </article>
+
+        <article class="note-page" data-searchable>
+          <div class="note-media">
+            <div class="page-frame">
+              <time class="page-date" datetime="2026-12-30"><span class="date-md">12.30</span> <span class="date-y">2026</span></time>
+              <a class="page-link-media" href="https://zzipzukk.tistory.com/entry/달-인터넷-스페이스X-인튜이티브머신스">
+                <img src="../../실제글/05.jpg" alt="달에 인터넷을 까는 데 위성이 몇 기나 들까">
+              </a>
+            </div>
+          </div>
+          <div class="note-body">
+            <h2 class="note-title"><a href="https://zzipzukk.tistory.com/entry/달-인터넷-스페이스X-인튜이티브머신스">달에 인터넷을 까는 데 위성이 몇 기나 들까</a></h2>
+            <span class="page-menu">오늘의 미국 주식</span>
+            <p class="note-excerpt">스페이스X(SPCX)가 달에서도 인터넷을 쓸 수 있게 위성을 띄우겠다며 12월 28일 미국 연방통신위원회에 신청서를 냈다. 지구에서 쓰는 위성 인터넷에 스타링크라는 이름을 붙였는데 달에서 쓸 건 루나링크라고 부르는 모양이다. 스페이스X가 신청서에 적어</p>
+          </div>
+        </article>
+
+        <article class="note-page" data-searchable>
+          <div class="note-media">
+            <div class="page-frame">
+              <time class="page-date" datetime="2026-12-30"><span class="date-md">12.30</span> <span class="date-y">2026</span></time>
+              <a class="page-link-media" href="https://zzipzukk.tistory.com/entry/테슬라-스웨덴-구독">
+                <img src="../../실제글/06.jpg" alt="스웨덴에서 예전에 판 테슬라도 돈을 벌어 준다">
+              </a>
+            </div>
+          </div>
+          <div class="note-body">
+            <h2 class="note-title"><a href="https://zzipzukk.tistory.com/entry/테슬라-스웨덴-구독">스웨덴에서 예전에 판 테슬라도 돈을 벌어 준다</a></h2>
+            <span class="page-menu">오늘의 미국 주식</span>
+            <p class="note-excerpt">스웨덴에서 2023년형 테슬라(TSLA) 모델 3를 타고 다니는 사람도 차를 바꾸지 않고 테슬라의 운전 보조 기능을 월정액으로 쓸 수 있게 됐다. 테슬라가 12월 28일 스웨덴에서 배포를 시작한다고 밝힌 소프트웨어가 미국에서 FSD라고 부르는 기능이다</p>
+          </div>
+        </article>
+
+        <article class="note-page" data-searchable>
+          <div class="note-media">
+            <div class="page-frame">
+              <time class="page-date" datetime="2026-12-29"><span class="date-md">12.29</span> <span class="date-y">2026</span></time>
+              <a class="page-link-media" href="https://zzipzukk.tistory.com/entry/뉴코어-철강값-캐터필러">
+                <img src="../../실제글/07.jpg" alt="철강을 덜 팔고도 더 벌겠다는 뉴코어">
+              </a>
+            </div>
+          </div>
+          <div class="note-body">
+            <h2 class="note-title"><a href="https://zzipzukk.tistory.com/entry/뉴코어-철강값-캐터필러">철강을 덜 팔고도 더 벌겠다는 뉴코어</a></h2>
+            <span class="page-menu">오늘의 미국 주식</span>
+            <p class="note-excerpt">미국 최대 철강 회사인 뉴코어(NUE)는 4분기 철강 판매량이 조금 줄어들 것으로 내다봤다. 그런데 주당순이익은 3분기 5.80달러에서 4분기엔 6.70~6.80달러로 늘어날 것으로 예상했다. 철강값이 올라서라는 게 뉴코어의 설명이다. 뉴코어가 이 얘</p>
+          </div>
+        </article>
+
+        <!-- 880px 펼침 쪽 (4:3 콜라주 그림 08) -->
+        <article class="note-page note-page--wide" data-searchable>
+          <div class="wide-head">
+            <span class="page-menu">오늘의 미국 주식</span>
+            <h2 class="wide-title"><a href="https://zzipzukk.tistory.com/entry/일본은행-엔화-애플락">일본은행이 금리를 올린 날 인하 얘기도 나왔다</a></h2>
+          </div>
+          <div class="page-frame">
+            <time class="page-date" datetime="2026-12-29"><span class="date-md">12.29</span> <span class="date-y">2026</span></time>
+            <a class="page-link-media" href="https://zzipzukk.tistory.com/entry/일본은행-엔화-애플락">
+              <img src="../../실제글/08.jpg" alt="일본은행이 금리를 올린 날 인하 얘기도 나왔다">
+            </a>
+          </div>
+          <p class="wide-excerpt">일본은행이 금리를 1.5%로 올리기로 한 12월 회의에서 금리 인하 얘기도 오갔다. 28일 공개된 회의 주요 의견을 보니 경기 흐름이 바뀌면 금리를 내리는 것까지 염두에 두고 빨리 움직여야 한다는 목소리도 나왔다. 엔화 가치가 자꾸 떨어지니 물가를 잡</p>
+        </article>
+
+        <article class="note-page" data-searchable>
+          <div class="note-media">
+            <div class="page-frame">
+              <time class="page-date" datetime="2025-03-15"><span class="date-md">03.15</span> <span class="date-y">2025</span></time>
+              <a class="page-link-media" href="https://zzipzukk.tistory.com/entry/미국-국방부의-레이저-무기-투자와-수혜-예상-기업-분석">
+                <img src="../../실제글/21.jpg" alt="미국 국방부의 레이저 무기 투자와 수혜 예상 기업 분석">
+              </a>
+            </div>
+          </div>
+          <div class="note-body">
+            <h2 class="note-title"><a href="https://zzipzukk.tistory.com/entry/미국-국방부의-레이저-무기-투자와-수혜-예상-기업-분석">미국 국방부의 레이저 무기 투자와 수혜 예상 기업 분석</a></h2>
+            <span class="page-menu">기획 연재</span>
+            <p class="note-excerpt">레이저 무기 개발 배경 및 전략적 중요성미국 국방부는 현재 "지향성 에너지(directed energy)" 무기 개발에 연간 약 10억 달러를 투자하고 있습니다. 이러한 대규모 투자의 핵심 이유는 다음과 같습니다.1. 비용 효율성기존의 미사일 방어 시</p>
+          </div>
+        </article>
+
+        <article class="note-page" data-searchable>
+          <div class="note-media">
+            <div class="page-frame">
+              <time class="page-date" datetime="2025-03-15"><span class="date-md">03.15</span> <span class="date-y">2025</span></time>
+              <a class="page-link-media" href="https://zzipzukk.tistory.com/entry/미국-상원의-공화당-예산안-통과와-정부-셧다운-회피">
+                <img src="../../실제글/22.jpg" alt="미국 상원의 공화당 예산안 통과와 정부 셧다운 회피">
+              </a>
+            </div>
+          </div>
+          <div class="note-body">
+            <h2 class="note-title"><a href="https://zzipzukk.tistory.com/entry/미국-상원의-공화당-예산안-통과와-정부-셧다운-회피">미국 상원의 공화당 예산안 통과와 정부 셧다운 회피</a></h2>
+            <span class="page-menu">기획 연재</span>
+            <p class="note-excerpt">2025년 3월 14일, 미국 상원은 공화당이 주도한 예산안인 "2025년도 계속 적정 예산 및 연장법(Full-Year Continuing Appropriations and Extensions Act, 2025)"을 찬성 54표, 반대 46표로 통과</p>
+          </div>
+        </article>
+
+        <article class="note-page" data-searchable>
+          <div class="note-media">
+            <div class="page-frame">
+              <time class="page-date" datetime="2025-03-15"><span class="date-md">03.15</span> <span class="date-y">2025</span></time>
+              <a class="page-link-media" href="https://zzipzukk.tistory.com/entry/미국의-한국-민감국가-지정-배경-영향-그리고-전망">
+                <img src="../../실제글/23.jpg" alt="미국의 한국 '민감국가' 지정: 배경, 영향, 그리고 전망">
+              </a>
+            </div>
+          </div>
+          <div class="note-body">
+            <h2 class="note-title"><a href="https://zzipzukk.tistory.com/entry/미국의-한국-민감국가-지정-배경-영향-그리고-전망">미국의 한국 '민감국가' 지정: 배경, 영향, 그리고 전망</a></h2>
+            <span class="page-menu">기획 연재</span>
+            <p class="note-excerpt">미국 에너지부(DOE)가 한국을 '민감국가 및 기타 지정국가 목록(Sensitive and Other Designated Countries List, SCL)'에 추가한 사실이 최근 확인되면서 한미 관계와 경제적 영향에 대한 관심이 높아지고 있습니다.</p>
+          </div>
+        </article>
+      </section>
+
+      <nav class="pager" aria-label="페이지 이동">
+        <a class="pager-link" aria-disabled="true">이전</a>
+        <a class="pager-link" href="list.html">다음</a>
+      </nav>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-top">
+        <span class="footer-brand">미주동석스</span>
+        <span class="footer-total">전체 417편</span>
+      </div>
+      <ul class="footer-menus">
+        <li><a href="list.html">오늘의 미국 주식 91</a></li>
+        <li><a href="list.html">기업 이야기 97</a></li>
+        <li><a href="list.html">기획 연재 133</a></li>
+        <li><a href="list.html">주식 기초 40</a></li>
+        <li><a href="list.html">책과 일상 56</a></li>
+      </ul>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      function wrapTitleWords() {
+        var titles = document.querySelectorAll('.lead-title a, .note-title a, .wide-title a');
+        titles.forEach(function (el) {
+          var parts = el.textContent.split(/(\s+)/);
+          el.textContent = '';
+          parts.forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              el.appendChild(document.createTextNode(part));
+            } else {
+              var span = document.createElement('span');
+              span.className = 'w';
+              span.textContent = part;
+              el.appendChild(span);
+            }
+          });
+        });
+      }
+      wrapTitleWords();
+
+      var toggleBtn = document.getElementById('searchToggle');
+      var form = document.getElementById('searchForm');
+      var input = document.getElementById('searchInput');
+      var status = document.getElementById('searchStatus');
+      var statusText = document.getElementById('searchStatusText');
+      var resetBtn = document.getElementById('searchReset');
+      var items = Array.prototype.slice.call(document.querySelectorAll('[data-searchable]'));
+
+      if (toggleBtn && form) {
+        toggleBtn.addEventListener('click', function () {
+          var open = form.classList.toggle('is-open');
+          toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          toggleBtn.textContent = open ? '닫기' : '검색';
+          if (open && input) input.focus();
+        });
+      }
+
+      function applyFilter(query) {
+        var q = query.trim().toLowerCase();
+        var visibleCount = 0;
+        items.forEach(function (el) {
+          var match = !q || el.textContent.toLowerCase().indexOf(q) !== -1;
+          el.hidden = !match;
+          if (match) visibleCount += 1;
+        });
+        if (q) {
+          status.hidden = false;
+          statusText.textContent = '"' + query.trim() + '" 검색 결과 ' + visibleCount + '편';
+        } else {
+          status.hidden = true;
+        }
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        applyFilter(input.value);
+      });
+
+      resetBtn.addEventListener('click', function () {
+        input.value = '';
+        applyFilter('');
+        input.focus();
+      });
+    })();
+  </script>
+</body>
+</html>

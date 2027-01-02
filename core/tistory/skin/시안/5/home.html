@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>미주동석스</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="layout-split" id="top">
+  <div class="shell">
+    <aside class="spine">
+      <div class="spine-inner">
+        <div class="spine-top">
+          <div class="spine-head">
+            <a class="brand-name" href="home.html">미주동석스</a>
+            <button type="button" class="mobile-search-toggle" aria-expanded="false" aria-controls="home-search-form">검색</button>
+          </div>
+          <p class="brand-desc"><span class="brand-desc-line">어려운 미국 주식 이야기를 쉽게 풀어 씁니다.</span> <span class="brand-desc-line">가끔 책 이야기도 씁니다.</span></p>
+        </div>
+
+        <nav class="spine-nav" aria-label="주제별 메뉴">
+          <ul class="nav-list">
+            <li>
+              <a class="nav-link" href="list.html">
+                <span>오늘의 미국 주식</span>
+                <span class="nav-count">91</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#company">
+                <span>기업 이야기</span>
+                <span class="nav-count">97</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#series">
+                <span>기획 연재</span>
+                <span class="nav-count">133</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#basics">
+                <span>주식 기초</span>
+                <span class="nav-count">40</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#books">
+                <span>책과 일상</span>
+                <span class="nav-count">56</span>
+              </a>
+            </li>
+            <li class="nav-item-all">
+              <a class="nav-link" href="list.html">전체 417</a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="spine-foot">
+          <form class="search-form" id="home-search-form" role="search">
+            <label for="home-search-input" class="sr-only">글 검색</label>
+            <input id="home-search-input" class="search-input" type="search" placeholder="검색어를 입력하세요" autocomplete="off">
+          </form>
+          <a class="archive-link" href="list.html">전체 글 417편 · 지난 글 보기 →</a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="desk">
+      <div class="search-status" id="search-status" role="status" aria-live="polite">
+        <span id="search-status-text"></span>
+        <button type="button" class="search-reset" id="search-reset">초기화</button>
+      </div>
+
+      <!-- 오늘의 첫 장 -->
+      <section class="desk-section hero-section" aria-label="최신 글">
+        <article class="hero-grid searchable-post">
+          <a class="hero-media" href="post.html">
+            <img src="../../실제글/01.jpg" alt="구글이 쓰려고 만든 AI 칩을 메타가 빌려 간다" width="640" height="480">
+          </a>
+          <div class="hero-body">
+            <div class="meta-line">
+              <a href="list.html">오늘의 미국 주식</a>
+              <span aria-hidden="true">·</span>
+              <time datetime="2026-12-30">2026.12.30</time>
+            </div>
+            <h1 class="hero-title">
+              <a href="post.html">구글이 쓰려고 만든 AI 칩을 메타가 빌려 간다</a>
+            </h1>
+            <p class="hero-excerpt">구글이 내년에 자기가 설계한 인공지능 칩을 엔비디아(NVDA)만큼이나 찍어낼 계획인 모양이다. 12월 29일 로이터가 구글의 생산 계획을 아는 사람 두 명에게 들은 얘기다. 구글이 만든 인공지능 칩을 TPU라고 한다. 구글이 이걸 어디에 다 쓰나 했더</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- 최근 그림판 -->
+      <section class="desk-section recent-section" aria-label="오늘의 미국 주식 최근 글">
+        <div class="recent-grid">
+          <article class="recent-item searchable-post">
+            <a class="recent-thumb" href="https://zzipzukk.tistory.com/entry/머크-키트루다-큐렉스">
+              <img src="../../실제글/02.jpg" alt="머크는 키트루다 주사 놓는 방법을 왜 바꿨을까" width="640" height="480">
+            </a>
+            <div class="recent-info">
+              <h2 class="recent-title">
+                <a href="https://zzipzukk.tistory.com/entry/머크-키트루다-큐렉스">머크는 키트루다 주사 놓는 방법을 왜 바꿨을까</a>
+              </h2>
+              <time class="recent-date" datetime="2026-12-30">2026.12.30</time>
+            </div>
+          </article>
+
+          <article class="recent-item searchable-post">
+            <a class="recent-thumb" href="https://zzipzukk.tistory.com/entry/시스코-보안주-통신장비">
+              <img src="../../실제글/03.jpg" alt="보안주 따라 오른 시스코는 뭘 팔아 돈을 버나" width="640" height="480">
+            </a>
+            <div class="recent-info">
+              <h2 class="recent-title">
+                <a href="https://zzipzukk.tistory.com/entry/시스코-보안주-통신장비">보안주 따라 오른 시스코는 뭘 팔아 돈을 버나</a>
+              </h2>
+              <time class="recent-date" datetime="2026-12-30">2026.12.30</time>
+            </div>
+          </article>
+
+          <article class="recent-item searchable-post">
+            <a class="recent-thumb" href="https://zzipzukk.tistory.com/entry/구글-코드-유출-가중치">
+              <img src="../../실제글/04.jpg" alt="구글이 도둑맞은 파일에 가중치도 들어 있을까" width="640" height="480">
+            </a>
+            <div class="recent-info">
+              <h2 class="recent-title">
+                <a href="https://zzipzukk.tistory.com/entry/구글-코드-유출-가중치">구글이 도둑맞은 파일에 가중치도 들어 있을까</a>
+              </h2>
+              <time class="recent-date" datetime="2026-12-30">2026.12.30</time>
+            </div>
+          </article>
+        </div>
+
+        <div class="section-more">
+          <a class="more-link" href="list.html">오늘의 미국 주식 91편 모두 보기 →</a>
+        </div>
+      </section>
+
+      <div class="ad-slot" aria-hidden="true"></div>
+
+      <!-- 책꽂이 한 줄 -->
+      <section class="books-band" id="books" aria-labelledby="heading-books">
+        <div class="section-head">
+          <h2 class="section-title" id="heading-books">책과 일상</h2>
+          <p class="section-note">주식을 쉬어 가는 서가 · 56편</p>
+        </div>
+
+        <div class="books-grid">
+          <div class="books-row" style="--row-cols: minmax(var(--book-min), 0.6995fr) minmax(var(--book-min), 0.7143fr);">
+            <article class="book-item searchable-post">
+              <a class="book-cover-frame" href="https://zzipzukk.tistory.com/entry/일인-군단이-된-천재-신궁평점-85점-신">
+                <img src="../../실제글/35.jpg" alt="일인 군단이 된 천재 신궁(평점 : 8.5점) - 신율" width="640" height="915">
+              </a>
+              <h3 class="book-title">
+                <a href="https://zzipzukk.tistory.com/entry/일인-군단이-된-천재-신궁평점-85점-신">일인 군단이 된 천재 신궁(평점 : 8.5점) - 신율</a>
+              </h3>
+              <p class="book-excerpt">평점: 8.5점 한줄평중세 군대의 리얼리티와 주인공의 천재적인 궁술로 대륙 정복을 향해 나아가는 전형적인 성장물, 다만 팀원 간의 감정선이 조금 더 깊이 있었으면 좋았을 작품 읽으면 흥미를 느낄 것 같은 사람중세 군대와 전쟁을 배경으로 한 성장물이나 </p>
+            </article>
+
+            <article class="book-item searchable-post">
+              <a class="book-cover-frame" href="https://zzipzukk.tistory.com/entry/나는-이렇게-재벌이-되었다평점-9점-푸달">
+                <img src="../../실제글/36.jpg" alt="나는 이렇게 재벌이 되었다(평점 : 9점 - 푸달)" width="640" height="896">
+              </a>
+              <h3 class="book-title">
+                <a href="https://zzipzukk.tistory.com/entry/나는-이렇게-재벌이-되었다평점-9점-푸달">나는 이렇게 재벌이 되었다(평점 : 9점 - 푸달)</a>
+              </h3>
+              <p class="book-excerpt">평점: 9점 한줄평중공업 분야에서 기초부터 성공을 이뤄가는 회귀물로, 묵직한 산업과 정치적 갈등 속에서의 성장을 다룬 차별화된 재벌 소설 읽으면 흥미를 느낄 것 같은 사람 미래를 알고 주식이나 비트코인 투자로 빠르게 성공하는 이야기가 아닌, 장기적 성</p>
+            </article>
+          </div>
+
+          <div class="books-row" style="--row-cols: minmax(var(--book-min), 1.7877fr) minmax(var(--book-min), 1fr);">
+            <article class="book-item searchable-post">
+              <a class="book-cover-frame" href="https://zzipzukk.tistory.com/entry/레벨업-하는-한의사평점-85점-글러브">
+                <img src="../../실제글/37.jpg" alt="레벨업 하는 한의사(평점 : 8.5점) - 글러브" width="640" height="358">
+              </a>
+              <h3 class="book-title">
+                <a href="https://zzipzukk.tistory.com/entry/레벨업-하는-한의사평점-85점-글러브">레벨업 하는 한의사(평점 : 8.5점) - 글러브</a>
+              </h3>
+              <p class="book-excerpt">평점: 8.5점 한줄평게임처럼 퀘스트를 깨고 레벨업을 하는 한의사라는 신선한 설정이 매력적이었지만, 반복되는 치료 과정이 다소 아쉬움을 남기는 작품 읽으면 흥미를 느낄 것 같은 사람- 의학 소설이나 현대판타지에 관심이 있거나, 성장물과 힐링물을 선호하</p>
+            </article>
+
+            <article class="book-item searchable-post">
+              <a class="book-cover-frame" href="https://zzipzukk.tistory.com/entry/지금-출세하러-갑니다평점-9점-서인하">
+                <img src="../../실제글/38.jpg" alt="지금 출세하러 갑니다(평점 : 9점)- 서인하" width="640" height="640">
+              </a>
+              <h3 class="book-title">
+                <a href="https://zzipzukk.tistory.com/entry/지금-출세하러-갑니다평점-9점-서인하">지금 출세하러 갑니다(평점 : 9점)- 서인하</a>
+              </h3>
+              <p class="book-excerpt">평점(10점): 9점 한줄평: 현실적인 회귀물로, 호텔리어로서 경력과 출세를 쌓아가는 과정이 치밀하게 그려진 흥미로운 이야기 읽으면 흥미를 느낄 것 같은 사람: 해외 취업과 호텔 경영에 관심이 있거나, 현실적인 성공 스토리를 좋아하는 독자       </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 깊이 읽기 맞보기 목차 -->
+      <section class="desk-section deep-section" aria-label="기업 이야기와 기획 연재">
+        <div class="deep-grid">
+          <div id="company">
+            <div class="section-head">
+              <h2 class="section-title">기업 이야기</h2>
+              <span class="section-note">97편</span>
+            </div>
+            <ul class="deep-list">
+              <li class="deep-item searchable-post">
+                <a class="deep-title" href="https://zzipzukk.tistory.com/entry/엔비디아NVDA-2025-4Q-어닝콜-완벽-정리2-QA">엔비디아(NVDA) 2025-4Q 어닝콜 완벽 정리2 - Q&amp;A</a>
+                <p class="deep-excerpt">Q1. 훈련과 추론의 경계가 모호해지고 있는 상황에서 추론 전용 클러스터의 미래와 NVIDIA 및 고객에 대한 영향은 어떻게 될까요?현재 AI 계산에는 세 가지 다른 스케일링 법칙이 있습니다. 첫째는 사전 훈련(pre-training) 스케일링으로, </p>
+                <time class="deep-date" datetime="2025-02-28">2025.02.28</time>
+              </li>
+              <li class="deep-item searchable-post">
+                <a class="deep-title" href="https://zzipzukk.tistory.com/entry/엔비디아NVDA-2025-4Q-어닝콜-완벽-정리1-실적-분석">엔비디아(NVDA) 2025-4Q 어닝콜 완벽 정리1 - 실적 분석</a>
+                <p class="deep-excerpt">NVIDIA의 2025년 4분기는 또 다시 기록적인 분기였습니다. 분기 매출은 393억 달러로, 전 분기 대비 12% 증가했고, 전년 동기 대비 78% 상승했습니다. 이는 회사가 예상했던 375억 달러를 초과 달성한 수치입니다. 2025 회계연도 전체</p>
+                <time class="deep-date" datetime="2025-02-28">2025.02.28</time>
+              </li>
+              <li class="deep-item searchable-post">
+                <a class="deep-title" href="https://zzipzukk.tistory.com/entry/엔비디아2025-4Q2025226-분기-실적-정리">엔비디아(2025-4Q,2025.2.26) 분기 실적 정리</a>
+                <p class="deep-excerpt">주요 재무 하이라이트4분기 실적 역대 최고 분기 매출: $39.3억 (예상 $38.3억, QoQ +12%, YoY +78%)역대 최고 데이터센터 매출: $35.6억 (예상 $34.1억, QoQ +16%, YoY +93%)GAAP 희석주당순이익: $0.</p>
+                <time class="deep-date" datetime="2025-02-27">2025.02.27</time>
+              </li>
+              <li class="deep-item searchable-post">
+                <a class="deep-title" href="https://zzipzukk.tistory.com/entry/14억-사용자가-속았다-Culper-Research의-AppLovin-폭로">14억 사용자가 속았다? Culper Research의 AppLovin 폭로!!</a>
+                <p class="deep-excerpt">Culper Research가 2025년 2월 25일 Alphabet(Google)의 CEO Sundar Pichai에게 보낸 공개 서한은 AppLovin이라는 광고 네트워크 회사가 안드로이드 사용자 모르게 앱을 설치하는 심각한 문제를 지적하고 있습니</p>
+                <time class="deep-date" datetime="2025-02-27">2025.02.27</time>
+              </li>
+              <li class="deep-item searchable-post">
+                <a class="deep-title" href="https://zzipzukk.tistory.com/entry/테슬라TSLA">주가 급락의 기회: 테슬라(TSLA)의 숨겨진 가치와 투자 타이밍</a>
+                <p class="deep-excerpt">단순한 자동차 회사가 아닌 미래 기술 기업테슬라는 단순히 전기차 제조업체를 넘어 에너지, 자율주행, 로봇공학 등 미래 기술을 선도하는 기업으로 발전하고 있습니다. 주가의 단기적 변동성보다 테슬라의 근본적인 기업 가치와 미래 성장 잠재력에 초점을 맞춰 </p>
+                <time class="deep-date" datetime="2025-02-26">2025.02.26</time>
+              </li>
+            </ul>
+          </div>
+
+          <div id="series">
+            <div class="section-head">
+              <h2 class="section-title">기획 연재</h2>
+              <span class="section-note">133편</span>
+            </div>
+            <ul class="deep-list">
+              <li class="deep-item searchable-post">
+                <a class="deep-title" href="https://zzipzukk.tistory.com/entry/2025-1Q-테슬라-All-Hands-행사-내용-정리">2025 1Q 테슬라 All-Hands 행사 내용 정리</a>
+                <p class="deep-excerpt">1. 테슬라의 현재 성과테슬라는 현재까지 전 세계적으로 700만 대 이상의 차량을 생산했습니다. 향후 계획으로는 내년에 누적 생산량 1,000만 대를 돌파할 예정입니다. 모델 Y는 2년 연속 세계에서 가장 많이 팔린 차량이며, 올해도 1위를 유지할 것</p>
+                <time class="deep-date" datetime="2025-03-22">2025.03.22</time>
+              </li>
+              <li class="deep-item searchable-post">
+                <a class="deep-title" href="https://zzipzukk.tistory.com/entry/미국-국방부의-레이저-무기-투자와-수혜-예상-기업-분석">미국 국방부의 레이저 무기 투자와 수혜 예상 기업 분석</a>
+                <p class="deep-excerpt">레이저 무기 개발 배경 및 전략적 중요성미국 국방부는 현재 "지향성 에너지(directed energy)" 무기 개발에 연간 약 10억 달러를 투자하고 있습니다. 이러한 대규모 투자의 핵심 이유는 다음과 같습니다.1. 비용 효율성기존의 미사일 방어 시</p>
+                <time class="deep-date" datetime="2025-03-15">2025.03.15</time>
+              </li>
+              <li class="deep-item searchable-post">
+                <a class="deep-title" href="https://zzipzukk.tistory.com/entry/미국-상원의-공화당-예산안-통과와-정부-셧다운-회피">미국 상원의 공화당 예산안 통과와 정부 셧다운 회피</a>
+                <p class="deep-excerpt">2025년 3월 14일, 미국 상원은 공화당이 주도한 예산안인 "2025년도 계속 적정 예산 및 연장법(Full-Year Continuing Appropriations and Extensions Act, 2025)"을 찬성 54표, 반대 46표로 통과</p>
+                <time class="deep-date" datetime="2025-03-15">2025.03.15</time>
+              </li>
+              <li class="deep-item searchable-post">
+                <a class="deep-title" href="https://zzipzukk.tistory.com/entry/미국의-한국-민감국가-지정-배경-영향-그리고-전망">미국의 한국 '민감국가' 지정: 배경, 영향, 그리고 전망</a>
+                <p class="deep-excerpt">미국 에너지부(DOE)가 한국을 '민감국가 및 기타 지정국가 목록(Sensitive and Other Designated Countries List, SCL)'에 추가한 사실이 최근 확인되면서 한미 관계와 경제적 영향에 대한 관심이 높아지고 있습니다.</p>
+                <time class="deep-date" datetime="2025-03-15">2025.03.15</time>
+              </li>
+              <li class="deep-item searchable-post">
+                <a class="deep-title" href="https://zzipzukk.tistory.com/entry/미국-캐나다-무역-관계의-근본적-비대칭성과-분쟁의-영향">미국-캐나다 무역 관계의 근본적 비대칭성과 분쟁의 영향</a>
+                <p class="deep-excerpt">미국과 캐나다는 세계에서 가장 긴밀한 무역 관계를 맺고 있지만, 이 관계는 본질적으로 불균형적입니다. 최근 트럼프 행정부의 관세 부과로 이러한 비대칭적 취약성이 더욱 선명하게 드러나고 있습니다. 이 글에서는 양국 무역 관계의 근본적 불균형과 무역 분쟁</p>
+                <time class="deep-date" datetime="2025-03-15">2025.03.15</time>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 주식 기초 입문 서가 -->
+      <section class="desk-section basics-section" id="basics" aria-labelledby="heading-basics">
+        <div class="section-head">
+          <h2 class="section-title" id="heading-basics">주식 기초</h2>
+          <p class="section-note">처음 오셨나요? 기초부터 차근차근 · 40편</p>
+        </div>
+
+        <ol class="basics-grid">
+          <li class="basics-item searchable-post">
+            <span class="basics-num" aria-hidden="true">01</span>
+            <div class="basics-body">
+              <a class="basics-title" href="https://zzipzukk.tistory.com/entry/은행-예대율로-읽는-리세션-신호-예대율이-알려주는-경제-위기">은행 예대율로 읽는 리세션 신호: 예대율이 알려주는 경제 위기</a>
+              <p class="basics-excerpt">1. 예대율(Loan-to-Deposit Ratio, LDR)의 정의와 기본 개념예대율은 은행의 총대출금액을 총예금액으로 나눈 값에 100을 곱해 백분율로 표시한 비율입니다.이 수치를 통해 은행이 예금 대비 어느 정도의 자금을 대출에 운용하는지를 직관</p>
+            </div>
+          </li>
+
+          <li class="basics-item searchable-post">
+            <span class="basics-num" aria-hidden="true">02</span>
+            <div class="basics-body">
+              <a class="basics-title" href="https://zzipzukk.tistory.com/entry/CPI-지수-이해-CPI의-의미-중요성-물가-상승의-의미">CPI 지수 이해 - CPI의 의미, 중요성, 물가 상승의 의미</a>
+              <p class="basics-excerpt">최근 물가 상승과 인플레이션 뉴스가 끊이지 않고 있습니다. 마트, 주유소, 심지어 일상 속 모든 곳에서 느껴지는 비용 부담이 증가하고 있습니다. 또한 신문을 보면 CPI에 관한 다양한 기사가 나오는 것을 볼 수 있습니다. https://www.fnne</p>
+            </div>
+          </li>
+
+          <li class="basics-item searchable-post">
+            <span class="basics-num" aria-hidden="true">03</span>
+            <div class="basics-body">
+              <a class="basics-title" href="https://zzipzukk.tistory.com/entry/ETF-vs-ETN-투자-전에-꼭-알아야-할-차이점">ETF vs ETN: 투자 전에 꼭 알아야 할 차이점</a>
+              <p class="basics-excerpt">투자의 세계는 다양한 금융 상품으로 가득 차 있으며, ETF(Exchange-Traded Fund)와 ETN(Exchange-Traded Note)은 그 중에서도 주목받는 두 상품입니다. 두 금융 상품 모두 증권 거래소에서 거래되지만, 투자 방식, 위</p>
+            </div>
+          </li>
+
+          <li class="basics-item searchable-post">
+            <span class="basics-num" aria-hidden="true">04</span>
+            <div class="basics-body">
+              <a class="basics-title" href="https://zzipzukk.tistory.com/entry/원자재-가격의-변동성과-그-경제적-영향-CRB-Index">원자재 가격의 변동성과 그 경제적 영향 : CRB Index</a>
+              <p class="basics-excerpt">원자재 시장은 그 변동성이 크며, 이는 전 세계 경제에 직접적인 영향을 미칩니다. 특히, 원자재 가격의 상승은 소비자 물가 상승을 초래하며, 이는 곧 인플레이션으로 이어질 수 있습니다. 그렇다면, 이러한 원자재 가격의 국제적인 흐름을 어떻게 파악할 수</p>
+            </div>
+          </li>
+
+          <li class="basics-item searchable-post">
+            <span class="basics-num" aria-hidden="true">05</span>
+            <div class="basics-body">
+              <a class="basics-title" href="https://zzipzukk.tistory.com/entry/레버리지-채권-레버리지-TMF-TTT-ETF">[레버리지] 채권 레버리지 - TMF, TTT ETF</a>
+              <p class="basics-excerpt">채권은 흔히 안전자산으로 분류되며, 투자자 사이에서는 변동성이 낮은 투자 수단으로 인식됩니다. 그러나 2023년과 같이 시장 변화가 극심한 경우, 채권의 변동성이 주식만큼이나 클 수 있다는 사실을 목격하게 됩니다. 채권은 상폐의 위험이 매우 낮음에도 </p>
+            </div>
+          </li>
+
+          <li class="basics-item searchable-post">
+            <span class="basics-num" aria-hidden="true">06</span>
+            <div class="basics-body">
+              <a class="basics-title" href="https://zzipzukk.tistory.com/entry/동일가중-ETF-3선-RSPSP500-QQEW나스닥-100-XSD반도체-ETF">[동일가중] RSP(S&amp;P500), QQEW(나스닥 100), XSD(반도체) ETF</a>
+              <p class="basics-excerpt">미국 주식 시장에서 다양한 ETF(Exchange-Traded Fund)를 접할 수 있으며, 이들의 종목 비율 결정 방식에는 주로 시가총액 가중 방식과 동일가중 방식이 있습니다. 이 두 방식의 차이를 이해하고, 동일가중 방식 ETF에 대해 소개합니다.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <div class="ad-slot" aria-hidden="true"></div>
+
+      <footer class="site-footer">
+        <span>미주동석스 · 전체 417편</span>
+        <div class="footer-links">
+          <a href="list.html">지난 글 보기</a>
+          <a href="https://zzipzukk.tistory.com/rss">RSS</a>
+          <a href="#top">맨 위로 ↑</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      function wrapTitleWords() {
+        var selector = ".hero-title, .recent-title, .book-title, .deep-title, .basics-title, .section-title";
+        document.querySelectorAll(selector).forEach(function (el) {
+          var target = el.querySelector("a") || el;
+          var text = target.textContent.trim().replace(/\s+/g, " ");
+          if (!text) return;
+          target.textContent = "";
+          text.split(" ").forEach(function (word, idx) {
+            if (idx > 0) target.appendChild(document.createTextNode(" "));
+            var span = document.createElement("span");
+            span.className = "w";
+            span.textContent = word;
+            target.appendChild(span);
+          });
+        });
+      }
+
+      function layoutBookshelf() {
+        var grid = document.querySelector(".books-grid");
+        if (!grid) return;
+        var items = Array.prototype.slice.call(grid.querySelectorAll(".book-item"));
+        var ratios = items.map(function (item) {
+          var img = item.querySelector("img");
+          if (!img) return 1;
+          var w = img.naturalWidth || parseFloat(img.getAttribute("width")) || 1;
+          var h = img.naturalHeight || parseFloat(img.getAttribute("height")) || 1;
+          return +(w / h).toFixed(4);
+        });
+        grid.style.setProperty(
+          "--books-cols",
+          ratios.map(function (r) { return "minmax(var(--book-min), " + r + "fr)"; }).join(" ")
+        );
+        var rows = Array.prototype.slice.call(grid.querySelectorAll(".books-row"));
+        rows.forEach(function (row) {
+          var rowItems = Array.prototype.slice.call(row.querySelectorAll(".book-item"));
+          var rowRatios = rowItems.map(function (item) {
+            var idx = items.indexOf(item);
+            return idx >= 0 ? ratios[idx] : 1;
+          });
+          row.style.setProperty(
+            "--row-cols",
+            rowRatios.map(function (r) { return "minmax(var(--book-min), " + r + "fr)"; }).join(" ")
+          );
+        });
+
+        function applyRowHeight(container, rowItems, rowRatios) {
+          var style = window.getComputedStyle(container);
+          var minW = parseFloat(style.getPropertyValue("--book-min")) || 108;
+          var gap = parseFloat(style.columnGap) || 0;
+          var avail = container.clientWidth - gap * Math.max(0, rowItems.length - 1);
+          if (avail <= 0) return;
+          var sumR = rowRatios.reduce(function (a, b) { return a + b; }, 0);
+          var idealH = avail / sumR;
+          var clamped = rowRatios.some(function (r) { return r * idealH < minW - 0.5; });
+          container.classList.toggle("is-clamped-row", clamped);
+          if (!clamped) {
+            rowItems.forEach(function (item) {
+              var frame = item.querySelector(".book-cover-frame");
+              if (frame) frame.style.height = "";
+            });
+            return;
+          }
+          var clampedCount = 0;
+          var freeSum = 0;
+          rowRatios.forEach(function (r) {
+            if (r * idealH < minW - 0.5) clampedCount += 1;
+            else freeSum += r;
+          });
+          var targetH = freeSum > 0 ? (avail - clampedCount * minW) / freeSum : idealH;
+          rowItems.forEach(function (item) {
+            var frame = item.querySelector(".book-cover-frame");
+            if (frame) frame.style.height = targetH.toFixed(1) + "px";
+          });
+        }
+
+        if (window.innerWidth > 900) {
+          rows.forEach(function (row) { row.classList.remove("is-clamped-row"); });
+          applyRowHeight(grid, items, ratios);
+        } else {
+          grid.classList.remove("is-clamped-row");
+          rows.forEach(function (row) {
+            var rowItems = Array.prototype.slice.call(row.querySelectorAll(".book-item"));
+            var rowRatios = rowItems.map(function (item) {
+              var idx = items.indexOf(item);
+              return idx >= 0 ? ratios[idx] : 1;
+            });
+            applyRowHeight(row, rowItems, rowRatios);
+          });
+        }
+      }
+
+      wrapTitleWords();
+      layoutBookshelf();
+      document.querySelectorAll(".books-grid img").forEach(function (img) {
+        if (!img.complete) img.addEventListener("load", layoutBookshelf);
+      });
+      window.addEventListener("resize", layoutBookshelf);
+
+      var toggle = document.querySelector(".mobile-search-toggle");
+      var form = document.getElementById("home-search-form");
+      var input = document.getElementById("home-search-input");
+      var status = document.getElementById("search-status");
+      var statusText = document.getElementById("search-status-text");
+      var resetBtn = document.getElementById("search-reset");
+      var items = Array.prototype.slice.call(document.querySelectorAll(".searchable-post"));
+      var sections = Array.prototype.slice.call(document.querySelectorAll(".desk > section"));
+      var bookRows = Array.prototype.slice.call(document.querySelectorAll(".books-row"));
+
+      if (toggle && form) {
+        toggle.addEventListener("click", function () {
+          var opened = form.classList.toggle("is-open");
+          toggle.setAttribute("aria-expanded", opened ? "true" : "false");
+          if (opened && input) input.focus();
+        });
+      }
+
+      function applyFilter(query) {
+        var q = query.trim().toLowerCase();
+        if (!q) {
+          items.forEach(function (el) { el.classList.remove("is-filtered-out"); });
+          bookRows.forEach(function (row) { row.classList.remove("is-filtered-out"); });
+          sections.forEach(function (sec) { sec.classList.remove("is-filtered-out"); });
+          status.classList.remove("is-visible");
+          return;
+        }
+        var count = 0;
+        items.forEach(function (el) {
+          var hit = el.textContent.toLowerCase().indexOf(q) !== -1;
+          el.classList.toggle("is-filtered-out", !hit);
+          if (hit) count += 1;
+        });
+        bookRows.forEach(function (row) {
+          var hasVisible = row.querySelector(".searchable-post:not(.is-filtered-out)");
+          row.classList.toggle("is-filtered-out", !hasVisible);
+        });
+        sections.forEach(function (sec) {
+          var hasVisible = sec.querySelector(".searchable-post:not(.is-filtered-out)");
+          sec.classList.toggle("is-filtered-out", !hasVisible);
+        });
+        statusText.textContent = "“" + query.trim() + "” 검색 결과 " + count + "편";
+        status.classList.add("is-visible");
+      }
+
+      if (form && input) {
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          applyFilter(input.value);
+        });
+        input.addEventListener("input", function () {
+          if (input.value === "") applyFilter("");
+        });
+      }
+
+      if (resetBtn && input) {
+        resetBtn.addEventListener("click", function () {
+          input.value = "";
+          applyFilter("");
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
