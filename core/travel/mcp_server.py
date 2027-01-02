@@ -555,7 +555,7 @@ def _photo_status():
 def health(probe=False):
     h = {'ok': True, 'name': NAME, 'version': VERSION, 'tour_key': bool(key('DATA_GO_KR_KEY')), 'kakao_key': bool(key('KAKAO_REST_KEY')),
          'agoda_key': agoda_ready(), 'kakao_js_key': bool(key('KAKAO_JS_KEY')),
-         'ai_key': bool(_ai_keys()), 'ai_keys': len(_ai_keys()), 'public': bool(CFG.get('public')), 'app_seed': 0 if CFG.get('public') else len(_seed()), 'auto_trips': 0 if CFG.get('public') else len(_auto_trips(_seed())), 'photos': _photo_status(), 'album_thumbs': os.access(ALBUM_THUMBS, os.R_OK | os.X_OK), 'app_gate': _gate() is not None,
+         'ai_key': bool(_ai_keys()), 'ai_keys': len(_ai_keys()), 'ai_last': dict(_ai_last), 'public': bool(CFG.get('public')), 'app_seed': 0 if CFG.get('public') else len(_seed()), 'auto_trips': 0 if CFG.get('public') else len(_auto_trips(_seed())), 'photos': _photo_status(), 'album_thumbs': os.access(ALBUM_THUMBS, os.R_OK | os.X_OK), 'app_gate': _gate() is not None,
          'today': dict(_count.get('n') or {})}
     if probe:   # 각 도구를 한 번씩 — 결과는 됨/안 됨과 짧은 까닭만(키 값은 나오지 않음)
         tests = [('tour', tool_tour_search, {'keyword': '성산일출봉', 'rows': 1}),
@@ -863,13 +863,12 @@ def _auto_trips(seed):
     return out
 
 
-AI_GATE = os.environ.get('SEOKS_AI_GATE', '').rstrip('/')   # 서버 AI 통로(core/ai_gate). 있으면 이 앱은 AI 키를 갖지 않는다
+AI_GATE = os.environ.get('SEOKS_AI_GATE', 'http://127.0.0.1:8860').rstrip('/')   # 서버 AI 통로(core/ai_gate)가 먼저. 빈 값을 주면 옛 길(키로 직접)
+_ai_last = {'via': None, 'ok': None}   # /health에 보이는 마지막 부름의 길과 됐는지(누구나 보는 주소라 시각과 물음은 넣지 않음)
 
 
 def _ai_keys():
-    if AI_GATE:
-        return ['gate']
-    out = []
+    out = ['gate'] if AI_GATE else []
     for n in ('ANTHROPIC_API_KEY', 'ANTHROPIC_API_KEY_B'):
         v = key(n)
         if v and v not in out:
@@ -911,6 +910,8 @@ def _ai_call(prompt, tier, web):
                           'user_location': {'type': 'approximate', 'country': 'KR', 'timezone': 'Asia/Seoul'}}]
     last, why = None, ''
     for i, kv in enumerate(keys):
+        gate = bool(AI_GATE) and i == 0
+        _ai_last.update(via='gate' if gate else 'direct', ok=False)
         plain = False   # 400이면 베타(fallbacks) 없이 한 번 더
         while True:
             try:
@@ -922,7 +923,7 @@ def _ai_call(prompt, tier, web):
                     h['anthropic-beta'] = 'server-side-fallback-2026-07-01'
                 texts, stop, acc = [], '', []
                 for _ in range(4):   # 웹 검색이 길면 pause_turn — 받은 데까지 이어서 다시
-                    req = urllib.request.Request((AI_GATE or 'https://api.anthropic.com') + '/v1/messages', data=json.dumps(b).encode(), method='POST', headers=h)
+                    req = urllib.request.Request((AI_GATE if gate else 'https://api.anthropic.com') + '/v1/messages', data=json.dumps(b).encode(), method='POST', headers=h)
                     with urllib.request.urlopen(req, timeout=280) as r:
                         res = json.loads(r.read().decode())
                     stop = res.get('stop_reason') or ''
@@ -936,6 +937,7 @@ def _ai_call(prompt, tier, web):
                     raise ToolError('ai_error', '검색이 길어 답을 끝내지 못했습니다. 한 번 더 눌러 주세요')
                 if stop == 'refusal':
                     raise ToolError('refusal', 'Claude가 이 요청에 답하지 않았습니다')
+                _ai_last['ok'] = True
                 return ''.join(texts), stop == 'max_tokens'
             except urllib.error.HTTPError as e:
                 last = e
@@ -950,9 +952,15 @@ def _ai_call(prompt, tier, web):
                     plain = True
                     continue
                 break
-            except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+            except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
+                if gate and len(keys) > 1 and isinstance(getattr(e, 'reason', None), ConnectionRefusedError):
+                    last, why = None, 'gate down'   # 통로가 꺼져 있을 때만 옛 길로. 통로가 한도로 거절한 것은 돌아가지 않는다
+                    print('ai gate down - direct key', file=sys.stderr, flush=True)
+                    break
                 raise ToolError('ai_error', 'Claude API 답을 받지 못했습니다(시간 초과·끊김)')
-        if i < len(keys) - 1 and (getattr(last, 'code', 0) in (401, 402, 403, 429, 529) or 'usage limit' in why.lower()):
+        if gate and why == 'gate down':
+            continue
+        if i < len(keys) - 1 and not gate and (getattr(last, 'code', 0) in (401, 402, 403, 429, 529) or 'usage limit' in why.lower()):
             continue
         if getattr(last, 'code', 0) == 429:
             raise ToolError('rate_limited', '잠시 뒤 다시 해 주세요(요청이 많음)')
