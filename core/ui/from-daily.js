@@ -12,7 +12,7 @@
     return arr(d.items).filter(x => x && !off.has(x.id)).map(x => ({ ...x, _app: app, _name: an, _url: au, facts: arr(x.facts).filter(f => f?.t && !off.has(f.id) && (f.num == null || f.num.kind === '실제')) }));
   }).catch(() => { delete got[a]; return [] });
   const of = (t, self) => Promise.all((self ? APPS.filter(a => a !== self) : ['daily']).map(pull)).then(S => S.flat().filter(x => arr(x.firms).includes(t)).sort((a, b) => String(b.day ?? '').localeCompare(String(a.day ?? ''))));
-  const css = `.fdl{border:0;border-radius:16px;padding:0;width:min(620px,calc(100vw - 24px));max-height:min(720px,calc(100dvh - 32px));color:#1b2733;background:#fff;box-shadow:0 18px 50px #0b1a2b40;font:400 16px/1.6 Pretendard,system-ui,sans-serif;overflow:hidden}
+  const css = `.fdl{margin:auto;border:0;border-radius:16px;padding:0;width:min(620px,calc(100vw - 24px));max-height:min(720px,calc(100dvh - 32px));color:#1b2733;background:#fff;box-shadow:0 18px 50px #0b1a2b40;font:400 16px/1.6 Pretendard,system-ui,sans-serif;overflow:hidden}
 .fdl[open]{display:flex;flex-direction:column}.fdl::backdrop{background:#0b1a2b66}
 .fdl header{display:flex;align-items:center;gap:12px;padding:14px 12px 12px 20px;border-bottom:1px solid #e3e8ee}.fdl h2{margin:0;flex:1;font-size:19px;line-height:1.35}
 .fdl header button{min-width:56px;min-height:44px;border:0;border-radius:10px;background:#eef2f6;color:inherit;padding:0 12px;text-align:center;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
