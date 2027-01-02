@@ -1,39 +1,45 @@
 {
- "at": "2027-01-02T22:30+09:00",
+ "at": "2027-01-02T22:40+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 7,
+ "waiting": 9,
  "late": [
   {
    "job": "hq-letter-api",
    "why": "watch",
    "since": "2027-01-02T21:20+09:00",
-   "min": 70
+   "min": 80
   },
   {
    "job": "analyst-score",
    "why": "cron",
    "since": "2027-01-02T21:20+09:00",
-   "min": 70
+   "min": 80
   },
   {
    "job": "report-global",
    "why": "cron",
    "since": "2027-01-02T21:20+09:00",
-   "min": 70
+   "min": 80
   },
   {
    "job": "radar-yf",
    "why": "cron",
    "since": "2027-01-02T21:20+09:00",
-   "min": 70
+   "min": 80
   },
   {
    "job": "radar-ko",
-   "why": "cron",
+   "why": "after",
    "since": "2027-01-02T21:20+09:00",
-   "min": 70
+   "min": 80
+  },
+  {
+   "job": "firm-past",
+   "why": "watch",
+   "since": "2027-01-02T22:03+09:00",
+   "min": 37
   }
  ],
  "queue": [
@@ -43,22 +49,19 @@
   "radar-yf",
   "radar-ko",
   "firm-past",
-  "deploy-kick"
+  "deploy-kick",
+  "top100-call-key",
+  "radar-rebuild"
  ],
  "running": [
   {
    "job": "daily-ask",
-   "since": "2027-01-02T22:28+09:00",
-   "min": 2
-  },
-  {
-   "job": "seat-lag",
-   "since": "2027-01-02T22:30+09:00",
+   "since": "2027-01-02T22:40+09:00",
    "min": 0
   },
   {
-   "job": "silicon-index",
-   "since": "2027-01-02T22:29+09:00",
+   "job": "seat-lag",
+   "since": "2027-01-02T22:40+09:00",
    "min": 0
   }
  ],
@@ -66,11 +69,10 @@
   "light",
   "light2",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-hangseokemail-spec.github.io@main+yf",
   "repo-news-data@main",
   "repo-seoks-ledger@main+dask",
-  "repo-seoks-ledger@main+late",
-  "server"
+  "server",
+  "state"
  ],
  "letter_at": "2027-01-02T21:50+09:00"
 }
