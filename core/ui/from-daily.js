@@ -14,7 +14,7 @@
 .fdl header button{min-width:56px;min-height:44px;border:0;border-radius:10px;background:#eef2f6;color:inherit;padding:0 12px;text-align:center;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .fdl div{overflow:auto;padding:4px 20px 16px}.fdl article{padding:16px 0}.fdl article+article{border-top:1px solid #e3e8ee}
 .fdl h3 a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}.fdl h3{margin:2px 0 10px;font-size:18px;line-height:1.4;text-wrap:balance}.fdl small{color:#5b6875;font-size:14px}
-.fdl dl{display:grid;grid-template-columns:78px 1fr;gap:8px 12px;margin:0}.fdl dt{grid-column:1;margin:0;padding:0;border:0;color:#5b6875;font-weight:600;font-size:15px}.fdl dd{grid-column:2;margin:0;padding:0;border:0;word-break:keep-all}.fdl dl>tf-j{display:none}.fdl dd p{margin:0 0 6px}.fdl dd b{font-weight:700}.fdl dd a{color:#24539b;font-size:14px;margin-left:6px}
+.fdl dl{display:grid;grid-template-columns:78px 1fr;gap:8px 12px;margin:0}.fdl dt{grid-column:1;margin:0;padding:0;border:0;color:#5b6875;font-weight:600;font-size:15px}.fdl dd{grid-column:2;margin:0;padding:0;border:0;word-break:keep-all}.fdl dl>tf-j{display:none}.fdl dd p{margin:0 0 6px}.fdl dd p{word-break:keep-all}.fdl[data-textfit] :is(p,dd,h2,h3){text-align:left}.fdl dd b{font-weight:700}.fdl dd a{color:#24539b;font-size:14px;margin-left:6px}
 .fdl footer{padding:0 20px 14px}.fdl footer a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:#1b2733;color:#fff;text-decoration:none;font-weight:600}`;
   const src = f => { const u = arr(f.src).map(s => web(s?.u)).find(Boolean); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">출처</a>` : '' };
   const one = (x, t) => {
@@ -31,6 +31,7 @@
     }
     const to = L.length === 1 && L[0].day === today() && /^[ar][1-9]$/.test(L[0].at) ? L[0].at : '';
     box.innerHTML = `<header><h2 id="fdl-h">Seoks Daily가 본 ${esc(name || t)}</h2><button type="button" data-x>닫기</button></header><div tabindex="0">${L.map(x => one(x, t)).join('')}</div><footer><a href="/daily/${to ? '#' + to : ''}">${to ? '이 글 읽기' : 'Seoks Daily 열기'}</a></footer>`;
+    innerWidth <= 640 ? box.dataset.textfit = 'off' : delete box.dataset.textfit;   // 좁은 칸에서 양쪽 정렬을 하면 글자 사이가 벌어진다(TOP100 휴대폰)
     box.showModal(); box.querySelector('div').scrollTop = 0;
   }
   window.fromDaily = (t, el, name, then) => { if (!el || !t) return; el.hidden = true; el._daily = t; of(t).then(L => { if (!L.length || !el.isConnected || el._daily !== t) return;   // 그사이 다른 회사로 바뀌었으면 버린다
