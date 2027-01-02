@@ -9,7 +9,7 @@ on:
       - "core/data/pool/apps.json"
       - "core/data/apps/**"
       - "core/radar/v3/company.html"
-      - "tech/plan.js"
+      - "tech/index.html"
       - ".github/workflows/pool-check.yml"
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
             /core/data/
             /core/radar/v3/company.html
             /radar/kick.json
-            /tech/plan.js
+            /tech/index.html
           sparse-checkout-cone-mode: false
       - run: python3 core/data/info.py test
       - run: python3 core/data/info.py check

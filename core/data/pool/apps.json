@@ -43,9 +43,9 @@
     "tech"
    ],
    "reads": {
-    "daily": "tech/plan.js",
-    "radar": "tech/plan.js",
-    "top100": "tech/plan.js"
+    "daily": "tech/index.html",
+    "radar": "tech/index.html",
+    "top100": "tech/index.html"
    },
    "direct": [
     "radar",
