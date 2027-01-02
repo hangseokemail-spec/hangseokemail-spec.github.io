@@ -146,6 +146,7 @@ json.dump({'q': '2027-01-03T10:00:00+09:00'}, open(bd + '/todo-done.json', 'w'))
 clock('03T13:00'); gate.todo(T); clock('03T13:15'); gate.todo(T); ok(len(OUT) == 3 and '한 시간 남았습니다. p 글' in OUT[2], '누르신 것은 빼고 한 번만 더')
 save(row('p'), row('r')); clock('03T13:30'); gate.todo(T); clock('03T13:45'); gate.todo(T); ok(len(OUT) == 4, '늦게 된 글은 바로 한 번만')
 save(); clock('03T13:50'); gate.todo(T); clock('03T14:15'); gate.todo(T); ok(len(OUT) == 4, '답하시면 조용')
+save(dict(row('s'), tel=False)); clock('03T13:55'); gate.todo(T); ok(len(OUT) == 4, '상황실에만 두는 줄은 텔레그램에 안 감')
 gate.now = real
 
 # 6. 자산관리사(지어낸 종목)

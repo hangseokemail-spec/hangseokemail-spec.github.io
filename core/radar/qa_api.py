@@ -1753,6 +1753,29 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                         return self._raw(200, f.read(), 'text/html; charset=utf-8')
                 except OSError:
                     return self._send(503, {'ok': False, 'error': '조직도가 아직 없음'})
+            lm = re.search(r'/radar/lab(?:/(\d{1,3}))?$', path)
+            if lm:   # 일요일 잡지(/lab/). 1/2 석스님 "가판대에도 올릴 디자인도 만들고". 잡지는 비공개 장부 lab/, 서버 작업 lab-put이 놓는다. 여는 때(open)가 안 된 호는 내지 않는다
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                try:
+                    with open(os.path.join(store.L, 'lab', 'issues.json'), encoding='utf-8') as f:
+                        every = sorted(json.load(f)['issues'], key=lambda x: -x['no'])
+                    live, wait = [], []
+                    for x in every:   # 여는 때를 못 읽는 호는 그 호만 빼고, 다른 호는 그대로 낸다
+                        try:
+                            (live if dt.datetime.fromisoformat(x['open']) <= now() else wait).append(x)
+                        except (KeyError, ValueError, TypeError):
+                            print('잡지 여는 때를 못 읽음:', x.get('no'), flush=True)
+                    if not live and wait and not lm[1]:
+                        return self._send(200, {'ok': True, 'soon': wait[-1]['open']})
+                    it = next((x for x in live if not lm[1] or x['no'] == int(lm[1])), None)
+                    if it is None:
+                        return self._send(404, {'ok': False, 'error': '그 호가 없음'})
+                    top = json.dumps({'ok': True, 'no': it['no'], 'issues': live}, ensure_ascii=False)
+                    with open(os.path.join(store.L, 'lab', f"{it['no']}.json"), 'rb') as f:   # 이미 JSON 글 한 줄로 묶여 있다(core/magazine/bundle.py). 큰 글을 여기서 다시 묶지 않는다
+                        return self._raw(200, top[:-1].encode() + b',"html":' + f.read() + b'}', 'application/json; charset=utf-8')
+                except (OSError, ValueError, KeyError, IndexError, TypeError):
+                    return self._send(503, {'ok': False, 'error': '잡지를 읽지 못함'})
             if path.endswith('/radar/visit'):   # 방문(/visit/). 본문은 서버 작업 visit-count가 놓는다. 배포 함수가 JSON만 넘겨서 글로 싸서 준다
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
