@@ -1,0 +1,10 @@
+/* 배터리에 남은 % 붙이기. 옆에 쓴 것이 기본, <html data-fn="under">면 밑에 쓴 것 */
+.fubox{display:flex;align-items:center;gap:7px}
+.funum{font:700 13px/1 var(--F);font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:0}
+.fubox:has(.na) .funum{font-weight:500;color:#75685d}
+[data-fn=under] .fubox{flex-direction:column;gap:4px;padding-right:3px}
+[data-fn=under] .funum{font-size:12px}
+/* 세로 아이패드는 지금도 끝의 둘이 새 계정 단추에 가려진다. 다시 차는 때는 누르면 나오니 줄에서 뺀다 */
+@media (min-width:641px) and (max-width:1100px){.fu.low em{display:none}#fuel{gap:6px}.fubox{flex-direction:column;gap:4px;padding-right:3px}.funum{font-size:12px}}
+/* 옆에 쓰면 가로 아이패드에서도 자리가 모자라 같은 글을 뺀다 */
+@media (min-width:1101px) and (max-width:1500px){:root:not([data-fn=under]) .fu.low em{display:none}}

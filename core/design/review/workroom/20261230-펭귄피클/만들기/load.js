@@ -1,0 +1,2 @@
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {skin} from './body.js';
+export async function load(url){const g=await new GLTFLoader().loadAsync(url);let m;g.scene.traverse(o=>{if(o.isSkinnedMesh)m=o});const mat=skin(m);m.material=mat;m.frustumCulled=false;const B={},P0={};g.scene.traverse(o=>{if(o.isBone){B[o.name]=o;P0[o.name]=o.position.clone()}});return {root:g.scene,B,P0,m,U:{up:{value:0}},face:mat.face}}

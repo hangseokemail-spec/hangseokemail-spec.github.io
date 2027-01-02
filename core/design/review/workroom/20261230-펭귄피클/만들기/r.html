@@ -1,0 +1,6 @@
+<body style="margin:0"><canvas id=c width=480 height=480></canvas><script type=importmap>{"imports":{"three":"./nm/three/build/three.module.js","three/addons/":"./nm/three/examples/jsm/"}}</script><script type=module>
+import * as T from 'three';import {load} from './load.js';import * as MV from './moves.js';
+const r=new T.WebGLRenderer({canvas:c,alpha:true,antialias:true,preserveDrawingBuffer:true});r.setSize(480,480,false);
+const s=new T.Scene(),cam=new T.PerspectiveCamera(16,1,.1,50);const cat=await load((new URLSearchParams(location.search).get('n')||'astra')+'.glb');s.add(cat.root);Object.assign(window,{cat,MV,T,r,s,cam});
+window.cam0=(az=0,el=6,D=5.6,y=.62)=>{const a=az*Math.PI/180,e=el*Math.PI/180;cam.position.set(Math.sin(a)*Math.cos(e)*D,y+Math.sin(e)*D,Math.cos(a)*Math.cos(e)*D+.1);cam.lookAt(0,y,.1)};cam0();
+window.shot=()=>{r.render(s,cam);return c.toDataURL('image/png')};window.ready=1</script>
