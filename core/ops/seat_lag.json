@@ -1,76 +1,60 @@
 {
- "at": "2027-01-02T17:40+09:00",
+ "at": "2027-01-02T18:00+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 7,
+ "waiting": 9,
  "late": [
-  {
-   "job": "kick-weave",
-   "why": "after",
-   "since": "2027-01-02T11:27+09:00",
-   "min": 372
-  },
   {
    "job": "top100-call-key",
    "why": "after",
    "since": "2027-01-02T11:56+09:00",
-   "min": 343
-  },
-  {
-   "job": "radar-ko",
-   "why": "after",
-   "since": "2027-01-02T11:56+09:00",
-   "min": 343
+   "min": 363
   },
   {
    "job": "agent-tasks",
    "why": "watch",
    "since": "2027-01-02T12:30+09:00",
-   "min": 309
-  },
-  {
-   "job": "hq-letter-api",
-   "why": "watch",
-   "since": "2027-01-02T12:30+09:00",
-   "min": 309
+   "min": 329
   },
   {
    "job": "finance-map-daily",
    "why": "watch",
    "since": "2027-01-02T16:32+09:00",
-   "min": 67
+   "min": 87
   },
   {
    "job": "report-global",
    "why": "cron",
    "since": "2027-01-02T17:00+09:00",
-   "min": 40
+   "min": 60
   }
  ],
  "queue": [
-  "kick-weave",
   "top100-call-key",
-  "radar-ko",
   "agent-tasks",
-  "hq-letter-api",
   "finance-map-daily",
-  "report-global"
+  "report-global",
+  "daily-ask",
+  "signal-watch",
+  "finance-map",
+  "mailbox-bridge",
+  "card-sync"
  ],
  "running": [
   {
-   "job": "daily-ask",
-   "since": "2027-01-02T17:37+09:00",
+   "job": "hk-pickle-pull",
+   "since": "2027-01-02T17:57+09:00",
    "min": 2
   },
   {
-   "job": "seat-lag",
-   "since": "2027-01-02T17:40+09:00",
-   "min": 0
+   "job": "hq-letter-api",
+   "since": "2027-01-02T17:58+09:00",
+   "min": 1
   },
   {
-   "job": "threads-post",
-   "since": "2027-01-02T17:40+09:00",
+   "job": "seat-lag",
+   "since": "2027-01-02T18:00+09:00",
    "min": 0
   }
  ],
@@ -78,9 +62,9 @@
   "light",
   "light2",
   "repo-hangseokemail-spec.github.io@main+watch",
+  "repo-hangseokemail-spec.github.io@main+yf",
+  "repo-hangseokemail-spec.github.io@main",
   "repo-news-data@main",
-  "repo-seoks-ledger@main+dask",
-  "repo-seoks-ledger@main+watch",
   "server"
  ],
  "letter_at": "2027-01-02T17:40+09:00"
