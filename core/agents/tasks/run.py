@@ -1321,6 +1321,10 @@ def close_overdue():
         if got.weekday() in (1, 2, 3, 4, 5) and 4 * 60 + 40 <= got.hour * 60 + got.minute < 8 * 60 + 45 and not req.get('morning'):
             got = got.replace(hour=8, minute=45, second=0, microsecond=0)   # 아침 창에 받은 일감은 창이 끝난 뒤부터
         tmo = int(req.get('timeout_min') or 20)
+        try:   # 1/1: 서버 큰 자리가 밀려 한 번도 못 돈 일감까지 시한으로 닫히지 않게, 급하지 않은 일감은 기다릴 분(wait_min)을 따로 적는다
+            tmo = max(tmo, int(req.get('wait_min') or 0))
+        except (TypeError, ValueError):
+            pass
         if not stale and (parked or t - got < dt.timedelta(minutes=tmo + OVERDUE_GRACE_MIN)):
             continue
         to = req.get('to', 'both')

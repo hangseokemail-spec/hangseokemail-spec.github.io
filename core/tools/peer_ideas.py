@@ -147,7 +147,7 @@ def cmd_make():
     if dirty(body):
         print('위키·공지에 비밀값처럼 보이는 글자 — 일감을 만들지 않음'); return 1
     job, who = SO.peers('plan')
-    req = {'id': rid, 'to': who, 'rules': 'work', 'kind': 'ideas', 'job': job, 'want': 'json', 'timeout_min': 25,
+    req = {'id': rid, 'to': who, 'rules': 'work', 'kind': 'ideas', 'job': job, 'want': 'json', 'timeout_min': 25, 'wait_min': 1380,   # 일요일 재료라 하루까지 차례를 기다린다
            'title': f'금요일 동료 아이디어 5개 {week_key(today)}', 'use': '일요일 융합 브리핑 재료(core/agents/ideas/)',
            'orders': used, 'prompt': ASK.format(days=days) + '\n\n' + body, 'made': now().isoformat(timespec='minutes')}
     print(f'{rid}: 주문 {len(used)}/{len(rows)}개 · {len(req["prompt"])}자 · 동료 {"+".join(who)}')

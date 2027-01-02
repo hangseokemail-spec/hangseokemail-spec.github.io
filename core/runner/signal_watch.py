@@ -296,8 +296,10 @@ LATE_MIN, SLOT_MIN, AGAIN_MIN, MAX_WAKE, OLD_H, BATCH = 30, 90, 60, 2, 48, 15
 
 
 def claimed(hub, key, now):
-    """그 작업키의 살아 있는 선점(core/claims)이 있나."""
+    """그 작업키의 살아 있는 선점(core/claims)이 있나. 이름에 '· 끝남'이 붙은 선점은 만료돼도 있다고 본다(끝났고 PR 합치기만 남음, 1/1)."""
     c = jload(os.path.join(hub, 'core', 'claims', re.sub(r'(?i)\.md$', '', re.sub(r'[\\/:*?"<>|\s]+', '-', key))[:120] + '.json'), {}) or {}
+    if '· 끝남' in str(c.get('by') or ''):
+        return True
     try:
         return dt.datetime.fromisoformat(c['until']) > now
     except (KeyError, ValueError, TypeError):
