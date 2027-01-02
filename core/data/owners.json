@@ -83,6 +83,10 @@
       "core/data/macro_us.py": "원자재와 매크로 지표를 받음",
       "stock/tools/fetch_data.py": "prices-kr의 from_pool.py가 파일 쓰는 함수만 빌려 씀. 야후는 부르지 않음. stock-data를 켜면 prices-daily, prices-kr과 겹침(pairs)"
     },
+    "drive.google.com/file/d": {
+      "core/reports/inst.py": "받지 않고 우리 드라이브에 둔 리포트의 여는 주소만 적음",
+      "core/storage/bank.py": "받지 않고 석스뱅크 목록에 여는 주소만 적음"
+    },
     "docs.google.com/spreadsheets/d": {
       "core/notify/union_listen.py": "받지 않고 안내에 주소만 적음",
       "core/storage/bank.py": "받지 않고 우리 목록 시트 주소만 찍음"
