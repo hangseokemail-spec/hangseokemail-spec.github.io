@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T19:00+09:00",
+ "at": "2027-01-02T19:10+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
@@ -9,35 +9,29 @@
    "job": "hq-letter-api",
    "why": "watch",
    "since": "2027-01-02T18:04+09:00",
-   "min": 55
-  },
-  {
-   "job": "report-card",
-   "why": "after",
-   "since": "2027-01-02T18:06+09:00",
-   "min": 53
+   "min": 65
   }
  ],
  "queue": [
   "hq-letter-api",
-  "report-card",
   "finance-map-daily",
-  "deploy-kick"
+  "deploy-kick",
+  "radar-ko"
  ],
  "running": [
   {
    "job": "daily-ask",
-   "since": "2027-01-02T18:55+09:00",
-   "min": 4
-  },
-  {
-   "job": "late-fill-fresh",
-   "since": "2027-01-02T18:58+09:00",
-   "min": 1
+   "since": "2027-01-02T19:09+09:00",
+   "min": 0
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T19:00+09:00",
+   "since": "2027-01-02T19:10+09:00",
+   "min": 0
+  },
+  {
+   "job": "threads-post",
+   "since": "2027-01-02T19:10+09:00",
    "min": 0
   }
  ],
@@ -45,9 +39,9 @@
   "light",
   "light2",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-hangseokemail-spec.github.io@main+yf",
   "repo-news-data@main",
   "repo-seoks-ledger@main+dask",
+  "repo-seoks-ledger@main+watch",
   "server"
  ],
  "letter_at": "2027-01-02T17:40+09:00"
