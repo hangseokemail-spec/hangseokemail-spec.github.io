@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-02T13:02:05+09:00",
+ "updated": "2027-01-02T13:06:56+09:00",
  "letters": {
   "core/signal/hq/inbox/20270101-1219-자리밀림.md": {
    "app": "hq",
@@ -447,66 +447,77 @@
    "app": "hq",
    "status": "fired",
    "at": "2027-01-02T12:29:13+09:00",
+   "again": "2027-01-02T13:06:56+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20270101-2132-b-결과.md": {
    "app": "hq",
    "status": "fired",
    "at": "2027-01-02T12:29:13+09:00",
+   "again": "2027-01-02T13:06:56+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20270101-2159-b-결과.md": {
    "app": "hq",
    "status": "fired",
    "at": "2027-01-02T12:29:13+09:00",
+   "again": "2027-01-02T13:06:56+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20270101-2205-b-결과.md": {
    "app": "hq",
    "status": "fired",
    "at": "2027-01-02T12:29:13+09:00",
+   "again": "2027-01-02T13:06:56+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20270101-2219-b-결과.md": {
    "app": "hq",
    "status": "fired",
    "at": "2027-01-02T12:29:13+09:00",
+   "again": "2027-01-02T13:06:56+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20270101-2234-b-결과.md": {
    "app": "hq",
    "status": "fired",
    "at": "2027-01-02T12:29:13+09:00",
+   "again": "2027-01-02T13:06:56+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20270101-2307-b-결과.md": {
    "app": "hq",
    "status": "fired",
    "at": "2027-01-02T12:29:13+09:00",
+   "again": "2027-01-02T13:06:56+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20270102-0316-b-결과.md": {
    "app": "hq",
    "status": "fired",
    "at": "2027-01-02T12:29:13+09:00",
+   "again": "2027-01-02T13:06:56+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20270102-0419-b-결과.md": {
    "app": "hq",
    "status": "fired",
    "at": "2027-01-02T12:29:13+09:00",
+   "again": "2027-01-02T13:06:56+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20270102-0714-b-결과.md": {
    "app": "hq",
    "status": "fired",
    "at": "2027-01-02T12:29:13+09:00",
+   "again": "2027-01-02T13:06:56+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20270102-0858-b-결과.md": {
    "app": "hq",
    "status": "fired",
    "at": "2027-01-02T12:29:13+09:00",
+   "again": "2027-01-02T13:06:56+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/b/inbox/20270102-1217-A한도-order-exec.md": {
