@@ -1,7 +1,7 @@
 {
- "at": "2027-01-02T09:51:22+09:00",
- "run": "2945e96c-1798851082",
- "sha": "2945e96c3ce4",
+ "at": "2027-01-02T10:03:59+09:00",
+ "run": "7cb7a0ab-1798851839",
+ "sha": "7cb7a0ab320c",
  "by": "home-desktop-knu9eat",
  "lane": "fast",
  "lane_apps": [
@@ -24,28 +24,27 @@
    0,
    0,
    0,
-   1,
-   1,
-   1
+   0,
+   0,
+   0
   ]
  },
  "claimed": true,
  "ok": true,
  "end": true,
- "sec": 733,
+ "sec": 569,
  "lines": [
-  "09:51 CPU 26.6% · 남은 메모리 14.9GB · 그래픽 0% · 그 밖 21% · git 0% · python 0% · chrome 0% · claude 0%",
-  "09:53 CPU 54.4% · 남은 메모리 12.2GB · 그래픽 0% · chrome 27% · 그 밖 8% · git 1% · claude 0%",
-  "09:55 CPU 34.1% · 남은 메모리 12.3GB · 그래픽 0% · 그 밖 8% · chrome 7% · claude 0% · node 0%",
-  "09:57 CPU 87.9% · 남은 메모리 12.5GB · 그래픽 0% · chrome 65% · 그 밖 23% · node 1% · git 0% · claude 0%",
-  "tech chromium 3/3: 끝 코드 0 · 338초",
-  "tech chromium 1/3: 끝 코드 0 · 338초",
-  "tech chromium 2/3: 끝 코드 0 · 340초",
-  "09:59 CPU 100.0% · 남은 메모리 12.5GB · 그래픽 0% · webkit 75% · 그 밖 14% · playwright 1% · claude 1% · node 0%",
-  "10:01 CPU 18.8% · 남은 메모리 14.4GB · 그래픽 0% · webkit 33% · 그 밖 15% · chrome 8% · node 3% · playwright 1%",
-  "tech webkit 1/3: 끝 코드 1 · 318초",
-  "tech webkit 2/3: 끝 코드 1 · 319초",
-  "tech webkit 3/3: 끝 코드 1 · 321초",
-  "tech 적음: tech 통과 못 함(조각 6/6)"
+  "10:04 CPU 33.9% · 남은 메모리 15.4GB · 그래픽 0% · 그 밖 9% · python 4% · chrome 0%",
+  "10:06 CPU 17.4% · 남은 메모리 12.7GB · 그래픽 0% · chrome 16% · 그 밖 5%",
+  "10:08 CPU 51.2% · 남은 메모리 12.6GB · 그래픽 0% · chrome 31% · 그 밖 8% · claude 0% · node 0%",
+  "tech chromium 1/3: 끝 코드 0 · 329초",
+  "tech chromium 2/3: 끝 코드 0 · 329초",
+  "tech chromium 3/3: 끝 코드 0 · 330초",
+  "10:10 CPU 100.0% · 남은 메모리 13.2GB · 그래픽 0% · webkit 43% · 그 밖 15% · git 4% · playwright 1% · node 1%",
+  "10:12 CPU 94.0% · 남은 메모리 12.8GB · 그래픽 0% · 그 밖 26% · webkit 10% · playwright 4% · git 3% · chrome 2%",
+  "tech webkit 1/3: 끝 코드 0 · 226초",
+  "tech webkit 3/3: 끝 코드 0 · 225초",
+  "tech webkit 2/3: 끝 코드 0 · 226초",
+  "tech 적음: tech 통과\ntech 새 판을 통과한 판으로 삼음"
  ]
 }
