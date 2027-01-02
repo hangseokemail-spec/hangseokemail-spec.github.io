@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-03T01:47:04+09:00",
+ "updated": "2027-01-03T02:22:23+09:00",
  "letters": {
   "core/b/inbox/20270101-2045-a-takeover-안전망.md": {
    "app": "b",
@@ -518,6 +518,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2027-01-03T01:47:04+09:00",
+   "again": "2027-01-03T02:22:23+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk4kJVzg6xb94TNR6ug"
   }
  }
