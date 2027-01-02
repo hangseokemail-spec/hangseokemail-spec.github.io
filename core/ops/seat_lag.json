@@ -1,57 +1,45 @@
 {
- "at": "2027-01-02T11:38+09:00",
+ "at": "2027-01-02T11:44+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 12,
+ "waiting": 9,
  "late": [
   {
    "job": "agent-tasks",
    "why": "watch",
    "since": "2027-01-02T08:42+09:00",
-   "min": 175
+   "min": 181
   },
   {
    "job": "report-card",
    "why": "after",
    "since": "2027-01-02T08:45+09:00",
-   "min": 173
+   "min": 179
   },
   {
    "job": "radar-yf",
    "why": "cron",
    "since": "2027-01-02T08:45+09:00",
-   "min": 173
+   "min": 179
   },
   {
    "job": "pair-review-cli",
    "why": "cron",
    "since": "2027-01-02T08:45+09:00",
-   "min": 173
+   "min": 179
   },
   {
    "job": "finance-map-daily",
    "why": "watch",
    "since": "2027-01-02T09:46+09:00",
-   "min": 111
+   "min": 117
   },
   {
    "job": "firm-think",
    "why": "after",
    "since": "2027-01-02T09:46+09:00",
-   "min": 111
-  },
-  {
-   "job": "radar-consensus",
-   "why": "cron",
-   "since": "2027-01-02T10:20+09:00",
-   "min": 78
-  },
-  {
-   "job": "silicon-index",
-   "why": "cron",
-   "since": "2027-01-02T10:20+09:00",
-   "min": 78
+   "min": 117
   }
  ],
  "queue": [
@@ -61,27 +49,24 @@
   "pair-review-cli",
   "finance-map-daily",
   "firm-think",
-  "radar-consensus",
-  "silicon-index",
   "radar-api-card",
   "kick-weave",
-  "wealth-acct",
-  "deploy-kick"
+  "finance-map"
  ],
  "running": [
   {
    "job": "daily-ask",
    "since": "2027-01-02T11:31+09:00",
-   "min": 7
+   "min": 13
   },
   {
-   "job": "agy-usage",
-   "since": "2027-01-02T11:37+09:00",
-   "min": 0
+   "job": "earn-days",
+   "since": "2027-01-02T11:41+09:00",
+   "min": 2
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T11:38+09:00",
+   "since": "2027-01-02T11:44+09:00",
    "min": 0
   }
  ],
@@ -89,9 +74,10 @@
   "light",
   "light2",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-hangseokemail-spec.github.io@main",
+  "repo-hangseokemail-spec.github.io@main+yf",
   "repo-news-data@main",
   "repo-seoks-ledger@main+dask",
+  "repo-seoks-ledger@main+long",
   "server"
  ],
  "letter_at": "2027-01-02T11:27+09:00"
