@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T10:02+09:00",
+ "at": "2027-01-02T10:14+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
@@ -9,43 +9,37 @@
    "job": "radar-ko",
    "why": "cron",
    "since": "2027-01-02T08:32+09:00",
-   "min": 90
+   "min": 102
   },
   {
    "job": "agent-tasks",
    "why": "watch",
    "since": "2027-01-02T08:42+09:00",
-   "min": 79
+   "min": 91
   },
   {
    "job": "report-card",
    "why": "after",
    "since": "2027-01-02T08:45+09:00",
-   "min": 77
+   "min": 89
   },
   {
    "job": "radar-yf",
    "why": "cron",
    "since": "2027-01-02T08:45+09:00",
-   "min": 77
+   "min": 89
   },
   {
    "job": "pair-review-cli",
    "why": "cron",
    "since": "2027-01-02T08:45+09:00",
-   "min": 77
+   "min": 89
   },
   {
    "job": "etf-us-changes",
    "why": "cron",
    "since": "2027-01-02T08:45+09:00",
-   "min": 77
-  },
-  {
-   "job": "radar-rebuild",
-   "why": "watch",
-   "since": "2027-01-02T09:24+09:00",
-   "min": 38
+   "min": 89
   }
  ],
  "queue": [
@@ -55,33 +49,33 @@
   "radar-yf",
   "pair-review-cli",
   "etf-us-changes",
-  "radar-rebuild",
   "finance-map-daily",
   "firm-think",
+  "agy-usage",
+  "cover-watch",
   "firm-strength",
-  "signal-watch",
-  "finance-map",
-  "wealth-acct-ai",
-  "mailbox-bridge",
   "card-sync",
+  "grok-ask",
   "deploy-kick",
-  "kpmg-new",
-  "wealth-acct"
+  "share-facts",
+  "top100-fund",
+  "radar-rebuild",
+  "finance-map"
  ],
  "running": [
   {
    "job": "daily-ask",
    "since": "2027-01-02T10:01+09:00",
-   "min": 1
+   "min": 12
   },
   {
-   "job": "grok-ask",
-   "since": "2027-01-02T10:00+09:00",
+   "job": "inst-research",
+   "since": "2027-01-02T10:12+09:00",
    "min": 1
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T10:02+09:00",
+   "since": "2027-01-02T10:14+09:00",
    "min": 0
   }
  ],
@@ -91,7 +85,7 @@
   "repo-hangseokemail-spec.github.io@main+watch",
   "repo-news-data@main",
   "repo-seoks-ledger@main+dask",
-  "repo-seoks-ledger@main+map",
+  "repo-seoks-ledger@main+long",
   "server"
  ],
  "letter_at": "2027-01-02T09:20+09:00"
