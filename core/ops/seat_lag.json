@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T13:00+09:00",
+ "at": "2027-01-02T13:10+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
@@ -9,43 +9,55 @@
    "job": "report-card",
    "why": "after",
    "since": "2027-01-02T08:45+09:00",
-   "min": 255
+   "min": 265
   },
   {
    "job": "radar-yf",
    "why": "cron",
    "since": "2027-01-02T08:45+09:00",
-   "min": 255
+   "min": 265
   },
   {
    "job": "finance-map-daily",
    "why": "watch",
    "since": "2027-01-02T09:46+09:00",
-   "min": 193
+   "min": 203
   },
   {
    "job": "firm-think",
    "why": "after",
    "since": "2027-01-02T09:46+09:00",
-   "min": 193
+   "min": 203
   },
   {
    "job": "kick-weave",
    "why": "after",
    "since": "2027-01-02T11:27+09:00",
-   "min": 92
+   "min": 102
   },
   {
    "job": "top100-call-key",
    "why": "after",
    "since": "2027-01-02T11:56+09:00",
-   "min": 63
+   "min": 73
   },
   {
    "job": "radar-ko",
    "why": "after",
    "since": "2027-01-02T11:56+09:00",
-   "min": 63
+   "min": 73
+  },
+  {
+   "job": "agent-tasks",
+   "why": "watch",
+   "since": "2027-01-02T12:30+09:00",
+   "min": 39
+  },
+  {
+   "job": "hq-letter-api",
+   "why": "watch",
+   "since": "2027-01-02T12:30+09:00",
+   "min": 39
   }
  ],
  "queue": [
@@ -61,18 +73,18 @@
  ],
  "running": [
   {
-   "job": "inst-research",
-   "since": "2027-01-02T12:43+09:00",
-   "min": 17
-  },
-  {
-   "job": "firm-strength",
-   "since": "2027-01-02T12:59+09:00",
-   "min": 0
+   "job": "daily-ask",
+   "since": "2027-01-02T13:06+09:00",
+   "min": 3
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T13:00+09:00",
+   "since": "2027-01-02T13:10+09:00",
+   "min": 0
+  },
+  {
+   "job": "threads-post",
+   "since": "2027-01-02T13:10+09:00",
    "min": 0
   }
  ],
@@ -80,10 +92,9 @@
   "light",
   "light2",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-hangseokemail-spec.github.io@main",
   "repo-news-data@main",
-  "repo-seoks-ledger@main+firm",
-  "repo-seoks-ledger@main+long",
+  "repo-seoks-ledger@main+dask",
+  "repo-seoks-ledger@main+watch",
   "server"
  ],
  "letter_at": "2027-01-02T11:27+09:00"
