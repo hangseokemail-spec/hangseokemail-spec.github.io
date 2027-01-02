@@ -1,39 +1,45 @@
 {
- "at": "2027-01-02T23:05+09:00",
+ "at": "2027-01-02T23:12+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 9,
+ "waiting": 7,
  "late": [
   {
    "job": "hq-letter-api",
    "why": "watch",
    "since": "2027-01-02T21:20+09:00",
-   "min": 105
+   "min": 112
   },
   {
    "job": "analyst-score",
    "why": "cron",
    "since": "2027-01-02T21:20+09:00",
-   "min": 105
+   "min": 112
   },
   {
    "job": "report-global",
    "why": "cron",
    "since": "2027-01-02T21:20+09:00",
-   "min": 105
+   "min": 112
   },
   {
    "job": "radar-yf",
    "why": "cron",
    "since": "2027-01-02T21:20+09:00",
-   "min": 105
+   "min": 112
   },
   {
    "job": "firm-past",
    "why": "watch",
    "since": "2027-01-02T22:03+09:00",
-   "min": 61
+   "min": 69
+  },
+  {
+   "job": "top100-call-key",
+   "why": "after",
+   "since": "2027-01-02T22:40+09:00",
+   "min": 32
   }
  ],
  "queue": [
@@ -43,35 +49,32 @@
   "radar-yf",
   "firm-past",
   "top100-call-key",
-  "top100-fund",
-  "wealth-acct",
-  "daily-ask"
+  "radar-rebuild"
  ],
  "running": [
   {
-   "job": "radar-ko",
-   "since": "2027-01-02T22:55+09:00",
-   "min": 9
+   "job": "daily-ask",
+   "since": "2027-01-02T23:09+09:00",
+   "min": 3
   },
   {
-   "job": "pair-review",
-   "since": "2027-01-02T23:05+09:00",
-   "min": 0
+   "job": "late-fill-fresh",
+   "since": "2027-01-02T23:11+09:00",
+   "min": 1
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T23:05+09:00",
+   "since": "2027-01-02T23:12+09:00",
    "min": 0
   }
  ],
  "held": [
   "light",
   "light2",
-  "repo-hangseokemail-spec.github.io@main+long",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-news-data@main+hint",
-  "repo-seoks-ledger@main+long",
-  "repo-seoks-ledger@main+spair",
+  "repo-hangseokemail-spec.github.io@main+yf",
+  "repo-news-data@main",
+  "repo-seoks-ledger@main+dask",
   "server"
  ],
  "letter_at": "2027-01-02T21:50+09:00"
