@@ -1,0 +1,2 @@
+// 스테이지 한 곳을 사진으로: ST=4 node dev/see.js gaon 45 out.jpg [몇 초 뒤] / 보스방은 45 대신 boss
+const run=require('./play'),[,,k='gaon',at='10',out='see.jpg',sec='1']=process.argv;run({width:440,height:956},async({p,step,snap})=>{await p.click(`[data-k=${k}]`);await p.click('#go');await p.evaluate(at=>{const g=__g;if(at=='boss'){g.me.pos.z=-(g.ST.door+4);g.bossIn()}else{g.me.pos.z=-at;g.me.pos.x=g.cx(-at);const i=g.ST.zones.findIndex(z=>at<z.a+1.6);g.G.zone=(i<0?g.ST.zones.length:i)-1}},at=='boss'?at:+at);await step(+sec);await snap(out)});

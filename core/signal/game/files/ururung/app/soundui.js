@@ -1,0 +1,14 @@
+// 소리 단추와 소리 창. 막대는 실제로 나가는 소리의 크기로 움직이므로, 멈춰 있으면 게임이 소리를 못 내는 것이고
+// 움직이는데 안 들리면 휴대폰의 음량이나 이어폰 쪽 문제다
+import {$} from './state.js';import {S} from './sound.js';
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.2v5.6h3.8L12 19.4V4.6L6.8 9.2z"/><path class="x" d="M4 3.5 20.5 20.5"/></svg>',BAR='<u aria-hidden="true"><i></i><i></i><i></i><i></i></u>';
+const st=()=>!S.on?'off':S.live?'on':'wait',NAME={on:'소리 켜짐',off:'소리 꺼짐',wait:'눌러서 소리 켜기'};let was='',tipT;
+export function paintSound(){const s=st();if(s==was)return;was=s;for(const b of document.querySelectorAll('.snd')){b.dataset.s=s;b.setAttribute('aria-label',NAME[s]);b.setAttribute('aria-pressed',s=='on');const t=b.querySelector('span');if(t)t.textContent=NAME[s]}}
+function tick(){if(document.hidden)return;paintSound();const l=S.bars();for(const u of document.querySelectorAll('.snd u,#meter')){if(!u.offsetParent)continue;[...u.children].forEach((e,i)=>e.style.transform=`scaleY(${l?Math.max(.14,l[i]).toFixed(2):.14})`)}}
+function press(){if(S.on&&!S.live){S.start();S.ui()}else{const v=S.mute(!S.on);if(v){S.start();S.open()}}was='';paintSound();const t=$('#sndtip');if(!$('#title').hidden&&S.on){t.classList.add('on');clearTimeout(tipT);tipT=setTimeout(()=>t.classList.remove('on'),6000)}else t.classList.remove('on')}
+const LV=[[0,'끔'],[.55,'작게'],[1,'보통'],[1.4,'크게']],row=(k,n)=>`<div class="lv"><b>${n}</b><div class="tabs sm">${LV.map(([v,t])=>`<button data-lv="${k}:${v}" aria-pressed="${S[k]==v}">${t}</button>`).join('')}</div></div>`;
+export const soundBox=()=>`<div id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="row"><button class="go h sub" data-a="tsfx">효과음 듣기</button><button class="go h sub" data-a="tmus">음악 듣기</button></div>${row('mus','음악')}${row('sfx','효과음')}<ul class="tips"><li><b>막대가 움직이는데 안 들려요</b>휴대폰 옆 단추로 음량을 올리고, 이어폰이나 블루투스 스피커에 이어져 있는지 봐요</li><li><b>막대가 안 움직여요</b>이 화면을 닫았다가 다시 열어요</li></ul><button class="go h" data-a="shut">닫기</button>`;
+// 창 안의 단추. 소리 창의 것이면 참
+export function soundTap(b){const a=b.dataset.a;if(a=='tsfx'){S.start();S.slam(2);setTimeout(()=>S.slash(2),420);setTimeout(()=>S.slash(4),540);setTimeout(()=>S.perfect(),700);return true}if(a=='tmus'){S.tryMusic();return true}if(b.dataset.lv){const[k,v]=b.dataset.lv.split(':');S.level(k,+v);for(const q of b.parentNode.children)q.setAttribute('aria-pressed',q===b);S.start();k=='sfx'?S.slam(1):0;return true}return false}
+export function initSound(openBox){for(const b of document.querySelectorAll('.snd')){b.innerHTML=SPK+BAR+(b.id=='snd3'?'':'<span></span>');b.onclick=press}$('#sndtip').onclick=$('#snd4').onclick=()=>{S.start();$('#sndtip').classList.remove('on');openBox(soundBox(),'소리 확인')};
+ for(const n of['pointerup','touchend','click','keydown'])addEventListener(n,e=>{if(!e.target.closest?.('.snd'))S.touch()},{capture:true,passive:true});setInterval(tick,80);paintSound()}

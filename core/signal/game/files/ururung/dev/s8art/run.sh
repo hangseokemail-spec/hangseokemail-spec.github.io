@@ -1,0 +1,3 @@
+#!/bin/bash
+# 여럿을 나란히 굽는다: ./run.sh mobs.py 이름 이름 …
+f=$1;shift;for n in "$@";do (/home/user/bl/v/bin/python $f $n 2>&1 | grep -v "INFO\|^Info\|^Fra\|^$\|Saved")& done;wait

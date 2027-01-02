@@ -1,0 +1,3 @@
+const play=require('./play.js');const out=process.argv[2];
+play({width:440,height:956},async({p,step})=>{await step(.3);await p.evaluate(()=>{for(const q of document.querySelectorAll('#title,#menu'))q.hidden=true});
+let i=0;for(const d of [7.5,9.5,11.5,13]){const r=await p.evaluate(d=>{const g=__g;if(!g.boss||!g.__on){g.begin('gaon');g.G.pre=0;g.me.pos.z=-(g.ST.door+4);g.bossIn();for(let i=0;i<170;i++)g.step(1/60);g.__on=1}for(let i=0;i<70;i++){g.boss.t=9;g.boss.st='act';g.boss.fn=null;g.me.pos.set(.6,0,g.boss.pos.z+d);g.me.inv=1;g.me.hp=5;g.step(1/60)}g.render();return[d,g.boss.bow,g.boss.y,g.boss.seg[0].p.y]},d);console.log(r.map(x=>x.toFixed(2)).join(' '));await p.screenshot({path:`${out}${i++}.jpg`,type:'jpeg',quality:92})}})
