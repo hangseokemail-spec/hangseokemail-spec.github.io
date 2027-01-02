@@ -4582,8 +4582,7 @@
    ],
    "cmd": [
     "(cd scripts && if SITE_DIR=.. LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 refresh_fund.py --check; then echo '실적 칸 최신 — 공동 풀 칸만(내부자·추천·공매도·실적일)'; SITE_DIR=.. python3 refresh_fund.py --pool-only; else SITE_DIR=.. LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 refresh_fund.py; fi)",
-    "cd \"$(git rev-parse --show-toplevel)\" && python3 scripts/radar_link.py --hub \"$RUNNER_HUB\" --site .",
-    "cd \"$(git rev-parse --show-toplevel)\" && LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 scripts/ext150.py --site . --hub \"$RUNNER_HUB\" || echo 'ext150: 확장 줄 못 셈 — 앞 판 그대로'"
+    "cd \"$(git rev-parse --show-toplevel)\" && python3 scripts/radar_link.py --hub \"$RUNNER_HUB\" --site ."
    ],
    "timeout_min": 10,
    "nice": 10,
@@ -4592,8 +4591,7 @@
      "data/top100.json",
      "data/fund_auto.json",
      "data/radar_link.json",
-     "data/period.json",
-     "data/ext150.json"
+     "data/period.json"
     ],
     "message": "실적 칸·레이더 잇기 {kst_date}(서버 top100-fund — Finviz 스냅샷·공동 풀·레이더 공개판, 토큰 0)"
    },
@@ -9499,7 +9497,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs daily-after,earn-days,tech-screen,threads-post,tech-watch,visit-count,pair-review,org-put,dangol-put,results-media,github-tidy,top100-call-key,fin-read,firm-promises,firm-strength,firm-think,report-pick,feed-blogs,feed-industry,index-watch,customs10,pb-board,pb-evo,disk-watch,brain-use-check,brain-pack-research,top100-earn-watch,flow-check,share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch,fund-heard,regime-reports,share-check,share-news,report-claims,freeze,radar-ko,report-global,chart-sig,prices-swap-test,src-ledger,wealth-council-gemini,tg-getfeed,backup-repos,brain-gate-1225-now,brain-gate-1225-days2,brain-gate-1225-shadow1,brain-gate-1225-nobasket --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs kpmg-new,kpmg-tell,daily-after,earn-days,tech-screen,threads-post,tech-watch,visit-count,pair-review,org-put,dangol-put,results-media,github-tidy,top100-call-key,fin-read,firm-promises,firm-strength,firm-think,report-pick,feed-blogs,feed-industry,index-watch,customs10,pb-board,pb-evo,disk-watch,brain-use-check,brain-pack-research,top100-earn-watch,flow-check,share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch,fund-heard,regime-reports,share-check,share-news,report-claims,freeze,radar-ko,report-global,chart-sig,prices-swap-test,src-ledger,wealth-council-gemini,tg-getfeed,backup-repos,brain-gate-1225-now,brain-gate-1225-days2,brain-gate-1225-shadow1,brain-gate-1225-nobasket --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
@@ -13616,8 +13614,8 @@
     {
      "repo": "top100",
      "paths": [
-      "data/ext150.json",
-      "data/reports.json"
+      "data/reports.json",
+      "data/rank_week.json"
      ]
     }
    ],
@@ -20306,9 +20304,13 @@
     "top100-bot",
     "top100-bot@users.noreply.github.com"
    ],
+   "env_opt": [
+    "FINVIZ_KEY",
+    "FINVIZ_AUTH"
+   ],
    "cmd": [
-    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 scripts/rerank.py --site . --data d --snap \"$RUNNER_TMP/ledger/snap/finviz/screener.csv\"",
-    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 scripts/ext150.py --site . --hub \"$RUNNER_HUB\" || echo 'ext150: 앞 판 그대로'"
+    "(cd \"$RUNNER_TMP/ledger\" && python3 tools/finviz_snap.py .) || echo 'Finviz 스냅샷 못 받음: 앞 스냅샷으로'",
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 scripts/rerank.py --site . --data d --snap \"$RUNNER_TMP/ledger/snap/finviz/screener.csv\""
    ],
    "timeout_min": 10,
    "nice": 10,
@@ -20317,8 +20319,7 @@
      "paths": [
       "data/top100.json",
       "data/universe.json",
-      "data/rank_week.json",
-      "data/ext150.json"
+      "data/rank_week.json"
      ],
      "message": "TOP100 순위 판정 {kst_date}(서버 top100-rank — 토요일 Finviz 시총 순, 토큰 0)"
     },
@@ -20328,15 +20329,20 @@
       "meta.json"
      ],
      "message": "구성 목록 meta.top 새로 {kst_date}(토요일 순위 판정)"
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "snap/finviz"
+     ],
+     "message": "Finviz 스냅샷 {kst_date}(서버 top100-rank)"
     }
    ],
    "where": "server",
    "where_why": "Finviz 스냅샷(비공개 seoks-ledger snap)을 읽음 — 키 없음",
-   "mem_mb": 80,
+   "mem_mb": 150,
    "need_1201": "아니오",
-   "note": "12/19 석스님 17:05 \"순위 판정은 매주 토요일 기준\" — 토 09:20(미국 금요일 장 마감 뒤, 아침 창 끝난 뒤). 주중엔 순위로 넣고 빼지 않음. 새로 들어온 회사의 정식 보고서·100위 안 빈 곳은 O-top100-주간순위가 B 일감으로 따로 발행.",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "note": "1/2 석스님 \"150개 수집하자 앞으로\" → 150위까지, 다시 켬. freeze가 꺼져 있어 이 작업이 스냅샷을 주 한 번 스스로 받는다. 12/19 석스님 17:05 \"순위 판정은 매주 토요일 기준\" — 토 09:20(미국 금요일 장 마감 뒤, 아침 창 끝난 뒤). 주중엔 순위로 넣고 빼지 않음. 새로 들어온 회사의 정식 보고서·100위 안 빈 곳은 O-top100-주간순위가 B 일감으로 따로 발행."
   },
   {
    "name": "radar-api-card-1219",

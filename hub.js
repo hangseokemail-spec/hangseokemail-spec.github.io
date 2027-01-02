@@ -380,8 +380,8 @@
       const line = (L, col) => `<path d="${lineOf(L.map((v, i) => [st * (i + 0.5), y(v)]))}" fill="none" stroke="${col}" stroke-width="${R1(lw)}" stroke-linejoin="round" stroke-linecap="round"/>`;
       return s + `<g class="wipe">${line(B, '#17181c')}${line(A, '#e08a00')}</g>`;
     },
-    top100(w, h, t) { // 회사 100곳을 큰 순서로 채운 네모 100칸. 회사 이름과 값은 싣지 않는다
-      const n = w * (h - t) < 16000 ? 30 : 100, V = Array.from({ length: n }, (_, i) => (i + 2) ** -0.85), sum = V.reduce((a, b) => a + b, 0), C = ['#2c1a78', '#4630a8', '#6a54cc', '#9384e0', '#b8adee'], gap = Math.max(1.2, Math.min(3, w / 170));
+    top100(w, h, t) { // 회사 150곳을 큰 순서로 채운 네모 150칸. 회사 이름과 값은 싣지 않는다
+      const n = w * (h - t) < 16000 ? 30 : 150, V = Array.from({ length: n }, (_, i) => (i + 2) ** -0.85), sum = V.reduce((a, b) => a + b, 0), C = ['#2c1a78', '#4630a8', '#6a54cc', '#9384e0', '#b8adee'], gap = Math.max(1.2, Math.min(3, w / 170));
       let x = 0, y = t, W = w, H = h - t, i = 0, s = ''; const A = V.map((v) => v / sum * W * H);
       const worst = (a, side) => { const q = a.reduce((p, c) => p + c, 0), d = q / side; return Math.max(...a.map((v) => Math.max(d * d / v, v / (d * d)))); };
       while (i < n) { // 짧은 변을 따라 정사각형에 가까울 때까지 한 줄씩 채운다
