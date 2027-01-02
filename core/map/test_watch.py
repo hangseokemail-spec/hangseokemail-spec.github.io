@@ -44,9 +44,9 @@ class World:
         put(self.led, 'finance-map/state.json', self.st)
         return out
 
-    def watch(self):
+    def watch(self, late=0):   # late분 뒤에 도는 점검
         o, let = self.d + '/w.json', self.d + '/let'
-        subprocess.run([sys.executable, HERE + '/watch.py', '--hub', self.hub, '--ledger', self.led, '--out', o, '--late', self.led + '/finance-map/late.json', '--letters', let, '--now', NOW.isoformat(), *(['--prev', o] if self.prev else [])], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([sys.executable, HERE + '/watch.py', '--hub', self.hub, '--ledger', self.led, '--out', o, '--late', self.led + '/finance-map/late.json', '--letters', let, '--now', (NOW + dt.timedelta(minutes=late)).isoformat(), *(['--prev', o] if self.prev else [])], check=True, stdout=subprocess.DEVNULL)
         self.prev = json.load(open(o, encoding='utf-8'))
         return self.prev
 
@@ -71,10 +71,21 @@ def test_gone_letter():   # 노선도가 읽기 전에 지워진 편지
     put(w.hub, f, L % '펀더멘털 저울의 계산을 바꿈'); commit(w.hub, '편지', 60)
     os.remove(os.path.join(w.hub, f)); commit(w.hub, '편지 닫음', 58)
     w.build(); r = w.watch()
-    assert r['missing'] == 1 and r['miss'][0]['what'] == '펀더멘털 저울의 계산을 바꿈' and len(w.mail()) == 2, (r, w.mail())
-    w.watch(); assert len(w.mail()) == 2   # 같은 일로 또 보내지 않는다
+    assert r['missing'] == 1 and r['miss'][0]['what'] == '펀더멘털 저울의 계산을 바꿈' and not w.mail(), (r, w.mail())   # 처음 본 때는 건네기만 한다
+    w.watch(10); assert not w.mail()
+    w.watch(16); assert len(w.mail()) == 2, w.mail()   # 건넸는데도 안 실리면 알린다
+    w.watch(18); assert len(w.mail()) == 2   # 같은 일로 또 보내지 않는다
     assert any(x['what'] == '펀더멘털 저울의 계산을 바꿈' for x in w.build())   # 건네준 것을 싣는다
     assert w.watch()['missing'] == 0
+
+
+def test_back():   # 이틀 쉬다 켠 점검. 건네준 것이 다음 회차에 실리면 편지는 없다(12/31 09:03)
+    w = World(); w.st['feed_head'] = {}
+    for i in range(3):
+        put(w.led, 'frames/%d.md' % i, '1'); commit(w.led, '고리 점검 %d\n\nCo-Authored-By: x' % i, 2000 - i)
+    assert w.watch()['missing'] == 3 and not w.mail()
+    w.build(); r = w.watch(16)
+    assert r['missing'] == 0 and not r['first'] and not w.mail(), (r, w.mail())
 
 
 def test_wrong_filter():   # 만드는 쪽이 금융이 아니라고 잘못 거른 커밋

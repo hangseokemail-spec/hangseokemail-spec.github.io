@@ -188,7 +188,10 @@ def main():
             told[k] = stamp(now)
             L2.append((k, title, body, rush))
     tell('stop', off and (srv is None or age(srv) > TELL), '노선도 만들기가 멈춤', '서버의 노선도 만들기(finance-map)가 %s 뒤로 돌지 않았습니다. 그동안은 깃허브가 대신 만듭니다.\n\n할 일: 서버에서 이 작업을 막는 것(잠금을 쥔 작업, 디스크, 실행기)을 찾아 풀기.' % (srv.strftime('%m/%d %H:%M') if srv else '한 번도'), '즉시')
-    old = [x for x in miss if age(x['at']) > TELL]
+    # 점검이 쉬다 켜지거나 묵은 커밋이 한꺼번에 합쳐지면 처음 본 순간 이미 오래된 것이다. 건네준 것을 다음 회차가 실을 틈은 준다(12/31 09:03 헛편지 251건)
+    was = (prev or {}).get('first') or {}
+    first = {key(x['key']): was.get(key(x['key'])) or stamp(now) for x in miss}
+    old = [x for x in miss if age(x['at']) > TELL and age(when(first[key(x['key'])])) >= TELL - GRACE]
     tell('miss', old, '노선도에 아직 반영되지 않은 것 %d건' % len(old), '\n'.join('- %s %s: %s' % (x['at'].strftime('%m/%d %H:%M'), x['src'], x['what']) for x in old[:30]) + '\n\n할 일: 건네준 목록(장부 finance-map/late.json)으로도 실리지 않은 이유를 core/map/feed.py에서 찾아 고치기.', '즉시')
     slow = [x for x in out.get('nodes') or [] if x.get('pending') and not x.get('fold') and age(when(x['pending'])) > REVIEW * 60]
     day = 'review-' + now.strftime('%m%d')
@@ -197,7 +200,7 @@ def main():
         tell(day, True, '코드가 바뀐 뒤 노선도 설명을 다시 보지 않은 칸 %d개' % len(slow), '\n'.join('- %s: %s부터' % (x['name'], when(x['pending']).strftime('%m/%d %H:%M')) for x in slow) + '\n\n설명은 바뀔 때마다 core/map/daily.py가 맞춥니다. 할 일: 장부 finance-map/daily.json에서 이 칸이 막힌 이유를 보고, 막힌 줄을 map.json에서 고친 뒤 checked에 때를 찍기.', '오늘 안')
 
     res = dict(at=stamp(now), built=out.get('built'), server=stamp(srv) if srv else None, stop=stop or None, off=off or None, n={k: dict(all=v[0], ok=v[1]) for k, v in n.items()},
-               miss=[dict(at=stamp(x['at']), src=x['src'], what=x['what'][:140]) for x in miss[-60:]], missing=len(miss), veil=sum(x['veil'] for x in L), hand=len(hand), review=review, told=told)
+               miss=[dict(at=stamp(x['at']), src=x['src'], what=x['what'][:140]) for x in miss[-60:]], missing=len(miss), veil=sum(x['veil'] for x in L), hand=len(hand), review=review, told=told, first=first)
     with open(a.out, 'w', encoding='utf-8') as f:
         json.dump(res, f, ensure_ascii=False, indent=1)
     if a.late:
