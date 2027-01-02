@@ -829,6 +829,35 @@
    "own_why": "dangol-put과 같은 까닭(공용 사본 잠금을 기다리지 않게)"
   },
   {
+   "name": "lab-put",
+   "tidy": true,
+   "lane": "quick",
+   "priority": 8,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "stay_server": "서버 자료 폴더(/srv/seoks/state/radar-data)에 일요일 잡지를 놓음(허브 /lab/이 읽음)",
+   "cmd": [
+    "D=/srv/seoks/state/radar-data/lab; mkdir -p $D && python3 -c 'import json,sys; [json.load(open(\"lab/%d.json\" % x[\"no\"])) for x in json.load(open(\"lab/issues.json\"))[\"issues\"]]' && for f in lab/[0-9]*.json lab/issues.json; do cp $f $D/.tmp && mv $D/.tmp $D/${f#lab/} || exit 1; done && echo 놓음"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "lab"
+     ]
+    }
+   ],
+   "cron": [
+    "31 * * * *"
+   ],
+   "mem_mb": 30,
+   "timeout_min": 2,
+   "late_ok_min": 60,
+   "note": "1/2 09:02 석스님 \"가판대에도 올릴 디자인도 만들고\": 비공개 장부 lab/의 일요일 잡지를 잠금 서버(qa_api /radar/lab) 자료 폴더에 놓기만. 여는 때가 안 된 호는 서버가 내지 않음. AI 안 부름. 묶는 법은 core/magazine/bundle.py",
+   "own_clone": "map",
+   "own_why": "dangol-put과 같은 까닭(공용 사본 잠금을 기다리지 않게)"
+  },
+  {
    "name": "daily-soje",
    "lane": "quick",
    "priority": 10,
