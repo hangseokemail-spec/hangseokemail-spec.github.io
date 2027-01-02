@@ -1,57 +1,62 @@
 {
- "at": "2027-01-03T02:40+09:00",
+ "at": "2027-01-03T02:51+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
  "waiting": 3,
  "late": [
   {
-   "job": "agy-usage",
-   "why": "cron",
-   "since": "2027-01-03T01:47+09:00",
-   "min": 53
-  },
-  {
    "job": "cover-watch",
    "why": "cron",
    "since": "2027-01-03T02:00+09:00",
-   "min": 40
+   "min": 51
   },
   {
    "job": "now",
    "why": "cron",
    "since": "2027-01-03T02:10+09:00",
-   "min": 30
+   "min": 41
   }
  ],
  "queue": [
-  "agy-usage",
   "cover-watch",
-  "now"
+  "now",
+  "backup-drive"
  ],
  "running": [
   {
-   "job": "backup-drive",
-   "since": "2027-01-03T01:48+09:00",
-   "min": 52
+   "job": "deploy-site",
+   "since": "2027-01-03T02:44+09:00",
+   "min": 7
   },
   {
-   "job": "seat-lag",
-   "since": "2027-01-03T02:40+09:00",
+   "job": "card-sync",
+   "since": "2027-01-03T02:51+09:00",
    "min": 0
   },
   {
-   "job": "wealth-port-sync",
-   "since": "2027-01-03T02:40+09:00",
+   "job": "seat-lag",
+   "since": "2027-01-03T02:51+09:00",
    "min": 0
   }
  ],
  "held": [
   "light",
   "light2",
+  "repo-ai-manual@main",
+  "repo-bioinfo-manual@main",
+  "repo-guru13f@main",
+  "repo-gyeol@main",
+  "repo-hangseokemail-spec.github.io@main+deploy",
   "repo-hangseokemail-spec.github.io@main+watch",
   "repo-hangseokemail-spec.github.io@main",
-  "repo-seoks-ledger@main",
+  "repo-hangseokemail-spec.github.io@stock-kr",
+  "repo-news@main",
+  "repo-nova@main",
+  "repo-omok@main",
+  "repo-seoks@main",
+  "repo-top100@data",
+  "repo-top100@main",
   "server"
  ],
  "letter_at": "2027-01-03T02:40+09:00"
