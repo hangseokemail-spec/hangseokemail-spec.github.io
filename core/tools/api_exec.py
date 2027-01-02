@@ -588,6 +588,10 @@ def livetest(push=False):
 
 def main(argv):
     cmd = argv[0] if argv else 'pick'
+    if {'-h', '--help'} & set(argv) or cmd not in ('pick', 'selftest', 'livetest', 'diag', 'letters', 'status'):
+        # 1/1: --help를 물었는데 일감을 잡고 유료 AI를 띄웠다. 모르는 말이면 아무것도 하지 않는다
+        print(__doc__)
+        return 0 if {'-h', '--help'} & set(argv) else 2
     if cmd == 'selftest':   # 다른 도구의 selftest는 돈이 안 드는데 이것만 실제 호출·푸시를 해서 점검하던 AI가 걸렸다(12/22)
         print('이 도구의 시험은 실제 유료 호출입니다 — `api_exec.py livetest [--push]`')
         return 2
