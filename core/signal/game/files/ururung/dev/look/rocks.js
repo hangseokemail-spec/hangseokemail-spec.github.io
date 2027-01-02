@@ -1,0 +1,4 @@
+// 우르소리 앞에서 바위가 떨어지는 순간
+const [,,out,k]=process.argv;require('./play.js')({width:440,height:956},async({p})=>{await p.evaluate(()=>{for(const q of document.querySelectorAll('#title,#menu'))q.hidden=true});await p.evaluate(k=>{const g=__g;g.begin(k);g.G.pre=0;g.me.pos.z=-(g.ST.door+4);g.bossIn();for(let i=0;i<170;i++)g.step(1/60);g.boss.t=9;g.boss.st='act';g.me.pos.set(.6,0,g.boss.pos.z+6)},k);
+await p.evaluate(async()=>{const b=await import('./boss.js'),g=__g,p=g.boss.pos;for(const[x,z]of[[-1.5,2.6],[1.2,2.2],[2.4,4.6],[-2.6,5]]){const c=p.clone();c.x+=x;c.z+=z;c.y=0;b.rockFall(c,1.5,1)}g.skill(0)});
+let i=0;for(const n of[44,6,5,8]){await p.evaluate(n=>{for(let i=0;i<n;i++){__g.me.inv=1;__g.step(1/60)}__g.render()},n);await p.screenshot({path:`${out}${i++}.jpg`,type:'jpeg',quality:92})}})

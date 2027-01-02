@@ -1,0 +1,2 @@
+// 한 화면에서 스테이지를 1→7→1 로 바꾸며 그림과 형상이 쌓이는지 본다
+require('./play.js')({width:440,height:956},async({p})=>{for(const s of[1,2,3,4,5,6,7,1,2,7]){const r=await p.evaluate(async s=>{await __g.setStage(s);const g=__g;g.begin('gaon');g.G.pre=0;let c=0,t=0;for(const z of[20,80,140]){g.me.pos.z=-z;for(let i=0;i<20;i++){g.me.inv=1;g.step(1/60)}g.render();c=Math.max(c,g.rn.info.render.calls);t=Math.max(t,g.rn.info.render.triangles)}return[c,t,g.rn.info.memory.textures,g.rn.info.memory.geometries,g.rn.info.programs.length]},s);console.log(s,r.join(' '))}})

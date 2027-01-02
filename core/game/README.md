@@ -56,6 +56,7 @@
 | 꼬옥! 이불공방 | kkook | https://kkook.seoks.app/ | 허브 `core/signal/game/files/kkook/` · 서버 /opt/game/kkook | 게임 개발팀 | v1.1.4(1/1 03시 올림) |
 | 종이비행단 | plane | https://plane.seoks.app/ | 허브 `core/signal/game/files/plane/` · 서버 /opt/game/plane | 게임 개발팀 | v1.0.4(1/1 07:16 올림) |
 | 구구단 미니게임(풍선 퐁당과 여덟 가지) | gugudan | https://gugudan.seoks.app/ | gugu81(비공개) `dist/nine/` | 계획과 디자인은 아이 앱 개발팀·디자인팀, 만들기는 계정 B | 0.5(커밋 76cfa4d, 12/26 06:24 올림) |
+| 우르릉 사냥단 | ururung | https://ururung.seoks.app/ | 허브 `core/signal/game/files/ururung/`(갈래 `claude/project-thread-iq5p9b`, PR 864) · 서버 /opt/game/ururung | B 「게임 개발팀 B」 | v0.9.4 (1/1 19:41 올림, 가로로 하기 단추, 석스님 19:40 "올려") |
 
 ### 아직 공개 전
 | 게임 | id | 상태 | 맡은 곳 |

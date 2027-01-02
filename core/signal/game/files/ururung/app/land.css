@@ -1,0 +1,241 @@
+/* 바깥 여백은 그림 위에 얹는다 */
+body.land{--vh:1vh;--vw:1vw;--unit:clamp(.92px, calc(.25 * var(--vh)), 1.4px);margin:0!important}
+body.turn{--vh:calc(var(--h)*.01);--vw:calc(var(--w)*.01)}
+body.land #app{inset:0;position:fixed;padding:0;margin:0;--left:calc(var(--l) + 18px);--right:calc(var(--r) + 18px);--top:calc(var(--t) + 15px)}
+body.land #pad{inset:calc(var(--top) + 51px) 50% var(--b) var(--l)}
+body.land #ui::before{height:88px}
+body.land #me{left:var(--left);top:var(--top);gap:6px;padding:0 8px}
+body.land #hp i{height:14px;width:14px}
+body.land #pz{right:var(--right);top:var(--top);width:46px;height:46px}
+body.land #snd3{left:auto;top:var(--top);right:calc(var(--right) + 57px);height:46px}
+body.land #time{right:calc(var(--right) + 125px);top:var(--top);font-size:21px}
+body.land #road,body.land #boss{left:calc(var(--left) + 164px);right:calc(var(--right) + 180px)}
+body.land #road{top:calc(var(--top) + 19px);left:calc(var(--left) + 176px)}
+body.land #road i.bs{background:#ffd84d}
+body.land #boss{top:calc(var(--top) + 9px)}
+body.land #cr{gap:5px}
+body.land #cr b{font-size:clamp(11px,calc(1.6 * var(--vw)),15px);letter-spacing:-.035em;white-space:nowrap}
+/* 엄지를 중심으로 부채꼴 */
+body.land .rb{--s:calc(65 * var(--unit));right:calc(var(--r) + var(--x)*var(--unit) - var(--s)/2);bottom:calc(var(--b) + var(--y)*var(--unit) - var(--s)/2);border-width:3px}
+body.land #atk{--x:80;--y:72;--s:calc(103 * var(--unit));font-size:calc(26 * var(--unit))}
+body.land #dod{--x:171;--y:44;--s:calc(65 * var(--unit));font-size:calc(16 * var(--unit))}
+body.land #s1{--x:170;--y:130}
+body.land #s2{--x:118;--y:187}
+body.land #ult{--x:41;--y:173;--s:calc(67 * var(--unit))}
+body.land .sk em{bottom:-8px;gap:2px}
+body.land .sk em i{width:11px;height:11px;border-width:2px}
+body.land .sk.go2,body.land .sk.now,body.land #ult.rdy{animation:p .36s infinite alternate;transform:none;box-shadow:0 0 0 4px #fff,0 0 16px 5px #ffd84d}
+body.land .sk.now,body.land #ult.rdy{box-shadow:0 0 0 4px #ffd84d,0 0 18px 6px #ffb03a}
+body.land #combo{right:var(--right);top:calc(var(--top) + 60px);font-size:16px}
+body.land #combo[data-lv] b{font-size:calc(31 * var(--unit))}
+body.land #praise{right:var(--right);top:calc(var(--top) + 104px);font-size:calc(19 * var(--unit))}
+body.land #say,body.land #say.maru{left:var(--left);right:auto;top:calc(var(--top) + 57px);max-width:26%;font-size:clamp(13px,calc(3.2 * var(--vh)),18px);padding:6px 10px;text-align:left}
+body.land #fwd{top:calc(var(--top) + 74px);font-size:clamp(19px,calc(5 * var(--vh)),32px)}
+body.land #fwd i{border-width:0 13px 16px}
+body.land #link{top:calc(var(--top) + 72px)}
+body.land #ui:has(#boss:not([hidden]))~#link{width:32%;margin-left:var(--left);top:calc(var(--top) + 138px)}
+body.land #link b{font-size:calc(clamp(26px,calc(7.8 * var(--vh)),48px)*var(--fs));-webkit-text-stroke-width:6px}
+body.land #link span{font-size:14px;margin-top:9px}
+body.land #name{top:auto;left:var(--left);right:auto;bottom:calc(var(--b) + 34px);transform-origin:bottom left}
+body.land #name b{font-size:clamp(36px,calc(10 * var(--vh)),74px);color:#ffd84d;-webkit-text-stroke-width:7px}
+body.land #cut{left:var(--left);right:auto;width:min(33%,410px);top:calc(var(--top) + 75px);height:clamp(64px,calc(17 * var(--vh)),120px);border:4px solid var(--ink);border-radius:16px;transform:none;rotate:-5deg}
+body.land #cut.fly{visibility:visible;animation:pr 1.05s}
+body.land #cut img{left:-6%;height:162%}
+body.land #cut b{right:5%;top:28%;font-size:clamp(22px,calc(6 * var(--vh)),44px);-webkit-text-stroke-width:6px}
+body.land .ver{bottom:calc(var(--b) + 3px);font-size:11px}
+body.land #ui:not([hidden])~#pause[hidden]~.ver{display:none}
+body.land #stick{width:120px;height:120px;margin:-60px}
+body.land #stick i{width:53px;height:53px}
+body.land #stick:not(.on){left:calc(var(--l) + 112px)!important;top:calc(var(--h) - var(--b) - 86px)!important}
+body.land #ui:not(.cine):has(#boss[hidden]) #stick.new:not(.on){opacity:.76}
+body.land #stick.new:not(.on)::after{content:'여기를 밀어 움직여요';position:absolute;bottom:calc(100% + 6px);padding:5px 10px;background:#201829ed;color:white;border-radius:12px;font-size:14px;white-space:nowrap}
+body.land #stick.new:not(.on) i{animation:push 1.8s ease-in-out infinite}
+@keyframes push{0%,20%,100%{transform:none}55%,72%{transform:translate(27px,-9px)}}
+
+/* 왼쪽은 사냥단, 오른쪽은 출발 준비 */
+body.land #app{--pane:min(550px,max(278px,calc((var(--w) - var(--l) - var(--r))*.49)));--foot:calc(var(--b) + 23px);--gap:clamp(9px,calc(2.35 * var(--vh)),16px)}
+body.land :is(#title,#skp,#end){padding:var(--top) var(--right) var(--foot) var(--left);align-items:flex-end;justify-content:center;background:linear-gradient(90deg,transparent 29%,#21192624 44%,#211926b8)}
+body.land .tops{position:absolute;left:var(--left);top:var(--top);width:calc(100% - var(--pane) - var(--left) - var(--right) - 22px);gap:10px;pointer-events:none}
+body.land .tops button{pointer-events:auto;height:46px;padding:0 10px}
+body.land #snd{margin:0;min-width:48px}
+body.land #sndtip{left:0;right:auto;top:56px;max-width:100%}
+body.land #title:not([hidden])~#say{display:none}
+body.land #title{background:linear-gradient(90deg,transparent 33%,#2119262e 42%,#211926c4 65%,#211926ed)}
+body.land #title h1{position:absolute;left:var(--left);width:calc(100% - var(--pane) - var(--left) - var(--right) - 22px);top:calc(var(--top) + 14 * var(--vh));font-size:min(calc(13.5 * var(--vh)),calc((var(--w) - var(--l) - var(--r) - var(--pane) - 60px)*.166));margin:0;white-space:nowrap;-webkit-text-stroke-width:.15em;pointer-events:none}
+body.land #title h1 em{display:inline-block;margin:0 0 0 .12em;font-size:.82em}
+body.land .bot{width:var(--pane);max-width:none;margin:0;gap:var(--gap);grid-template-columns:minmax(0,1fr)}
+body.land #pick{grid-row:1;gap:10px}
+body.land #pick button{height:clamp(47px,calc(24 * var(--vh) - 37.5px),112px);border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) 31%;align-items:center}
+body.land #pick img{object-fit:contain;object-position:center;min-height:0;min-width:0;content:var(--face,normal)}
+body.land #pick u{position:static;justify-self:center;min-width:24px;height:24px;line-height:20px;padding:0 2px}
+body.land #pick [aria-pressed=true]{outline:3px solid #fff;transform:none;box-shadow:0 0 0 5px var(--k)}
+body.land #info{grid-row:2;display:grid;grid-template-columns:1fr auto;gap:10px;padding:0;border:0;background:none}
+body.land #info p,body.land #sks :is(b,small,.u){display:none}
+body.land #grow,body.land #sks{margin:0;height:clamp(47px,calc(13 * var(--vh)),76px);min-height:0;padding:2px 8px;align-content:center}
+body.land #grow{column-gap:5px;padding:2px 6px}
+body.land #grow .bar{height:10px}
+body.land #grow .lvl{font-size:12px}
+body.land #nxt{white-space:normal;font-size:12px;line-height:1.05;letter-spacing:-.035em;text-wrap:balance}
+body.land #sks{width:auto;grid-template-columns:repeat(2,32px);gap:1px 5px}
+body.land #sks em{font-size:12px;line-height:1.2;padding:1px;white-space:nowrap}
+body.land #sks.new em::after{content:none}
+body.land #sks .ic{width:clamp(22px,calc(6 * var(--vh)),32px);height:clamp(22px,calc(6 * var(--vh)),32px)}
+body.land #sname b{font-size:clamp(17px,calc(4.6 * var(--vh)),24px)}
+body.land #sname span{font-size:12px}
+body.land #stg{gap:6px}
+body.land #stages{gap:var(--gap)}
+body.land #stages button{height:clamp(45px,calc(11 * var(--vh)),65px)}
+body.land #stages [aria-pressed=true]{transform:none;outline:3px solid #fff;background:#ffd84d}
+body.land #dt{font-size:clamp(12px,calc(3.1 * var(--vh)),16px);margin:-2px 0;text-wrap:balance}
+body.land #dt::before{content:attr(data-h) ' · '}
+body.land #dif{gap:9px;border:0;background:none;overflow:visible;box-shadow:none;grid-template-columns:repeat(3,clamp(45px,calc(12 * var(--vh)),68px))}
+body.land #dif button{border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink)}
+body.land #go{height:clamp(46px,calc(12.5 * var(--vh)),68px);box-shadow:0 4px 0 var(--ink)}
+body.land #go:active{box-shadow:none}
+body.land .tops:has(#acct:not([hidden])) #snd :is(span,u){display:none}
+body.land .tops:has(#acct:not([hidden])) button{padding-inline:6px;min-width:45px;font-size:13px}
+body.land .tops:has(#acct:not([hidden])) #snd{flex:0 0 46px}
+body.land #acct{min-width:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.land #sndtip{position:fixed;top:auto;bottom:var(--foot);left:var(--left)}
+body.land #cards:has(button:nth-child(4)){grid-template-columns:repeat(4,1fr);gap:10px}
+body.land #cards:has(button:nth-child(4)) button{padding:10px 6px}
+body.land #cards:has(button:nth-child(4)) b{font-size:17px}
+/* 부적과 쉬기 */
+body.land :is(#charm,#pause,#sheet){padding:var(--top) var(--right) var(--foot) var(--left)}
+body.land #cards{max-width:860px;grid-template-columns:repeat(3,1fr);gap:14px}
+body.land #cards button{grid-template-columns:1fr;grid-template-rows:auto auto 1fr;justify-items:center;gap:10px;padding:16px 12px;text-align:center;box-shadow:0 5px 0 var(--ink)}
+body.land #cards i{grid-row:auto;border-radius:50%;width:clamp(64px,calc(18 * var(--vh)),90px);height:clamp(64px,calc(18 * var(--vh)),90px);min-height:0;border:3px solid var(--ink)}
+body.land #cards b{font-size:clamp(18px,calc(5 * var(--vh)),26px)}
+body.land #cards span{font-size:clamp(13px,calc(3.3 * var(--vh)),17px);text-wrap:balance}
+body.land #pause>div{max-width:450px;grid-template-columns:1fr 1fr;gap:16px}
+body.land #pause :is(h2,#cont){grid-column:1/-1}
+body.land #pause button{height:clamp(46px,calc(12 * var(--vh)),60px)}
+/* 스킬 시범과 결과 */
+body.land :is(#skp,#end)>div{width:var(--pane);max-width:none;gap:10px;padding:10px 12px 14px;max-height:100%;min-height:0}
+body.land #skp>div{grid-template-rows:auto auto auto auto;gap:10px}
+body.land #skp p{position:absolute;left:var(--left);bottom:calc(var(--foot) + 4px);color:white;background:#211926db;border-radius:16px;padding:7px 11px;max-width:calc(100% - var(--pane) - var(--left) - var(--right) - 12px)}
+body.land #skd{min-height:max-content;line-height:1.2;text-wrap:balance}
+body.land #skd b{font-size:clamp(19px,calc(5 * var(--vh)),28px)}
+body.land #skd span,body.land #skp p{font-size:clamp(12px,calc(3.1 * var(--vh)),16px)}
+
+body.land #skt,body.land #skg{gap:10px}
+body.land #skt button{grid-template-columns:auto 1fr;gap:4px;min-height:46px;font-size:12px;padding:3px 5px}
+body.land #skt b{font-size:clamp(12px,calc(3.1 * var(--vh)),17px)}
+body.land #skt .ic{width:clamp(28px,calc(8 * var(--vh)),52px);height:clamp(28px,calc(8 * var(--vh)),52px)}
+body.land #skg button{padding:3px 0;min-height:clamp(51px,calc(14.5 * var(--vh)),100px);gap:1px;font-size:clamp(11px,calc(2.9 * var(--vh)),16px)}
+body.land #skg .ic{width:clamp(28px,calc(8 * var(--vh)),58px);height:clamp(28px,calc(8 * var(--vh)),58px)}
+body.land #skg b{line-height:1.08;letter-spacing:-.05em}
+body.land #skg svg{top:15%;width:20px}
+body.land #skg u{font-size:11px;padding:2px 4px}
+body.land #skx,body.land #next,body.land #end .row button{height:clamp(45px,calc(11 * var(--vh)),58px);font-size:clamp(16px,calc(4 * var(--vh)),21px)}
+body.land #end>div{grid-template-rows:auto minmax(0,1fr);gap:9px;position:relative}
+body.land #end .hd{grid-row:1}
+body.land #score{font-size:clamp(32px,calc(8 * var(--vh)),54px)}
+body.land #end h2{font-size:clamp(17px,calc(4.2 * var(--vh)),24px)}
+body.land #grade{font-size:clamp(50px,calc(12 * var(--vh)),82px)}
+body.land #facts{grid-row:2;overflow:auto;touch-action:pan-y;gap:1px;font-size:clamp(12px,calc(3 * var(--vh)),16px);line-height:1.25}
+body.land #facts small{font-size:.94em}
+body.land #place:empty{display:none}
+body.land #place .lnk{min-height:46px}
+body.land #place,body.land #newb{position:absolute;right:calc(100% + 14px);bottom:0;width:min(80%,310px,calc(var(--w) - var(--pane) - var(--left) - var(--right) - 22px));border-radius:13px;background:#241b2ede;color:white;font-size:14px;line-height:1.4}
+body.land #newb{top:0;bottom:auto;background:#ff5a2e}
+body.land #end .row{gap:10px}
+body.land #lup{padding:3px 7px;font-size:12px}
+body.land #end .row .go{font-size:clamp(14px,calc(3.7 * var(--vh)),18px)}
+/* 길게 이어지는 목록만 넘긴다 */
+body.land #box{max-width:680px;padding:12px 14px 16px;gap:10px}
+body.land #box h2{font-size:23px}
+body.land #box .go,body.land #box .lnk,body.land #box .tabs button{height:46px}
+body.land #box :is(.tabs,.sw,.br>div){gap:10px}
+body.land #box .br>div{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+body.land #box button{touch-action:pan-y}
+body.land #box:has(.pages){grid-template-rows:auto minmax(0,1fr) auto}
+body.land #box .pages{display:grid!important;align-content:start;gap:12px;overflow:auto;touch-action:pan-y}
+body.land #box .pages>*{min-width:0}
+body.land #box:has(#rl){padding:8px 8px 13px;grid-template-columns:minmax(261px,1fr) 1fr;grid-template-rows:auto auto auto auto auto;align-content:start;column-gap:13px;row-gap:9px}
+body.land #box:has(#rl)>h2{grid-column:1/-1}
+body.land #box:has(#rl)>.tabs{grid-column:1;gap:9px}
+body.land #box:has(#rl)>.em{grid-column:2;grid-row:1;font-size:11px;align-self:center}
+body.land #box:has(#rl) .tabs:nth-child(5){grid-column:2;grid-row:2}
+body.land #box:has(.tabs:nth-child(5)) #rl{grid-row:3;height:48px}
+body.land #box:has(.tabs:nth-child(5)) .tabs:nth-child(5){align-self:start}
+body.land #box:has(.em+#rl)>h2{grid-column:1;font-size:18px}
+body.land #box:has(#rl)>[data-a=shut]{grid-column:2;grid-row:4}
+body.land #box:has(#rl) .st{grid-template-columns:repeat(5,1fr);gap:9px}
+body.land #rl{grid-column:2;grid-row:2/4;height:156px}
+body.land #rl li.no img{display:none}
+body.land #box:has(#f){grid-template-columns:1fr 1fr;max-width:530px}
+body.land #box:has(#f)>:is(h2,form){grid-column:1/-1}
+body.land #f{grid-template-columns:1fr 1fr}
+body.land #f :is(p,button){grid-column:1/-1}
+body.land #f .er:empty{display:none}
+body.land #box:has(.nsk) .nsk .ic{width:70px;height:70px}
+body.land #box:has(.nsk){grid-template-columns:1fr 1fr;gap:10px}
+body.land #box:has(.nsk)>:is(h2,.nsk){grid-column:1/-1}
+body.land #box .nsk{gap:3px}
+body.land #box .nsk p{text-align:center}
+body.land #box .nsk b{font-size:23px}
+
+/* 앱 단추 사이에는 길 막대나 수정만 둔다 */
+body.land.bar #app{--top:max(67px,calc(var(--t) + 8px))}
+body.land.bar #title .tops{top:max(var(--top),calc(22px + clamp(45px,calc(11 * var(--vh)),82px)))}
+body.land.bar #boss,body.land.bar #road{left:calc(var(--l) + 133px);right:calc(var(--r) + 133px)}
+body.land.bar #boss{top:14px}
+body.land.bar #road{top:25px}
+body.land.bar #say,body.land.bar #say.maru{top:calc(var(--top) + 52px)}
+body.land.bar #title .bot{position:static}
+body.land.bar #title #info{grid-row:1}
+body.land.bar #end>div{padding:7px 10px 10px}
+body.land.bar #end:has(#lup:not([hidden])) #lup{position:absolute;right:calc(100% + 14px);bottom:0;width:calc(var(--w) - var(--pane) - var(--left) - var(--right) - 22px);max-width:270px}
+body.land.bar #end #grade{font-size:44px}
+body.land.bar #end #score{font-size:28px}
+body.land.bar #end #lup{padding:1px 5px}
+body.land.bar #end #lup b{font-size:17px}
+body.land.bar #end:not([hidden])~.ver{left:var(--left);transform:none}
+body.land.bar #title #pick{position:absolute;top:13px;left:calc(var(--l) + 62px);right:calc(var(--r) + 132px);max-width:var(--pane);margin:auto}
+body.land.bar #title #pick button{height:clamp(45px,calc(11 * var(--vh)),82px)}
+/* 제목은 순위와 소리 단추 오른쪽에 둔다. 좁거나 이름 단추까지 있으면 그 아래 한 줄로 내린다 */
+body.land.bar #title{--row:max(var(--top),calc(22px + clamp(45px,calc(11 * var(--vh)),82px)))}
+body.land.bar #title h1{top:var(--row);left:calc(var(--left) + 122px);width:auto;height:46px;display:flex;align-items:center;font-size:min(calc(11.5 * var(--vh)),56px,calc((var(--w) - var(--pane) - var(--left) - var(--right) - 136px)/5.7))}
+body.land.bar:where(:not(.turn)) #title:has(#acct:not([hidden])) h1{top:calc(var(--row) + 49px);left:var(--left);height:34px;font-size:clamp(28px,calc(8.6 * var(--vh)),36px)}
+/* 가로 화면에서는 긴 쪽이 너비이고 짧은 쪽이 높이다 */
+@media(max-width:760px) and (max-height:760px){body.land.bar #title h1{top:calc(var(--row) + 49px);left:var(--left);height:34px;font-size:clamp(28px,calc(8.6 * var(--vh)),36px)}}
+@media(max-height:400px),(max-width:400px){body.land #title:not([hidden])~.ver{left:var(--left);transform:none}}
+@media(max-height:350px),(max-width:350px){
+ body.land #app{--gap:5px;--foot:calc(var(--b) + 8px)}
+ body.land #stages button,body.land #title #go,body.land #dif button{height:44px}
+ body.land #stg{gap:2px}
+}
+body.land.bar #title #snd :is(span,u){display:none}
+body.land.bar #title #snd{width:48px}
+body.land.bar #title #go{height:46px}
+body.land.bar #title #grow,body.land.bar #title #sks{height:clamp(46px,calc(12 * var(--vh)),76px)}
+body.land.bar #title #stg{gap:4px}
+body.land.bar #combo{top:calc(var(--top) + 54px)}
+body.land.bar #praise{top:calc(var(--top) + 92px)}
+
+/* 단추가 두 줄이 되면 제목도 그만큼 내려간다 */
+body.turn #title{display:grid;grid-template-columns:minmax(0,1fr) var(--pane);grid-template-rows:auto 1fr;column-gap:22px;align-items:start}
+body.turn #title .bot{grid-column:2;grid-row:1/3;align-self:center}
+body.turn #title .tops{position:relative;inset:auto;width:100%;gap:8px;flex-wrap:wrap}
+body.turn.bar #title .tops{top:auto;margin-top:calc(var(--row) - var(--top))}
+body.turn #title .sb{font-size:13px;padding-inline:6px}
+body.turn #title #acct{order:1;flex:1 1 64px;max-width:180px}
+body.turn #title #snd span{display:none}
+body.turn #title #sndtip{max-width:calc(var(--w) - var(--pane) - var(--left) - var(--right) - 22px);bottom:calc(var(--b) + 26px)}
+body.land.turn #title h1{position:static;display:block;width:100%;height:auto;margin-top:16px;font-size:min(calc(13.5 * var(--vh)),calc((var(--w) - var(--pane) - var(--left) - var(--right) - 22px)/6))}
+body.turn #pause .turnBtn{grid-column:1/-1;order:1}
+body.turn #skg{overflow:auto;min-height:0}
+/* 순위 창이 낮아도 닫기는 아래에 남긴다 */
+body.turn #box:has(#rl)>[data-a=shut]{position:sticky;bottom:0}
+/* 두 칸이 안 들어가는 정사각형 창에서는 아래로 잇는다 */
+body.turn.tight #box:has(#rl){display:flex;flex-direction:column}
+body.turn.tight #box:has(#rl)>*{flex:none}
+body.turn.tight #title{display:flex;align-items:center;justify-content:flex-start;overflow:auto;pointer-events:auto}
+body.turn.tight #title>*{flex:none}
+body.turn.tight #title .tops{margin:0}
+body.turn.tight #title #sndtip{position:static;order:2;max-width:100%}
+body.turn.tight #title #sndtip:not(.on){display:none}
+body.turn.tight #title h1{font-size:min(38px,calc(var(--w)*.12));margin-bottom:20px}
+body.turn.tight #title .bot{width:100%}
+body.turn.tight #title #pick{position:static;width:100%}
