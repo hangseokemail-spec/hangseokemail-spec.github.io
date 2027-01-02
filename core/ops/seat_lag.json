@@ -1,35 +1,35 @@
 {
- "at": "2027-01-03T02:20+09:00",
+ "at": "2027-01-03T02:30+09:00",
  "state": "늦음",
  "warn_min": 30,
  "alarm_min": 45,
  "waiting": 2,
  "late": [
   {
-   "job": "agy-usage",
+   "job": "cover-watch",
    "why": "cron",
-   "since": "2027-01-03T01:47+09:00",
-   "min": 33
+   "since": "2027-01-03T02:00+09:00",
+   "min": 30
   }
  ],
  "queue": [
-  "agy-usage",
-  "cover-watch"
+  "cover-watch",
+  "now"
  ],
  "running": [
   {
    "job": "backup-drive",
    "since": "2027-01-03T01:48+09:00",
-   "min": 32
+   "min": 42
   },
   {
    "job": "bank-take",
-   "since": "2027-01-03T02:20+09:00",
+   "since": "2027-01-03T02:30+09:00",
    "min": 0
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-03T02:20+09:00",
+   "since": "2027-01-03T02:30+09:00",
    "min": 0
   }
  ],
