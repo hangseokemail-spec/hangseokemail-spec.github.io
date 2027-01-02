@@ -1,53 +1,45 @@
 {
- "at": "2027-01-02T18:21+09:00",
+ "at": "2027-01-02T18:31+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 8,
+ "waiting": 6,
  "late": [
-  {
-   "job": "agent-tasks",
-   "why": "watch",
-   "since": "2027-01-02T12:30+09:00",
-   "min": 350
-  },
   {
    "job": "finance-map-daily",
    "why": "watch",
    "since": "2027-01-02T16:32+09:00",
-   "min": 108
+   "min": 118
   },
   {
    "job": "report-global",
    "why": "cron",
    "since": "2027-01-02T17:00+09:00",
-   "min": 81
+   "min": 91
   }
  ],
  "queue": [
-  "agent-tasks",
   "finance-map-daily",
   "report-global",
   "hq-letter-api",
   "report-card",
   "now",
-  "wealth-book",
-  "finance-map-put"
+  "daily-ask"
  ],
  "running": [
   {
    "job": "disk-watch",
    "since": "2027-01-02T18:13+09:00",
-   "min": 8
+   "min": 17
   },
   {
-   "job": "daily-ask",
-   "since": "2027-01-02T18:19+09:00",
-   "min": 1
+   "job": "agent-tasks",
+   "since": "2027-01-02T18:30+09:00",
+   "min": 0
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T18:21+09:00",
+   "since": "2027-01-02T18:30+09:00",
    "min": 0
   }
  ],
@@ -56,8 +48,8 @@
   "light2",
   "repo-hangseokemail-spec.github.io@main+ops",
   "repo-hangseokemail-spec.github.io@main+watch",
+  "repo-hangseokemail-spec.github.io@main",
   "repo-news-data@main",
-  "repo-seoks-ledger@main+dask",
   "server"
  ],
  "letter_at": "2027-01-02T17:40+09:00"
