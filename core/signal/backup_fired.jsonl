@@ -675,3 +675,7 @@
 {"rel": "core/signal/hq/inbox/20270102-0714-b-결과.md", "at": "2027-01-02T14:54:50+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20270102-0858-b-결과.md", "at": "2027-01-02T14:54:50+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20270102-1217-A한도-order-exec.md", "at": "2027-01-02T14:54:50+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20270102-0056-b-결과.md", "at": "2027-01-02T15:22:22+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20270102-0109-b-결과.md", "at": "2027-01-02T15:22:22+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20270102-0916-b-결과.md", "at": "2027-01-02T15:22:22+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20270102-1008-b-결과.md", "at": "2027-01-02T15:22:22+09:00", "app": "hq", "status": "fired", "http": 200}
