@@ -22198,19 +22198,36 @@
     }
    ],
    "cmd": [
-    "python3 core/ops/fresh_map.py run --hub . --ledger \"$RUNNER_TMP/ledger\" --root \"$RUNNER_ROOT\" --health /srv/seoks/state/radar-data/finance-map/health.json"
+    "python3 core/ops/fresh_map.py run --hub . --ledger \"$RUNNER_TMP/ledger\" --root \"$RUNNER_ROOT\" --health /srv/seoks/state/radar-data/finance-map/health.json",
+    "timeout 30 python3 core/data/info.py index --ledger \"$RUNNER_TMP/ledger\" || echo \"정보 창구 목록을 못 만듦, 다음 회차에\""
    ],
    "timeout_min": 2,
    "where": "server",
    "mem_mb": 30,
    "est_min": 1,
    "own_clone": "watch",
-   "commit": {
-    "paths": [
-     "core/ops/fresh_map.json"
-    ],
-    "message": "자료 기준일 점검 {kst_hm}(서버 fresh-map)"
-   },
+   "commit": [
+    {
+     "paths": [
+      "core/ops/fresh_map.json"
+     ],
+     "message": "자료 기준일 점검 {kst_hm}(서버 fresh-map)"
+    },
+    {
+     "paths": [
+      "core/data/pool/index.json",
+      "core/data/pool/score.json"
+     ],
+     "message": "정보 창구 목록 {kst_hm}(서버 fresh-map)"
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "pool/index.json"
+     ],
+     "message": "정보 창구 비공개 목록 {kst_hm}(서버 fresh-map)"
+    }
+   ],
    "note": "12/25 석스님 \"데이터 신선도 생명이야\"·\"문제 생기는 부분을 금융앱 노선도에 실시간으로 표기하라고 해.. 나도 즉시즉시 보고 처리하게\": 노선도 28자리마다 화면 자료의 마지막 기준일·나이·작업 마지막 성공·멈춤 칸을 보고(core/ops/fresh_map.py) 다른 감시(seat-lag·app-fresh·copy-check) 문제와 함께 노선도 health.json(items·issues·done, 노선도 스레드와 맞춘 형식)에 5분마다 씀. 공개 core/ops/fresh_map.json은 바뀌었거나 3시간마다. 읽기만, 몇 초"
   },
   {

@@ -747,6 +747,25 @@ def go(r):
     return ''
 
 
+def pool_tab(ix):
+    """금융 앱이 만들어 창구에 낸 정보(core/data/POOL.md). 공개 목록과 비공개 목록을 한 표로. 시트는 석스님만 보신다"""
+    apps, out = [a for d in ix for a in d.get('apps', [])], []
+    if not apps:
+        return out
+    name = {a['app']: a['name'] for a in apps}
+    out += [[('제목', '앱이 만든 정보')], ['금융 앱이 분석해서 만든 것을 다른 앱이 가져다 쓰도록 모은 목록입니다. 회사 기호나 주제로 찾으시면 됩니다.'], [], ['만든 앱', '쓸 수 있는 것', '가져다 쓰는 앱', '마지막으로 낸 때']]
+    out += [[a['name'], a['live'], ', '.join(name.get(r, r) for r in a['readers']) or ('빨강', '아직 없음'), str(a['at'])[:16].replace('T', ' ')] for a in apps]
+    fix = [f for d in ix for f in d.get('fix', [])]
+    out += [[], ['틀린 것을 거둬 다시 만들어야 하는 정보', len(fix), ', '.join(sorted({name.get(f['app'], f['app']) for f in fix})) or '없음'], []]
+    out.append([('굵게', h) for h in ('제목', '만든 앱', '회사', '주제', '만든 날', '쓸 수 있는 날', '종류', '보는 쪽', '쓰인 횟수')])
+    see = {'up': '좋게 봄', 'down': '나쁘게 봄', 'mixed': '엇갈림'}
+    for r in sorted((dict(zip(d['cols'], r)) for d in ix for r in d.get('rows', [])), key=lambda r: (r['day'], r['id']), reverse=True):
+        s = r['side']
+        s = '회사마다 다름' if isinstance(s, dict) and len(set(s.values())) > 1 else see.get(next(iter(s.values()), None) if isinstance(s, dict) else s, '')
+        out.append([r['h'], name.get(r['app'], r['app']), ', '.join(r['firms']), ', '.join(r['topic']), r['day'], r['until'], r['kind'], s, r['used']])
+    return out
+
+
 def sheets(led, st):
     conf = load(os.path.join(led, 'bank/자리.json'), {})
     gs, ms, made = conf.get('갈래', []), st.get('갈래', {}), rows(led)
@@ -778,8 +797,9 @@ def sheets(led, st):
     four = [[('굵게', h) for h in ('제목', '낸 곳', '날짜', '요지', '회사', '주제', '쪽')]]
     for c in sorted(load(os.path.join(led, 'reports/cards/index.json'), {}).get('cards', {}).values(), key=lambda c: c.get('date', ''), reverse=True):
         four.append([c.get('title', ''), c.get('broker', ''), c.get('date', ''), c.get('thesis', ''), ', '.join(c.get('tickers') or []), ', '.join(c.get('tags') or []), c.get('pages', '')])
+    five = pool_tab([load(os.path.join(HUB, 'core/data/pool/index.json'), {}), load(os.path.join(led, 'pool/index.json'), {})])
     return [('한눈에', [26, 9, 46, 40, 18, 16, 8, 9, 22], one), ('만든 것', [30, 13, 60, 38, 22, 12, 22, 7, 9, 26, 10], two),
-            ('날마다 모으는 것', [40, 36, 10, 17, 30, 50, 50], three), ('읽은 리포트', [44, 16, 11, 80, 26, 34, 6], four)]
+            ('날마다 모으는 것', [40, 36, 10, 17, 30, 50, 50], three), ('읽은 리포트', [44, 16, 11, 80, 26, 34, 6], four)] + ([('앱이 만든 정보', [56, 20, 24, 30, 11, 11, 12, 10, 10], five)] if five else [])
 
 
 def publish(st, data):
