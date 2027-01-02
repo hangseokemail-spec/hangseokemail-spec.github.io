@@ -1,0 +1,8 @@
+{
+ "job": "polish-daily",
+ "why": "cron",
+ "slot": "21:50",
+ "slot_date": "2027-01-02",
+ "changed": [],
+ "at": "2027-01-02T23:58:32+09:00"
+}
