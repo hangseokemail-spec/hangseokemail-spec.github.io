@@ -1,5 +1,5 @@
 {
- "at": "2027-01-03T03:31+09:00",
+ "at": "2027-01-03T03:51+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
@@ -9,19 +9,19 @@
    "job": "now",
    "why": "cron",
    "since": "2027-01-03T02:10+09:00",
-   "min": 81
+   "min": 101
   },
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2027-01-03T02:47+09:00",
-   "min": 44
+   "min": 64
   },
   {
    "job": "cover-watch",
    "why": "cron",
    "since": "2027-01-03T03:00+09:00",
-   "min": 31
+   "min": 51
   }
  ],
  "queue": [
@@ -33,16 +33,16 @@
   {
    "job": "backup-drive",
    "since": "2027-01-03T02:51+09:00",
-   "min": 39
-  },
-  {
-   "job": "dangol-put",
-   "since": "2027-01-03T03:31+09:00",
-   "min": 0
+   "min": 59
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-03T03:31+09:00",
+   "since": "2027-01-03T03:51+09:00",
+   "min": 0
+  },
+  {
+   "job": "wealth-acct-ai",
+   "since": "2027-01-03T03:51+09:00",
    "min": 0
   }
  ],
@@ -51,7 +51,7 @@
   "light2",
   "repo-hangseokemail-spec.github.io@main+watch",
   "repo-hangseokemail-spec.github.io@main",
-  "repo-seoks-ledger@main+map",
+  "repo-seoks-ledger@main+wai",
   "server"
  ],
  "letter_at": "2027-01-03T02:40+09:00"
