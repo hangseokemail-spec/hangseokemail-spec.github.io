@@ -15188,6 +15188,7 @@
     "about": "1/2 큰 자리를 긴 물음(daily-ask, 80분까지)이 쥔 동안 표가 40분 넘게 묵어, 그때는 작은 자리에서 잰다",
     "big_busy_min": 5,
     "stale_min": 30,
+    "second": true,
     "free_mb": 450
    },
    "cmd": [

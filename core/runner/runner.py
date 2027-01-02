@@ -629,11 +629,11 @@ def big_busy():
     return not k.ok
 
 
-def light_pass(job, js, sched, now):
+def light_pass(job, js, sched, now, second=False):
     """큰 작업이라도 작은 자리에서 돌려도 되나(작업표 light_if, 12/19 배포): 큰 자리가 지금 차 있고 — 그 상태로 big_busy_min분 넘게 차례를 못 봤거나
     (긴 작업·멈춤) 이 작업의 마지막 성공이 stale_min분을 넘었고 — 남은 메모리가 free_mb 이상일 때만. 큰 자리가 비어 있으면 거기서 돈다."""
     c = job.get('light_if')
-    if not c:
+    if not c or (second and not c.get('second')):   # 1/2: 둘째 자리는 light_if.second를 켠 몇 초짜리만(남은 사용량 재기 20초가 긴 작업 둘 뒤에서 한 시간 넘게 밀림)
         return False
     def old(t, m):
         try:
@@ -1255,11 +1255,11 @@ def pending_gap(job, p):
     return min([x or 0 for x in g]) if g else job.get('min_gap_min')
 
 
-def light_wants(job):
+def light_wants(job, second=False):
     """작은 자리가 이 작업(light_if)의 원격까지 봐야 하나 — 잠금 없이 어림으로(평소엔 안 봐서 git 호출을 아낌)."""
     sched = jload(root('state', 'sched.json')) or {}
     js = ((jload(state_path(lane_of(job))) or {}).get('jobs') or {}).get(job['name'], {})
-    return light_pass(job, js, sched, now_kst())
+    return light_pass(job, js, sched, now_kst(), second)
 
 
 def slot_day_ok(job, js, now):
@@ -2576,7 +2576,7 @@ def _tick(lane, guard):
                 pull_control()
             pick = None
             guard.phase('원격 보기', PHASE_S)
-            watched = [j for j in jobs.values() if runnable(j) and (not light or is_light(j) or light_wants(j))]
+            watched = [j for j in jobs.values() if runnable(j) and (not light or is_light(j) or light_wants(j, second))]
             if not n_loop or time.time() - heads['_t'] > 20:    # 짧은 작업이 이어질 때 같은 것을 되묻지 않게
                 heads = remote_heads(watched)
             if not n_loop:
@@ -2630,7 +2630,7 @@ def _tick(lane, guard):
                 for name in names:
                     j = jobs[name]
                     ln = lane_of(j)
-                    if not runnable(j) or (light and not is_light(j) and (second or not light_pass(j, sts[ln]['jobs'].get(name, {}), sched, now))):
+                    if not runnable(j) or (light and not is_light(j) and not light_pass(j, sts[ln]['jobs'].get(name, {}), sched, now, second)):
                         continue
                     if busy_light and busy_light != name and (j.get('mem_mb') or 0) >= SERVER.get('heavy_mb', 200):
                         full = False
@@ -2764,7 +2764,7 @@ def _tick(lane, guard):
                 hard, res = e, {'ok': False, 'status': 'fail', 'rc': 124, 'note': str(e)[:160], 'pushed': False}
             finally:
                 drop_locks(lk)
-                if big_in_light:
+                if big_in_light and not second:   # 둘째 자리는 적지 않았으니 첫째 자리의 기록을 지우지 않는다
                     jdump({}, root('state', 'light_pass.json'))
             res['seat'] = lane if light else 'big'
             guard.phase('끝 기록', PHASE_S)
