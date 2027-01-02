@@ -19,7 +19,7 @@ import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTa
 import { duelScreen, VIEWS } from './duel.js?v=20261224f';
 import { askMode, askScreen, bindAsk, showAsk } from './today.js?v=20261231f';
 import { renderPb, gateOf, pbState } from './pb.js?v=20261231f';
-import { renderLook, openEdit, editing } from './look.js?v=20270101a';
+import { renderLook, openEdit, editing } from './look.js?v=20270102a';
 import { pull as pullLive, live, ysym } from './live.js?v=20261225b';
 import { mkOf, isOpen, every, goodFx, prevDay, closeOn, assetOf, stampOf } from './total.js?v=20261225b';
 import { watchCos } from './colink.js?v=20261211b';
