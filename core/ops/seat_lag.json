@@ -1,61 +1,54 @@
 {
- "at": "2027-01-02T13:32+09:00",
+ "at": "2027-01-02T13:44+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 10,
+ "waiting": 13,
  "late": [
-  {
-   "job": "radar-yf",
-   "why": "cron",
-   "since": "2027-01-02T08:45+09:00",
-   "min": 287
-  },
   {
    "job": "finance-map-daily",
    "why": "watch",
    "since": "2027-01-02T09:46+09:00",
-   "min": 225
+   "min": 238
   },
   {
    "job": "firm-think",
    "why": "after",
    "since": "2027-01-02T09:46+09:00",
-   "min": 225
+   "min": 238
   },
   {
    "job": "kick-weave",
    "why": "after",
    "since": "2027-01-02T11:27+09:00",
-   "min": 124
+   "min": 137
   },
   {
    "job": "top100-call-key",
    "why": "after",
    "since": "2027-01-02T11:56+09:00",
-   "min": 95
+   "min": 108
   },
   {
    "job": "radar-ko",
    "why": "after",
    "since": "2027-01-02T11:56+09:00",
-   "min": 95
+   "min": 108
   },
   {
    "job": "agent-tasks",
    "why": "watch",
    "since": "2027-01-02T12:30+09:00",
-   "min": 61
+   "min": 74
   },
   {
    "job": "hq-letter-api",
    "why": "watch",
    "since": "2027-01-02T12:30+09:00",
-   "min": 61
+   "min": 74
   }
  ],
  "queue": [
-  "radar-yf",
   "finance-map-daily",
   "firm-think",
   "kick-weave",
@@ -64,33 +57,29 @@
   "agent-tasks",
   "hq-letter-api",
   "agy-usage",
-  "wealth-acct-ai"
+  "daily-ask",
+  "finance-map",
+  "finance-map-put",
+  "wealth-acct-ai",
+  "wealth-acct"
  ],
  "running": [
   {
-   "job": "disk-watch",
-   "since": "2027-01-02T13:13+09:00",
-   "min": 19
-  },
-  {
-   "job": "daily-ask",
-   "since": "2027-01-02T13:28+09:00",
-   "min": 3
+   "job": "radar-yf",
+   "since": "2027-01-02T13:43+09:00",
+   "min": 1
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T13:32+09:00",
+   "since": "2027-01-02T13:44+09:00",
    "min": 0
   }
  ],
  "held": [
   "light",
   "light2",
-  "repo-hangseokemail-spec.github.io@main+ops",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-news-data@main",
-  "repo-seoks-ledger@main+dask",
-  "repo-seoks-ledger@main+hint",
+  "repo-hangseokemail-spec.github.io@main+yf",
   "server"
  ],
  "letter_at": "2027-01-02T13:32+09:00"
