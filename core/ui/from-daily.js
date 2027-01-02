@@ -11,7 +11,7 @@
     const off = new Set(arr(d.off).filter(Boolean)), app = d.app || a, an = d.name || app, au = d.url || '';
     return arr(d.items).filter(x => x && !off.has(x.id)).map(x => ({ ...x, _app: app, _name: an, _url: au, facts: arr(x.facts).filter(f => f?.t && !off.has(f.id) && (f.num == null || f.num.kind === '실제')) }));
   }).catch(() => { delete got[a]; return [] });
-  const of = (t, self) => Promise.all((self ? APPS.filter(a => a !== self) : ['daily']).map(pull)).then(S => S.flat().filter(x => arr(x.firms).includes(t)).sort((a, b) => String(b.day ?? '').localeCompare(String(a.day ?? ''))));
+  const of = (t, self) => Promise.all((self ? APPS.filter(a => a !== self) : ['daily']).map(pull)).then(S => S.flat().filter(x => arr(x.firms).includes(t)).sort((a, b) => String(b.day ?? '').localeCompare(String(a.day ?? '')))).then(L => { const first = L.filter((x, i) => L.findIndex(y => y._app === x._app) === i); return [...first, ...L.filter(x => !first.includes(x))] });   // 앱마다 가장 새것 하나씩 먼저, 그다음 나머지
   const css = `.fdl{margin:auto;border:0;border-radius:16px;padding:0;width:min(620px,calc(100vw - 24px));max-height:min(720px,calc(100dvh - 32px));color:#1b2733;background:#fff;box-shadow:0 18px 50px #0b1a2b40;font:400 16px/1.6 Pretendard,system-ui,sans-serif;overflow:hidden}
 .fdl[open]{display:flex;flex-direction:column}.fdl::backdrop{background:#0b1a2b66}
 .fdl header{display:flex;align-items:center;gap:12px;padding:14px 12px 12px 20px;border-bottom:1px solid #e3e8ee}.fdl h2{margin:0;flex:1;font-size:19px;line-height:1.35}
@@ -19,7 +19,8 @@
 .fdl div{overflow:auto;padding:4px 20px 16px}.fdl article{padding:16px 0}.fdl article+article{border-top:1px solid #e3e8ee}
 .fdl h3 a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}.fdl h3{word-break:keep-all;margin:2px 0 10px;font-size:18px;line-height:1.4;text-wrap:balance}.fdl small{color:#5b6875;font-size:14px}
 .fdl dl{display:grid;grid-template-columns:78px 1fr;gap:8px 12px;margin:0}.fdl dt{grid-column:1;margin:0;padding:0;border:0;color:#5b6875;font-weight:600;font-size:15px}.fdl dd{grid-column:2;margin:0;padding:0;border:0;word-break:keep-all}.fdl dl>tf-j{display:none}.fdl dd p{margin:0 0 6px}.fdl dd b{font-weight:700}.fdl dd a{color:#24539b;font-size:14px;margin-left:6px}
-.fdl footer{padding:0 20px 14px}.fdl footer a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:#1b2733;color:#fff;text-decoration:none;font-weight:600}`;
+.fdl .go{display:inline-flex;align-items:center;min-height:44px;color:#24539b;font-size:15px;font-weight:600}
+@media(max-width:600px){.fdl dl{grid-template-columns:1fr;gap:2px}.fdl dd{grid-column:1}.fdl dd+dt{margin-top:8px}}`;
   const su = f => arr(f.src).map(s => web(s?.u)).find(Boolean), lnk = (u, s) => u ? `<a href="${esc(u)}"${web(u) ? ' target="_blank" rel="noopener"' : ''}>${s}</a>` : s;
   const src = f => { const u = su(f); return u ? lnk(u, '출처') : '' }, factsOf = (x, t) => x.facts.filter(f => f.firms == null || Array.isArray(f.firms) && (!f.firms.length || f.firms.includes(t)));
   const one = (x, t, onlyD) => {
@@ -27,7 +28,7 @@
     const F = factsOf(x, t), N = arr(x.next).filter(n => n?.t && arr(n.firms).includes(t)), row = (k, v) => v ? `<dt>${esc(k)}</dt><dd>${v}</dd>` : '';
     const href = isD ? (at ? `/daily/#${at}` : '') : (F.map(su).find(Boolean) || loc(x._url));
     const meta = `${onlyD ? '' : `${esc(x._name)} · `}${esc(day(x.day))}${x.kind || isD ? ` ${esc(x.kind || '기사')}` : ''}`;
-    return `<article><small>${meta}</small><h3>${lnk(href, esc(x.h))}</h3><dl>${row('사실', F.map(f => `<p>${esc(f.t)}${f.when ? ` <small>${esc(f.when)}</small>` : ''}${src(f)}</p>`).join(''))}${row(isD ? 'Daily 의견' : `${x._name} 의견`, x.view ? esc(x.view) : '')}${row('볼 날', N.map(n => `<p><b>${esc(day(n.d))}</b> ${esc(n.t)}</p>`).join(''))}</dl></article>`;
+    return `<article><small>${meta}</small><h3>${lnk(href, esc(x.h))}</h3><dl>${row('사실', F.map(f => `<p>${esc(f.t)}${f.when ? ` <small>${esc(f.when)}</small>` : ''}${src(f)}</p>`).join(''))}${row(isD ? 'Daily 의견' : `${x._name} 의견`, x.view ? esc(x.view) : '')}${row('볼 날', N.map(n => `<p><b>${esc(day(n.d))}</b> ${esc(n.t)}</p>`).join(''))}</dl>${isD && !at ? '<a class="go" href="/daily/">Seoks Daily 열기</a>' : ''}</article>`;
   };
   function open(t, name, L, onlyD) {
     if (!box) {
@@ -35,11 +36,9 @@
       box = document.createElement('dialog'); box.className = 'fdl'; box.setAttribute('aria-labelledby', 'fdl-h'); document.body.append(box);
       box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-x]')) box.close() });
     }
-    const apps = new Set(L.map(x => x._app)), oneApp = apps.size === 1, to = onlyD && L.length === 1 && L[0].day === today() && /^[ar][1-9]$/.test(L[0].at) ? L[0].at : '';
-    const u0 = !onlyD && oneApp ? (loc(L[0]._url) || factsOf(L[0], t).map(su).find(Boolean)) : '';
+    const apps = new Set(L.map(x => x._app)), oneApp = apps.size === 1;
     const ttl = onlyD ? `Seoks Daily가 본 ${esc(name || t)}` : oneApp ? `${esc(L[0]._name)}에서 본 ${esc(name || t)}` : `다른 앱이 본 ${esc(name || t)}`;
-    const ftr = onlyD ? `<a href="/daily/${to ? '#' + to : ''}">${to ? '이 글 읽기' : 'Seoks Daily 열기'}</a>` : u0 ? lnk(u0, `${esc(L[0]._name)} 열기`) : '<a href="/">가판대 열기</a>';
-    box.innerHTML = `<header><h2 id="fdl-h">${ttl}</h2><button type="button" data-x>닫기</button></header><div tabindex="0">${L.map(x => one(x, t, onlyD)).join('')}</div><footer>${ftr}</footer>`;
+    box.innerHTML = `<header><h2 id="fdl-h">${ttl}</h2><button type="button" data-x>닫기</button></header><div tabindex="0">${L.map(x => one(x, t, onlyD)).join('')}</div>`;
     box.showModal(); box.querySelector('div').scrollTop = 0;
   }
   window.fromDaily = (t, el, name, then, self) => { if (!el || !t) return; el.hidden = true; const id = el._daily = {}; of(t, self).then(L => { if (!L.length || !el.isConnected || el._daily !== id) return;   // 그사이 다른 회사로 바뀌었으면 버린다
