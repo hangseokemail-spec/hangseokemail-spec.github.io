@@ -1,0 +1,16 @@
+--- 견본
++++ 고친 것
+@@ -37 +37 @@
+-let lagN=0,dcap=2;function size(){DPR=Math.min(devicePixelRatio||1,dcap);const w=innerWidth,h=innerHeight;cv.width=w*DPR;cv.height=h*DPR;W=Math.min(w,480);off=(w-W)/2;H=h;sea=H-318;tray=H-176}
++let lagN=0,dcap=2;function size(){DPR=Math.min(devicePixelRatio||1,dcap);const w=innerWidth,h=innerHeight;cv.width=w*DPR;cv.height=h*DPR;W=Math.min(w,480);off=(w-W)/2;H=h;sea=H-288;tray=H-146}
+@@ -98 +98 @@
+-function finish(){if(!dart)return;if(!dart.hit){lock=1.2;heat=Math.max(0,heat-.06)}newChip(chips[dart.i]);if(dart.hit>2&&!calm)firework(dart.hit);const dead=chips.find((c,i)=>i!=dart.i&&!bal.some(o=>o.p==c.v));if(dead&&Math.random()<.5)newChip(dead);if(dart.hit>1)texts.push({x:W/2,y:sea-70,t:`한 발에 ${dart.hit}개!`,l:1.1,m:1.1,z:34,k:1});dart=null}
++function finish(){if(!dart)return;if(!dart.hit){lock=2;heat=Math.max(0,heat-.06)}newChip(chips[dart.i]);if(dart.hit>2&&!calm)firework(dart.hit);const dead=chips.find((c,i)=>i!=dart.i&&!bal.some(o=>o.p==c.v));if(dead&&Math.random()<.5)newChip(dead);if(dart.hit>1)texts.push({x:W/2,y:sea-70,t:`한 발에 ${dart.hit}개!`,l:1.1,m:1.1,z:34,k:1});dart=null}
+@@ -147,2 +147,2 @@
+-function balloon(o,tt){const b=BB[o.c],m=IM[b.n],a=AN[o.an],am=IM[a.n],s=1+Math.max(-.2,Math.min(.2,o.q*.35)),sw=Math.sin(o.ph*1.3)*.16-o.vx*.002;g.save();g.translate(o.x,o.y);g.rotate(Math.sin(o.ph)*.05+o.vx*.0012);
+- g.save();g.translate(0,b.d-2);g.rotate(sw);g.strokeStyle=BL;g.lineWidth=2.4;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(5,8,0,16);g.stroke();g.translate(0,14);g.scale(a.k,a.k);g.drawImage(am,-a.x,-a.y);g.restore();
++function balloon(o,tt,pass){const b=BB[o.c],m=IM[b.n],a=AN[o.an],am=IM[a.n],s=1+Math.max(-.2,Math.min(.2,o.q*.35)),sw=Math.sin(o.ph*1.3)*.16-o.vx*.002;g.save();g.translate(o.x,o.y);g.rotate(Math.sin(o.ph)*.05+o.vx*.0012);
++ if(pass==0){g.save();g.translate(0,b.d-2);g.rotate(sw);g.strokeStyle=BL;g.lineWidth=2.4;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(5,8,0,16);g.stroke();g.translate(0,14);g.scale(a.k,a.k);g.drawImage(am,-a.x,-a.y);g.restore();g.restore();return}
+@@ -167 +167 @@
+- for(const o of bal)balloon(o,tt);
++ for(const o of bal)balloon(o,tt,0);for(const o of bal)balloon(o,tt,1);
