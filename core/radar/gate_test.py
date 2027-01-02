@@ -45,9 +45,9 @@ os.makedirs(os.path.join(D, 'tech')); json.dump({'rows': [[1]], 'mark': 7}, open
 st, b = get('/api/radar/screen', ck2); ok('고르기 표는 연 기기에만(1/1 17:01)', get('/api/radar/screen')[0] == 401 and get('/api/radar/screen', ck)[0] == 401 and st == 200 and json.loads(b)['d']['mark'] == 7 and json.loads(b)['s']['sets'])
 os.makedirs(os.path.join(D, 'lab')); lab = lambda *o: json.dump({'issues': [{'no': n, 'label': f'{n}호', 'date': d[:10], 'open': d, 'h': ['제목']} for n, d in o]}, open(os.path.join(D, 'lab', 'issues.json'), 'w'))
 [json.dump(f'<b>{n}호</b>', open(os.path.join(D, 'lab', f'{n}.json'), 'w')) for n in (1, 2, 3)]; L = '/api/radar/lab'; J = lambda p: (lambda r: (r[0], json.loads(r[1])))(get(p, ck2))
-lab((1, '2099-01-03T08:00:00+09:00')); soon = J(L); lab((1, '2026-01-03T08:00:00+09:00'), (2, '2026-01-10T08:00:00+09:00'), (3, '2099-01-17T08:00:00+09:00')); a = J(L); b = J(L + '/1'); z = J(L + '/3')
+lab((1, '2099-01-03T08:00:00+09:00')); soon = J(L); shut = J(L + '/1'); lab((1, '2026-01-03T08:00:00+09:00'), (2, '2026-01-10T08:00:00+09:00'), (3, '2099-01-17T08:00:00+09:00'), (4, '2026-01-24T8:00')); a = J(L); b = J(L + '/1'); z = J(L + '/3')
 ok('잡지는 연 기기에만, 여는 때가 지난 호만, 지난 호도', get(L)[0] == get(L + '/1')[0] == get(L, ck)[0] == 401 and soon[1]['soon'][:4] == '2099' and 'html' not in soon[1] and a[1]['no'] == 2 and a[1]['html'] == '<b>2호</b>'
-   and [x['no'] for x in a[1]['issues']] == [2, 1] and b[1]['html'] == '<b>1호</b>' and z[0] == 404 and get(L + '/x', ck2)[0] != 200)
+   and [x['no'] for x in a[1]['issues']] == [2, 1] and b[1]['html'] == '<b>1호</b>' and z[0] == shut[0] == J(L + '/4')[0] == 404 and get(L + '/x', ck2)[0] != 200)
 G = os.path.join(D, 'radar', 'gate.json'); os.rename(G, G + '.x'); ok('파일이 잠깐 없어도 그대로', g.ok(ck2) and not g.ok(ck) and not g.ok(old)); os.rename(G + '.x', G)
 ip = lambda said, via, peer='127.0.0.1': m.client_ip({'X-Radar-Client-IP': said, 'X-Forwarded-For': via}, peer)
 ok('주소: Cloudflare만 믿음', ip('1.1.1.1', CF) == '1.1.1.1' and ip('1.1.1.1', '8.8.8.8') == '8.8.8.8' and ip('1.1.1.1', '') == '1.1.1.1' and ip('1.1.1.1', '', '9.9.9.9') == '9.9.9.9'

@@ -1760,9 +1760,14 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 try:
                     with open(os.path.join(store.L, 'lab', 'issues.json'), encoding='utf-8') as f:
                         every = sorted(json.load(f)['issues'], key=lambda x: -x['no'])
-                    live = [x for x in every if dt.datetime.fromisoformat(x['open']) <= now()]
-                    if not live:
-                        return self._send(200, {'ok': True, 'soon': every[-1]['open']})
+                    live, wait = [], []
+                    for x in every:   # 여는 때를 못 읽는 호는 그 호만 빼고, 다른 호는 그대로 낸다
+                        try:
+                            (live if dt.datetime.fromisoformat(x['open']) <= now() else wait).append(x)
+                        except (KeyError, ValueError, TypeError):
+                            print('잡지 여는 때를 못 읽음:', x.get('no'), flush=True)
+                    if not live and wait and not lm[1]:
+                        return self._send(200, {'ok': True, 'soon': wait[-1]['open']})
                     it = next((x for x in live if not lm[1] or x['no'] == int(lm[1])), None)
                     if it is None:
                         return self._send(404, {'ok': False, 'error': '그 호가 없음'})
