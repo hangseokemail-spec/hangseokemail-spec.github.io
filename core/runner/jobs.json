@@ -20275,7 +20275,12 @@
     "top100-bot",
     "top100-bot@users.noreply.github.com"
    ],
+   "env_opt": [
+    "FINVIZ_KEY",
+    "FINVIZ_AUTH"
+   ],
    "cmd": [
+    "(cd \"$RUNNER_TMP/ledger\" && python3 tools/finviz_snap.py .) || echo 'Finviz 스냅샷 못 받음: 앞 스냅샷으로'",
     "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 scripts/rerank.py --site . --data d --snap \"$RUNNER_TMP/ledger/snap/finviz/screener.csv\""
    ],
    "timeout_min": 10,
@@ -20295,15 +20300,20 @@
       "meta.json"
      ],
      "message": "구성 목록 meta.top 새로 {kst_date}(토요일 순위 판정)"
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "snap/finviz"
+     ],
+     "message": "Finviz 스냅샷 {kst_date}(서버 top100-rank)"
     }
    ],
    "where": "server",
    "where_why": "Finviz 스냅샷(비공개 seoks-ledger snap)을 읽음 — 키 없음",
    "mem_mb": 80,
    "need_1201": "아니오",
-   "note": "12/19 석스님 17:05 \"순위 판정은 매주 토요일 기준\" — 토 09:20(미국 금요일 장 마감 뒤, 아침 창 끝난 뒤). 주중엔 순위로 넣고 빼지 않음. 새로 들어온 회사의 정식 보고서·100위 안 빈 곳은 O-top100-주간순위가 B 일감으로 따로 발행.",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "note": "1/2 석스님 \"150개 수집하자 앞으로\" → 150위까지, 다시 켬. freeze가 꺼져 있어 이 작업이 스냅샷을 주 한 번 스스로 받는다. 12/19 석스님 17:05 \"순위 판정은 매주 토요일 기준\" — 토 09:20(미국 금요일 장 마감 뒤, 아침 창 끝난 뒤). 주중엔 순위로 넣고 빼지 않음. 새로 들어온 회사의 정식 보고서·100위 안 빈 곳은 O-top100-주간순위가 B 일감으로 따로 발행."
   },
   {
    "name": "radar-api-card-1219",
