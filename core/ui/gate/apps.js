@@ -22,7 +22,7 @@ const APPS = {
   },
   tech: {
     // 자리마다 이름이 가장 긴 회사, 주가가 가장 비싼 회사, 상장한 지 얼마 안 된 회사, 지수
-    pages: J => { const d = J('tech/data/index.json'), R = d.rows.map(r => ({ t: r[0], n: r[1], px: r[2], st: r[4] })); return ['/tech/', '/tech/#SPY', ...pick(R, r => r.st, 'n', 'px').map(t => '/tech/#' + t)]; },
+    pages: J => { const d = J('tech/data/index.json'), R = d.rows.map(r => ({ t: r[0], n: r[1], px: r[2], st: r[4] })); return ['/tech/', '/tech/#지도', '/tech/#관심', '/tech/chart.html#SPY', ...pick(R, r => r.st, 'n', 'px').map(t => '/tech/#' + t)]; },
   },
   fund: {
     menu: 'nav a',
