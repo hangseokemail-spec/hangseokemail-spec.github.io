@@ -97,6 +97,7 @@ def faults(x, secret=False):
     bad += [f'{k}의 날짜가 틀림' for k in ('day', 'until') if (k == 'day' or x.get(k)) and not day(x.get(k))]
     bad += [f'{k}가 목록이 아님' for k in ('facts', 'firms', 'topic', 'next', 'from') if not isinstance(x.get(k) or [], list)]
     bad += [f'{k} 안에 글자가 아닌 것' for k in ('firms', 'topic', 'from') if isinstance(x.get(k), list) and any(not isinstance(i, str) for i in x[k])]
+    bad += [f'{k}가 글자가 아님' for k in ('by', 'view', 'against') if not isinstance(x.get(k) or '', str)]
     bad += ['볼 날의 꼴이 틀림'] if isinstance(x.get('next'), list) and any(not isinstance(n, dict) or not isinstance(n.get('firms') or [], list) for n in x['next']) else []
     if bad:
         return bad
@@ -112,6 +113,11 @@ def faults(x, secret=False):
     return bad
 
 
+def offs(d):
+    """거둔 번호. 꼴이 틀려도 거두라는 뜻은 살린다. 꼴은 check가 잡는다"""
+    return {i for k in ('off', 'cut') for L in [d.get(k) or []] for v in (L if isinstance(L, list) else [L]) for i in [v.get('id') if isinstance(v, dict) else v] if isinstance(i, str)}
+
+
 def ids(x):
     return [x['id'], *(f['id'] for f in x.get('facts') or [])]
 
@@ -119,7 +125,7 @@ def ids(x):
 def rows(D, hub, now=None):
     """낸 정보를 한 줄기로. 거둔 것과, 거둔 것을 가져다 쓴 것(from)은 몇 다리를 건넜어도 빠진다. (남은 것, 그 때문에 빠진 것)"""
     now, sec, good, fix = now or today(), sectors(hub), [], []
-    gone = {i for d, _ in D for i in [*(d.get('off') or []), *(d.get('cut') or [])]}
+    gone = {i for d, _ in D for i in offs(d)}
     # 꼴이 틀려 안 나오는 정보도 다리가 된다. 그래서 꼴을 보기 전에 먼저 퍼뜨린다
     raw = [(x, d['app'], s) for d, s in D for x in d['items'] if isinstance(x, dict) and isinstance(x.get('id'), str)]
     arr = lambda x, k: x[k] if isinstance(x.get(k), list) else []
@@ -255,10 +261,22 @@ def check(hub, now=None):
                 if i in seen:
                     bad.append(f"{d['app']} {i}: {seen[i]}의 번호와 겹침")
                 seen[i] = d['app']
-    known = set(seen) | {i for d, _ in D for i in [*(d.get('off') or []), *(d.get('cut') or [])]}
+    known = set(seen) | {i for d, _ in D for i in offs(d)}
+    bad += [f"{d['app']}: {k}는 번호를 글자로 적은 목록이어야 함" for d, _ in D for k in ('off', 'cut') if not isinstance(d.get(k) or [], list) or any(not isinstance(i, str) for i in d.get(k) or [])]
     # 비공개 정보의 번호가 공개 파일에 적히면 그것만으로 샌다. 지난 공개 번호와 가릴 수 없어 공개 앱이 낸 꼴인지로 본다
     bad += [f"{d['app']} {x['id']}: 가져온 번호 {i}가 공개 창구에 없음" for d, _ in D for x in d['items'] if not faults(x) for i in x.get('from') or [] if i not in known]
     return bad
+
+
+def private(ledger, hub=HUB):
+    """장부 자리로 공개 저장소를 잘못 주면 비공개 기록이 공개된다. 쓰기 전에 멈춘다"""
+    a, b = os.path.realpath(ledger), [os.path.realpath(h) for h in (hub, HUB)]
+    up = [a]
+    while os.path.dirname(up[-1]) != up[-1]:
+        up.append(os.path.dirname(up[-1]))
+    if any(u in b or os.path.exists(os.path.join(u, 'projects.json')) for u in up):   # 가판대 목록이 있는 곳은 허브다
+        raise SystemExit('장부 자리가 공개 저장소입니다: ' + ledger)
+    return ledger
 
 
 def lines(p):
@@ -269,16 +287,17 @@ def lines(p):
 def done(words, hub=HUB, ledger=None, now=None):
     """이미 한 일. 해 본 일(장부 pool/해본일.jsonl), 매매 시험(future/signal/시험장부.jsonl), 창구의 정보(지난 것까지), 석스뱅크의 자료에서 낱말이 모두 든 것.
     못 읽은 자리는 '없다'로 넘기지 않고 miss에 적는다"""
-    W, out, miss = [w.lower() for w in words], [], []
-    hit = lambda o: all(w in json.dumps(o, ensure_ascii=False).lower() for w in W)
+    W, out, miss = [w.strip().lower() for w in words if w.strip()], [], []
+    vals = lambda o: ' '.join(map(vals, o.values() if isinstance(o, dict) else o)) if isinstance(o, (dict, list)) else str(o)
+    hit = lambda o: bool(W) and all(w in vals(o).lower() for w in W)   # 칸 이름은 찾지 않는다
     for name, f in (('해 본 일', 'pool/해본일.jsonl'), ('매매 시험', 'future/signal/시험장부.jsonl'), ('자료', 'bank/목록.jsonl')):
         p = os.path.join(ledger or '', f)
         if not ledger or not os.path.exists(p):
             miss.append(name)
             continue
-        out += [{'where': name, 'day': r.get('날짜') or r.get('만든날') or '', 'what': r.get('이름') or r.get('무엇') or '', 'got': r.get('결과') or (r.get('무엇') if r.get('이름') else '') or '', 'why': r.get('왜') or '', 'at': r.get('자리') or ''} for r in lines(p) if hit(r)]
+        out += [{'where': name, 'day': str(r.get('날짜') or r.get('만든날') or ''), 'what': r.get('이름') or r.get('무엇') or '', 'got': r.get('결과') or (r.get('무엇') if r.get('이름') else '') or '', 'why': r.get('왜') or '', 'at': r.get('자리') or ''} for r in lines(p) if hit(r)]
     out += [{'where': '날마다 모으는 자료', 'day': str(i.get('last') or ''), 'what': i.get('name') or '', 'got': i.get('note') or '', 'why': '', 'at': i.get('where') or ''} for i in (load(hub, 'core/data/catalog.json') or {}).get('items') or [] if hit(i)]
-    out += [{'where': '창구', 'day': x['day'], 'what': x['h'], 'got': x.get('view') or '', 'why': '', 'at': x['id']} for x in rows(files(hub, ledger), hub, now)[0] if hit(x)]
+    out += [{'where': '창구(비공개)' if x['secret'] else '창구', 'day': x['day'], 'what': x['h'], 'got': x.get('view') or '', 'why': '', 'at': x['id']} for x in rows(files(hub, ledger), hub, now)[0] if hit(x)]
     return sorted(out, key=lambda r: r['day'], reverse=True), miss
 
 
@@ -286,12 +305,12 @@ def log(r, ledger, now=None):
     """해 본 일 한 줄. 안 된 일은 이유가 있어야 다음 사람이 다시 하지 않는다. 같은 줄은 두 번 적지 않는다"""
     if not isinstance(r, dict) or any(not isinstance(r.get(k), str) or not r[k].strip() for k in ('무엇', '결과', '자리')) or not isinstance(r.get('된것'), bool) or (not r['된것'] and not str(r.get('왜') or '').strip()):
         raise SystemExit('무엇, 결과, 자리, 된것(true나 false)이 있어야 하고 안 된 일에는 왜가 있어야 합니다')
-    p = os.path.join(ledger, 'pool/해본일.jsonl')
+    p = os.path.join(private(ledger), 'pool/해본일.jsonl')
     if os.path.exists(p) and any(o['무엇'] == r['무엇'] and o['결과'] == r['결과'] for o in lines(p)):
         return False
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, 'a', encoding='utf-8') as f:
-        f.write(json.dumps({'날짜': now or today(), **r}, ensure_ascii=False) + '\n')
+        f.write(json.dumps({**r, '날짜': r['날짜'] if day(r.get('날짜')) else now or today()}, ensure_ascii=False) + '\n')
     return True
 
 
@@ -309,7 +328,7 @@ if __name__ == '__main__':
     if o.what == 'find':
         print(json.dumps(find(o.firm, o.topic, o.since, o.kind, o.app, o.limit, o.old, o.hub, o.ledger), ensure_ascii=False, indent=1))
     elif o.what == 'done':
-        if not o.words:
+        if not ''.join(o.words).strip():
             q.error('찾을 낱말이 없습니다')
         L, miss = done(o.words, o.hub, o.ledger)
         for r in L[:o.limit]:
@@ -321,6 +340,7 @@ if __name__ == '__main__':
         print('적음. 장부를 올릴 것' if log(json.loads(o.words[0]), o.ledger) else '이미 적혀 있음')
     elif o.what == 'index':
         if o.ledger:
+            private(o.ledger, o.hub)
             put(os.path.join(o.hub, 'core/data/pool/score.json'), score(o.ledger))   # 눈마다 몇 번 가운데 몇 번 맞았나만. 공개된 글의 성적이다
         pub, sec = index(o.hub, o.ledger)
         a = put(os.path.join(o.hub, 'core/data/pool/index.json'), pub)

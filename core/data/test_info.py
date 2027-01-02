@@ -105,6 +105,17 @@ def run():
             info.log({**bad, '왜': ''}, t); raise AssertionError('이유 없는 안 된 일이 적힘')
         except SystemExit:
             pass
+
+    with tempfile.TemporaryDirectory() as t, tempfile.TemporaryDirectory() as led:   # 1/2 네온의 마지막 확인
+        h = hub(t, {'a': {'items': [item('a1', view='v'), item('a2', view='v', by=['A', 'B']), item('a3', view='남음')], 'off': 'a1'}, 'b': {'items': [item('b1', view='v')], 'off': [{'id': 'b1'}]}}, projects={'projects': []})
+        assert [v['item'] for v in info.find(hub=h, now=NOW)['views']] == ['a3'] and len(info.check(h, NOW)) == 3
+        for bad in (h, os.path.join(h, 'core/data'), info.HUB):
+            try:
+                info.log({'무엇': 'x', '결과': 'x', '자리': 'x', '된것': True}, bad); raise AssertionError('공개 자리에 적힘')
+            except SystemExit:
+                pass
+        info.log({'무엇': '숫자 날짜', '결과': 'x', '자리': 'x', '된것': True, '날짜': 20270102}, led, NOW)
+        assert info.done(['숫자'], h, led, NOW)[0][0]['day'] == NOW and info.done([''], h, led, NOW)[0] == info.done(['secret'], h, led, NOW)[0] == []
     print('통과')
 
 
