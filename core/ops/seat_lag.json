@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T15:10+09:00",
+ "at": "2027-01-02T15:30+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
@@ -9,37 +9,37 @@
    "job": "finance-map-daily",
    "why": "watch",
    "since": "2027-01-02T09:46+09:00",
-   "min": 324
+   "min": 343
   },
   {
    "job": "kick-weave",
    "why": "after",
    "since": "2027-01-02T11:27+09:00",
-   "min": 222
+   "min": 242
   },
   {
    "job": "top100-call-key",
    "why": "after",
    "since": "2027-01-02T11:56+09:00",
-   "min": 193
+   "min": 213
   },
   {
    "job": "radar-ko",
    "why": "after",
    "since": "2027-01-02T11:56+09:00",
-   "min": 193
+   "min": 213
   },
   {
    "job": "agent-tasks",
    "why": "watch",
    "since": "2027-01-02T12:30+09:00",
-   "min": 160
+   "min": 179
   },
   {
    "job": "hq-letter-api",
    "why": "watch",
    "since": "2027-01-02T12:30+09:00",
-   "min": 160
+   "min": 179
   }
  ],
  "queue": [
@@ -53,18 +53,13 @@
  ],
  "running": [
   {
-   "job": "api-exec",
-   "since": "2027-01-02T15:04+09:00",
-   "min": 6
+   "job": "inst-research",
+   "since": "2027-01-02T15:14+09:00",
+   "min": 16
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T15:10+09:00",
-   "min": 0
-  },
-  {
-   "job": "threads-post",
-   "since": "2027-01-02T15:10+09:00",
+   "since": "2027-01-02T15:30+09:00",
    "min": 0
   }
  ],
@@ -72,8 +67,7 @@
   "light",
   "light2",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-hangseokemail-spec.github.io@main",
-  "repo-seoks-ledger@main+watch",
+  "repo-seoks-ledger@main+long",
   "server"
  ],
  "letter_at": "2027-01-02T13:32+09:00"
