@@ -1,15 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-02T20:11:24+09:00",
+ "updated": "2027-01-02T21:44:36+09:00",
  "letters": {
-  "core/signal/hq/inbox/20270101-1717-안끝남-command-pickup.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2027-01-01T19:52:09+09:00",
-   "again": "2027-01-02T12:07:43+09:00",
-   "not_before": "2027-01-02T00:05:00+09:00",
-   "note": "하루 상한 40"
-  },
   "core/signal/hq/inbox/20270101-2020-감시-외부자리-일감통로.md": {
    "app": "hq",
    "status": "fired",
@@ -524,6 +516,12 @@
    "status": "fired",
    "at": "2027-01-02T20:11:24+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk7tuG7ZSKpWeX7Sh87"
+  },
+  "core/b/inbox/20270102-2141-A한도-gmail-daily.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2027-01-02T21:44:36+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk9GoB3azoLKcAMeZ8n"
   }
  }
 }
