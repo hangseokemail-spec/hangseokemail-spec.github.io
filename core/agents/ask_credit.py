@@ -82,23 +82,65 @@ def turned(p):
 
 
 def purses(status, plan, urgent):
-    """{회사: 오늘 더 써도 되는 돈}. 목록에 없는 충전금은 쓰지 않는다."""
-    out = {}
+    """{회사: 오늘 더 써도 되는 돈}. 목록에 없는 충전금은 쓰지 않는다.
+    오픈AI·구글처럼 한 회사에 크레딧이 여럿이면 지갑마다 사라지는 날로 몫을 내어 더한다(1/2: 앞 지갑이 비면 뒤 지갑이 안 쓰이던 것).
+    클로드는 통로가 키를 고르므로 앞의 것 하나만 본다."""
+    out, more = {}, {}
     for p in map(turned, plan):
         x = next((x for x in status.get('items') or [] if x.get('id') == p['id']), None)
-        if not x or not p.get('ok') or p['engine'] in out:
+        end, eng = dt.datetime.fromisoformat(p['end']), p['engine']
+        if not p.get('ok'):
             continue
-        if p['engine'] == 'claude':
-            if x.get('used_month', 0) >= p.get('month_cap', 200):
+        if eng == 'claude':
+            if not x or eng in out or x.get('used_month', 0) >= p.get('month_cap', 200):
                 continue                       # 통로도 이 키를 건너뛰고 다음 키로 간다
-            left = p['left'] - spent_after(p)
-        elif not x.get('usable') or not isinstance(x.get('left'), (int, float)):
+            out[eng] = round(quota(p['left'] - spent_after(p) - KEEP, end, urgent, used_today(eng, key=p.get('key'))), 2) if end > now() else 0
             continue
-        else:
+        if x:
+            if not x.get('usable') or not isinstance(x.get('left'), (int, float)):
+                continue
             left = x['left']
-        end = dt.datetime.fromisoformat(p['end'])
-        out[p['engine']] = round(quota(left - KEEP, end, urgent, used_today(p['engine'], key=p.get('key'))), 2) if end > now() else 0
+        elif p.get('seen') and isinstance(p.get('left'), (int, float)):
+            # 통로의 credits.json에 아직 없는 새 크레딧: 받은 뒤 이 회사에 쓴 돈을 모두 뺀다(덜 남은 쪽으로 셈)
+            left = max(0, p['left'] - spent_since(eng, p['seen']))
+        else:
+            continue
+        more.setdefault(eng, []).append((end, left))
+    for eng, w in more.items():
+        w = sorted((x for x in w if x[0] > now()), key=lambda x: x[0])
+        used, share, keep = used_today(eng), 0, KEEP
+        spare = max(0, sum(x[1] for x in w) - KEEP)
+        cut = []
+        for end, left in reversed(w):          # 남겨 둘 돈은 가장 늦게 사라지는 지갑에서
+            k = min(keep, left)
+            keep -= k
+            cut.append((end, left - k))
+        add = used                             # 오늘 쓴 돈은 먼저 사라지는 지갑에서 나갔다
+        for end, left in reversed(cut):
+            if left <= 0:
+                continue
+            share += (left + add) / max(1, (end - now()).total_seconds() / 86400) * urgent
+            add = 0
+        out[eng] = round(max(0, min(spare, share - used)), 2)
     return out
+
+
+def spent_since(engine, since):
+    """since 뒤로 통로가 이 회사에 쓴 돈"""
+    a, s = dt.datetime.fromisoformat(since), 0
+    for m in sorted({a.strftime('%Y-%m'), now().strftime('%Y-%m')}):
+        try:
+            with open(os.path.join(LEDGER, m + '.jsonl'), encoding='utf-8') as f:
+                for ln in f:
+                    try:
+                        r = json.loads(ln)
+                    except ValueError:
+                        continue
+                    if r.get('engine', 'claude') == engine and str(r.get('at')) >= since:
+                        s += r.get('usd') or 0
+        except OSError:
+            pass
+    return s
 
 
 def spent_after(p):
