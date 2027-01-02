@@ -4,6 +4,7 @@
   python3 core/daily/open.py late <장부>   06:30에 오늘 호를 보실 주소가 아직 없으면 끝 코드 1(고장 알림으로 간다)
   python3 core/daily/open.py mark <장부> <날짜>     보여 드리는 판의 지문. 보여 드릴 때 daily/보실곳/<날짜>.json에 {"url","지문"}으로 적어 둔다
   python3 core/daily/open.py ok <장부> <날짜> <그 말씀을 하실 때 보신 판의 지문> <메시지 번호 cmsg_…> "<하신 말씀 그대로>"   석스님이 올리라고 하신 뒤에만 부른다. 보신 판과 지금 판이 같아야 적힌다
+  python3 core/daily/open.py ok <장부> <날짜> 미리 <메시지 번호 cmsg_…> "<하신 말씀 그대로>" "<왜 보신 판과 다른가>"   마무리되면 내보내라고 미리 말씀하셨거나, 보신 뒤 대조에서 나온 틀린 곳만 바로잡았을 때. 무엇이 달라졌는지가 허락 파일에 남는다
   python3 core/daily/open.py selftest
 허락 파일은 비공개 장부 daily/예약/<날짜>.json이다. 지우면 열리지 않는다. 허락한 뒤 판이 한 글자라도 바뀌면 열지 않는다."""
 import datetime
@@ -16,6 +17,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KST = datetime.timezone(datetime.timedelta(hours=9))
+AHEAD = ('2027-01-03', '2027-01-04')      # 미리 주신 허락을 받는 호. 석스님이 말씀하신 날짜만 더한다
 MSG = re.compile(r'cmsg_[0-9A-Za-z]+')
 
 
@@ -43,18 +45,23 @@ def check(path):
     return all(subprocess.run([sys.executable, os.path.join(HERE, n), path]).returncode == 0 for n in ('final.py', 'passed.py'))
 
 
-def ok(d, day, saw, msg, said, now, check=check):
+def ok(d, day, saw, msg, said, now, check=check, why=''):
     ed = read(f'{d}/daily/{day}.json')
     see = read(f'{d}/daily/보실곳/{day}.json') or {}
     if not ed or ed.get('date') != day or len(said.strip()) < 2:
         raise SystemExit('그 날짜의 판이 없거나 하신 말씀이 비었다')
     if not MSG.fullmatch(msg):
         raise SystemExit('허락하신 메시지 번호가 있어야 한다')
-    if not saw == see.get('지문') == mark(ed):      # saw는 석스님이 그 말씀을 하실 때 보고 계시던 판의 지문
+    ahead = saw == '미리'      # 1/2 10:51 석스님 "끝까지 마무리하고 4일날 내보내"
+    if ahead and day not in AHEAD:
+        raise SystemExit('미리 주신 허락을 받는 날짜가 아니다')
+    if ahead and len(why.strip()) < 10:
+        raise SystemExit('보신 판과 왜 다른지, 무엇이 바뀌었는지 적는다')
+    if not ahead and not saw == see.get('지문') == mark(ed):      # saw는 석스님이 그 말씀을 하실 때 보고 계시던 판의 지문
         raise SystemExit('석스님이 보신 판과 지금 판이 다르다. 다시 보여 드린 뒤에 적는다')
     if not check(f'{d}/daily/{day}.json'):
         raise SystemExit('검사를 지나지 못한 판이라 허락을 적지 않는다')
-    write(f'{d}/daily/예약/{day}.json', {'말씀': said.strip(), '메시지': msg, '지문': mark(ed), '적은때': now.isoformat(timespec='minutes')})
+    write(f'{d}/daily/예약/{day}.json', {'말씀': said.strip(), '메시지': msg, '지문': mark(ed), '적은때': now.isoformat(timespec='minutes'), **({'미리': why.strip()} if ahead else {})})
     print('허락 적음', day)
     return 0
 
@@ -136,10 +143,24 @@ def selftest():
         except SystemExit:
             pass
         assert os.path.exists(d + '/daily/예약/2027-01-03.json') == bool(want)
+    for why, msg, chk, want in (('짧음', 'cmsg_1', yes, 0), ('대조에서 나온 표 세 칸만 바로잡음', 'x', yes, 0), ('대조에서 나온 표 세 칸만 바로잡음', 'cmsg_1', lambda p: False, 0), ('대조에서 나온 표 세 칸만 바로잡음', 'cmsg_1', yes, 1)):    # 미리 주신 허락도 까닭, 메시지 번호, 검사가 모두 있어야 적힘
+        os.path.exists(d + '/daily/예약/2027-01-03.json') and os.remove(d + '/daily/예약/2027-01-03.json')
+        try:
+            ok(d, '2027-01-03', '미리', msg, '올려', now, chk, why)
+        except SystemExit:
+            pass
+        assert os.path.exists(d + '/daily/예약/2027-01-03.json') == bool(want)
+    assert read(d + '/daily/예약/2027-01-03.json')['미리'].startswith('대조')
+    write(d + '/daily/2027-01-05.json', dict(ed, date='2027-01-05'))
+    try:
+        ok(d, '2027-01-05', '미리', 'cmsg_1', '올려', now, yes, '대조에서 나온 표 세 칸만 바로잡음')
+        raise AssertionError('날짜를 적지 않은 호가 열림')
+    except SystemExit:
+        pass
     print('selftest 통과')
     return 0
 
 
 if __name__ == '__main__':
     a, t = sys.argv[1:], datetime.datetime.now(KST)
-    sys.exit(selftest() if a[0] == 'selftest' else ok(a[1], a[2], a[3], a[4], a[5], t) if a[0] == 'ok' else print(mark(read(f'{a[1]}/daily/{a[2]}.json'))) if a[0] == 'mark' else {'go': go, 'late': late}[a[0]](a[1], t))
+    sys.exit(selftest() if a[0] == 'selftest' else ok(a[1], a[2], a[3], a[4], a[5], t, why=' '.join(a[6:7])) if a[0] == 'ok' else print(mark(read(f'{a[1]}/daily/{a[2]}.json'))) if a[0] == 'mark' else {'go': go, 'late': late}[a[0]](a[1], t))
