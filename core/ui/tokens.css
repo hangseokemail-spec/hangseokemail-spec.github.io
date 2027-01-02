@@ -37,6 +37,14 @@
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
   --font-didone: "Playfair Display", Georgia, serif;
   --font-serif: "Noto Serif KR", "Nanum Myeongjo", Georgia, serif;
+  /* 글자 크기 일곱 가지와 줄간격(2026-12-27, 쓰는 법은 seoks-design 3절 2번). 석스님이 크기를 따로 정한 화면(예: 가판대 탭 글자 34·21, P-20261224-22)은 그 크기를 지킨다. */
+  --text-cover: 40px;   --lh-cover: 1.15;
+  --text-title: 30px;   --lh-title: 1.22;
+  --text-section: 22px; --lh-section: 1.3;
+  --text-card: 18px;    --lh-card: 1.35;
+  --text-body: 16px;    --lh-body: 1.6;
+  --text-label: 14px;   --lh-label: 1.45;
+  --text-note: 12px;    --lh-note: 1.5;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
