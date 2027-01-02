@@ -194,6 +194,8 @@ def why_take(name, text):
     first = is_first(name, ln)
     saving = ln.get('general') is False and not first and not b_limited()
     if rec:
+        if '· 끝남' in str(rec.get('by') or ''):
+            return None                     # B가 끝냈고 PR 합치기만 남음(1/1 끝난 일감 넷을 유료로 다시 하려 함)
         until = parse_t(rec.get('until', ''))
         if until and now() < until:
             return None                     # 누가(B 또는 나) 하는 중

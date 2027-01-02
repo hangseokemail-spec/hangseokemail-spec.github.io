@@ -14,12 +14,14 @@ def hub(until, twin=False):
     os.makedirs(os.path.join(d, 'core', 'a'))
     os.makedirs(os.path.join(d, 'core', 'b', 'inbox', 'done'))
     real = json.load(open(REAL, encoding='utf-8'))
+    real['jobs'] = real.pop('quiet_stopped', []) + real['jobs']   # 1/2 멈춘 다섯 몫
     real['jobs'] += real.pop('brief_stopped', [])   # 12/30 밤 브리프를 멈춤. 다시 켤 때도 이 규칙이 맞는지 계속 본다
     real['jobs'] += real.pop('fin_stopped', [])   # 금융 멈춤(core/tools/fin_stop.py) 중에도 장치는 전체 표로 시험
     if not twin:   # 이어받기 몫(12/29)은 13)에서 따로 본다
         real['jobs'] = [j for j in real['jobs'] if j.get('if') != 'a_low']
     for j in real['jobs']:   # 늘 B가 하는 몫은 12)에서 따로 본다
         j.pop('share_from', None)
+        if j['id'] == 'order-exec': j['at'] = ['12:17', '21:17']   # 1/2부터 하루 한 번. 장치는 두 번 도는 표로 시험
     json.dump(real, open(os.path.join(d, 'core', 'a', 'HANDOFF.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     json.dump({'until': until}, open(os.path.join(d, 'core', 'a', 'LIMIT.json'), 'w'))
     return d
@@ -241,11 +243,19 @@ lp = os.path.join(d, 'core', 'signal', 'hq', 'inbox', '20261225-1023-안끝남-r
 assert '- 급함: 즉시' in open(lp, encoding='utf-8').read() and H.unfinished(d, t('2026-12-25T16:00')) == []; ok += 1
 os.remove(lp); open(ip, 'a', encoding='utf-8').write('- 처리: 끝\n')
 assert H.unfinished(d, t('2026-12-25T16:00')) == []; ok += 1
+# 13-2) 끝났고 PR 합치기만 남은 일감: A가 없는 동안은 편지를 쓰지 않는다(1/1 같은 일로 B만 되풀이해 깨어남). A가 있으면 예전대로 알린다
+open(ip, 'w', encoding='utf-8').write('- 할 때: 바로\n')
+cp = os.path.join(d, 'core', 'claims', f'b-{n[:-3]}.json'); os.makedirs(os.path.dirname(cp), exist_ok=True)
+lim = os.path.join(d, 'core', 'a', 'LIMIT.json')
+for by, until, want in (('B 1', '2026-12-28T20:00+09:00', [n]), ('B 1 · 끝남, 허브 PR #9', '2026-12-28T20:00+09:00', []), ('B 1 · 끝남, 허브 PR #9', '', [n])):
+    json.dump({'by': by, 'at': '', 'until': '2026-12-25T12:00+09:00'}, open(cp, 'w', encoding='utf-8'))
+    json.dump({'until': until}, open(lim, 'w'))
+    assert [x[1] for x in H.unfinished(d, t('2026-12-25T15:30'))] == [n] * len(want), (by, until); ok += 1
 # 14) 계정 B 쉼 창(12/25 b_hold) — 창 안에는 hold: run 몫만, 끝나면 일마다 최근 회차 한 장, 끝난 뒤 회차는 평소대로
 d = hub('')
 hp = os.path.join(d, 'core', 'a', 'HANDOFF.json')
 h = json.load(open(REAL, encoding='utf-8'))
-h['jobs'] = [j for j in h['jobs'] if j.get('if') != 'a_low'] + h.pop('fin_stopped', []) + h.pop('to_server', [])      # 실제 넘김표가 바뀌어도(금융 멈춤·A 복귀) 시험은 12/25 모양으로
+h['jobs'] = [j for j in h['jobs'] if j.get('if') != 'a_low'] + [j for j in h.pop('quiet_stopped', []) if j.get('if') != 'a_low'] + h.pop('fin_stopped', []) + h.pop('to_server', [])      # 실제 넘김표가 바뀌어도(금융 멈춤·A 복귀) 시험은 12/25 모양으로
 for j in h['jobs']:
     if j['id'] in ('newmodel', 'gmail-daily', 'command-pickup'):
         j['share_from'] = '2026-12-25T11:40+09:00'
@@ -304,12 +314,12 @@ use(d, 60, '2027-01-02T08:00:00')
 assert mine('2027-01-03T10:30') == []; ok += 1      # 정해진 일요일 넘김만으로는 A 스레드 일을 또 하지 않음
 H.write_limit(d, None, None, '손으로 끔', '전략실', t('2027-01-03T11:00')); use(d, 1, '2027-01-03T11:30:00')
 assert H.usage_check(d, H.watch_conf(d), json.load(open(os.path.join(d, 'core', 'a', 'LIMIT.json'))), False, t('2027-01-03T11:35')) is None; ok += 1
-J = [j for j in H.expand((lambda h: h['jobs'] + h.get('brief_stopped', []))(json.load(open(REAL, encoding='utf-8')))) if j['id'] in NEW]
+J = [j for j in H.expand((lambda h: h['jobs'] + h.get('brief_stopped', []) + h.get('quiet_stopped', []))(json.load(open(REAL, encoding='utf-8')))) if j['id'] in NEW]
 b = H.body(J[0], t('2026-12-31T07:20'), t('2026-12-31T07:20'), t('2027-01-04T20:00'))
 assert len(J) == 10 and '- 실행: B만' in b and 'command/twin/이어받기.md' in b; ok += 1
 # 14) A에 연산이 남아 있어도 B가 하던 일을 잇는 때(12/30)
 d = hub('', twin=True)
-_h = json.load(open(REAL, encoding='utf-8')); _h['jobs'] += _h.pop('brief_stopped', []); json.dump(_h, open(os.path.join(d, 'core', 'a', 'HANDOFF.json'), 'w', encoding='utf-8'), ensure_ascii=False)   # 멈춘 브리프 몫도 넣어 시험
+_h = json.load(open(REAL, encoding='utf-8')); _h['jobs'] += _h.pop('brief_stopped', []) + _h.pop('quiet_stopped', []); json.dump(_h, open(os.path.join(d, 'core', 'a', 'HANDOFF.json'), 'w', encoding='utf-8'), ensure_ascii=False)   # 멈춘 브리프 몫도 넣어 시험
 use(d, 14, '2026-12-31T06:50:00')
 json.dump({'b_hold': {'since': '2026-12-25T22:15+09:00', 'until': '2026-12-31T07:00+09:00'}}, open(os.path.join(d, 'core', 'a', 'LIMIT.json'), 'w'))
 assert mine('2026-12-31T06:59') == [] and mine('2026-12-31T07:04') == ['20261231-0703-A한도-twin.md']; ok += 1      # 브리프는 A가 하니 안 씀

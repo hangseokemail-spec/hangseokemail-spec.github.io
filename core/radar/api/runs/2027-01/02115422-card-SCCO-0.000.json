@@ -1,0 +1,49 @@
+{
+ "at": "2027-01-02T11:54:22+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-10-21-SCCO",
+ "usd": 0.0,
+ "sec": 35.4,
+ "tokens_in": 17422,
+ "tokens_out": 2386,
+ "tokens": {
+  "in": 17422,
+  "out": 2386,
+  "cache_write": 0,
+  "cache_read": 0
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "SCCO 추출",
+   "model": "gpt-6.3-astra",
+   "in": 10667,
+   "out": 1932,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  },
+  {
+   "label": "SCCO 인용 다시",
+   "model": "gpt-6.3-astra",
+   "in": 5266,
+   "out": 41,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  },
+  {
+   "label": "SCCO 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 1489,
+   "out": 413,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  }
+ ]
+}

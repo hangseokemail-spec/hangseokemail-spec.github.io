@@ -64,7 +64,7 @@ def main():
         out = os.path.join(ROOT, 'core', 'notify', 'out', f'{now:%Y%m%d-%H%M}-브리프늦음.md')
         os.makedirs(os.path.dirname(out), exist_ok=True)
         with open(out, 'w', encoding='utf-8') as f:
-            f.write(f'석스 브리프 {int(ed[5:7])}월 {int(ed[8:])}일 호가 {now:%H:%M}까지 나오지 않았습니다.\n{why}.\n')
+            f.write(f'종류: 고장\n무엇: 석스 브리프 {int(ed[5:7])}월 {int(ed[8:])}일 호가 {now:%H:%M}까지 나오지 않았습니다\n영향: 지금 여시면 지난 호가 보입니다.\n하는 중: {why}.\n하실 일: 통합 전략팀 채팅에 "브리프 확인해"라고 쓰시면 바로 봅니다.\n')
     return 0
 
 

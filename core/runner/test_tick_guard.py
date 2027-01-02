@@ -103,6 +103,26 @@ def main():
     R.mem_free_mb = free
     tick('light')
     ok(ran('deploy-site') == 3 and R.passing() is None, '큰 자리가 25분 막히면 작은 자리에서 배포')
+    # 1/2 둘째 작은 자리: light_if.second를 켠 짧은 작업만, 첫째 자리의 기록은 건드리지 않음
+    lc = {'big_busy_min': 5, 'stale_min': 30, 'free_mb': 1}
+    table(J('long1', mem_mb=300, cron=['* * * * *'], light_if=lc), J('short1', mem_mb=190, cron=['* * * * *'], light_if=dict(lc, second=True)))
+    R.jdump({'init': '2026-01-01', 'jobs': {n: {'last_slot': '2026-01-01'} for n in ('long1', 'short1')}}, os.path.join(root, 'state', 'state-main.json'))
+    lp, sv0 = os.path.join(root, 'state', 'light_pass.json'), dict(R.SERVER)
+    R.SERVER.update(light_slots=2, light2_min_free_mb=1)
+    R.jdump({'job': 'first-seat'}, lp)
+    first = R.Lock('light')
+    load0 = R.load_jobs
+    def load2(*a, **k):
+        x = load0(*a, **k)
+        R.SERVER.update(light_slots=2, light2_min_free_mb=1)
+        return x
+    R.load_jobs = load2
+    tick('light2')
+    R.load_jobs = load0
+    ok(ran('short1') == 1 and ran('long1') == 0, '둘째 자리는 second를 켠 짧은 작업만')
+    ok(R.jload(lp) == {'job': 'first-seat'}, '첫째 자리의 기록은 그대로')
+    first.release()
+    R.SERVER.clear(); R.SERVER.update(sv0)
     big.release()
     R.jdump({'job': 'deploy-site'}, os.path.join(root, 'state', 'light_pass.json'))
     lk = R.Lock('job-deploy-site')

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>방문</title>
+<!-- 잠금 화면만 있다. 본문은 비공개 장부에서 서버가 만들고, 비밀번호를 확인한 기기에만 준다(/api/radar/visit). 본문을 이 저장소에 두지 않는다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#edf1f2,#10191d);--sf:light-dark(#fff,#18242a);--ink:light-dark(#14232e,#e8eff1);--mute:light-dark(#52626c,#a3b3ba);--line:light-dark(#7d8d95,#6b7f88);--pri:#0b62c4;--err:light-dark(#b3261e,#ff9d94)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+form{width:100%;max-width:400px;display:grid;gap:16px}
+form[hidden]{display:none}
+svg{width:min(240px,60%);height:auto;display:block;margin-bottom:8px}
+h1{font-size:30px;line-height:1.22;margin:0}
+p{margin:0;color:var(--mute)}
+input,button{width:100%;height:48px;font:inherit;border-radius:8px}
+input{border:1px solid var(--line);background:var(--sf);color:var(--ink);padding:0 12px}
+button{border:0;background:var(--pri);color:#fff;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6}
+input:focus-visible,button:focus-visible{outline:3px solid light-dark(#0b62c4,#5aa2f5);outline-offset:2px}
+#gate.busy #pw{display:none}
+#how{white-space:pre-line}
+#msg{color:var(--err)}
+#msg:empty{display:none}
+input::placeholder{color:var(--mute);opacity:1}
+a{color:inherit;justify-self:start;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-weight:600}
+</style></head><body>
+<form id="gate" hidden>
+  <svg viewBox="0 0 340 200" aria-hidden="true"><path d="M20 180H320" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><g fill="#0b62c4"><path d="M40 130h36v48H40zM94 96h36v82H94zM148 112h36v66h-36zM202 56h36v122h-36zM256 24h36v154h-36z"/></g></svg>
+  <h1>방문</h1>
+  <p id="how">실적 레이더, 자산관리사와 같은 비밀번호입니다.
+한 번 열면 이 기기는 1년 동안 묻지 않습니다.</p>
+  <input id="pw" type="password" autocomplete="current-password" aria-label="비밀번호" placeholder="비밀번호" required>
+  <button id="go">열기</button>
+  <p id="msg" role="alert"></p>
+  <a href="/workroom/">‹ 상황실</a>
+</form>
+<script src="/core/ui/door.js?v=1"></script>
+<script>
+(() => {
+const $ = (s) => document.querySelector(s), HOW = $('#how').textContent;
+const door = window.SeoksDoor.keep({ open: () => load(), paint(s, say, busy) {
+  $('#gate').hidden = false; $('#gate').classList.toggle('busy', !!busy); $('#pw').required = !busy;
+  if (busy) $('#how').innerHTML = busy; else $('#how').textContent = HOW;
+  $('#go').textContent = busy ? '지금 다시 열기' : '열기'; $('#msg').textContent = say;
+} });
+async function load() {
+  let r; try { r = await fetch('/api/radar/visit', { cache: 'no-store', signal: AbortSignal.timeout(12000) }); } catch { return door.at(navigator.onLine === false ? 'net' : 'busy'); }
+  if (r.status === 401) return door.at('lock');
+  if (!r.ok) return door.at('busy');
+  let t; try { t = (await r.json()).html; } catch { return door.at(navigator.onLine === false ? 'net' : 'busy'); }
+  if (typeof t !== 'string' || !t) return door.at('busy');
+  document.open(); document.write(t); document.close();
+}
+$('#gate').addEventListener('submit', async (e) => { e.preventDefault(); const b = $('#go'); b.disabled = true; await door.push($('#pw').value); b.disabled = false; });
+load();
+})();
+</script>
+</body></html>

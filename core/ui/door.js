@@ -27,7 +27,7 @@ window.SeoksDoor = (() => {
     const r = await ask('/api/radar/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pw }) });
     if (r.code === 200 && r.j?.ok) return { s: 'open', t: '' };
     if (r.code === 401 && r.j) return { s: 'wrong', t: '비밀번호가 다릅니다.' };
-    if (r.code === 429 && r.j) return { s: 'wait', t: '여러 번 틀려 10분 동안 막혔습니다. 10분 뒤 다시 넣어 주세요.' };
+    if (r.code === 429 && r.j) return { s: 'wait', t: r.j.error || '여러 번 틀려 막혔습니다. 잠시 뒤 다시 넣어 주세요.' };
     return { s: down(r), t: '' };
   }
   let T = 0, run = 0;

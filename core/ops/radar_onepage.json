@@ -1,33 +1,50 @@
 {
- "at": "2026-12-30T14:58+09:00",
+ "at": "2027-01-01T16:40+09:00",
  "companies": [
+  "CGNX",
+  "GEV",
+  "NOW",
+  "SHOP",
   "ALNY",
   "CAT",
-  "CGNX",
   "COHR",
-  "GEV",
   "HTFL",
-  "NOW",
   "NTRA",
-  "PODD",
-  "SHOP"
+  "PODD"
  ],
  "companies_100": [
-  "AAPL",
-  "ABBV",
-  "ABT",
-  "ADI"
+  "AMZN",
+  "ANET",
+  "ANT",
+  "APH"
  ],
- "pages": 544,
- "last": "SHOP",
- "last_co": "ADI",
+ "pages": 574,
+ "last": "PODD",
+ "last_co": "APH",
  "bad": [
   {
-   "t": "ABBV",
-   "co": 1,
-   "size": "노트북 1366×650",
-   "at": "",
-   "what": "열지 못함 TimeoutError"
+   "t": "CGNX",
+   "size": "PC 1366×650",
+   "at": "p3",
+   "what": "칸 안 스크롤 c 26"
+  },
+  {
+   "t": "GEV",
+   "size": "PC 1366×650",
+   "at": "p3",
+   "what": "칸 안 스크롤 c 26"
+  },
+  {
+   "t": "NOW",
+   "size": "PC 1366×650",
+   "at": "p3",
+   "what": "칸 안 스크롤 c 26"
+  },
+  {
+   "t": "SHOP",
+   "size": "PC 1366×650",
+   "at": "p3",
+   "what": "칸 안 스크롤 c 25"
   }
  ]
 }

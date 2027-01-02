@@ -1,24 +1,32 @@
-# 텔레그램 중계 `core/notify/`
+# 텔레그램 `core/notify/`
 
-클라우드 예약은 서버에 들어갈 수 없어 텔레그램을 직접 못 보낸다. `out/<YYYYMMDD-HHMM>-<제목>.md` 한 장을 올리면 서버 작업 `notify-relay`(core/runner/jobs.json)가 서버의 `seoks-notify`(텔레그램 봇, 서버 봇 쪽 설치)로 그 글을 보내고 `sent.json`에 결과를 적는다(실패면 최대 3번). `check.json`은 보내지 않고 길만 본 기록(`send.py --check`).
+**텔레그램은 지켜보는 도구다. 나가는 것은 넷뿐이고, 문은 `gate.py` 하나다**(12/31 석스님 "텔레그램은 이것만 보내줘", "고장은 당연히 알려야지", "링크만 보내지 말고 내용을 알려줘", "바로바로 알려줘야지").
 
-- 텔레그램은 **시킨 일이 끝났을 때·막혔을 때만**(선생님 11/30). 예약 소식·정기 보고는 보내지 않는다.
-- 키·보유 종목·개인 정보는 쓰지 않는다. 3,800자 넘으면 자른다.
-- **밤 10시~새벽 5시(KST)는 급한 것만**(12/1 석스님): 급한 글은 첫 세 줄 안에 `급함: 즉시` 한 줄(보낼 때는 뺌)을 쓴다 — 정말 급한 막힘·바로 움직여야 하는 알림만. 행동 알림인 '주문표' 파일은 표시 없이도 보낸다. 나머지는 05:00 뒤 회차가 보낸다.
-- 12/1 고침(O-hq-12월2일준비 ⑩): 11/30~12/1 아무것도 안 간 까닭은 감시 경로가 폴더 이름이라 실행기가 변화를 못 본 것 — `runner.py` tree_sig가 폴더 이름도 받게 고쳤다. 예비 길 `core/runner/kick/notify-relay.txt`. 09:43 아침발행 글은 8시간 늦어 보내지 않음으로 적어 둠(sent.json).
-- `morning_brief.py`: 준비표·신선도·교차 확인을 한 통으로(once 작업 morning-brief-1202, 12/2 07:20).
-- **12/1 17:20 시험 결과 — 길은 열렸고 마지막 한 칸이 막힘**: 중계 작업은 돌지만 `seoks-notify`가 봇 토큰 파일 `/home/seoks-agent/.claude/channels/telegram/.env`를 실행기 사용자(seoks, uid 995)로 못 읽음(PermissionError, rc=1). 서버에서 한 번만: `sudo setfacl -m u:seoks:x /home/seoks-agent /home/seoks-agent/.claude /home/seoks-agent/.claude/channels /home/seoks-agent/.claude/channels/telegram && sudo setfacl -m u:seoks:r /home/seoks-agent/.claude/channels/telegram/.env` (선생님 Lightsail 터미널, 또는 서버 텔레그램 봇에게 sudo 없이 같은 setfacl을 자기 파일에). 그 뒤 `out/`에 시험 한 장. 그 전까지 07:20 아침 요약은 `morning_brief.py --fallback`이 hq 편지(급함: 즉시)로 앱 알림 길에 맡긴다.
-- `send.py`는 실패하면 인자·표준 입력·진짜 HOME을 차례로 해 보고 끝 줄(키 꼴은 가림)을 `sent.json`에 남긴다.
+| 종류 | 꼭 있어야 하는 칸 | 저절로 보내는 것 |
+|---|---|---|
+| 승인 | 무엇, 왜, 승인하면, 추천 | 승인실 질문(union-relay, 2분), 상황실 「석스님이 하실 일」의 새 줄(todo-tell) |
+| 추천 | 종목, 앞 판단, 새 판단, 이유, 숫자, 반대, 다시 볼 때 | 자산관리사 장부에 추천이 바뀐 줄(wealth-tell, `core/wealth/tell.py`) |
+| 고장 | 무엇, 영향, 하는 중, 하실 일 | `outage.py`(5분마다: 앱이 안 열림, 그날 나올 것이 안 나옴, 백업 같은 작업이 멈춤, 서버 자리 95%, AI 키 막힘과 크레딧·주간 연산 10% 아래와 로그인 풀림 `ai_watch.py`), `outside.py`(깃허브 작업 core-heartbeat: 서버가 통째로 멈춤) |
+| 리포트 | 무엇, 내용, 빠진 까닭, 나중에 | 삼정KPMG 새 리포트가 Seoks Daily에 안 실린 날만(kpmg-tell 09:10, `core/daily/kpmg.py`. 1/2 석스님 "탈락하면 내게 어떤 내용인데 탈락했다고 알려줘") |
+
+- 칸이 비거나 네 종류가 아닌 글은 나가지 않고 상황실 「상황실 대화」에 「알림」 한 줄로 남는다. 시작, 끝, 상태, 완료 보고는 모두 이쪽이다.
+- 생긴 즉시 나간다. 모아 두거나 밤이라고 미루지 않는다(밤 10시~새벽 5시의 승인만 소리 없이). 같은 열쇠는 한 번만, 고장은 풀리면 한 번 더.
+- 텔레그램에서 묻지도 답을 받지도 않는다. 답하시는 곳은 상황실 승인실이나 클로드 채팅이다.
+- 받는 곳은 석스님 1:1 대화뿐이다. 여럿이 보는 방 번호면 보내지 않는다.
+
+## 새 작업에서 보낼 때
+- 석스님이 하실 일이 생기면 `python3 core/workroom/todo.py add <번호> "할 일" --why … --then … --rec … --where …`. 텔레그램에는 저절로 간다. 그날만 보여야 하는 일(올리기 전에 확인하실 글)은 `--day 2027-01-03`을 붙여 미리 걸어 둔다. 그날 09:00에 상황실과 텔레그램에 함께 오르고, 13:00까지 답이 없으면 한 번 더 간다. 고르실 것이면 승인실(`core/workroom/ask_in.py put … --why … --then …`).
+- 날마다 나와야 하거나 놓치면 안 되는 것을 새로 만들면 `outages.json`에 한 줄. 앱은 `projects.json`에 오르면 저절로 지켜본다.
+- 그 밖에는 `gate.post` 또는 `gate.outage`(파이썬), 서버에 못 닿으면 `out/<이름>.md`에 `종류:`로 시작하는 글(꼴은 `gate.py` 머리. 공개 저장소이니 종목과 비밀은 쓰지 않음).
+- 문을 비켜 텔레그램을 직접 부르면 `test_gate.py`(깃허브 작업 notify-gate)가 막는다. 받으실 글의 보기는 `python3 core/notify/gate.py sample`.
+
+아래는 석스님이 텔레그램에 쓰신 글을 받는 쪽의 기록이다. **글은 지금도 받아 넘기지만, '받음' 줄과 답은 텔레그램이 아니라 상황실에 남는다**(12/31).
 
 ## 텔레그램 → 통합 전략팀 창구 (2026-12-21, 석스님 "내가 텔레그램에 뭐라고 말하면 너가 받을 수 있게 … 답을 찾아오고 텔레그램에 잘 전달")
 - 「연합 작전 중계」 방의 석스님 글 → union-listen → 루틴 「텔레그램 → 통합 전략팀 창구」(통합 전략팀 프로젝트에 새 스레드) → 답을 seoks-ledger `command/union/room_out/`에 → `union-room-out`이 같은 방으로. 절차·처음 켜기 `TELEGRAM_HQ.md`.
 
-### 승인실 질문 — 텔레그램에서 누르면 바로 적용 (12/21 석스님 "텔레그램에서 선택하면 바로 적용되야지..링크를 다시 띄울 이유가 없지")
-- union-relay가 승인실 질문을 방에 올릴 때 주소 단추 대신 **답 단추**(reply keyboard)를 건다. 누르면 석스님 글 `A. 보기 · 승인ab12cd`가 방에 올라가고, union-listen(2분)이 그 글을 `order_api.answer()`로 바로 적용한 뒤 `✓ 승인 … 적용` 한 줄. 질문 글에 답장으로 A~D만 써도 되고, 열린 질문이 하나면 A~D 한 글자도 된다. 승인 답 글은 창구 지시서로 넘기지 않는다.
-- 콜백(인라인) 단추는 getUpdates가 필요해 서버 봇과 부딪혀 쓰지 않는다. 답 단추는 방에 하나만 걸리므로, 단추가 걸린 질문이 끝나고 열린 질문이 남으면 relay가 '남은 승인 N건' 글로 다음 질문 단추를 다시 건다.
-
 ## 연합 작전 중계 `union_relay.py` (2026-12-13, 석스님 08:36·08:46)
-- 연합 모임 장부(드라이브 AI/연합 모임, 시트 — 파일 id로 읽어서 폴더를 옮겨도 안 끊김) **'대화' 탭에 쓰는 줄이 텔레그램 「연합 작전 중계」 방으로** 올라간다. 대장이 누구든 상관없이 서버가 돈다.
+- 연합 모임 장부(드라이브 AI/연합 모임, 시트 — 파일 id로 읽어서 폴더를 옮겨도 안 끊김) **'대화' 탭에 쓰는 줄이 텔레그램 「연합 작전 중계」 방으로** 올라갔다. 12/31부터는 상황실 대화에 한 줄씩 남는다. 대장이 누구든 상관없이 서버가 돈다.
 - `union-relay-find`(한 번, paper 줄): 석스님 텔레그램 세션(읽기만)으로 '중계'가 든 그룹·채널을 찾아 Bot API 번호를 서버 `state/union_relay.json`에만 적고 시험 한 줄. 결과(번호 빼고) 장부 `command/union/relay_find.json`. 다시: `core/runner/kick/union-relay-find.txt` 내용 바꿔 푸시.
 - `union-relay`(2분마다, signal 줄): 막힘·끝남은 바로, 나머지는 30분 묶음. 보낼 것 없으면 기록 없이 건너뜀. 상태 장부 `command/union/relay_status.json`.
 - **getUpdates는 쓰지 않는다** — 서버 텔레그램 봇(seoks-agent)이 늘 받는 중이라 부딪히면 그 봇이 멈출 수 있다.
@@ -40,12 +48,3 @@
 - 바로: 작업실 지시 흐름(`core/workroom/track.py`, 서버 자료 폴더 radar-data까지)의 **새 빨간 표시** — 지시했는데 30분 넘게 시작 없음·시한 넘김·끝났다는데 결과물 없음·못 함(5건 넘게 한꺼번이면 한 줄로 묶음) / **서버·집 PC가 Actions 대신 배포**(seoks.app/deploy-stamp.json `by`) / 허브 hq 편지 중 **배포 늦음·멈춤**(제목 한 줄).
 - 30분 묶음: 빨간 표시 **풀림**, **석스님 지시·관리실 일이 결과와 함께 끝남**, **Actions 배포 끝**.
 - 처음 켤 때는 지금 것을 본 것으로 적고 요약 한 줄만. 보낸 표시는 서버 `state/union_relay.json`의 `w` 칸, 상태는 seoks-ledger `command/union/relay_status.json`의 `watch` 칸. 시험 `python3 core/notify/union_watch.py selftest`.
-
-### 글은 석스님이 알아보시게 — `plain_say.py` (12/24)
-석스님 12/24 05:58 "ai들끼리의 말이 내가 이해하기 어려운데.. 이거 나보라고 만든 거잖아? 그럼 조금 더 친절하고 구체적으로 뭘 하는지 얘기하게 만들어줘".
-- union-relay가 보내는 소식은 모두 이 파일을 거친다. `union_watch.plan()`은 글이 아니라 소식(사전)을 넘기고, AI들이 장부에 쓴 줄도 그대로 올리지 않는다.
-- 일감 원문과 결과 글까지 읽어 Claude(work 등급, 예산판 misc 칸, 하루 30번까지)가 '누가, 무슨 일을, 왜, 어떻게 됐는지, 석스님이 하실 일'로 풀어 쓴다. 지시문은 `SYSTEM`, 이름표는 `WHO`.
-- 재료에 없는 숫자, 파일 이름, 내부 용어(`JARGON`), 어색한 말이 있으면 한 번 고쳐 쓰게 하고, 그래도 걸리거나 AI가 안 되면 정해진 틀(`fallback`)로 보낸다.
-- 제미나이 구독(agy)은 쓰지 않는다. 메모리를 300MB 써서 서버의 큰 자리 차례를 기다려야 하고, 같은 작업이 보내는 승인 질문까지 늦어진다.
-- 새 소식 갈래를 더할 때는 글을 직접 쓰지 말고 소식 사전을 만들고 `fallback`에 틀을 더한다. 석스님이 못 알아들으신 말은 `JARGON`과 `SYSTEM`의 쉬운 말 줄에 더한다.
-- 상태: 장부 `command/union/relay_status.json`의 `say` 칸(ai·틀 수, 마지막으로 걸린 이유). 시험 `python3 core/notify/plain_say.py selftest`, 실제 글로 시험은 서버 작업 `union-plain-try`(장부 `command/union/plain_try_in.json` → `plain_try_out.json`, 텔레그램에는 안 보냄).

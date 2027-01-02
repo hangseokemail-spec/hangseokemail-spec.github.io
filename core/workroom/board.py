@@ -298,7 +298,7 @@ def collect(L, api, now=None):
             ('금융 앱 자료 점검', ts(fresh.get('at')), 26 * 60, jobs.get('fresh-map') is False)]
     out = build(now,
                 beats=tryit('보고 줄', lambda: api._all_beats(L), []),
-                commits=tryit('커밋', lambda: api._commit_beats(now), []),
+                commits=[],   # 올라온 커밋은 끝난 일이라 하는 일로 세지 않는다(1/1)
                 asks=tryit('승인실', lambda: api.asks_list(L), []),
                 flow=tryit('지시 흐름', lambda: api.flows(L), {}),
                 plan=load(core('ops', 'fin_stop', 'plan.json'), {}), jobs=jobs, status=rs.get('jobs') or {}, fresh=fresh,

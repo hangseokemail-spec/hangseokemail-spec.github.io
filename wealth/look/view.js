@@ -3,7 +3,7 @@
    그림자 뿌리 안에 그리므로 $·클릭은 모두 root에서 찾는다. 줄 중간 // 주석 금지 */
 import * as Calc from './calc.js?v=2';
 import { Round } from './round.js?v=4';
-import { tableOf, mdOf } from './data.js?v=7';
+import { tableOf, mdOf } from './data.js?v=8';
 import { usd, md as mdD, KIND } from './cos.js?v=3';
 
 /** root = 그림자 뿌리(안에 #main, dialog#src). env = {go, order, reason, orderOf, say, now} */
@@ -32,7 +32,9 @@ const mini=(a,s)=>{let o=0;const p=Round.paint(a.s);return `<svg class="mini" wi
 const rail=()=>`<nav class="rail" aria-label="계좌">${D.A.map(a=>`<button data-a="${a.id}"${a.id===st.a?' aria-current="true"':''}>${mini(a,34)}<span><b>${a.name}</b><small>${won(a.won)}</small></span></button>`).join('')}</nav>`;
 const bars=(co,max)=>{const m=Math.max(...co.map(c=>c.w));return `<div class="co">${co.slice(0,max).map(c=>`<p>${coA(c.t,c.n)}<span>${c.d>.05?`<i style="width:${c.d/m*100}%"></i>`:''}${c.w-c.d>.05?`<i class="e" style="width:${(c.w-c.d)/m*100}%"></i>`:''}</span><b>${n1(c.w)}%</b></p>`).join('')}</div>`};
 const key='<p class="key"><i></i>직접 산 주식<span><i></i>ETF 속에 든 주식</span></p>';
-const look=(t,editable=false)=>`<div class="sw"><button data-look="0" aria-pressed="${!st.look}">${t}</button><button data-look="1" aria-pressed="${st.look===1}">ETF 안의 회사까지</button>${editable?`<button data-look="2" aria-pressed="${st.look===2}">고치기</button>`:''}</div>`;
+const look=t=>`<div class="sw"><button data-look="0" aria-pressed="${!st.look}">${t}</button><button data-look="1" aria-pressed="${st.look===1}">ETF 안의 회사까지</button></div>`;
+/* 고치기는 보기 탭이 아니라 단추로 둔다. 12/31 석스님이 회색 탭으로 있던 고치기를 못 찾으셨다 */
+const editBtn=a=>a.raw.server&&st.tab==='account'?`<button class="edit-btn" data-look="${st.look===2?0:2}">${st.look===2?'고치기 끝내기':'계좌 고치기'}</button>`:'';
 const keys=(S,on,n=0)=>`<div class="keys">${Round.paint(S).map(s=>`<button data-id="${s.id}" class="${on?.length&&!on.includes(s.id)?'dim':''}"><i style="background:${s.c}"></i><b>${n1(s.w)}%</b><span>${s.nm}</span></button>`).join('')}${'<button tabindex="-1" aria-hidden="true" style="visibility:hidden"></button>'.repeat(Math.max(0,n-S.length))}</div>`;
 const man=v=>(Math.round(v)).toLocaleString()+'만 원',eok=v=>(v/1e4).toFixed(1)+'억 원',md=n=>`${Math.floor(n/100)%100}월 ${n%100}일`.replace(' ','\u00a0'),nmOf=a=>Object.fromEntries(a.s.map(s=>[s.id,s.nm]));
 /* 계산은 모두 지금 보유에서 나온다. 보유가 바뀌면 열쇠가 바뀌어 다시 셈한다 */
@@ -119,7 +121,7 @@ const watch=(say,do1)=>{const W=D.watch,todo=do1&&say.cls!=='stale'?`<button cla
  return `<div class="tr wt" style="${rs}"><div class="dy">${todo}${late}</div><section class="tk4 ru r5"><h2 class="fx"><span>다음에 확인할 날${W.pick.length>1?` <small>비중이 큰 ${W.pick.length===3?'세':'두'} 곳</small>`:''}</span>${W.up.length>3?`<button class="sc" data-days>발표 날짜 ${W.up.length}곳 모두 보기</button>`:''}</h2>${W.pick.length?W.pick.map(evc).join(''):'<article class="none"><h3>날짜가 나온 발표가 없습니다</h3><p>두 달 안에 잡힌 실적 발표가 없습니다. 날짜가 나오면 여기에 뜹니다.</p></article>'}</section>
  <section class="ho ru"><div class="hh0"><h2 class="wk">담은 회사 <small><i></i>직접 <i class="e"></i>ETF 속</small></h2><h2>마지막 실적에서 달라진 것</h2><h2 class="fx"><span>날짜와 주가</span><button class="sc" data-cosall>${W.rows.length>n?`나머지 ${W.rows.length-n}곳도 보기`:'모두 보기'}</button></h2></div>${W.rows.slice(0,n).map(c=>cor(c,m)).join('')}</section></div>`};
 /* 회사 하나: 실적에서 달라진 것 모두, 회사 전망, 담은 계좌, 다른 앱의 자리 */
-const cosDlg=c=>{const A=D.A.map(a=>({a,w:a.co.find(x=>x.t===c.t)?.w||0})).filter(x=>x.w>=.05).sort((p,q)=>q.w-p.w),m=Math.max(...A.map(x=>x.w),.1);return `<small>전체 돈의 ${c.w.toFixed(1)}%, 직접 산 ${c.d.toFixed(1)}%와 ETF 속 ${(c.w-c.d).toFixed(1)}%</small><h3>${c.n}</h3>${c.line?`<p>${c.line}</p>`:''}${c.changed.length?`<p><b>${c.call?mdD(c.call)+' 실적에서 ':''}달라진 것</b></p><ul class="chg">${c.changed.map(x=>`<li><em class="${x.kind}">${KIND[x.kind]||'새로'}</em>${x.text}</li>`).join('')}</ul>`:c.has?'':'<p>실적 레이더에 아직 없는 회사입니다.</p>'}${c.guide.length?`<p><b>회사가 낸 전망</b></p><div class="stp gd">${c.guide.slice(0,5).map(g=>`<p><b>${g.value}</b><span>${g.item}</span></p>`).join('')}</div>`:''}${c.next?`<p><b>다음 발표</b> ${c.next.when}${c.next.rev?`, 시장 예상 매출 ${usd(c.next.rev)}`:''}. 날짜는 회사 사정으로 바뀔 수 있습니다.</p>`:''}${c.state?`<p><b>주가</b> ${c.state}${c.px?`, ${mdD(c.px)} 종가 기준`:''}</p>`:''}<p><b>각 계좌 안에서 이 회사가 차지하는 몫</b></p><div class="mdl by">${A.map(({a,w})=>`<p><span>${a.name}</span><i><u style="width:${w/m*100}%"></u></i><b>${n1(w)}%</b></p>`).join('')}</div><p class="lk">${c.url?`<a class="sc" href="${c.url}" target="_blank" rel="noopener">실적 레이더</a>`:''}${top?.has(c.t)?coA(c.t,'기업 TOP100','sc'):''}${c.state?`<a class="sc" href="https://seoks.app/tech/#${c.t}" target="_blank" rel="noopener">기술적 분석</a>`:''}</p>`};
+const cosDlg=c=>{const A=D.A.map(a=>({a,w:a.co.find(x=>x.t===c.t)?.w||0})).filter(x=>x.w>=.05).sort((p,q)=>q.w-p.w),m=Math.max(...A.map(x=>x.w),.1);return `<small>전체 돈의 ${c.w.toFixed(1)}%, 직접 산 ${c.d.toFixed(1)}%와 ETF 속 ${(c.w-c.d).toFixed(1)}%</small><h3>${c.n}</h3>${c.line?`<p>${c.line}</p>`:''}${c.changed.length?`<p><b>${c.call?mdD(c.call)+' 실적에서 ':''}달라진 것</b></p><ul class="chg">${c.changed.map(x=>`<li><em class="${x.kind}">${KIND[x.kind]||'새로'}</em>${x.text}</li>`).join('')}</ul>`:c.has?'':'<p>실적 레이더에 아직 없는 회사입니다.</p>'}${c.guide.length?`<p><b>회사가 낸 전망</b></p><div class="stp gd">${c.guide.slice(0,5).map(g=>`<p><b>${g.value}</b><span>${g.item}</span></p>`).join('')}</div>`:''}${c.next?`<p><b>다음 발표</b> ${c.next.when}${c.next.rev?`, 시장 예상 매출 ${usd(c.next.rev)}`:''}. 날짜는 회사 사정으로 바뀔 수 있습니다.</p>`:''}${c.state?`<p><b>주가</b> ${c.state}${c.px?`, ${mdD(c.px)} 종가 기준`:''}</p>`:''}<p><b>각 계좌 안에서 이 회사가 차지하는 몫</b></p><div class="mdl by">${A.map(({a,w})=>`<p><span>${a.name}</span><i><u style="width:${w/m*100}%"></u></i><b>${n1(w)}%</b></p>`).join('')}</div><p class="lk">${c.url?`<a class="sc" href="${c.url}" target="_blank" rel="noopener">실적 레이더</a>`:''}${top?.has(c.t)?coA(c.t,'기업 TOP100','sc'):''}${c.state?`<a class="sc" href="https://seoks.app/tech/#${c.t}" target="_blank" rel="noopener">Seoks Call</a>`:''}</p>`};
 const daysDlg=()=>`<small>발표 날짜는 ${mdD(String(D.watch.at.cal))}에 받았습니다. 회사 사정으로 바뀔 수 있습니다.</small><h3>담은 회사의 다음 실적 발표</h3><div class="lst cl">${D.watch.up.map(c=>`<button data-cos="${c.t}"><b>${c.n}</b><span>${c.next.when}</span><i>${c.w.toFixed(1)}%</i></button>`).join('')}</div>`;
 const cosAll=()=>{const L=D.watch.all;return `<small>전체 돈에서 차지하는 비율. ETF 속은 구성이 공개된 만큼만 더했습니다.</small><h3>담은 회사</h3><div class="lst cl">${L.map(c=>`<button data-cos="${c.t}"><b>${c.n}</b><span>${c.state||'주가 자료 없음'}</span><i>${c.w.toFixed(1)}%</i></button>`).join('')}</div>`};
 /* 편집을 시작한 시점의 수량과 평단가를 보낸다. 시세 갱신 중에도 이 값은 바뀌지 않는다. */
@@ -145,6 +147,7 @@ function editSummary(e){
  if(!b)return `${t} 종목을 더했습니다.`;
  if(!a)return `${t} 종목을 뺐습니다.`;
  if(a.qty!==b.qty)return hid?`${t} 수량을 고쳤습니다.`:`${t} 수량을 ${numEdit(b.qty)}주에서 ${numEdit(a.qty)}주로 고쳤습니다.`;
+ if(hid)return `${t} 평단가를 고쳤습니다.`;
  return `${t} 평단가를 ${b.avg==null?'':amount(b.avg,cur)+'에서 '}${changedAmount(a.avg,cur)} 고쳤습니다.`;
 }
 function editTable(a){
@@ -155,7 +158,7 @@ function editTable(a){
   const t=h.key,v=values.get(t);
   return `<tr data-symbol="${escEdit(t)}"><td>${nameOf(t,h.name)}<small>${escEdit(t)}</small></td>
    <td>${button('qty',t+' 수량',hid?'•••':numEdit(h.qty))}</td>
-   <td>${button('avg',t+' 평단가',shown(h.avg,h.cur))}</td>
+   <td>${button('avg',t+' 평단가',hid?'•••':shown(h.avg,h.cur))}</td>
    <td>${hid?'•••':v>0?amount(Math.round(v),'KRW'):'<small>시세 없음<br>합계에서 뺌</small>'}</td></tr>`;
  }).join('');
  const money=['KRW','USD'].map(c=>{
@@ -167,10 +170,10 @@ function editTable(a){
   <tbody>${rows}${money}<tr><td colspan="4" class="edit-add"><button data-add>종목 더하기</button></td></tr></tbody></table></div>`;
 }
 function editPanel(a,on){
- return `<section class="lf ru${st.look===2?' editing':''}"><div class="hd"><h2>지금 담은 것</h2>${look('종목별',a.raw.server)}</div>
+ return `<section class="lf ru${st.look===2?' editing':''}"><div class="hd"><h2>지금 담은 것</h2>${editBtn(a)}${st.look===2?'':look('종목별')}</div>
  ${st.look===2?editTable(a):`<div class="fig" id="fig">${st.look?bars(a.co,10):''}</div><div>${st.look?key:keys(a.s,on)}</div>${past(a)}`}</section>`;
 }
-const cashEntry=a=>st.tab==='account'&&a.raw.server?'<button class="edit-open" data-look="2">고치기</button>':'';
+const cashEntry=editBtn;
 function emptyAccount(a){
  if(st.look!==2)return engine(a)||wait(a);
  return [`<div class="pg wr has-edit">${rail()}<div class="acc an"><header class="say"><div><small>${a.name}, ${won(a.won)}${eye()}</small><h1>계좌 보유 내역</h1></div></header>
@@ -194,7 +197,8 @@ async function sendEdit(body,button){
   await env.edit({account:id,kind:'edit',...body});
   if(body.undo)notice={id,text:'되돌렸습니다.'};
  }catch(e){
-  notice={id,text:e instanceof TypeError||!e.message?'저장을 확인하지 못했습니다. 연결을 확인해 주세요.':e.message};
+  if(st.a===id&&st.tab==='account')st.look=2;
+  notice={id,text:e instanceof TypeError||!e.message||e.status>=500?'저장을 확인하지 못했습니다. 연결을 확인해 주세요.':e.message};
  }finally{
   saving=false;
   if(st.tab==='account'&&st.a===id&&root.host.isConnected){
@@ -210,6 +214,8 @@ root.addEventListener('pointerdown',e=>{if(!locked())return;const c=e.target.clo
 function startCell(button){
  if(!button)return;
  if(locked())return;
+ /* 가린 동안에는 입력칸에 실제 숫자가 나오므로 열지 않는다 */
+ if(hid){notice={id:st.a,veil:1,text:'금액을 가린 동안에는 고칠 수 없습니다. 위의 눈 단추를 눌러 금액이 보이게 한 뒤 고쳐 주세요.'};return render()}
  const id=st.a,row=button.closest('tr'),field=button.dataset.cell,raw=by[id].raw,cur=row.dataset.currency;
  const h=cur?null:raw.holdings.find(x=>x.key===row.dataset.symbol);
  if(!h&&!cur)return;
@@ -245,20 +251,21 @@ function startCell(button){
  input.onblur=()=>{
   if(held)return;
   const text=input.value.trim(),n=decimal(text);
-  if(n===old||(old==null&&!text)){closeDraft();return openNext()}
+  if((n!=null&&n===old)||(old==null&&!text)){closeDraft();return openNext()}
   if(n==null||(!cur&&n<=0)){
    closeDraft();next=null;
    notice={id,text:cur?'0이나 0보다 큰 숫자를 넣어 주세요. 고치지 않았습니다.':'0보다 큰 숫자를 넣어 주세요. 고치지 않았습니다.'};
    return render();
   }
   const body=cur?{cash:{cur,was,now:n}}:holdingEdit(h,was,{...was,[field]:n});
-  if(old>0&&(n>=old*9.9||n<=old/9.9)){
+  const big=cur&&!old&&n>=(cur==='USD'?1e5:1e8);      /* 앞 금액이 없으면 견줄 것이 없으니 큰돈일 때만 묻는다 */
+  if(big||(old>0&&(n>=old*9.9||n<=old/9.9))){
    input.remove();button.hidden=false;next=null;
    td.innerHTML=`<p>${say(old)}${field==='qty'?'를':cur==='KRW'||h?.cur==='KRW'?'을':'를'} ${to(n)} 바꿀까요?</p><button>바꾸기</button><button>그대로 두기</button>`;
    const [yes,no]=$$('button',td);
    yes.onclick=()=>sendEdit(body,button);
    no.onclick=closeDraft;
-   td.scrollIntoView({block:'nearest'});
+   draft.ask=td;td.scrollIntoView({block:'nearest'});
   }else sendEdit(body,button);
  };
  focusEdit(input);
@@ -378,7 +385,7 @@ goal(){if(!R0)return ['<div class="pg gp"><header class="say"><div><h1>목표 �
  const res=gb('은퇴 뒤 매달 쓸 수 있는 돈',`<span>${man(n.spend)}</span>`,ds?`매달 <span>${man(Math.abs(ds))}</span> ${ds>0?'더 씀':'덜 씀'}`:'',ds>=0,b.spend/B.need/2,n.spend/B.need/2,gs.need/B.need/2,`목표 <span>${gs.need}만 원</span>${left<0?`에 <span>${man(-left)}</span> 부족`:left>0?`보다 <span>${man(left)}</span> 많음`:'을 채움'}`)
  +gb(`${when(M)}까지 모이는 돈`,eok(n.E),sgn(n.E-b.E>500||b.E-n.E>500?n.E-b.E:0,eok),n.E>=b.E,b.E/g0,n.E/g0,gl/g0,`필요한 돈 ${eok(gl)}`)
  +gb('필요한 돈이 모이는 때',when(n.at),n.at===b.at?'':n.at>480||b.at>480?'처음 계획과 다름':`${mon(Math.abs(n.at-b.at))} ${n.at<b.at?'앞당겨짐':'늦어짐'}`,n.at<=b.at,at0(b.at),at0(n.at),at0(M),`은퇴 ${when(M)}`);
- return [`<div class="pg gp"><header class="say"><div><small>${cp.who}, 지금 ${won(R0.pool*1e4)}${eye()}</small><h1>${same?'지금대로면':'이렇게 바꾸면'} 은퇴 뒤 매달 <span>${man(n.spend)}</span></h1></div><p class="lead">${same?`목표인 매달 <span>${gs.need}만 원</span>에 <span>${Math.round(gs.need-n.spend)}만 원</span> 부족합니다. 1년에 ${B.rate}%, ${cp.addFrom}부터 매달 <span>${gs.add}만 원</span>으로 계산했습니다.`:`${ds?`처음 계획의 <span>${man(b.spend)}</span>보다 매달 <span>${man(Math.abs(ds))}</span> ${ds>0?'더':'덜'} 쓸 수 있습니다.`:'쓸 수 있는 돈은 처음 계획과 같습니다.'} 목표인 매달 <span>${gs.need}만 원</span>${n.spend>=gs.need-.5?'을 채웁니다.':`에는 <span>${Math.round(gs.need-n.spend)}만 원</span> 부족합니다.`}`} <b>금액은 모두 지금 돈의 가치</b>이고, 수익률은 계좌에 찍히는 1년 수익률입니다.</p></header>
+ return [`<div class="pg gp"><header class="say"><div><small>${cp.who}, 지금 ${won(R0.pool*1e4)}${eye()}</small><h1>${same?'지금대로면':'이렇게 바꾸면'} 은퇴 뒤 매달 <span>${man(n.spend)}</span></h1></div><p class="lead">${same?`목표인 매달 <span>${gs.need}만 원</span>에 <span>${Math.round(gs.need-n.spend)}만 원</span> 부족합니다. 1년에 ${B.rate}%, ${cp.addFrom}부터 매달 <span>${gs.add}만 원</span>으로 계산했습니다.`:`${ds?`처음 계획의 <span>${man(b.spend)}</span>보다 매달 <span>${man(Math.abs(ds))}</span> ${ds>0?'더':'덜'} 쓸 수 있습니다.`:'쓸 수 있는 돈은 처음 계획과 같습니다.'} 목표인 매달 <span>${gs.need}만 원</span>${n.spend>=gs.need-.5?'을 채웁니다.':`에는 <span>${Math.round(gs.need-n.spend)}만 원</span> 부족합니다.`}`} <b>금액은 모두 지금 돈의 가치</b>이고, 수익률은 계좌에 찍히는 1년 수익률입니다.${G.guess?.length?` ${G.guess.map(k=>by[k]?.name).filter(Boolean).join(', ')}의 현금은 아직 몰라 0원으로 계산했습니다.`:''}</p></header>
  <div class="gg"><section class="ru gc"><h2>${yr}년 은퇴까지 모이는 돈</h2><div class="c" id="gch"></div></section>
  <section class="gr"><div class="ru r5 gs"><h2 class="fx"><span>숫자를 바꿔 보기</span><button class="sc" data-g0="1">처음대로</button></h2><h3>수익률 1%p가 매달 <span>${eq}만 원</span> 더 넣는 것과 같습니다</h3>${sl('rate','1년 수익률',3,20,.1,v=>(+v).toFixed(1)+'%',ef('rate',1,'1%p 올리면',eR))}${sl('add',cp.addFrom+'부터 매달 넣는 돈',0,600,1,v=>v+'만 원',ef('add',50,'<span>50만 원</span> 더 넣으면',eA))}${sl('need','은퇴 뒤 매달 쓰고 싶은 돈',400,1200,10,v=>v+'만 원',ef('need',-50,'<span>50만 원</span> 줄이면',50))}</div>
  <div class="ru dif"><h2>${same?'지금 계획의 결과':'무엇이 달라지나'}</h2>${res}</div></section>
@@ -479,6 +486,7 @@ function show(tab,a){
 const open=(h,w)=>{const g=$('#src');g.innerHTML=h;g.className=w||'';veil(g);if(!g.open)g.showModal();g.scrollTop=0;g.tabIndex=-1;g.focus()};
 root.addEventListener('click',e=>{const g=$('#src');if(e.target===g)return g.close();const r=e.target.closest('[data-past]');if(r)return open(pastDlg(by[st.a],r.dataset.past),'wide');if(e.target.closest('[data-fall]'))return open(fallDlg(),'wide');
  const b=e.target.closest('button,path[data-id]');if(!b)return;const d=b.dataset;
+ if(d.look==='0'&&draft?.ask)return draft.ask.scrollIntoView({block:'center'});
  if(d.cell)return startCell(b);
  if('add' in d)return startAdd(b);
  if(d.undo){if(!locked())sendEdit({undo:d.undo},b);return}
@@ -492,7 +500,7 @@ root.addEventListener('click',e=>{const g=$('#src');if(e.target===g)return g.clo
  if(d.order){shut();return env.order(d.order==='1'?null:d.order)}if(d.reason){shut();return env.reason(d.reason)}
  if(d.tab){st.from=null;go(d.tab)}else if(d.go){st.from=1;st.look=0;go('account',d.go)}else if(d.a){st.from=null;go(st.tab,d.a)}
  else if(d.it){closeDraft();st.item=d.it;st.look=0;render()}else if(d.look){closeDraft();notice=null;st.look=+d.look;render()}else if(d.l){const on=st.on.has(d.l);if(d.m&&!d.off){st.on.add(d.l);render();if(D.model[d.l])open(model(d.l)+`<div class="f"><button data-l="${d.l}" data-m="1" data-off="1">그래프에서 빼기</button><button data-x>닫기</button></div>`)}else{on?st.on.size>1&&st.on.delete(d.l):st.on.add(d.l);shut();render()}}
- else if('hide' in d){closeDraft();hid=!hid;env.hide(hid);render();$('.eye')?.focus()}
+ else if('hide' in d){closeDraft();if(notice?.veil)notice=null;hid=!hid;env.hide(hid);render();$('.eye')?.focus()}
  else if('list' in d)open(listDlg()+close)
  else if('days' in d)open(daysDlg()+close)
  else if('cosall' in d)open(cosAll()+close)
@@ -519,5 +527,7 @@ const LOOKS=['today','goal','score','account','advice'];
 /* 모양 파일이 온 뒤에 한 번, 창 크기와 글꼴이 바뀔 때마다 */
 const fit=()=>{ready=true;scale();render();even();drawn=shape()};
 let evT;addEventListener('resize',()=>{clearTimeout(evT);evT=setTimeout(()=>{if(ready&&root.host.isConnected)fit()},150)});document.fonts?.ready.then(()=>{if(ready)fit()});
-return {take,show,tick,render,fit,st};
+/* 메뉴와 옛 계좌 화면에서 바로 고치기로 */
+const edit=id=>{if(id&&by[id])st.a=id;if(!by[st.a]?.raw.server)return;closeDraft();notice=null;st.look=2;render();drawn=shape();M0().scrollTop=0;if(phone())root.host.scrollTop=0};
+return {take,show,tick,render,fit,st,edit,busy:locked};
 }

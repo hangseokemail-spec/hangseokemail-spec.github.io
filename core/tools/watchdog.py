@@ -339,8 +339,8 @@ def check_feeds(hub):
     return {'kind': '자료받기-꺼짐', 'ok': not off,
             'why': (f'꺼진 자료 받기 {len(off)}개: ' + ', '.join(f'{n}({need[n]})' for n in off)) if off else f'{len(need)}개 모두 켜져 있음',
             'fix': '되살리기 python3 core/tools/fin_stop.py on --names 이름. 석스님 말씀으로 끈 것이면 core/ops/fin_stop/feeds.json에서 그 줄을 지운다',
-            'tell': '금융 자료 받기가 꺼져 있습니다. 앱과 브리프가 이 자료를 못 받습니다.\n' + '\n'.join(f'- {need[n]}' for n in off[:8])
-                    + '\n통합 전략팀 채팅에 "자료 받기 다시 켜"라고 쓰시면 바로 켭니다.'}
+            'tell': '종류: 고장\n열쇠: feeds-off\n무엇: 금융 자료 받기가 꺼져 있습니다\n영향: 앱에 이 자료가 새로 들어오지 않습니다.\n' + '\n'.join(f'· {need[n]}' for n in off[:8])
+                    + '\n하는 중: 30분마다 다시 켜졌는지 보고 있습니다.\n하실 일: 통합 전략팀 채팅에 "자료 받기 다시 켜"라고 쓰시면 바로 켭니다.'}
 
 
 def tell(hub, now, r, dry=False):

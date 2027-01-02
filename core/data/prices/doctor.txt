@@ -1,33 +1,33 @@
-점검 2026-12-30 10:37 KST
+점검 2027-01-02 09:19 KST
 풀 자리 /srv/seoks/data/prices · 일봉 파일 2262개 · 442MB
-{"daily": {"us": {"at": "2026-12-30T08:38:24+09:00", "expected": "2026-12-29", "universe": 874, "fetched": 21, "ok": 21, "full": 0, "rows_new": 10, "calls": 21, "fail": [], "fail_n": 0, "stale_n": 4, "stale": ["AES", "BOLD", "CNEY", "TECH"], "only_stale": true, "source_errors": [], "kept_n": 0, "kept": {}, "asof": "2026-12-29"}, "kr": {"at": "2026-12-28T17:48:18+09:00", "expected": "2026-12-28", "universe": 1372, "fetched": 5, "ok": 4, "full": 0, "rows_new": 0, "calls": 5, "fail": ["265690.KS"], "fail_n": 1, "stale_n": 5, "stale": ["0191W0.KS", "0203R0.KS", "0258N0.KS", "215620.KS", "265690.KS"], "only_stale": true, "source_errors": [], "kept_n": 0, "kept": {}, "asof": "2026-12-28"}}, "rounds": [{"kind": "daily-us", "at": "2026-12-11T06:17:20+09:00", "expected": "2026-12-10", "asof": "2026-12-10", "fetched": 658, "ok": 658, "fail_n": 0, "stale_n": 2, "calls": 690}, {"kind": "daily-us", "at": "2026-12-11T06:26:32+09:00", "expected": "2026-12-10", "asof": "2026-12-10", "fetched": 18, "ok": 18, "fail_n": 0, "stale_n": 2, "calls": 18}, {"kind": "daily-us", "at": "2026-12-11T07:41:55+09:00", "expected": "2026-12-10", "asof": "2026-12-10", "fetched": 18, "ok": 18, "fail_n": 0, "stale_n": 2, "calls": 18}, {"kind": "daily-kr", "at": "2026-12-11T16:46:02+09:00", "expected": "2026-12-11", "asof": "2026-12-11", "fetched": 1363, "ok": 1362, "fail_n": 1, "stale_n": 8, "calls": 1363}, {"kind": "daily-kr", "at": "2026-12-11T17:21:24+09:00", "expected": "2026-12-11", "asof": "2026-12-11", "fetched": 9, "ok": 8, "fail_n": 1, "stale_n": 7, "calls": 9}, {"kind": "daily-us", "at": "2026-12-12T06:27:59+09:00", "expected": "2026-12-11", "asof": "2026-12-11", "fetched": 685, "ok": 685, "fail_n": 0, "stale_n": 2, "calls": 712}, {"kind": "daily-us", "at": "2026-12-12T07:40:51+09:00", "expected": "2026-12-11", "asof": "2026-12-11", "fetched": 18, "ok": 18, "fail_n": 0, "stale_n": 2, "calls": 18}, {"kind": "daily-kr", "at": "2026-12-14T16:44:01+09:00", "expected": "2026-12-14", "asof": "2026-12-14", "fetched": 1362, "ok": 1361, "fail_n": 1, "stale_n": 7, "calls": 1453}, {"kind": "daily-kr", "at": "2026-12-14T17:21:38+09:00", "expected": "2026-12-14", "asof": "2026-12-14", "fetched": 9, "ok": 8, "fail_n": 1, "stale_n": 6, "calls": 9}, {"kind": "daily-us", "at": "2026-12-15T06:13:18+09:00", "expected": "2026-12-11", "asof": "2026-12-11", "fetched": 42, "ok": 39, "fail_n": 3, "stale_n": 5, "calls": 46}, {"kind": "daily-us", "at": "2026-12-15T06:27:41+09:00", "expected": "2026-12-14", "asof": "2026-12-14", "fetched": 688, "ok": 685, "fail_n": 3, "stale_n": 5, "calls": 699}, {"kind": "daily-us", "at": "2026-12-15T07:41:42+09:00", "expected": "2026-12-14", "asof": "2026-12-14", "fetched": 22, "ok": 19, "fail_n": 3, "stale_n": 5, "calls": 23}, {"kind": "daily-kr", "at": "2026-12-15T16:44:30+09:00", "expected": "2026-12-15", "asof": "2026-12-15", "fetched": 1361, "ok": 1360, "fail_n": 1, "stale_n": 11, "calls": 1370}, {"kind": "daily-kr", "at": "2026-12-15T17:21:41+09:00", "expect
-디스크 남음 17GB
+{"daily": {"us": {"at": "2027-01-02T07:40:18+09:00", "expected": "2026-12-31", "universe": 874, "fetched": 20, "ok": 20, "full": 0, "rows_new": 3, "calls": 20, "fail": [], "fail_n": 0, "stale_n": 3, "stale": ["AES", "BOLD", "TECH"], "only_stale": true, "source_errors": [], "kept_n": 0, "kept": {}, "asof": "2026-12-31"}, "kr": {"at": "2026-12-31T17:21:56+09:00", "expected": "2026-12-30", "universe": 1372, "fetched": 1, "ok": 0, "full": 0, "rows_new": 0, "calls": 1, "fail": ["265690.KS"], "fail_n": 1, "stale_n": 1, "stale": ["265690.KS"], "only_stale": true, "source_errors": [], "kept_n": 0, "kept": {}, "asof": "2026-12-30"}}, "rounds": [{"kind": "daily-kr", "at": "2026-12-15T16:44:30+09:00", "expected": "2026-12-15", "asof": "2026-12-15", "fetched": 1361, "ok": 1360, "fail_n": 1, "stale_n": 11, "calls": 1370}, {"kind": "daily-kr", "at": "2026-12-15T17:21:41+09:00", "expected": "2026-12-15", "asof": "2026-12-15", "fetched": 11, "ok": 10, "fail_n": 1, "stale_n": 11, "calls": 11}, {"kind": "daily-us", "at": "2026-12-16T06:19:47+09:00", "expected": "2026-12-15", "asof": "2026-12-15", "fetched": 732, "ok": 729, "fail_n": 3, "stale_n": 5, "calls": 745}, {"kind": "daily-us", "at": "2026-12-16T06:28:39+09:00", "expected": "2026-12-15", "asof": "2026-12-15", "fetched": 22, "ok": 19, "fail_n": 3, "stale_n": 5, "calls": 23}, {"kind": "daily-us", "at": "2026-12-16T07:43:24+09:00", "expected": "2026-12-15", "asof": "2026-12-15", "fetched": 22, "ok": 19, "fail_n": 3, "stale_n": 5, "calls": 23}, {"kind": "daily-kr", "at": "2026-12-16T16:44:29+09:00", "expected": "2026-12-16", "asof": "2026-12-16", "fetched": 1365, "ok": 1364, "fail_n": 1, "stale_n": 8, "calls": 1365}, {"kind": "daily-kr", "at": "2026-12-16T17:21:38+09:00", "expected": "2026-12-16", "asof": "2026-12-16", "fetched": 10, "ok": 9, "fail_n": 1, "stale_n": 8, "calls": 10}, {"kind": "daily-us", "at": "2026-12-17T06:15:24+09:00", "expected": "2026-12-16", "asof": "2026-12-16", "fetched": 742, "ok": 739, "fail_n": 3, "stale_n": 5, "calls": 785}, {"kind": "daily-us", "at": "2026-12-17T06:27:22+09:00", "expected": "2026-12-16", "asof": "2026-12-16", "fetched": 22, "ok": 19, "fail_n": 3, "stale_n": 5, "calls": 23}, {"kind": "daily-us", "at": "2026-12-17T07:41:50+09:00", "expected": "2026-12-16", "asof": "2026-12-16", "fetched": 22, "ok": 19, "fail_n": 3, "stale_n": 5, "calls": 23}, {"kind": "daily-kr", "at": "2026-12-17T16:45:34+09:00", "expected": "2026-12-17", "asof": "2026-12-17", "fetched": 1365, "ok": 1364, "fail_n": 1, "stale_n": 6, "calls": 1365}, {"kind": "daily-kr", "at": "2026-12-17T17:21:42+09:00", "expected": "2026-12-17", "asof": "2026-12-17", "fetched": 6, "ok": 5, "fail_n": 1, "stale_n": 6, "calls": 6}, {"kind": "daily-us", "at": "2026-12-18T06:22:37+09:00", "expected": "2026-12-17", "asof": "2026-12-17", "fetched": 752, "ok": 749, "fail_n": 3, "stale_n": 5, "calls": 772}, {"kind": "daily-us", "at": "2026-12-18T06:29:14+09:00", "expected": "2026-12-17", "asof": "2026-12-17", "fetched": 22, "o
+디스크 남음 7GB
 ── prices-backfill.log 끝
 ── prices-daily.log 끝
-일봉 us: 대상 874 · 받음 27/27(처음부터 0) · 새 봉 9 · 호출 27 · 실패 0 · 묵음 17 · 옛 줄로 메움 0 · asof 2026-12-28
-요약: {"us": {"at": "2026-12-29T06:26:23+09:00", "expected": "2026-12-28", "asof": "2026-12-28", "universe": 874, "ok": 27, "fail_n": 0, "stale_n": 17, "calls": 27}, "kr": {"at": "2026-12-28T17:48:18+09:00", "expected": "2026-12-28", "asof": "2026-12-28", "universe": 1372, "ok": 4, "fail_n": 1, "stale_n":
-VIX: 2026-12-28 15.44 (야후 정산값(16:15 ET 뒤)) 전날 14.82 변화 0.62
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 103, 'cpu_s': 3.1, 'cg_mb': 176}
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 73, 'cpu_s': 78.0, 'cg_mb': 395}
 
-===== 2026-12-29 07:40:09 KST prices-daily (cron 07:40) =====
-일봉 us: 대상 874 · 받음 27/27(처음부터 0) · 새 봉 16 · 호출 27 · 실패 0 · 묵음 10 · 옛 줄로 메움 0 · asof 2026-12-28
-요약: {"us": {"at": "2026-12-29T07:40:11+09:00", "expected": "2026-12-28", "asof": "2026-12-28", "universe": 874, "ok": 27, "fail_n": 0, "stale_n": 10, "calls": 27}, "kr": {"at": "2026-12-28T17:48:18+09:00", "expected": "2026-12-28", "asof": "2026-12-28", "universe": 1372, "ok": 4, "fail_n": 1, "stale_n":
-VIX: 2026-12-28 15.43 (야후 정산값(16:15 ET 뒤)) 전날 14.82 변화 0.61
-올리기 1번째 실패: To https://github.com/hangseokemail-spec/hangseokemail-spec.github.io.git
- ! [remote rejected]       HEAD -> main (cannot lock ref 'refs/heads/main': is at c555579445adbdae1b80f72cb349f4c9c653bbfe but expected cacffb2856a7bf6dcf5777a6f8674d1ff2885f8f)
-error: failed to push some refs to 'https://github.com/hangseokemail-spec/hangseokemail-spec.github.io.git'
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 103, 'cpu_s': 4.4, 'cg_mb': 125}
+===== 2027-01-01 07:40:28 KST prices-daily (cron 07:40) =====
+일봉 us: 대상 874 · 받음 27/27(처음부터 0) · 새 봉 16 · 호출 27 · 실패 0 · 묵음 10 · 옛 줄로 메움 0 · asof 2026-12-31
+요약: {"us": {"at": "2027-01-01T07:40:30+09:00", "expected": "2026-12-31", "asof": "2026-12-31", "universe": 874, "ok": 27, "fail_n": 0, "stale_n": 10, "calls": 27}, "kr": {"at": "2026-12-31T17:21:56+09:00", "expected": "2026-12-30", "asof": "2026-12-30", "universe": 1372, "ok": 0, "fail_n": 1, "stale_n":
+VIX: 2026-12-31 17.69 (야후 정산값(16:15 ET 뒤)) 전날 16.82 변화 0.87
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 65, 'cpu_s': 4.8, 'cg_mb': 129}
 
-===== 2026-12-30 08:31:38 KST prices-daily (queue) =====
-일봉 us: 대상 874 · 받음 874/874(처음부터 15) · 새 봉 56473 · 호출 889 · 실패 0 · 묵음 4 · 옛 줄로 메움 0 · asof 2026-12-29
-요약: {"us": {"at": "2026-12-30T08:31:40+09:00", "expected": "2026-12-29", "asof": "2026-12-29", "universe": 874, "ok": 874, "fail_n": 0, "stale_n": 4, "calls": 889}, "kr": {"at": "2026-12-28T17:48:18+09:00", "expected": "2026-12-28", "asof": "2026-12-28", "universe": 1372, "ok": 4, "fail_n": 1, "stale_n"
-VIX: 2026-12-29 15.55 (야후 정산값(16:15 ET 뒤)) 전날 15.43 변화 0.12
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 937, 'cpu_s': 99.7, 'cg_mb': 939}
+===== 2027-01-02 06:21:05 KST prices-daily (cron 06:12) =====
+일봉 us: 대상 874 · 받음 27/27(처음부터 4) · 새 봉 11748 · 호출 31 · 실패 0 · 묵음 3 · 옛 줄로 메움 0 · asof 2026-12-31
+요약: {"us": {"at": "2027-01-02T06:21:06+09:00", "expected": "2026-12-31", "asof": "2026-12-31", "universe": 874, "ok": 27, "fail_n": 0, "stale_n": 3, "calls": 31}, "kr": {"at": "2026-12-31T17:21:56+09:00", "expected": "2026-12-30", "asof": "2026-12-30", "universe": 1372, "ok": 0, "fail_n": 1, "stale_n": 
+VIX: 2026-12-31 17.69 (CBOE 공식) 전날 16.82 변화 0.87
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 67, 'cpu_s': 3.8, 'cg_mb': 369}
 
-===== 2026-12-30 08:38:23 KST prices-daily (queue) =====
-일봉 us: 대상 874 · 받음 21/21(처음부터 0) · 새 봉 10 · 호출 21 · 실패 0 · 묵음 4 · 옛 줄로 메움 0 · asof 2026-12-29
-요약: {"us": {"at": "2026-12-30T08:38:24+09:00", "expected": "2026-12-29", "asof": "2026-12-29", "universe": 874, "ok": 21, "fail_n": 0, "stale_n": 4, "calls": 21}, "kr": {"at": "2026-12-28T17:48:18+09:00", "expected": "2026-12-28", "asof": "2026-12-28", "universe": 1372, "ok": 4, "fail_n": 1, "stale_n": 
-VIX: 바뀐 것 없음 — 2026-12-29 15.55 (야후 정산값(16:15 ET 뒤))
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 68, 'cpu_s': 2.5, 'cg_mb': 427}
+===== 2027-01-02 06:27:32 KST prices-daily (cron 06:26) =====
+일봉 us: 대상 874 · 받음 20/20(처음부터 0) · 새 봉 2 · 호출 20 · 실패 0 · 묵음 3 · 옛 줄로 메움 0 · asof 2026-12-31
+요약: {"us": {"at": "2027-01-02T06:27:34+09:00", "expected": "2026-12-31", "asof": "2026-12-31", "universe": 874, "ok": 20, "fail_n": 0, "stale_n": 3, "calls": 20}, "kr": {"at": "2026-12-31T17:21:56+09:00", "expected": "2026-12-30", "asof": "2026-12-30", "universe": 1372, "ok": 0, "fail_n": 1, "stale_n": 
+VIX: 바뀐 것 없음 — 2026-12-31 17.69 (CBOE 공식)
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 54, 'cpu_s': 3.0, 'cg_mb': 240}
+
+===== 2027-01-02 07:40:17 KST prices-daily (cron 07:40) =====
+일봉 us: 대상 874 · 받음 20/20(처음부터 0) · 새 봉 3 · 호출 20 · 실패 0 · 묵음 3 · 옛 줄로 메움 0 · asof 2026-12-31
+요약: {"us": {"at": "2027-01-02T07:40:18+09:00", "expected": "2026-12-31", "asof": "2026-12-31", "universe": 874, "ok": 20, "fail_n": 0, "stale_n": 3, "calls": 20}, "kr": {"at": "2026-12-31T17:21:56+09:00", "expected": "2026-12-30", "asof": "2026-12-30", "universe": 1372, "ok": 0, "fail_n": 1, "stale_n": 
+VIX: 바뀐 것 없음 — 2026-12-31 17.69 (CBOE 공식)
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 50, 'cpu_s': 3.0, 'cg_mb': 145}
 ── prices-shadow.log 끝
 ── prices-live.log 끝

@@ -23,7 +23,7 @@
 | etf-funetf-rise | 그쪽이 자동 수집을 막음. RISE 보유는 rise-relay와 ETFro로 받음 |
 | kr-stocks-daily | 국내 전 종목. 쓰는 앱이 없음 |
 | prices-live, alpaca-live, toss-us-live 등 장중 시세 | 켜 둔 앱 가운데 읽는 곳이 없음 |
-| report-card, hint-day, grok-x-pull | AI를 부름. 모은 글은 fin-read가 읽음 |
+| hint-day, grok-x-pull | AI를 부름. 모은 글은 fin-read가 읽음 |
 | 추천, 매매 알림, 협의체, 기자단, 옛 앱 화면 | 석스님 말씀이 있어야 켬 |
 
 ## 지금 상태: 넷만 간다 (2026-12-29 09:12, 이 절이 아래보다 먼저)
@@ -33,16 +33,22 @@
 |---|---|---|
 | 브리프(새 방식) | 08:56 "일단 브리프를 다시 내자" | brief-precheck, brief-lock, brief-release, brief-live-check(08:36 공개 확인), prices-daily(미국 종가. 직전 거래일 종가가 없으면 잠금이 열리지 않음, AI 안 부름) |
 | 실적 레이더 | 09:03 "이번 실적에 한한 분석이 주를 이루면 좋겠고" | fh-earnings(발표 날짜), yf-est와 radar-consensus(시장 예상), filings-pull(공시), radar-call-chase(발표한 회사의 콜 원고), radar-numbers(분기 숫자, 토요일), radar-rebuild(두 앱의 화면 만들기), radar-api-card(새 실적 발표를 아스트라가 한 번 읽음, 회사 하나에 3만 4천 토큰) |
-| 기업 TOP100 | 09:03 "기업별로 꾸준히 쌓아나가는 건 기업 top100이 맡아서 하자" | 위와 같은 자료를 함께 씀 |
+| 기업 TOP100 | 09:03 "기업별로 꾸준히 쌓아나가는 건 기업 top100이 맡아서 하자" | 위와 같은 자료를 함께 씀. top100-daily, top100-daily-late, top100-px(하루 종가와 시가총액. 12/24에 멈춰 있어 12/31 10:23 석스님이 카드에서 고르셔서 켬, AI 안 부름), top100-fund(표의 매출·이익 숫자를 레이더의 새 실적으로 고침. 레이더 화면이 바뀌면 이어 돎. 2027-01-02 07:27 석스님 "실적 레이더 업데이트 되면 기업 top100도 같이 업데이트", AI 안 부름) |
 | 기술적 분석 | 09:04 "기술적 분석도 만들어줘" | tech-build(하루 시세 셈, 화~토 06:20). 허브 PR 656이 합쳐질 때부터 돎 |
+| 자산관리사 계좌별 추천 회의 | 2027-01-01 11:13 "잘 만들고 여러 ai들의 피드백 받은 후 수정해서 바로 올려", "일단 보면서 고쳐나가야지" | wealth-acct(신호와 기록), wealth-acct-ai(오퍼스와 아스트라를 부름, 회의 하나 12달러, 하루 20달러 한도), share-facts(발표된 실적과 지표, AI 안 부름), share-news(회사별 큰 소식, 하루 0.5달러 안팎), wealth-scout(후보 명단, AI 안 부름). share-board, 석스 콜, 대세 협의체는 켜지 않음. 급히 멈추기는 `core/wealth/acct_gate.json`의 paused |
+| 기관과 대학 리서치 | 2027-01-02 07:42 "리서치 정보들이 매우 소중해서 이거 자동화 시켜서 내용을 확인하고 보고 싶은데" | inst-research(하루 한 번 받고 네온이 읽고 오퍼스가 고름. 장부 reports/inst) |
+| 지켜보는 사인 | 12/31 18:24 "그 기업이 그 패턴에 딱 오면 매수 사인, 매도 사인 내고 이유 적어주면" | tech-watch(열 곳의 사인 120개를 적고 채점, 화~토 10:40). 화면에는 내지 않음, AI 안 부름 |
+| 100곳 지표 묻기 | 12/31 19:20 "지금 아스트라 1,2 시켜서 100개 기업 다 찾아봐" | signal-ask(비공개 장부 future/signal/ask에 물음이 있을 때만 아스트라 둘이 답함. 없으면 바로 끝남) |
+| 세 앱 보강(12/31 10:23 카드) | "추천 순서대로 모두" | earn-days(지난 실적 발표일), radar-gap(이익 예상과 주가가 엇갈린 회사, 이번 주 볼 회사). AI 안 부름 |
 | 함께 쓰는 자료(12/29 13:04 "시작해") | 계획서의 자료 다섯과 무료 API | nd-telegram(1순위 폴더), feed-blogs(이웃 6곳), report-pick(하루 5~7편 고르기, 아스트라), feed-industry(반도체 현물가), index-watch(지수 편입), customs10(관세청 수출), fh-weekly(임원 매매, 일요일) |
 | 모은 글 읽기(같은 말씀) | 달마다 오는 크레딧으로 하루 한 번 | fin-read(1월 1일부터, 한 달 40달러에서 멈춤) |
 | 회사 설명과 새 회사(같은 말씀) | TOP100 회사 설명, 새로 더한 회사의 콜 | firm-story(크레딧, 1월 1일부터), firm-fill(아스트라, 1월 1일부터), radar-new-calls(AI 안 부름), radar-onepage(TOP100 화면 재기, AI 안 부름), radar-ko(새 콜의 문답 풀이, 네온, 12/29 19:59 석스님), top100-call-key(새 콜이 있는 회사만, 아스트라) |
 | 회사 기록(같은 말씀) | 계획서의 부품 둘 | firm-promises(약속과 결과), firm-strength(이익의 튼튼함), firm-think(회사 기록), firm-front(첫 화면 자료), firm-about(회사 설명). 새 발표나 공시가 있을 때만 AI를 부름 |
-| 금융 노선도(12/30 18:45 "다시 켜자.") | 설명을 지금 코드와 맞추고, 코드가 바뀌면 저절로 따라가기 | finance-map(10분마다 다시 만듦), finance-map-put(화면 자료 놓기) |
-| 자산관리사(12/30 05:29 "이제 자산관리사 쪽도 업데이트 할거 하자") | 장부, 비중, 성적만. **계좌별 추천, 매매 알림, 협의체, AI 글은 계속 끔** | wealth-book(화면 입력을 장부로), wealth-port-sync(보유가 바뀌면 아래를 깨움), wealth-daily(하루 한 장), wealth-etf-look(ETF 속 구성), wealth-perf(성적과 목표 셈), wealth-duel(지수와 비교), prices-daily(위 셋이 읽는 미국 종가). AI 안 부름 |
+| 멈춰 둔 이음 셋(12/31 17:00 카드에서 「셋 모두 켜기」) | 16:54 석스님 "이제 새로운 뭔가를 하기보다 날카롭게 있는걸 다듬어야 할듯" | fusion-score와 frame-score(옛 판단 채점, AI 안 부름), report-card(report-pick이 고른 5~7편을 아스트라가 끝까지 읽음. 유료 API와 클로드는 쓰지 않게 `CARD_PAID=0`. 밤 신문의 대조를 막지 않게 낮과 초저녁에만 시작) |
+| 금융 노선도(12/30 18:45 "다시 켜자.") | 설명을 지금 코드와 맞추고, 코드가 바뀌면 저절로 따라가기 | finance-map(10분마다 다시 만듦), finance-map-put(화면 자료 놓기), fresh-map(자료 기준일 점검), finance-map-daily(코드나 연결, 앱, 작업이 바뀌면 40분 안쪽 간격으로 아스트라가 맞춤, 볼 것이 없으면 돌지 않음) |
+| 자산관리사(12/30 05:29 "이제 자산관리사 쪽도 업데이트 할거 하자") | 장부, 비중, 성적만. **계좌별 추천, 매매 알림, 협의체, AI 글은 계속 끔** | wealth-book(화면 입력을 장부로), wealth-port-sync(보유가 바뀌면 아래를 깨움), wealth-daily(하루 한 장), wealth-etf-look(ETF 속 구성), wealth-perf(성적과 목표 셈), wealth-duel(지수와 비교), wealth-trades(매매기록과 달마다 셈, 1/1 석스님 "내 매매기록 알아서 잘 만들어서 한달마다 피드백 줘"), prices-daily(위 셋이 읽는 미국 종가). AI 안 부름 |
 
-지금 켜 둔 것과 tech-build는 radar-api-card, report-pick, firm-promises, firm-strength, firm-think, firm-about을 빼고 AI를 부르지 않는다. 작업을 더 켤 때는 이 표와 `core/tools/fin_stop.py`의 KEEP에 이름을 더한다. KEEP에 없으면 `off`를 다시 돌릴 때 함께 꺼진다.
+지금 켜 둔 것과 tech-build는 radar-api-card, report-pick, firm-promises, firm-strength, firm-think, firm-about, report-card를 빼고 AI를 부르지 않는다. 작업을 더 켤 때는 이 표와 `core/tools/fin_stop.py`의 KEEP에 이름을 더한다. KEEP에 없으면 `off`를 다시 돌릴 때 함께 꺼진다.
 
 - 12/29 08:57에 끈 서버 작업 80개: finance-map, finance-map-put, feed-sec, feed-macro, feed-industry, feed-reports, feed-blogs, freeze, nd-collect, nd-telegram, nd-telegram-rocket, etf-us-changes, etf-us-changes-kick, ui-probe-brief, grok-main-pull, fh-earnings, alpaca-daily, alpaca-news, macro-tga-daily, macro-event-odds, index-watch, toss-master, toss-us-close, toss-kr-close, toss-kr-flow, kis-us-close, kis-us-news, kis-kr-funds, kis-kr-view, etf-krx-daily, kiwoom-kr, kiwoom-us, report-univ, report-feeds, report-sync, prices-daily, prices-kr, prices-doctor, seoks-fg, fusion-score, macro-ecos, macro-cmdty, macro-more-daily, macro-more-short, macro-more-weekly, dup-check, macro-us, earnings-collect, radar-call-chase, newhigh-keep, brief-late-audit, wealth-scoreboard, gemini-sheet-sync, report-pick, report-card, fv-insider, sec-boards, yf-est, yf-est-sp500, radar-consensus, numcheck-daily, late-fill-fresh, frame-score, fresh-gate-brief, datagokr-more-daily, customs10, filings-pull, analyst-score, report-global, rise-relay, future-public, pool-pack, fresh-map, tg-rooms, est-backup-probe, data-normal, firm-strength, hint-day, sec-small, lead-day
 - 되살리기: `python3 core/tools/fin_stop.py on --names 이름1,이름2` 뒤 PR을 만들어 합친다. 석스님의 새 말씀이 있을 때만 한다.

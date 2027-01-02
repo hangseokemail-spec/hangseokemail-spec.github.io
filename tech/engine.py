@@ -8,6 +8,8 @@ from array import array
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.environ.get('RUNNER_HUB') or os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import lines
 sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
 sys.path.insert(0, os.path.join(HUB, 'core', 'pb'))
 OUT = os.path.join(HERE, 'data')
@@ -19,7 +21,7 @@ SLOPE = 0.002               # 200일선이 20거래일 동안 0.2% 넘게 움직
 YEAR = 252
 RENAMED = {'PSTG': 'P'}     # 명단은 옛 티커, 시세는 새 티커(core/data/yf_est.py와 같음)
 INDEX = ['SPY', 'QQQ']
-NAMES = {'SPY': 'S&P 500', 'QQQ': '나스닥 100', 'BRK-A': '버크셔 해서웨이', 'GOOGL': '알파벳', 'FOX': '폭스', 'NWS': '뉴스코프'}
+NAMES = {'SPY': 'S&P 500', 'QQQ': '나스닥 100', 'BRK-A': '버크셔 해서웨이', 'GOOGL': '알파벳', 'FOX': '폭스', 'NWS': '뉴스코프', 'ANT': '앤트로픽'}
 
 HOLD = '홀딩'
 
@@ -296,7 +298,7 @@ def ret(c, n):
     return c[-1] / c[-1 - n] if len(c) > n else None
 
 
-def one(t, name, b, spy, rank):
+def one(t, name, b, spy, rank, book=({}, {})):
     c, n = b['c'], len(b['c'])
     m50, m150, m200 = sma(c, 50), sma(c, 150), sma(c, 200)
     st = [None if m is None else 0 if p > m else 3 if p < m else 2 for p, m in zip(c, m200)]
@@ -319,11 +321,55 @@ def one(t, name, b, spy, rank):
          'ydays': len(y),
          'rel': None if t == 'SPY' else {'r3': None if r3 is None else pct(r3), 'line': [round(x / ratio[0] * 100, 1) for x in ratio], 'rank': rank and rank[1:]},
          'tt': template(c, m50, m150, m200, rank and rank[0]) if n >= 221 and t not in INDEX else None,
+         'er': earn(t, b, book) if t not in INDEX else None,
          'd': pack(rows[-YEAR:], {k: v[-YEAR:] for k, v in ind.items() if t != 'SPY' or k != 'x'}),
          'w': pack(wk[-260:], {k: [v[i] for i in keep[-260:]] for k, v in ind.items() if t != 'SPY' or k != 'x'} | {'k': num[-260:]})}
+    o['tl'] = lines.lines(*[b[k][-YEAR:] for k in 'thlc'])
     o['d']['delta'] = compact(more, range(max(0, n - YEAR), n))
     o['w']['delta'] = compact(more, keep[-260:])
     return o
+
+
+def earn_book():
+    """→ (회사마다 지난 발표일, 회사마다 다음 발표 예정일). 자료가 없으면 빈 표라 화면은 앞 모양 그대로다."""
+    def read(p):
+        try:
+            with open(os.path.join(HUB, 'core', 'data', p), encoding='utf-8') as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            return {}
+    past, nxt = read('earn_days.json').get('d', {}), {}
+    for f in ('earnings_cal.json', 'earnings_cal_ahead.json'):
+        j = read(f)
+        for r in [x[:2] for x in j.get('rows', [])] + j.get('more', []):
+            if r[0] and r[1]:
+                nxt.setdefault(r[1].replace('.', '-'), []).append(r[0])
+    return past, {t: sorted(v) for t, v in nxt.items()}
+
+
+def earn(t, b, book):
+    """지난 여덟 번 발표 뒤 첫 거래일의 주가와 다음 발표까지 남은 거래일.
+    p의 줄: [발표일, 주가가 처음 반응한 날, 시가까지 %, 종가까지 %]. 앞날 종가와 견준다."""
+    import bisect
+    import prices
+    past, nxt = book
+    D, c, out = b['t'], b['c'], []
+    for day, when in past.get(t, []):
+        i = bisect.bisect_right(D, day) if when == 'a' else bisect.bisect_left(D, day)
+        if 0 < i < len(D) and (dt.date.fromisoformat(D[i]) - dt.date.fromisoformat(day)).days <= 5:
+            out.append([day, D[i], pct(b['o'][i] / c[i - 1]), pct(c[i] / c[i - 1])])
+    out = out[-8:]
+    last = past[t][-1][0] if past.get(t) else ''
+    # 막 발표한 회사는 달력에 그 발표가 아직 남아 있을 수 있어 45일 안의 날짜는 다음 발표로 보지 않는다
+    after = max(D[-1], (dt.date.fromisoformat(last) + dt.timedelta(days=45)).isoformat() if last else '')
+    day = next((x for x in nxt.get(t, []) if x > after), None)
+    left = None
+    if day:
+        x, end, left = dt.date.fromisoformat(D[-1]), dt.date.fromisoformat(day), 0
+        while x < end:
+            x += dt.timedelta(days=1)
+            left += prices.us_open(x)
+    return {'p': out, 'next': day, 'left': left} if len(out) >= 4 or day else None
 
 
 def roster():
@@ -334,7 +380,7 @@ def roster():
     ko = {x['t']: x['ko'] for x in read('radar/latest.json')['items'] if x.get('ko')}
     names = read('fund/engine/names.json')['name']
     profile = {r[0]: r[2] or r[1] for r in read('core/data/companies/us_profile.json')['rows']}
-    firms = set(read('radar/coverage.json')['companies']) | set(ko) | sp500.members()[0]
+    firms = set(read('radar/coverage.json')['companies']) | set(ko) | sp500.members()[0] | {'ANT'}   # 빅테크 칸에 든 새 상장 회사
     return {t: NAMES.get(t) or ko.get(t) or names.get(t) or profile.get(t) or t for t in INDEX + sorted(firms)}
 
 
@@ -458,7 +504,11 @@ def done(names):
         i = json.load(open(os.path.join(OUT, 'index.json'), encoding='utf-8'))
     except (OSError, ValueError):
         return False
-    return 'aliases' in i and i['asof'] >= prices.expected_date('SPY').isoformat() and not i['late'] and 'fail' not in i.get('check', {'fail': 1}) and {r[0] for r in i['rows']} == set(names)
+    try:
+        s = json.load(open(os.path.join(OUT, 's', 'index.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        return False
+    return s['asof'] == i['asof'] and 'er' in i and i.get('tl') == 2 and i['asof'] >= prices.expected_date('SPY').isoformat() and not i['late'] and 'fail' not in i.get('check', {'fail': 1}) and {r[0] for r in i['rows']} == set(names)
 
 
 def build(only=None, force=False, offline=False):
@@ -500,11 +550,11 @@ def build(only=None, force=False, offline=False):
     order = sorted(yr, key=lambda t: (yr[t], t))
     rank = {t: (round(100 * i / max(1, len(order) - 1)), len(order) - i, len(order)) for i, t in enumerate(order)}
     os.makedirs(os.path.join(OUT, 't'), exist_ok=True)
-    rows, late = [], []
+    rows, late, book = [], [], earn_book()
     for t, name in names.items():
         p = os.path.join(OUT, 't', t + '.json')
         if t in fresh:
-            o = one(t, name, fresh[t], spy, rank.get(RENAMED.get(t, t)))
+            o = one(t, name, fresh[t], spy, rank.get(RENAMED.get(t, t)), book)
             if not only or t in only:
                 dump(p, o)
         elif os.path.exists(p):
@@ -525,11 +575,15 @@ def build(only=None, force=False, offline=False):
         with open(os.path.join(HUB, 'radar', 'coverage.json'), encoding='utf-8') as f:
             radar = sorted(set(json.load(f)['companies']) & names.keys())
         dump(old, {'asof': asof, 'radar': radar, 'made': dt.datetime.now(KST).isoformat(timespec='minutes'), 'late': late, 'check': check,
-                   'aliases': RENAMED, 'cols': ['t', 'n', 'px', 'chg', 'action', 'ma200', 'rib', 'asof'], 'rows': rows})
+                   'aliases': RENAMED, 'er': 1, 'tl': 2,   # 2: 뚫린 뒤에 닿은 점만 센 선
+                   'cols': ['t', 'n', 'px', 'chg', 'action', 'ma200', 'rib', 'asof'], 'rows': rows})
         for f in os.listdir(os.path.join(OUT, 't')):
             if f.endswith('.json') and f[:-5] not in names:
                 os.remove(os.path.join(OUT, 't', f))
     print(asof, '회사', len(rows), '늦은 곳', late)
+    if not only:
+        import sector
+        sector.build()
 
 
 if __name__ == '__main__':

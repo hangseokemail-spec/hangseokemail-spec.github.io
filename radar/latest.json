@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-12-31T04:09+09:00",
+ "built": "2027-01-02T12:07+09:00",
  "days": 400,
  "n": 146,
  "about": "실적 레이더 어닝콜 묶음(core/radar/events.py, 레이더가 새로 그릴 때마다). 인용 원문 없음 — 요지·숫자만. 브리프 Front earn·cal_look, TOP100, 석코노미가 녹취를 다시 열지 않고 이것을 읽는다.",
@@ -13,7 +13,7 @@
    "period": "FY2027 1분기",
    "chain": "ai_infra",
    "node": "memory",
-   "rank": 17,
+   "rank": 20,
    "verdict": {
     "tag": null,
     "label": null,
@@ -151,7 +151,7 @@
    "period": "FY2027 2분기",
    "chain": "ai_infra",
    "node": "cloud",
-   "rank": 34,
+   "rank": 35,
    "verdict": {
     "tag": null,
     "label": null,
@@ -477,7 +477,14 @@
     "eps": -0.05,
     "period_end": "2026-10-31"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": -4.1,
+    "d1_excess": -4.4,
+    "d5": -0.6,
+    "base_date": "2026-12-10",
+    "d1_date": "2026-12-11",
+    "session": "amc"
+   },
    "links": [],
    "tenq": null,
    "next_date": null,
@@ -728,17 +735,17 @@
      "at": "2026-12-09"
     },
     {
-     "ticker": "PG",
-     "rel": "partner",
-     "conf": "said",
-     "line": "어도비 콜(12/9): 포장 디자인 AI 공동 개발",
-     "at": "2026-12-09"
-    },
-    {
      "ticker": "KO",
      "rel": "customer",
      "conf": "said",
      "line": "어도비 콜(12/9): 이번 분기 계약 고객",
+     "at": "2026-12-09"
+    },
+    {
+     "ticker": "PG",
+     "rel": "partner",
+     "conf": "said",
+     "line": "어도비 콜(12/9): 포장 디자인 AI 공동 개발",
      "at": "2026-12-09"
     },
     {
@@ -946,7 +953,7 @@
    "period": "FY2027 3분기",
    "chain": "ai_use",
    "node": "apps",
-   "rank": null,
+   "rank": 133,
    "verdict": {
     "tag": null,
     "label": null,
@@ -1813,7 +1820,7 @@
    "period": "FY2026 4분기",
    "chain": "economy",
    "node": "machine",
-   "rank": 90,
+   "rank": 92,
    "verdict": {
     "tag": null,
     "label": null,
@@ -1898,7 +1905,7 @@
    "period": "FY2027 3분기",
    "chain": "ai_infra",
    "node": "server",
-   "rank": 65,
+   "rank": 64,
    "verdict": {
     "tag": null,
     "label": null,
@@ -2019,18 +2026,18 @@
      "at": "2026-11-23"
     },
     {
-     "ticker": "ACN",
-     "rel": "partner",
-     "conf": "said",
-     "line": "ACN 콜(10/1): 기업용 사설 AI 협력",
-     "at": "2026-10-01"
-    },
-    {
      "ticker": "CRM",
      "rel": "supplier",
      "conf": "said",
      "line": "세일즈포스 콜(12/2): 슬랙 도입",
      "at": "2026-12-02"
+    },
+    {
+     "ticker": "ACN",
+     "rel": "partner",
+     "conf": "said",
+     "line": "ACN 콜(10/1): 기업용 사설 AI 협력",
+     "at": "2026-10-01"
     }
    ],
    "tenq": null,
@@ -2047,7 +2054,7 @@
    "period": "FY2026 4분기",
    "chain": "economy",
    "node": "parts",
-   "rank": 89,
+   "rank": 90,
    "verdict": {
     "tag": null,
     "label": null,
@@ -2230,7 +2237,7 @@
    "period": "FY2027 3분기",
    "chain": "ai_use",
    "node": "data",
-   "rank": 53,
+   "rank": 45,
    "verdict": {
     "tag": null,
     "label": null,
@@ -2873,7 +2880,7 @@
    "period": "FY2027 3분기",
    "chain": "consumer",
    "node": "retail",
-   "rank": 99,
+   "rank": 100,
    "verdict": {
     "tag": null,
     "label": null,
@@ -3037,7 +3044,14 @@
     "eps": 0.29,
     "period_end": "2026-11-01"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": 4.7,
+    "d1_excess": 6.7,
+    "d5": -6.0,
+    "base_date": "2026-11-18",
+    "d1_date": "2026-11-19",
+    "session": "amc"
+   },
    "links": [
     {
      "ticker": "MSFT",
@@ -3233,7 +3247,7 @@
    "period": "FY2027 3분기",
    "chain": "consumer",
    "node": "retail",
-   "rank": 37,
+   "rank": 38,
    "verdict": {
     "tag": null,
     "label": null,
@@ -3574,7 +3588,7 @@
    "period": "FY2026 4분기",
    "chain": "ai_infra",
    "node": "equip",
-   "rank": 60,
+   "rank": 63,
    "verdict": {
     "tag": null,
     "label": null,
@@ -3747,7 +3761,14 @@
     "gm": 77.6,
     "op_margin": 5.1
    },
-   "reaction": {},
+   "reaction": {
+    "d1": -16.8,
+    "d1_excess": -16.5,
+    "d5": -30.9,
+    "base_date": "2026-11-11",
+    "d1_date": "2026-11-12",
+    "session": "bmo"
+   },
    "links": [
     {
      "ticker": "NVDA",
@@ -3869,7 +3890,14 @@
     "eps": -0.13,
     "period_end": "2026-09-30"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": -19.1,
+    "d1_excess": -18.8,
+    "d5": -25.5,
+    "base_date": "2026-11-12",
+    "d1_date": "2026-11-13",
+    "session": "amc"
+   },
    "links": [
     {
      "ticker": "AMGN",
@@ -3973,7 +4001,14 @@
     "eps": -0.32,
     "period_end": "2026-09-30"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": -6.8,
+    "d1_excess": -6.5,
+    "d5": -5.1,
+    "base_date": "2026-11-11",
+    "d1_date": "2026-11-12",
+    "session": "bmo"
+   },
    "links": [],
    "tenq": null,
    "next_date": null,
@@ -4059,7 +4094,14 @@
     "eps": -1.27,
     "period_end": "2026-09-30"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": 24.7,
+    "d1_excess": 23.4,
+    "d5": 2.4,
+    "base_date": "2026-11-10",
+    "d1_date": "2026-11-11",
+    "session": "amc"
+   },
    "links": [
     {
      "ticker": "NVDA",
@@ -4663,7 +4705,7 @@
    "period": "FY2027 2분기",
    "chain": "consumer",
    "node": "gadget",
-   "rank": 55,
+   "rank": 51,
    "verdict": {
     "tag": null,
     "label": null,
@@ -4756,7 +4798,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "energy",
-   "rank": 97,
+   "rank": 93,
    "verdict": {
     "tag": null,
     "label": null,
@@ -4839,7 +4881,7 @@
    "period": "FY2027 2분기",
    "chain": "consumer",
    "node": "gadget",
-   "rank": 98,
+   "rank": 99,
    "verdict": {
     "tag": null,
     "label": null,
@@ -5186,7 +5228,14 @@
     "eps": -0.93,
     "period_end": "2026-09-30"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": -1.7,
+    "d1_excess": -2.0,
+    "d5": 0.9,
+    "base_date": "2026-11-05",
+    "d1_date": "2026-11-06",
+    "session": "amc"
+   },
    "links": [],
    "tenq": null,
    "next_date": null,
@@ -5202,7 +5251,7 @@
    "period": "FY2026 3분기",
    "chain": "consumer",
    "node": "leisure",
-   "rank": 73,
+   "rank": 71,
    "verdict": {
     "tag": null,
     "label": null,
@@ -5286,7 +5335,7 @@
    "period": "FY2027 2분기",
    "chain": "ai_infra",
    "node": "chip",
-   "rank": 74,
+   "rank": 80,
    "verdict": {
     "tag": null,
     "label": null,
@@ -5417,7 +5466,7 @@
    "period": "FY2026 4분기",
    "chain": "ai_use",
    "node": "device",
-   "rank": 87,
+   "rank": 89,
    "verdict": {
     "tag": null,
     "label": null,
@@ -6099,7 +6148,14 @@
     "eps": 0.5,
     "period_end": "2026-10-04"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": -10.5,
+    "d1_excess": -6.1,
+    "d5": -2.5,
+    "base_date": "2026-11-04",
+    "d1_date": "2026-11-05",
+    "session": "amc"
+   },
    "links": [],
    "tenq": null,
    "next_date": null,
@@ -6510,7 +6566,7 @@
    "period": "FY2026 3분기",
    "chain": "consumer",
    "node": "retail",
-   "rank": 63,
+   "rank": 65,
    "verdict": {
     "tag": null,
     "label": null,
@@ -6635,7 +6691,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "pharma",
-   "rank": 100,
+   "rank": 101,
    "verdict": {
     "tag": null,
     "label": null,
@@ -7475,7 +7531,14 @@
     "eps": 2.86,
     "period_end": "2026-09-25"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": 15.5,
+    "d1_excess": 15.2,
+    "d5": 16.3,
+    "base_date": "2026-11-02",
+    "d1_date": "2026-11-03",
+    "session": "amc"
+   },
    "links": [
     {
      "ticker": "NVDA",
@@ -7785,7 +7848,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "pharma",
-   "rank": 45,
+   "rank": 47,
    "verdict": {
     "tag": null,
     "label": null,
@@ -8470,7 +8533,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "energy",
-   "rank": 46,
+   "rank": 44,
    "verdict": {
     "tag": null,
     "label": null,
@@ -8543,7 +8606,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "machine",
-   "rank": 48,
+   "rank": 52,
    "verdict": {
     "tag": null,
     "label": null,
@@ -9404,7 +9467,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_infra",
    "node": "power",
-   "rank": 67,
+   "rank": 69,
    "verdict": {
     "tag": null,
     "label": null,
@@ -9495,7 +9558,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_infra",
    "node": "network",
-   "rank": 76,
+   "rank": 78,
    "verdict": {
     "tag": null,
     "label": null,
@@ -9571,7 +9634,7 @@
    "period": "FY2026 3분기",
    "chain": null,
    "node": null,
-   "rank": 83,
+   "rank": 84,
    "verdict": {
     "tag": null,
     "label": null,
@@ -9675,7 +9738,7 @@
    "period": "FY2027 1분기",
    "chain": "ai_infra",
    "node": "equip",
-   "rank": 84,
+   "rank": 86,
    "verdict": {
     "tag": null,
     "label": null,
@@ -9762,7 +9825,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 95,
+   "rank": 96,
    "verdict": {
     "tag": null,
     "label": null,
@@ -9993,18 +10056,18 @@
      "at": "2026-10-28"
     },
     {
-     "ticker": "ADBE",
-     "rel": "supplier",
-     "conf": "said",
-     "line": "어도비 콜(12/9): 이번 분기 계약 고객",
-     "at": "2026-12-09"
-    },
-    {
      "ticker": "CRM",
      "rel": "rival",
      "conf": "said",
      "line": "세일즈포스 콜(12/2): 서비스나우 고객을 옮겨 오는 도구 시험 중",
      "at": "2026-12-02"
+    },
+    {
+     "ticker": "ADBE",
+     "rel": "supplier",
+     "conf": "said",
+     "line": "어도비 콜(12/9): 이번 분기 계약 고객",
+     "at": "2026-12-09"
     }
    ],
    "tenq": null,
@@ -10376,94 +10439,20 @@
     "eps": -0.12,
     "period_end": "2026-09-30"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": -13.4,
+    "d1_excess": -13.0,
+    "d5": -19.8,
+    "base_date": "2026-10-28",
+    "d1_date": "2026-10-29",
+    "session": "amc"
+   },
    "links": [],
    "tenq": null,
    "next_date": null,
    "api": true,
    "made_at": "2026-12-29T20:53:02+09:00",
    "url": "https://seoks.app/radar/v3/c/AUR.html"
-  },
-  {
-   "t": "SKHY",
-   "ko": "SK하이닉스",
-   "call_date": "2026-10-27",
-   "fq": "FY2026Q3",
-   "period": "FY2026 3분기",
-   "chain": "ai_infra",
-   "node": "memory",
-   "rank": 18,
-   "verdict": {
-    "tag": null,
-    "label": null,
-    "line": "매출 +328% · 전망 상향에 가까운 발언(숫자로는 미확인)",
-    "why": [
-     "전망 올림"
-    ]
-   },
-   "left": [
-    "HBM은 고객이 요구하는 물량이 지금 공급 가능량의 두 배를 넘어, 메모리 마디의 병목이 수요 쪽에서 더 조여지고 있다.",
-    "경영진은 공급 부족이 2030년까지 이어진다고 봐, 이 병목을 단기 사이클이 아닌 여러 해 짜리로 읽고 있다.",
-    "2027~2028년 생산능력의 절반 넘게 장기계약으로 묶여, 실의 아래쪽 고객이 물량을 미리 잠그는 구조가 새로 굳어졌다."
-   ],
-   "changed": [
-    {
-     "kind": "up",
-     "text": "영업이익률이 전 분기보다 3%포인트 올라 80%에 이르렀다."
-    },
-    {
-     "kind": "new",
-     "text": "내년 HBM 물량과 가격에 대한 주요 고객 협상이 마무리되었다."
-    },
-    {
-     "kind": "up",
-     "text": "매출이 전 분기보다 32% 늘어 처음으로 분기 100조원을 넘었다."
-    }
-   ],
-   "guide": [
-    {
-     "item": "FY2026 4분기 D램 출하량 증가율(전 분기 대비)",
-     "value": "20%대 중반",
-     "vs_prev": "처음"
-    },
-    {
-     "item": "FY2026 4분기 낸드 비트 출하량 증가율(전 분기 대비)",
-     "value": "한 자릿수 중반",
-     "vs_prev": "처음"
-    },
-    {
-     "item": "2027년 D램 수요 성장률",
-     "value": "20%대 중반",
-     "vs_prev": "처음"
-    },
-    {
-     "item": "2027년 설비투자",
-     "value": "2026년보다 크게 증가",
-     "vs_prev": "처음"
-    }
-   ],
-   "said_vs_done": [],
-   "bneck": {
-    "sold_out": "내년(2027년) HBM 물량과 가격은 주요 고객과 협상을 이미 마쳐, 그해 물량이 사실상 정해졌다.",
-    "volume": "3분기 D램 비트 출하는 계획대로 전 분기보다 약 10% 늘었다.",
-    "capex": "2027년 설비투자는 2026년보다 크게 늘어날 전망이다.",
-    "lta": "장기공급계약 물량이 2027~2028년 전체 생산능력의 절반을 넘는다."
-   },
-   "warnings": [],
-   "numbers": {
-    "rev_yoy": 327.9,
-    "gm": 85.7,
-    "op_margin": 79.7
-   },
-   "reaction": {
-    "base_date": "2026-10-27"
-   },
-   "links": [],
-   "tenq": null,
-   "next_date": null,
-   "api": true,
-   "made_at": "2026-12-09T02:44:41+09:00",
-   "url": "https://seoks.app/radar/v3/c/SKHY.html"
   },
   {
    "t": "V",
@@ -10473,7 +10462,7 @@
    "period": "FY2026 4분기",
    "chain": "consumer",
    "node": "pay",
-   "rank": 19,
+   "rank": 18,
    "verdict": {
     "tag": null,
     "label": null,
@@ -10583,6 +10572,87 @@
    "url": "https://seoks.app/radar/v3/c/V.html"
   },
   {
+   "t": "SKHY",
+   "ko": "SK하이닉스",
+   "call_date": "2026-10-27",
+   "fq": "FY2026Q3",
+   "period": "FY2026 3분기",
+   "chain": "ai_infra",
+   "node": "memory",
+   "rank": 19,
+   "verdict": {
+    "tag": null,
+    "label": null,
+    "line": "매출 +328% · 전망 상향에 가까운 발언(숫자로는 미확인)",
+    "why": [
+     "전망 올림"
+    ]
+   },
+   "left": [
+    "HBM은 고객이 요구하는 물량이 지금 공급 가능량의 두 배를 넘어, 메모리 마디의 병목이 수요 쪽에서 더 조여지고 있다.",
+    "경영진은 공급 부족이 2030년까지 이어진다고 봐, 이 병목을 단기 사이클이 아닌 여러 해 짜리로 읽고 있다.",
+    "2027~2028년 생산능력의 절반 넘게 장기계약으로 묶여, 실의 아래쪽 고객이 물량을 미리 잠그는 구조가 새로 굳어졌다."
+   ],
+   "changed": [
+    {
+     "kind": "up",
+     "text": "영업이익률이 전 분기보다 3%포인트 올라 80%에 이르렀다."
+    },
+    {
+     "kind": "new",
+     "text": "내년 HBM 물량과 가격에 대한 주요 고객 협상이 마무리되었다."
+    },
+    {
+     "kind": "up",
+     "text": "매출이 전 분기보다 32% 늘어 처음으로 분기 100조원을 넘었다."
+    }
+   ],
+   "guide": [
+    {
+     "item": "FY2026 4분기 D램 출하량 증가율(전 분기 대비)",
+     "value": "20%대 중반",
+     "vs_prev": "처음"
+    },
+    {
+     "item": "FY2026 4분기 낸드 비트 출하량 증가율(전 분기 대비)",
+     "value": "한 자릿수 중반",
+     "vs_prev": "처음"
+    },
+    {
+     "item": "2027년 D램 수요 성장률",
+     "value": "20%대 중반",
+     "vs_prev": "처음"
+    },
+    {
+     "item": "2027년 설비투자",
+     "value": "2026년보다 크게 증가",
+     "vs_prev": "처음"
+    }
+   ],
+   "said_vs_done": [],
+   "bneck": {
+    "sold_out": "내년(2027년) HBM 물량과 가격은 주요 고객과 협상을 이미 마쳐, 그해 물량이 사실상 정해졌다.",
+    "volume": "3분기 D램 비트 출하는 계획대로 전 분기보다 약 10% 늘었다.",
+    "capex": "2027년 설비투자는 2026년보다 크게 늘어날 전망이다.",
+    "lta": "장기공급계약 물량이 2027~2028년 전체 생산능력의 절반을 넘는다."
+   },
+   "warnings": [],
+   "numbers": {
+    "rev_yoy": 327.9,
+    "gm": 85.7,
+    "op_margin": 79.7
+   },
+   "reaction": {
+    "base_date": "2026-10-27"
+   },
+   "links": [],
+   "tenq": null,
+   "next_date": null,
+   "api": true,
+   "made_at": "2026-12-09T02:44:41+09:00",
+   "url": "https://seoks.app/radar/v3/c/SKHY.html"
+  },
+  {
    "t": "KO",
    "ko": "코카콜라",
    "call_date": "2026-10-27",
@@ -10590,7 +10660,7 @@
    "period": "FY2026 3분기",
    "chain": "consumer",
    "node": "brand",
-   "rank": 33,
+   "rank": 32,
    "verdict": {
     "tag": null,
     "label": null,
@@ -10686,7 +10756,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "pharma",
-   "rank": 44,
+   "rank": 46,
    "verdict": {
     "tag": null,
     "label": null,
@@ -10758,7 +10828,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 52,
+   "rank": 50,
    "verdict": {
     "tag": null,
     "label": null,
@@ -10924,7 +10994,7 @@
    "period": "FY2026 3분기",
    "chain": null,
    "node": null,
-   "rank": 69,
+   "rank": 67,
    "verdict": {
     "tag": null,
     "label": null,
@@ -11044,7 +11114,7 @@
    "period": "FY2026 3분기",
    "chain": null,
    "node": null,
-   "rank": 75,
+   "rank": 77,
    "verdict": {
     "tag": null,
     "label": null,
@@ -11195,7 +11265,14 @@
     "eps": 0.76,
     "period_end": "2026-09-30"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": 8.5,
+    "d1_excess": 7.9,
+    "d5": 0.4,
+    "base_date": "2026-10-26",
+    "d1_date": "2026-10-27",
+    "session": "amc"
+   },
    "links": [
     {
      "ticker": "NVDA",
@@ -11219,7 +11296,7 @@
    "period": "FY2026 3분기",
    "chain": "consumer",
    "node": "pay",
-   "rank": 71,
+   "rank": 73,
    "verdict": {
     "tag": null,
     "label": null,
@@ -11322,7 +11399,7 @@
    "period": "FY2027 1분기",
    "chain": "consumer",
    "node": "brand",
-   "rank": 32,
+   "rank": 33,
    "verdict": {
     "tag": null,
     "label": null,
@@ -11407,7 +11484,7 @@
     }
    ],
    "tenq": null,
-   "next_date": null,
+   "next_date": "2027-01-22",
    "api": true,
    "made_at": "2026-12-11T12:00:58+09:00",
    "url": "https://seoks.app/radar/v3/c/PG.html"
@@ -11420,7 +11497,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "freight",
-   "rank": 91,
+   "rank": 88,
    "verdict": {
     "tag": null,
     "label": null,
@@ -11504,7 +11581,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "market",
-   "rank": null,
+   "rank": 111,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12054,7 +12131,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "tools",
-   "rank": 47,
+   "rank": 48,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12141,7 +12218,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_use",
    "node": "apps",
-   "rank": 50,
+   "rank": 49,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12273,7 +12350,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "parts",
-   "rank": 51,
+   "rank": 53,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12374,7 +12451,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_use",
    "node": "apps",
-   "rank": 64,
+   "rank": 59,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12551,7 +12628,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "device",
-   "rank": 80,
+   "rank": 75,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12635,7 +12712,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_infra",
    "node": "power",
-   "rank": 88,
+   "rank": 87,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12712,7 +12789,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "tools",
-   "rank": 92,
+   "rank": 91,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12811,7 +12888,7 @@
    "period": "FY2026 3분기",
    "chain": null,
    "node": null,
-   "rank": 96,
+   "rank": 94,
    "verdict": {
     "tag": null,
     "label": null,
@@ -13175,7 +13252,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "aero",
-   "rank": 35,
+   "rank": 34,
    "verdict": {
     "tag": null,
     "label": null,
@@ -13352,7 +13429,7 @@
    "period": "FY2026 3분기",
    "chain": "consumer",
    "node": "leisure",
-   "rank": 49,
+   "rank": 54,
    "verdict": {
     "tag": null,
     "label": null,
@@ -13446,86 +13523,10 @@
     }
    ],
    "tenq": null,
-   "next_date": null,
+   "next_date": "2027-01-21",
    "api": true,
    "made_at": "2026-12-11T01:15:56+09:00",
    "url": "https://seoks.app/radar/v3/c/NFLX.html"
-  },
-  {
-   "t": "CB",
-   "ko": "처브",
-   "call_date": "2026-10-20",
-   "fq": "FY2026Q3",
-   "period": "FY2026 3분기",
-   "chain": "finance",
-   "node": "insure",
-   "rank": null,
-   "verdict": {
-    "tag": null,
-    "label": null,
-    "line": "매출 성장 +6.6%→+0.3%로 느려짐",
-    "why": [
-     "성장 느려짐(+6.6%→+0.3%)"
-    ]
-   },
-   "left": [
-    "데이터센터 착공이 인허가·전력·인력·공급망 병목에 막혀 있다. 그래서 건설보험 청약 물량과 가동 단계 보험 수요가 아직 나오지 않고 쌓여 있다.",
-    "재물보험 요율이 4.2% 내렸다. 위험을 사는 쪽의 가격 결정력이 약해지고 있다.",
-    "사이드카·브로커 퍼실리티 같은 대체자본이 담보력을 늘렸다. 공급이 수요를 넘어서면서 인수 규율이 느슨해질 위험이 커졌다."
-   ],
-   "changed": [
-    {
-     "kind": "risk",
-     "text": "경쟁 심화가 재물보험을 넘어 더 많은 특종보험 라인으로 확산되며 다수 영역에서 요율이 손해원가 상승을 따라가지 못하고 있다."
-    }
-   ],
-   "guide": [
-    {
-     "item": "북미 상업보험 성장률",
-     "value": "향후 분기 실질적 개선 전망",
-     "vs_prev": null
-    },
-    {
-     "item": "FY2026 연간 핵심 영업 유효세율",
-     "value": "19.5~20%",
-     "vs_prev": "유지"
-    }
-   ],
-   "said_vs_done": [],
-   "bneck": {
-    "volume": "3분기 전체 손해보험 수입보험료는 전년보다 1.9% 늘었다.",
-    "price": "북미 상업용 재물보험 요율이 4.2% 내렸다."
-   },
-   "warnings": [],
-   "numbers": {
-    "revenue": 16195.0,
-    "rev_yoy": 0.3,
-    "rev_yoy_prev": 6.6,
-    "eps": 7.3,
-    "period_end": "2026-09-30"
-   },
-   "reaction": {
-    "d1": -0.8,
-    "d1_excess": -1.3,
-    "d5": -0.4,
-    "base_date": "2026-10-20",
-    "d1_date": "2026-10-21",
-    "session": "amc"
-   },
-   "links": [
-    {
-     "ticker": "KKR",
-     "rel": "partner",
-     "conf": "said",
-     "line": "처브 콜(10/20): USI 보험 지분을 함께 매각",
-     "at": "2026-10-20"
-    }
-   ],
-   "tenq": null,
-   "next_date": null,
-   "api": true,
-   "made_at": "2026-12-10T23:58:21+09:00",
-   "url": "https://seoks.app/radar/v3/c/CB.html"
   },
   {
    "t": "ISRG",
@@ -13535,7 +13536,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "device",
-   "rank": null,
+   "rank": 102,
    "verdict": {
     "tag": null,
     "label": null,
@@ -13619,6 +13620,82 @@
    "api": true,
    "made_at": "2026-12-19T22:46:57+09:00",
    "url": "https://seoks.app/radar/v3/c/ISRG.html"
+  },
+  {
+   "t": "CB",
+   "ko": "처브",
+   "call_date": "2026-10-20",
+   "fq": "FY2026Q3",
+   "period": "FY2026 3분기",
+   "chain": "finance",
+   "node": "insure",
+   "rank": 106,
+   "verdict": {
+    "tag": null,
+    "label": null,
+    "line": "매출 성장 +6.6%→+0.3%로 느려짐",
+    "why": [
+     "성장 느려짐(+6.6%→+0.3%)"
+    ]
+   },
+   "left": [
+    "데이터센터 착공이 인허가·전력·인력·공급망 병목에 막혀 있다. 그래서 건설보험 청약 물량과 가동 단계 보험 수요가 아직 나오지 않고 쌓여 있다.",
+    "재물보험 요율이 4.2% 내렸다. 위험을 사는 쪽의 가격 결정력이 약해지고 있다.",
+    "사이드카·브로커 퍼실리티 같은 대체자본이 담보력을 늘렸다. 공급이 수요를 넘어서면서 인수 규율이 느슨해질 위험이 커졌다."
+   ],
+   "changed": [
+    {
+     "kind": "risk",
+     "text": "경쟁 심화가 재물보험을 넘어 더 많은 특종보험 라인으로 확산되며 다수 영역에서 요율이 손해원가 상승을 따라가지 못하고 있다."
+    }
+   ],
+   "guide": [
+    {
+     "item": "북미 상업보험 성장률",
+     "value": "향후 분기 실질적 개선 전망",
+     "vs_prev": null
+    },
+    {
+     "item": "FY2026 연간 핵심 영업 유효세율",
+     "value": "19.5~20%",
+     "vs_prev": "유지"
+    }
+   ],
+   "said_vs_done": [],
+   "bneck": {
+    "volume": "3분기 전체 손해보험 수입보험료는 전년보다 1.9% 늘었다.",
+    "price": "북미 상업용 재물보험 요율이 4.2% 내렸다."
+   },
+   "warnings": [],
+   "numbers": {
+    "revenue": 16195.0,
+    "rev_yoy": 0.3,
+    "rev_yoy_prev": 6.6,
+    "eps": 7.3,
+    "period_end": "2026-09-30"
+   },
+   "reaction": {
+    "d1": -0.8,
+    "d1_excess": -1.3,
+    "d5": -0.4,
+    "base_date": "2026-10-20",
+    "d1_date": "2026-10-21",
+    "session": "amc"
+   },
+   "links": [
+    {
+     "ticker": "KKR",
+     "rel": "partner",
+     "conf": "said",
+     "line": "처브 콜(10/20): USI 보험 지분을 함께 매각",
+     "at": "2026-10-20"
+    }
+   ],
+   "tenq": null,
+   "next_date": null,
+   "api": true,
+   "made_at": "2026-12-10T23:58:21+09:00",
+   "url": "https://seoks.app/radar/v3/c/CB.html"
   },
   {
    "t": "TSM",
@@ -13737,7 +13814,7 @@
     }
    ],
    "tenq": null,
-   "next_date": null,
+   "next_date": "2027-01-14",
    "api": true,
    "made_at": "2026-12-09T01:13:48+09:00",
    "url": "https://seoks.app/radar/v3/c/TSM.html"
@@ -13750,7 +13827,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "market",
-   "rank": 94,
+   "rank": 97,
    "verdict": {
     "tag": null,
     "label": null,
@@ -13962,7 +14039,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 38,
+   "rank": 37,
    "verdict": {
     "tag": null,
     "label": null,
@@ -14049,7 +14126,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "market",
-   "rank": 54,
+   "rank": 55,
    "verdict": {
     "tag": null,
     "label": null,
@@ -14239,7 +14316,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "market",
-   "rank": 82,
+   "rank": 83,
    "verdict": {
     "tag": null,
     "label": null,
@@ -14426,7 +14503,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 20,
+   "rank": 17,
    "verdict": {
     "tag": null,
     "label": null,
@@ -14701,7 +14778,7 @@
     }
    ],
    "tenq": null,
-   "next_date": null,
+   "next_date": "2027-01-15",
    "api": true,
    "made_at": "2026-12-10T23:56:33+09:00",
    "url": "https://seoks.app/radar/v3/c/UNH.html"
@@ -14714,7 +14791,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "market",
-   "rank": 59,
+   "rank": 60,
    "verdict": {
     "tag": null,
     "label": null,
@@ -14778,7 +14855,7 @@
    },
    "links": [],
    "tenq": null,
-   "next_date": null,
+   "next_date": "2027-01-19",
    "api": true,
    "made_at": "2026-12-10T23:52:37+09:00",
    "url": "https://seoks.app/radar/v3/c/GS.html"
@@ -14866,7 +14943,7 @@
    "period": "FY2026 3분기",
    "chain": "consumer",
    "node": "brand",
-   "rank": 78,
+   "rank": 76,
    "verdict": {
     "tag": null,
     "label": null,
@@ -14944,7 +15021,7 @@
    "period": "FY2026 4분기",
    "chain": "economy",
    "node": "materials",
-   "rank": 77,
+   "rank": 74,
    "verdict": {
     "tag": null,
     "label": null,

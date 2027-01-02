@@ -15,6 +15,8 @@
     },
     "fred.stlouisfed.org/graph/fredgraph.csv": {
       "core/data/macro_us.py": "feed-macro가 받지 않는 계열. 역레포는 장부에서 읽음",
+      "core/daily/flow.py": "Seoks Daily 유동성 탭. 2009년부터의 지준과 허브에 없는 SOFR, IORB, 현금, 해외 예치를 그때만 읽음. daily-put은 끼우기만 하고 부르지 않음",
+      "core/daily/indic.py": "Seoks Daily 경제 지표. 밤과 아침에 한 번씩 그날의 다섯을 고를 때만. 서버 밖(클라우드)에서 돌아 공동 장부를 읽지 못함",
       "core/tools/late_fill.py": "예비. 늦게 올라온 값을 장부에 메움",
       "core/brief/tools/numfill.py": "시험 자료를 만들 때만",
       "stock/tools/fetch_data.py": "환율의 옛 기록을 처음 채울 때만"
@@ -32,22 +34,36 @@
       "core/data/feed_industry.py": "주력",
       "core/runner/keyhealth.py": "키가 살아 있는지만 봄"
     },
+    "data.sec.gov/submissions": {
+      "core/data/earn_days.py": "함께 씀. once.py, 은행처럼 공시가 많은 회사의 옛 묶음",
+      "core/earnings/collect.py": "함께 씀. once.py"
+    },
     "data.sec.gov/submissions/CIK": {
+      "core/data/fin.py": "함께 씀. once.py, 새 분기 보고서가 났는지만",
+      "core/data/fin_quick.py": "함께 씀. once.py, 새 실적 보도자료가 났는지만",
+      "core/data/earn_days.py": "함께 씀. once.py, 지난 실적 발표일만",
       "core/data/feed_sec.py": "함께 씀. once.py",
       "core/tools/filings_pull.py": "함께 씀. once.py",
       "core/earnings/collect.py": "함께 씀. once.py",
-      "core/earnings/watch.py": "녹취가 안 올라온 회사의 지난 발표 하나만(radar-new-calls의 --latest)"
+      "core/earnings/watch.py": "녹취가 안 올라온 회사의 지난 발표 하나만(radar-new-calls의 --latest)",
+      "core/wealth/acct_ai.py": "함께 씀. once.py(filings_pull.shared), 회의에 오른 회사의 지난 석 달 공시 목록"
     },
     "www.sec.gov/files/company_tickers.json": {
+      "core/data/earn_days.py": "함께 씀. once.py, 하루 한 번",
       "core/data/feed_sec.py": "함께 씀. once.py, 하루 한 번",
       "core/tools/filings_pull.py": "함께 씀. once.py, 하루 한 번",
-      "core/earnings/collect.py": "함께 씀. once.py, 하루 한 번"
+      "core/earnings/collect.py": "함께 씀. once.py, 하루 한 번",
+      "core/radar/past/build.py": "함께 씀. once.py, 하루 한 번"
     },
     "www.sec.gov/Archives/edgar/data": {
+      "core/data/fin.py": "SEC 표에 아직 없는 분기 보고서의 숫자 파일만. once.py",
+      "core/data/fin_quick.py": "분기 보고서 전인 회사의 실적 보도자료만. once.py",
       "core/data/feed_sec.py": "받지 않고 주소만 적음",
       "core/earnings/collect.py": "받지 않고 주소만 적음",
       "core/tools/filings_pull.py": "주력. 공시 원문",
-      "core/earnings/watch.py": "녹취가 안 올라온 회사의 실적 보도자료 하나만(radar-new-calls의 --latest)"
+      "core/earnings/watch.py": "녹취가 안 올라온 회사의 실적 보도자료 하나만(radar-new-calls의 --latest)",
+      "core/wealth/acct_ai.py": "받지 않고 주소만 적음",
+      "core/radar/past/words.py": "지난 분기의 발표문과 본문. filings-pull은 새 공시만 받아 옛 것이 없음"
     },
     "consensus.hankyung.com": {
       "core/reports/daily10.py": "주력. 목록과 원문",
@@ -58,8 +74,22 @@
       "core/reports/keep.py": "daily10이 부르는 목록·원문 도우미(따로 받지 않음)"
     },
     "data.sec.gov/api/xbrl/companyfacts/CIK": {
+      "core/data/fin.py": "함께 씀. once.py, 새 분기 보고서가 난 회사만",
+      "core/data/fin_quick.py": "함께 씀. once.py, 새 보도자료가 난 회사만",
       "core/data/feed_sec.py": "그날 새로 공시한 회사만",
       "core/radar/sec_numbers.py": "레이더 회사 전체, 토요일에 한 번"
+    },
+    "query2.finance.yahoo.com/v8/finance/chart": {
+      "core/data/macro_us.py": "원자재와 매크로 지표를 받음",
+      "stock/tools/fetch_data.py": "prices-kr의 from_pool.py가 파일 쓰는 함수만 빌려 씀. 야후는 부르지 않음. stock-data를 켜면 prices-daily, prices-kr과 겹침(pairs)"
+    },
+    "docs.google.com/spreadsheets/d": {
+      "core/notify/union_listen.py": "받지 않고 안내에 주소만 적음",
+      "core/storage/bank.py": "받지 않고 우리 목록 시트 주소만 찍음"
+    },
+    "query1.finance.yahoo.com/v8/finance/chart": {
+      "core/daily/flow.py": "Seoks Daily 유동성 탭의 지수 셋(S&P 500, VIX, VIX3M), 2009년부터",
+      "core/radar/past/build.py": "지난 발표 뒤 주가. 회사 종목과 업종 ETF라 daily의 지수 셋과 겹치지 않음"
     }
   },
   "pairs": [

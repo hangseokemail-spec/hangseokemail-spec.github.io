@@ -88,8 +88,10 @@ LEDGER_IN_RUNS = ('radar|api-card', 'radar|monthly')   # 이 일은 runs 파일�
 
 def ledger_rows(day):
     out = []
-    p = os.path.join(HUB, 'core', 'ops', 'ask', 'ledger', day[:7] + '.jsonl')
-    if os.path.exists(p):
+    side = os.path.join(os.environ.get('RUNNER_ROOT') or '/srv/seoks', 'state', 'api-ledger')   # claude_api.SIDE_LEDGER
+    for p in (os.path.join(HUB, 'core', 'ops', 'ask', 'ledger', day[:7] + '.jsonl'), os.path.join(side, day[:7] + '.jsonl')):
+        if not os.path.exists(p):
+            continue
         for ln in open(p, encoding='utf-8'):
             try:
                 r = json.loads(ln)

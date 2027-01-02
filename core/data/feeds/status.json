@@ -2,42 +2,42 @@
  "_설명": "새 원천 수집기 상태(새 판 3번). 값은 서버 장부에만 — 여기는 개수·오류·시각. fail_streak 3 이상이면 지휘 본부가 본다.",
  "customs10": {
   "asof": "2026-12",
-  "at": "2026-12-22T16:43:07+09:00",
+  "at": "2027-01-02T12:06:42+09:00",
   "calls": 1,
   "error_sample": [],
   "errors": 0,
   "fail_streak": 0,
-  "last_ok": "2026-12-22T16:43:07+09:00",
+  "last_ok": "2027-01-02T12:06:42+09:00",
   "ok": true,
-  "period": "1~20일",
+  "period": "월 전체",
   "series": 15
  },
  "datagokr-more": {
-  "at": "2026-12-30T13:12:20+09:00",
-  "calls": 352,
+  "at": "2027-01-01T18:32:51+09:00",
+  "calls": 327,
   "deriv": {
-   "days": 2,
+   "days": 0,
    "fut_ok": true,
    "incomplete_days": 0,
    "oi_key": "opnint",
    "opt_bf_done": false,
-   "opt_bf_end": "2025-12-04",
-   "opt_bf_rows": 17,
+   "opt_bf_end": "2025-10-09",
+   "opt_bf_rows": 19,
    "opt_bf_stopped": false,
-   "opt_days": 2,
+   "opt_days": 0,
    "opt_ok": true,
-   "rows_added": 23
+   "rows_added": 19
   },
   "div": {
    "amt_key": "stckGenrDvdnAmt",
-   "api_total": 71683,
+   "api_total": 71684,
    "codes": 2510,
    "day_key": "dvdnBasDt",
    "fetched": true,
    "incomplete": 0,
-   "new_rows": 71684,
-   "raw_total": 71683,
-   "rows_added": 1
+   "new_rows": 71685,
+   "raw_total": 71684,
+   "rows_added": 0
   },
   "error_sample": [],
   "errors": 0,
@@ -51,7 +51,7 @@
     "vkospi": true
    },
    "bond_name": null,
-   "rows_added": 10,
+   "rows_added": 0,
    "series": [
     "k200",
     "kosdaq",
@@ -61,7 +61,7 @@
    ],
    "vkospi_name": "코스피 200 변동성지수"
   },
-  "last_ok": "2026-12-30T13:12:20+09:00",
+  "last_ok": "2027-01-01T18:32:51+09:00",
   "ok": true
  },
  "etf-flow-rank": {
@@ -80,13 +80,13 @@
   "rows_added": 3864
  },
  "etf-krx-daily": {
-  "at": "2026-12-30T14:59:16+09:00",
+  "at": "2027-01-01T15:45:44+09:00",
   "basDt": "2026-12-29",
   "calls": 6,
   "fail_streak": 0,
-  "fetched_days": 2,
+  "fetched_days": 1,
   "flows_etfs": 56,
-  "last_ok": "2026-12-30T14:59:16+09:00",
+  "last_ok": "2027-01-01T15:45:44+09:00",
   "n": 1206,
   "nav_check": {
    "date": "2026-12-28",
@@ -102,14 +102,14 @@
   "ok": true
  },
  "feed-alpaca-news": {
-  "at": "2026-12-31T07:29:38+09:00",
+  "at": "2027-01-02T08:10:55+09:00",
   "calls": 1,
   "error_sample": [],
   "errors": 0,
-  "events_added": 19,
+  "events_added": 21,
   "fail_streak": 0,
-  "got": 20,
-  "last_ok": "2026-12-31T07:29:38+09:00",
+  "got": 22,
+  "last_ok": "2027-01-02T08:10:55+09:00",
   "note": "알파카 뉴스 그림자(O-hq-알파카) — 사건 장부 kind alpaca_news(비공개), 지금 앱·화면에 안 씀",
   "ok": true,
   "sources": [
@@ -117,14 +117,14 @@
   ]
  },
  "feed-blogs": {
-  "at": "2026-12-31T04:55:03+09:00",
+  "at": "2027-01-02T04:30:38+09:00",
   "blogs": {
    "doctordk": {
     "bodies": 0,
     "channel": "군포금융치료센터",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-30T20:22:02+09:00",
+    "last_post": "2027-01-01T07:00:00+09:00",
     "new": 0,
     "nick": "의교창(추정)",
     "stale": false
@@ -140,12 +140,12 @@
     "stale": false
    },
    "oilpro1": {
-    "bodies": 0,
+    "bodies": 1,
     "channel": "오일전문가",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-24T23:43:44+09:00",
-    "new": 0,
+    "last_post": "2027-01-01T22:49:04+09:00",
+    "new": 1,
     "nick": "오일전문가(임인홍)",
     "stale": false
    },
@@ -154,7 +154,7 @@
     "channel": "메르의 블로그",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-31T00:10:00+09:00",
+    "last_post": "2027-01-02T00:10:00+09:00",
     "new": 1,
     "nick": "메르",
     "stale": false
@@ -164,7 +164,7 @@
     "channel": "매크로 비욘드(성상현)",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-30T20:44:31+09:00",
+    "last_post": "2026-12-31T23:37:36+09:00",
     "new": 0,
     "nick": "매크로 비욘드(레오성)",
     "stale": false
@@ -181,29 +181,30 @@
    }
   },
   "blogs_ok": 6,
-  "events_added": 1,
+  "events_added": 2,
   "fail_streak": 0,
-  "last_ok": "2026-12-31T04:55:03+09:00",
+  "last_ok": "2027-01-02T04:30:38+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2026-12-30T23:13:36+09:00",
+  "at": "2027-01-01T23:11:52+09:00",
   "customs": "ok",
   "customs_nation": "오늘 받음",
   "customs_nation_rows_added": 0,
   "customs_rows_added": 0,
   "dram_rows_added": 0,
   "error_sample": [
+   "scout hsimp: Comtrade 2026-08: HTTPError",
    "scout domn: HTTP Error 403: Forbidden",
    "scout erco: HTTPError 403",
    "scout2 ergis: HTTPError HTTP Error 403: Forbidden"
   ],
-  "errors": 3,
+  "errors": 4,
   "fail_streak": 0,
-  "last_ok": "2026-12-30T23:13:36+09:00",
+  "last_ok": "2027-01-01T23:11:52+09:00",
   "mem_cn": {
    "cfm_date": "2026-12-29",
    "cxmt": [
@@ -220,10 +221,10 @@
      8.98
     ]
    ],
-   "date": "2026-12-30",
-   "ddr5_16g_7d": -0.56,
+   "date": "2027-01-01",
+   "ddr5_16g_7d": -0.58,
    "filled": 0,
-   "items": 273,
+   "items": 274,
    "rows_added": 0
   },
   "mem_lead_points": 426,
@@ -233,21 +234,17 @@
     "ddr5": {
      "back_src": "TrendForce(신한투자증권 리포트 그림에서 읽은 값, ±0.2달러)",
      "back_to": "2026-11-27",
-     "date": "2026-12-30",
+     "date": "2026-12-31",
      "from": "2026-12-02",
      "id": "dram:ddr5_16gb_2gx8_4800_5600",
-     "n": 18,
+     "n": 19,
      "name": "DDR5 16Gb(2Gx8) 4800/5600 현물 평균",
      "unit": "달러",
-     "value": 48.398
+     "value": 47.729
     }
    },
    "hist": {
     "ddr5": [
-     [
-      "2023-10-23",
-      4.18
-     ],
      [
       "2023-10-24",
       4.18
@@ -3443,6 +3440,10 @@
      [
       "2026-12-30",
       48.398
+     ],
+     [
+      "2026-12-31",
+      47.729
      ]
     ]
    }
@@ -3450,21 +3451,21 @@
   "ok": true,
   "taiwan_rows_added": 0,
   "tw_odm_filled": 0,
-  "vast_rows_added": 7
+  "vast_rows_added": 6
  },
  "feed-macro": {
-  "at": "2026-12-30T18:17:20+09:00",
+  "at": "2027-01-02T08:59:33+09:00",
   "earnings_dates": 0,
   "eps_snapshots": 0,
   "error_sample": [
-   "nasdaq 2026-12-30: TimeoutError · https://api.nasdaq.com/api/calendar/earnings"
+   "nasdaq 2027-01-04: TimeoutError · https://api.nasdaq.com/api/calendar/earnings"
   ],
   "errors": 1,
   "fail_streak": 0,
   "fred_rows_added": 0,
-  "last_ok": "2026-12-30T18:17:20+09:00",
-  "macro_dates": 53,
-  "nasdaq_failed_days": 11,
+  "last_ok": "2027-01-02T08:59:33+09:00",
+  "macro_dates": 52,
+  "nasdaq_failed_days": 10,
   "ok": true
  },
  "feed-reports": {
@@ -3478,7 +3479,7 @@
   "with_symbols": 4
  },
  "feed-sec": {
-  "at": "2026-12-31T02:59:58+09:00",
+  "at": "2027-01-02T09:04:45+09:00",
   "cik_added": 0,
   "error_sample": [],
   "errors": 0,
@@ -3486,7 +3487,7 @@
   "facts_refetched": 0,
   "facts_ver": 3,
   "fail_streak": 0,
-  "last_ok": "2026-12-31T02:59:58+09:00",
+  "last_ok": "2027-01-02T09:04:45+09:00",
   "ok": true,
   "q4_fixed": 0,
   "series_rows_added": 0

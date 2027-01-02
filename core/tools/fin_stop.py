@@ -42,12 +42,17 @@ album-ps-1220 album-ops-diag album-ps-1223
 asset-shelf
 prices-daily
 fh-earnings yf-est radar-consensus filings-pull radar-call-chase radar-numbers radar-rebuild radar-api-card
-tech-build
+top100-daily top100-daily-late top100-px top100-fund
+earn-days radar-gap
+tech-build tech-watch
 nd-telegram feed-blogs report-pick feed-industry index-watch customs10 fh-weekly
 firm-promises firm-strength firm-think firm-front firm-about fin-read firm-story firm-fill radar-new-calls radar-onepage radar-ko top100-call-key
-wealth-book wealth-port-sync wealth-daily wealth-etf-look wealth-perf wealth-duel
+wealth-book wealth-port-sync wealth-daily wealth-etf-look wealth-perf wealth-duel wealth-trades
+fusion-score frame-score report-card inst-research
 finance-map
 finance-map-put
+fresh-map
+finance-map-daily
 '''.split())
 with open(os.path.join(HUB, 'core', 'ops', 'fin_stop', 'feeds.json'), encoding='utf-8') as _f:
     KEEP |= set(json.load(_f)['jobs'])   # 자료 받기는 앱을 멈춰도 끄지 않는다(12/30 "정보 막으면 다 받아 이제"). off --all도 같다

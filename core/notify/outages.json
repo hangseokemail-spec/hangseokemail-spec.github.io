@@ -1,0 +1,32 @@
+{
+ "about": "고장으로 알릴 것(core/notify/outage.py, 5분마다). 앱은 projects.json에서 저절로 따라온다. 그날 나와야 할 것과 놓치면 안 되는 작업은 여기에 한 줄 더한다.",
+ "products": [
+  {"id": "daily", "name": "Seoks Daily", "from": "2027-01-01", "due": "07:05", "json": "{state}/radar-data/daily/latest.json", "key": "date",
+   "what": "오늘 07:00에 나와야 할 Seoks Daily가 나오지 않았습니다", "impact": "지금 여시면 지난 판이 보입니다. 다른 앱과는 상관이 없습니다.", "fix": "오늘 Daily 확인해"},
+  {"id": "soje", "name": "소재함 소재", "from": "2027-01-01", "due": "21:20", "file": "/var/lib/soje-daily/{today}/items.json",
+   "what": "21:00에 넘어와야 할 소재함의 소재가 넘어오지 않았습니다", "impact": "이대로면 내일 Seoks Daily에 석스님이 고르신 소재가 빠집니다. 넣어 두신 소재는 소재함에 그대로 있습니다.", "fix": "소재 넘기기 확인해"}
+ ],
+ "jobs": [
+  {"job": "backup-repos", "hours": 36, "what": "코드와 장부를 매일 따로 떠 두는 백업이 하루 넘게 안 되고 있습니다", "impact": "앱은 평소처럼 쓰시면 됩니다. 다만 지금 자료가 상하면 마지막 백업({last}) 뒤의 것은 이 사본으로 되살릴 수 없습니다.", "fix": "백업 고쳐"},
+  {"job": "backup-drive", "hours": 204, "what": "일요일마다 드라이브에 올리는 백업이 한 주 넘게 안 되고 있습니다", "impact": "앱은 평소처럼 쓰시면 됩니다. 서버까지 잃으면 마지막으로 올린 것({last})까지만 되살릴 수 있습니다.", "fix": "드라이브 백업 고쳐"},
+  {"job": "deploy-site", "hours": 6, "what": "seoks.app에 새 내용을 올리는 일이 여섯 시간 넘게 안 되고 있습니다", "impact": "앱은 열리지만 고친 화면과 새 자료가 보이지 않습니다.", "fix": "배포 고쳐"},
+  {"job": "prices-daily", "hours": 78, "what": "미국 주식 종가를 받지 못하고 있습니다", "impact": "자산관리사와 기술적 분석이 마지막으로 받은 값({last})에 멈춰 있습니다.", "fix": "미국 종가 받기 고쳐"},
+  {"job": "kpmg-tell", "hours": 50, "what": "안 실은 삼정KPMG 리포트를 알려 드리는 일이 이틀 넘게 안 되고 있습니다", "impact": "리포트가 왜 빠졌는지 늦게 아시게 됩니다. 후보와 기사는 그대로입니다.", "fix": "KPMG 알림 고쳐"},
+  {"job": "kpmg-new", "hours": 30, "what": "삼정KPMG에 새 리포트가 나왔는지 보는 일이 하루 넘게 안 되고 있습니다", "impact": "그동안 나온 리포트가 Seoks Daily 후보에 늦게 올라갑니다. 고치면 놓친 것까지 한꺼번에 읽습니다.", "fix": "KPMG 확인 고쳐"},
+  {"job": "bank-board", "hours": 30, "what": "석스뱅크 목록을 새로 쓰는 일이 하루 넘게 안 되고 있습니다", "impact": "모은 자료는 그대로 있습니다. 다만 목록이 {last}에 멈춰 있어, 그 뒤에 빠진 것이 있어도 보이지 않습니다.", "fix": "석스뱅크 목록 고쳐"},
+  {
+   "job": "call-find-seal",
+   "hours": 176,
+   "what": "일요일마다 Seoks Call의 새 지표를 찾는 일이 이번 주에 끝나지 않았습니다",
+   "impact": "앱은 지금 지표로 평소처럼 나옵니다. 마지막으로 끝난 때는 {last}입니다.",
+   "fix": "지표 찾기 고쳐"
+  },
+  {
+   "job": "call-month",
+   "hours": 780,
+   "what": "매달 1일에 하는 Seoks Call 지표 평가가 나오지 않았습니다",
+   "impact": "못하는 지표가 빠지지 않고 그대로 쓰입니다. 마지막으로 나온 때는 {last}입니다.",
+   "fix": "지표 평가 고쳐"
+  }
+ ]
+}

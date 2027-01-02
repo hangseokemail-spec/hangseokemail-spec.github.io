@@ -1,25 +1,24 @@
 {
- "at": "2026-12-30T14:59+09:00",
+ "at": "2027-01-01T15:45+09:00",
  "ok": true,
  "basDt": "2026-12-29",
  "n": 1206,
  "op": "GetSecuritiesProductInfoService_V2/getETFPriceInfo_V2",
  "calls": 6,
  "fetched_days": [
-  "2026-12-29",
-  "2026-12-28"
+  "2026-12-29"
  ],
  "server_files": 21,
  "missing_fields": [],
  "flows_etfs": 56,
  "flow_rank": {
-  "days": 282,
-  "from": "2025-11-05",
+  "days": 280,
+  "from": "2025-11-07",
   "filled": 0,
-  "rank_days": 277,
-  "rank_from": "2025-11-12",
+  "rank_days": 275,
+  "rank_from": "2025-11-14",
   "rank_to": "2026-12-29",
-  "rows_added": 28,
+  "rows_added": 0,
   "no_theme": []
  },
  "nav_check": {
