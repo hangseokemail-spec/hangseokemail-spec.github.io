@@ -104,6 +104,10 @@ def main():
     W.jdump({'key': 'x', 'by': 'y', 'until': '2026-12-21T18:00+09:00'}, os.path.join(hub, 'core/claims', 'signal-' + os.path.basename(d)[:-3] + '.json'))
     B.main(hub, at('2026-12-21T16:20'), W.fire)
     ok(d not in ''.join(calls[n:]) and e in ''.join(calls[n:]), '누가 처리 중(선점)이면 빼고')
+    k = os.path.join(hub, 'core/claims', 'b-끝난일.json')
+    for by, want in (('B 1', False), ('B 1 · 끝남, 허브 PR #9', True)):
+        W.jdump({'key': 'x', 'by': by, 'until': '2026-12-21T10:00+09:00'}, k)
+        ok(W.claimed(hub, 'b-끝난일.md', at('2026-12-21T20:00')) is want, '만료된 선점은 끝남 표시가 있을 때만 잡힌 것으로 봄')
     n = len(calls)
     B.main(hub, at('2026-12-21T20:00'), W.fire)
     ok(not any(e in c for c in calls[n:]), '두 번 넘게는 안 깨움')

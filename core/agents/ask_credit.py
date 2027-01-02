@@ -32,9 +32,10 @@ def http(path, body=None, timeout=320):
         raise RuntimeError(f'통로에 닿지 못함({type(e).__name__})')
 
 
-def ask(engine, text):
+def ask(engine, text, web=0):
     if engine == 'openai':
-        d = http('/openai/v1/responses', {'model': ASTRA, 'input': text, 'reasoning': {'effort': 'medium'}, 'max_output_tokens': 24000})
+        more = {'tools': [{'type': 'web_search'}], 'max_tool_calls': min(int(web), 40)} if web else {}      # 검색 한 번 0.01달러는 통로가 안 세어 횟수로 막는다
+        d = http('/openai/v1/responses', {'model': ASTRA, 'input': text, 'reasoning': {'effort': 'medium'}, 'max_output_tokens': 24000, **more})
         out = ''.join(p.get('text', '') for o in d.get('output') or [] if o.get('type') == 'message' for p in o.get('content') or [] if p.get('type') == 'output_text')
         whole = d.get('status') == 'completed'
     else:
@@ -113,6 +114,8 @@ def spent_after(p):
 def questions(led, it):
     """아직 답이 없는 물음 파일들. 뒤에서부터 꺼내 구독 아스트라(앞에서부터)와 만나지 않게 한다."""
     out = []
+    if not os.path.isdir(os.path.join(led, it['folder'])):   # 1/1: 서버 sask 사본은 jobs.json repos.seoks-ledger.own_only 폴더만 펼친다
+        print(it.get('name'), f"폴더 {it['folder']} 가 사본에 없음 — 서버면 jobs.json own_only의 sask 목록에 더할 것")
     for q in sorted(glob.glob(os.path.join(led, it['folder'], '*.md')), reverse=True):
         b = q[:-3]
         if not b.endswith('.답') and not os.path.exists(b + '.답.md') and not os.path.exists(b + '.크레딧못함.txt'):
@@ -126,6 +129,24 @@ def ordered(qs, it, engine):
     name = os.path.basename
     qs = [b for b in qs if not who or name(b).startswith(tuple(who))]
     return sorted(qs, key=lambda b: next((i for i, x in enumerate(order) if name(b).startswith(x)), len(order)))
+
+
+def tripped(led, it, engine):
+    """오늘 이 일감에서 이 회사가 답을 절반 넘게 놓친 물음이 있으면 그날은 그만 묻는다(돈만 나가는 되풀이를 막는다)."""
+    who = '오픈AI' if engine == 'openai' else '클로드'
+    try:
+        with open(os.path.join(led, LOG), encoding='utf-8') as f:
+            rs = [json.loads(x) for x in f if x.strip()]
+    except OSError:
+        return False
+    for x in rs:
+        m = re.match(r'(\d+)/(\d+)', str(x.get('got')))      # 네온 사실 확인은 다른 모양의 줄을 남긴다(1/1 여기서 멈춰 아무것도 못 물음)
+        if not m:
+            continue
+        a, b = map(int, m.groups())
+        if x['at'][:10] == f'{now():%Y-%m-%d}' and x['what'].startswith(it['name'] + ' ') and who in x['ai'] and a < b * 0.6 and x['usd'] > 0.1:
+            return True
+    return False
 
 
 def split(text):
@@ -163,13 +184,13 @@ def one(led, it, b, engine):
     def go(q):
         for i in range(2):
             try:
-                t = ask(engine, q[1])
+                t = ask(engine, q[1], it.get('calls') or 10) if it.get('web') is True and engine == 'openai' else ask(engine, q[1])      # web은 원문을 찾아야 하는 물음, 오픈AI만. calls는 한 물음에 여는 횟수
                 if q[0]:
                     rules(t)
                 return q[0], t
             except (RuntimeError, ValueError, IndexError) as e:
                 err = e
-                if '402' in str(e) or '401' in str(e):
+                if re.search('40[12]|덜 옴|50[34]', str(e)):      # 길어서 끊긴 것은 다시 물어도 또 끊긴다(12/31 오퍼스가 15달러를 버림)
                     break
         return q[0], err
 
@@ -212,6 +233,9 @@ def main(led, todo=False):
             if engine not in it.get('engines', [engine]):
                 continue
             while time.time() < end:
+                if tripped(led, it, engine):
+                    print(engine, '오늘 답을 많이 놓쳐 이 일감은 쉼')
+                    break
                 can = purses(http('/status', timeout=20), d['credits'], it.get('urgent', 1)).get(engine, 0)
                 if can < it.get('about_usd', 1):
                     return print(engine, '오늘 쓸 몫이 없음', can)

@@ -622,11 +622,18 @@ def guard_hold(job, g, busy):
     return busy or mem_free_mb() < min(job.get('mem_mb') or 100, g.get('need_max_mb', 400)) + g.get('reserve_mb', 150)
 
 
-def light_pass(job, js, sched, now):
+def big_busy():
+    """큰 자리가 지금 작업을 돌리는 중인가(잠금만 시험하고 바로 놓음)."""
+    k = Lock('server')
+    k.release()
+    return not k.ok
+
+
+def light_pass(job, js, sched, now, second=False):
     """큰 작업이라도 작은 자리에서 돌려도 되나(작업표 light_if, 12/19 배포): 큰 자리가 지금 차 있고 — 그 상태로 big_busy_min분 넘게 차례를 못 봤거나
     (긴 작업·멈춤) 이 작업의 마지막 성공이 stale_min분을 넘었고 — 남은 메모리가 free_mb 이상일 때만. 큰 자리가 비어 있으면 거기서 돈다."""
     c = job.get('light_if')
-    if not c:
+    if not c or (second and not c.get('second')):   # 1/2: 둘째 자리는 light_if.second를 켠 몇 초짜리만(남은 사용량 재기 20초가 긴 작업 둘 뒤에서 한 시간 넘게 밀림)
         return False
     def old(t, m):
         try:
@@ -760,15 +767,27 @@ def lost_alternate(d):
 
 
 def own_sparse(d, repo, own):
-    """작업용 따로 사본(own_clone)에는 큰 그림 파일을 펼치지 않는다(12/24 디스크 90%). own_full 에 적힌 사본(배포)은 전부 펼침."""
+    """작업용 따로 사본(own_clone)에는 큰 그림 파일을 펼치지 않는다(12/24 디스크 90%). own_full 에 적힌 사본(배포)은 전부 펼침.
+    own_only[<사본>]이 있으면 그 폴더들만 펼친다(1/1 — 장부 sask 사본은 물음 폴더와 크레딧 일감만)."""
     conf = (SERVER.get('repos') or {}).get(repo) or {}
-    ex = conf.get('own_sparse_exclude')
-    if not ex or own in conf.get('own_full', []):
+    ex, base = conf.get('own_sparse_exclude') or [], conf.get('sparse_exclude') or []
+    only = (conf.get('own_only') or {}).get(own)
+    if only:   # 1/1 수신기 판정: 자주 도는 작업의 사본은 그 작업이 읽고 쓰는 폴더만(맨 위 파일은 둠)
+        want = ['/*', '!/*/'] + list(only) + ['!' + x for x in base + ex]
+    elif ex and own not in conf.get('own_full', []):
+        want = ['/*'] + ['!' + x for x in base + ex]
+    elif base:
+        want = ['/*'] + ['!' + x for x in base]
+    else:
+        want = None
+    on = (git(['config', '--get', 'core.sparseCheckout'], cwd=d, check=False).stdout or '').strip() == 'true'
+    if want is None:   # 목록에서 빠졌으면 다시 다 펼친다(펼치지 않은 채 남으면 작업이 파일을 못 찾음)
+        if on:
+            git(['sparse-checkout', 'disable'], cwd=d, timeout=1800)
         return
-    want = ['/*'] + ['!' + x for x in (conf.get('sparse_exclude') or []) + ex]
-    try:
+    try:   # disable 뒤에도 규칙 파일은 남으므로 켜져 있을 때만 같다고 본다
         with open(os.path.join(d, '.git', 'info', 'sparse-checkout'), encoding='utf-8') as f:
-            if f.read().split() == want:
+            if on and f.read().split() == want:
                 return
     except OSError:
         pass
@@ -977,15 +996,77 @@ def control_has(head):
 
 
 def tree_list(d, rev='HEAD'):
-    """작업 폴더의 rev(기본 HEAD)에 있는 파일 [(경로, blob 해시)] — git ls-tree 한 번."""
-    # -z: 한글 등 ASCII 밖 파일 이름이 따옴표·8진수로 바뀌지 않게(그러면 글롭에 안 맞아 감시가 못 봄 — O-hq-16에서 찾음)
-    r = git(['ls-tree', '-r', '-z', rev], cwd=d, timeout=120)
-    out = []
-    for line in r.stdout.split('\0'):
-        if '\t' in line:
-            meta, path = line.split('\t', 1)
-            out.append((path, meta.split()[2]))
-    return out
+    """작업 폴더의 rev(기본 HEAD)에 있는 파일 [(경로, blob 해시)], 경로 차례.
+    1/1: 커밋이 하나 들어올 때마다 폴더 수천 개를 다시 읽어 차례 보기 하나에 몇 분이 걸렸다(디스크 기다림 86%) —
+    지난번 목록을 state/trees에 두고 그 뒤 바뀐 폴더만 git diff-tree로 읽는다. 무엇이든 어긋나면 예전처럼 통째로."""
+    c = ''
+    try:
+        c = git(['rev-parse', '--verify', '-q', rev + '^{commit}'], cwd=d, timeout=60).stdout.strip()
+        f = root('state', 'trees', re.sub(r'[^\w.@+-]', '_', os.path.basename(os.path.normpath(d))) + '.txt')
+        got = tree_grow(d, f, c)
+    except Exception:
+        f, got = None, None
+    if got is None:
+        # -z: 한글 등 ASCII 밖 파일 이름이 따옴표·8진수로 바뀌지 않게(그러면 글롭에 안 맞아 감시가 못 봄 — O-hq-16에서 찾음)
+        r = git(['ls-tree', '-r', '-z', c or rev], cwd=d, timeout=120)
+        got = []
+        for line in r.stdout.split('\0'):
+            if '\t' in line:
+                meta, path = line.split('\t', 1)
+                got.append((path, meta.split()[2]))
+    if f and c:
+        try:
+            os.makedirs(os.path.dirname(f), exist_ok=True)
+            tmp = f'{f}.{os.getpid()}'
+            with open(tmp, 'w', encoding='utf-8', errors='surrogateescape', newline='') as h:
+                body = '\0'.join(b + ' ' + p for p, b in got)
+                h.write('\0'.join([c, tree_sum(body), body]))
+            os.replace(tmp, f)
+        except (OSError, ValueError):
+            pass
+    return got
+
+
+def tree_sum(body):
+    return hashlib.sha1(body.encode('utf-8', 'surrogateescape')).hexdigest()
+
+
+def tree_grow(d, f, c):
+    """지난 목록(f)에 그 뒤 바뀐 것만 더한 목록. 지난 목록이 없거나 깨졌거나 그 커밋이 사본에 없으면 None(통째로 읽게)."""
+    try:
+        with open(f, encoding='utf-8', errors='surrogateescape', newline='') as h:
+            was, n, body = h.read().split('\0', 2)
+    except (OSError, ValueError):
+        return None
+    if n != tree_sum(body):
+        return None
+    rows = body.split('\0') if body else []
+    if was == c:
+        return [(x[41:], x[:40]) for x in rows]
+    r = git(['diff-tree', '-r', '-z', '--raw', '--no-abbrev', '--no-renames', was, c], cwd=d, check=False, timeout=120)
+    if r.returncode:
+        return None
+    have = {x[41:]: x[:40] for x in rows}
+    it = r.stdout.split('\0')
+    for meta, path in zip(it[::2], it[1::2]):
+        m = meta.split()
+        if len(m) != 5 or not m[0].startswith(':'):
+            return None
+        if m[4] == 'D':
+            have.pop(path, None)
+        else:
+            have[path] = m[3]
+    return sorted(have.items())
+
+
+def watch_tree(lane, repo, branch):
+    """감시만 하려고 받을 때는 작업 파일을 펼치고 훑지 않는다(1/1) — 받기만 하고 받은 판의 목록을 본다."""
+    d = repo_dir(lane, repo, branch)
+    if not os.path.isdir(os.path.join(d, '.git')) or lost_alternate(d):
+        return tree_list(ensure_repo(lane, repo, branch, timeout=40))
+    drop_stale_locks(d)
+    git(['fetch', '-q', 'origin', branch], cwd=d, timeout=40)
+    return tree_list(d, 'FETCH_HEAD')
 
 
 def tree_sig(d, paths, exclude=(), rev='HEAD', files=None):
@@ -1040,7 +1121,7 @@ def watch_check(lane, job, js, heads):
                 continue  # 다른 자리의 작업이 그 저장소 폴더를 쓰는 중 — 다음 1분에 다시
             bad.add((hk, head))   # 받기가 끝나면 지움(TickTimeout으로 끊겨도 남게 먼저 적음)
             try:
-                trees[(hk, head)] = tree_list(ensure_repo(lane, repo, branch, timeout=40))
+                trees[(hk, head)] = watch_tree(lane, repo, branch)
                 bad.discard((hk, head))
                 sig = tree_sig(None, paths, w.get('exclude', []), files=trees[(hk, head)])
             finally:
@@ -1174,11 +1255,11 @@ def pending_gap(job, p):
     return min([x or 0 for x in g]) if g else job.get('min_gap_min')
 
 
-def light_wants(job):
+def light_wants(job, second=False):
     """작은 자리가 이 작업(light_if)의 원격까지 봐야 하나 — 잠금 없이 어림으로(평소엔 안 봐서 git 호출을 아낌)."""
     sched = jload(root('state', 'sched.json')) or {}
     js = ((jload(state_path(lane_of(job))) or {}).get('jobs') or {}).get(job['name'], {})
-    return light_pass(job, js, sched, now_kst())
+    return light_pass(job, js, sched, now_kst(), second)
 
 
 def slot_day_ok(job, js, now):
@@ -1703,6 +1784,9 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
             ok = rc == 0
             note = '' if ok else (tail[-1] if tail else f'끝 상태 {rc}')[:160]
             logf.write(f'----- 끝: {"성공" if ok else "실패"} rc={rc} {cnote} 메모리 {mem}\n')
+            if ok and job.get('tidy') and all(os.path.isabs(fill(k, {'tmp': tmp})) for k in links):   # 1/1: 읽기만 하거나 올리는 파일만 쓰는 작업(작업표 tidy) — 다음 회차가 폴더 수천 개를 다시 훑지 않게
+                for x in [d] + [v[0] for v in links.values()]:
+                    mark_still(x)
             return {'ok': ok, 'status': 'ok' if ok else ('oom' if oom else 'fail'), 'rc': rc, 'note': note,
                     'pushed': pushed, 'mem': mem, 'oom': oom, 'capped': capped, **({'defer_to': cut[1]} if cut and rc == 124 and tail and tail[-1].startswith('시간 초과') else {})}
         except Exception as e:  # 저장소 받기·올리기 실패 등
@@ -2492,7 +2576,7 @@ def _tick(lane, guard):
                 pull_control()
             pick = None
             guard.phase('원격 보기', PHASE_S)
-            watched = [j for j in jobs.values() if runnable(j) and (not light or is_light(j) or light_wants(j))]
+            watched = [j for j in jobs.values() if runnable(j) and (not light or is_light(j) or light_wants(j, second))]
             if not n_loop or time.time() - heads['_t'] > 20:    # 짧은 작업이 이어질 때 같은 것을 되묻지 않게
                 heads = remote_heads(watched)
             if not n_loop:
@@ -2517,7 +2601,7 @@ def _tick(lane, guard):
                             queue('runner-log')  # 서버가 섰다는 첫 기록을 허브에
                     sts[ln] = st
                 sched = jload(root('state', 'sched.json'), {}) or {}
-                if not light:
+                if not light or big_busy():   # 1/1: 큰 자리가 30분짜리 작업을 도는 동안 깨우기를 아무도 안 봐 log-tail 같은 작은 작업까지 기다렸다
                     # 지휘 본부(클라우드)가 서버에 들어가지 않고 작업을 깨우는 길: 허브 core/runner/kick/<작업>.txt 내용을 바꿔 푸시
                     kd = os.path.join(root('hub'), 'core', 'runner', 'kick')
                     kicks = sched.setdefault('kicks', {})
@@ -2546,7 +2630,7 @@ def _tick(lane, guard):
                 for name in names:
                     j = jobs[name]
                     ln = lane_of(j)
-                    if not runnable(j) or (light and not is_light(j) and (second or not light_pass(j, sts[ln]['jobs'].get(name, {}), sched, now))):
+                    if not runnable(j) or (light and not is_light(j) and not light_pass(j, sts[ln]['jobs'].get(name, {}), sched, now, second)):
                         continue
                     if busy_light and busy_light != name and (j.get('mem_mb') or 0) >= SERVER.get('heavy_mb', 200):
                         full = False
@@ -2680,7 +2764,7 @@ def _tick(lane, guard):
                 hard, res = e, {'ok': False, 'status': 'fail', 'rc': 124, 'note': str(e)[:160], 'pushed': False}
             finally:
                 drop_locks(lk)
-                if big_in_light:
+                if big_in_light and not second:   # 둘째 자리는 적지 않았으니 첫째 자리의 기록을 지우지 않는다
                     jdump({}, root('state', 'light_pass.json'))
             res['seat'] = lane if light else 'big'
             guard.phase('끝 기록', PHASE_S)

@@ -27,7 +27,7 @@ def old_sig(files, paths, exclude=()):
 
 
 def main():
-    R.A = argparse.Namespace(no_pull=True, now=False, jobs=None, no_push=True)
+    R.A = argparse.Namespace(root='/nonexistent', no_pull=True, now=False, jobs=None, no_push=True)
     files = R.tree_list(HUBDIR)
     jobs = json.load(open(os.path.join(R.HERE, 'jobs.json'), encoding='utf-8'))['jobs']
     ws = [(w.get('paths', ['**']), w.get('exclude', [])) for j in jobs for w in j.get('watch', [])]

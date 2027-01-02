@@ -38,6 +38,9 @@ INBOX = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox')
 # 서버 AI 통로(core/ai_gate). ANTHROPIC_BASE_URL이 통로면 키 고르기와 장부는 통로가 맡는다. 통로 장부의 클로드 몫은 여기 합계에 더한다
 GATED = API.startswith('http://127.0.0.1:')
 GATE_LEDGER = os.path.join(os.environ.get('GATE_STATE') or '/srv/seoks/state/ai-gate', 'ledger')
+# 다른 저장소에서 도는 서버 작업(fin-read 등)은 실행기의 허브 사본에 든 이 파일을 부른다. 그 사본에 적은 줄은 커밋되지 않고
+# 다음에 받을 때 지워져 상한이 그 돈을 못 셌다(1/2 확인). 그런 줄은 여기에 두고, 합계를 낼 때 함께 읽는다
+SIDE_LEDGER = os.path.join(os.environ.get('RUNNER_ROOT') or '/srv/seoks', 'state', 'api-ledger')
 
 # 키 나눔(12/8 21:54 석스님 — 두 키 각 200달러, 월 400달러)
 KEYS = (('A', 'ANTHROPIC_API_KEY'), ('B', 'ANTHROPIC_API_KEY_B'))
@@ -207,10 +210,23 @@ def _ledger_path(month=None):
     return os.path.join(LEDGER, (month or now().strftime('%Y-%m')) + '.jsonl')
 
 
+def _in_control_copy():
+    """실행기의 허브 사본에 든 이 파일을 다른 저장소에서 부르고 있나. 허브 안에서 돌면 그 사본이 커밋되니 아니다."""
+    hub, ctl = os.path.realpath(HUB), os.environ.get('RUNNER_HUB')
+    if not ctl or os.path.realpath(ctl) != hub:
+        return False
+    cwd = os.path.realpath(os.getcwd())
+    return cwd != hub and not cwd.startswith(hub + os.sep)
+
+
+def side_path(month):
+    return os.path.join(SIDE_LEDGER, month + '.jsonl')
+
+
 def rows(month=None):
     out = []
     month = month or now().strftime('%Y-%m')
-    for p in (_ledger_path(month), os.path.join(GATE_LEDGER, month + '.jsonl')):
+    for p in (_ledger_path(month), os.path.join(GATE_LEDGER, month + '.jsonl'), side_path(month)):
         if not os.path.exists(p):
             continue
         for ln in open(p, encoding='utf-8'):
@@ -271,8 +287,9 @@ def spent(month=None):
 
 
 def _write_row(row):
-    os.makedirs(LEDGER, exist_ok=True)
-    with open(_ledger_path(row['at'][:7]), 'a', encoding='utf-8') as f:
+    p = side_path(row['at'][:7]) if _in_control_copy() else _ledger_path(row['at'][:7])
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'a', encoding='utf-8') as f:
         f.write(json.dumps(row, ensure_ascii=False) + '\n')
 
 

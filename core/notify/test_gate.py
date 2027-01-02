@@ -133,6 +133,22 @@ put('a'); gate.todo(T); ok(not OUT, '처음 있던 줄은 본 것')
 put('a', 'b'); gate.todo(T); gate.todo(T)
 ok(len(OUT) == 1 and all(x in OUT[0] for x in ('b 하기', '까닭글', '달라짐글', '추천글')), '새 줄만 한 번')
 
+# 5-1. 그날만 보이는 일: 그때가 되어야 한 번, 마감 한 시간 전에 한 번 더
+OUT.clear()
+real, clock = gate.now, lambda s: setattr(gate, 'now', lambda: dt.datetime.fromisoformat('2027-01-' + s + ':00+09:00'))
+row = lambda i, **k: {'id': i, 't': i + ' 글 (1월 3일 14:00까지)', 'at': '2027-01-01T12:00:00+09:00', 'why': '까', 'then': '달', 'rec': '추', 'show': '2027-01-03T09:00:00+09:00', 'until': '2027-01-03T14:00:00+09:00', **k}  # noqa: E731
+save = lambda *x: json.dump({'items': list(x)}, open(T, 'w'))  # noqa: E731
+save({'id': 'p', 't': 'p', 'at': '1'}); clock('01T12:00'); gate.todo(T); OUT.clear()
+save(row('p'), row('q')); gate.todo(T); clock('03T08:45'); gate.todo(T); ok(not OUT, '그날 아침 전에는 조용')
+clock('03T09:00'); gate.todo(T); clock('03T12:45'); gate.todo(T); ok(len(OUT) == 2 and '1월 3일 14:00까지' in OUT[0], '그때 하나씩(전에 알린 번호도 날을 옮기면 다시)')
+bd = os.path.join(gate.sdir(), 'radar-data', 'workroom-beats'); os.makedirs(bd, exist_ok=True)
+json.dump({'q': '2027-01-03T10:00:00+09:00'}, open(bd + '/todo-done.json', 'w'))
+clock('03T13:00'); gate.todo(T); clock('03T13:15'); gate.todo(T); ok(len(OUT) == 3 and '한 시간 남았습니다. p 글' in OUT[2], '누르신 것은 빼고 한 번만 더')
+save(row('p'), row('r')); clock('03T13:30'); gate.todo(T); clock('03T13:45'); gate.todo(T); ok(len(OUT) == 4, '늦게 된 글은 바로 한 번만')
+save(); clock('03T13:50'); gate.todo(T); clock('03T14:15'); gate.todo(T); ok(len(OUT) == 4, '답하시면 조용')
+save(dict(row('s'), tel=False)); clock('03T13:55'); gate.todo(T); ok(len(OUT) == 4, '상황실에만 두는 줄은 텔레그램에 안 감')
+gate.now = real
+
 # 6. 자산관리사(지어낸 종목)
 OUT.clear()
 L = D + '/L'

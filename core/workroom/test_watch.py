@@ -80,15 +80,46 @@ def test_lost_to_off():
     assert [st(0), st(10), st(119), st(121)] == ['on', 'lost', 'lost', 'off']
 
 
+def test_rise():
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as d:
+        rc, me, out = d + '/rc', d + '/watch.py', d + '/out'
+        open(rc, 'w').write('[ -z "$PS1" ] && return\n')
+        open(me, 'w').write(f"import sys; open({out!r}, 'a').write(' '.join(sys.argv[1:]))")
+        watch.rise(rc, me)
+        watch.rise(rc, me)
+        assert open(rc).read().count('watch.py') == 2 and open(rc).read().endswith('return\n')   # 두 번 불러도 한 줄
+        subprocess.run(['bash', '-c', f'source {rc}'], check=True)
+        for _ in range(50):
+            if os.path.exists(out) and open(out).read():
+                break
+            time.sleep(0.1)
+        assert open(out).read() == 'loop --cloud --alone'
+
+
+def test_only():
+    import tempfile
+    from unittest import mock
+    with tempfile.TemporaryDirectory() as d, mock.patch.object(watch, 'stamp', lambda: d + '/s'):
+        a = watch.only()
+        assert a and not watch.only()
+        if hasattr(a, 'close'):
+            a.close()
+            assert watch.only()
+
+
 def test_cloud():
     c = watch.Cloud()
     os.environ['CLAUDE_CODE_REMOTE_SESSION_ID'] = 'cse_01TESTabcdefgh'
     t = time.time()
-    a = c.run(t, 100)
+    a = c.run(t, 100, False)
     assert a and a[0]['key'] == 'abcdefgh'
-    assert c.run(t + 100, 103) and c.run(t + 290, 110)
-    assert c.run(t + 400, 120)[0]['since'] == a[0]['since']
-    assert c.run(t + 800, 125) == [] and c.run(t + 900, 300)[0]['since'] != a[0]['since']
+    assert c.run(t + 100, 103, False) and c.run(t + 170, 112, False) and c.run(t + 300, 120, False)
+    assert c.run(t + 400, 121, False)[0]['since'] == a[0]['since']
+    assert c.run(t + 800, 125, False) == [] and c.run(t + 900, 300, False)[0]['since'] != a[0]['since']
+    assert c.run(t + 1000, 300, True) and c.run(t + 1400, 300, True) and c.run(t + 1700, 301, False) == []   # 긴 명령이 도는 동안은 일하는 중
+    ps = {1: {'pid': 1, 'ppid': 0, 'args': ['/opt/claude'], 'start': 0}, 2: {'pid': 2, 'ppid': 1, 'args': ['/bin/bash', '-c', 'source /root/.claude/shell-snapshots/a.sh'], 'start': t}, 3: {'pid': 3, 'ppid': 0, 'args': ['bash', 'shell-snapshots/b'], 'start': t}}
+    assert c.busy(ps, t + 1700) and not c.busy(ps, t + 1900) and not c.busy({k: ps[k] for k in (1, 3)}, t + 5)
 
 
 def box():
@@ -158,13 +189,53 @@ def test_received_flows():
     assert order_api._true_flows(fl, {}, NOW + dt.timedelta(minutes=6))['rows'][0]['state'] == 'wait'
 
 
+def test_last_commit():
+    d = tempfile.mkdtemp(); p = os.path.join(d, 'HEAD')
+    open(p, 'w', encoding='utf-8').write('a b X <x@y> 100 +0000\tcommit: 표 고침\nb c X <x@y> 120 +0000\tcommit (amend): 표 고침 둘\nc d X <x@y> 130 +0000\tpull: Fast-forward\n')
+    assert watch.last_commit([p, p + 'x']) == '표 고침 둘' and watch.last_commit([]) == ''
+    shutil.rmtree(d)
+
+
+def test_open_prs():
+    """합치지 않은 것: 글에 이 스레드의 번호가 있거나, 지금 갈래의 것. 못 물어보면 모름."""
+    d = tempfile.mkdtemp()
+    open(d + '/config', 'w').write('[remote "origin"]\n\turl = http://127.0.0.1:1/git/a/b.git\n'); open(d + '/HEAD', 'w').write('ref: refs/heads/claude/x\n')
+    P = lambda ref, body=None: {'head': {'ref': ref}, 'body': body}  # noqa: E731
+    got = []
+    assert watch.open_prs([d], 'S1', lambda r: got.append(r) or [P('claude/x'), P('claude/y', 'https://claude.ai/code/session_S1'), P('main')]) == 2 and got == ['a/b']
+    assert watch.open_prs([d], 'S1', lambda r: 1 / 0 if 0 else (_ for _ in ()).throw(OSError())) is None
+    shutil.rmtree(d)
+
+
 def test_cloud_and_claude():
-    L = box()
-    live.save_scan(L, {'device': 'cloud-01abcxyz12345', 'sid': '01ABCxyz12345', 'run': [{'who': 'ca', 'task': '스레드에서 일하는 중', 'since': NOW.isoformat(), 'key': 'xyz12345'}]})
-    m = show(L)['members']['ca']
-    assert m['state'] == 'work' and m['sid'] == 'xyz12345', m
-    m = show(L, {'members': {'ca': {'state': 'work', 'task': '자세한 줄', 'sid': 'xyz12345'}}})['members']['ca']
-    assert m['task'] == '자세한 줄' and not m.get('also'), m
+    """스레드: 계정은 번호 앞자리로, 이름은 한 번 알린 것으로. 컨테이너가 새로 떠 이름이 빠져도 지킨다."""
+    L, now = box(), dt.datetime.now(live.KST)
+    put_ = lambda **k: live.save_scan(L, {'device': 'cloud-01ampjxyz12345', 'sid': '01AmPJxyz12345', **k})  # noqa: E731
+    run = [{'who': 'ca', 'task': '스레드에서 일하는 중', 'since': now.isoformat(), 'key': 'xyz12345'}]
+    put_(run=run)
+    assert [(d['who'], d['t'], d['ran'] == d['at']) for d in live.clouds(L)] == [('cb', '', True)]
+    put_(run=run, thread={'did': '표 고침'}); put_(run=run)
+    assert (live.clouds(L)[0]['t'], live.clouds(L)[0]['did']) == ('', '표 고침')
+    put_(run=run, thread={'prs': 2}); put_(run=run, thread={'prs': None})
+    assert live.clouds(L)[0]['prs'] == 2   # 못 물어본 때는 앞의 값
+    put_(run=run, thread={'t': '상황실 고치기', 'st': 'on', 'at': now.isoformat()})
+    put_(run=[])
+    d = live.clouds(L)[0]
+    assert (d['t'], d['st'], d['run']) == ('상황실 고치기', 'on', []) and d['ran'] <= d['at'], d
+    put_(run=run)
+    r = live.collect(L, ps={})['run'][0]
+    assert (r['who'], r['task'], r['where'], r['sid']) == ('cb', '상황실 고치기', '스레드', '01AmPJxyz12345'), r
+    put_(run=[], thread={'t': 'a@b.com', 'st': 'x', 'at': 'y'})   # 메일 주소 같은 것과 틀린 상태는 받지 않음
+    assert live.clouds(L)[0]['t'] == '상황실 고치기' and live.clouds(L)[0]['st'] == 'on'
+    shutil.rmtree(L)
+
+
+def test_beats():
+    L, now = box(), dt.datetime.now(live.KST)
+    at = lambda m: (now - dt.timedelta(minutes=m)).isoformat()  # noqa: E731
+    for n, b in (('a', {'phase': 'run', 'start': at(5)}), ('b', {'phase': 'ok', 'start': at(4), 'end': at(3)}), ('c', {'phase': 'fail', 'start': at(40), 'end': at(30)})):
+        put(L, f'workroom/now/{n}.json', {'job': n, **b})
+    assert [(b['job'], b['phase']) for b in live.beats(L, now)] == [('b', 'ok'), ('a', 'run')]
     shutil.rmtree(L)
 
 

@@ -8,7 +8,7 @@
     {
       "id": "market",
       "name": "금융",
-      "note": "아침마다 읽는 깊은 기사 Seoks Daily, 이번 분기 실적과 어닝콜을 분석하는 실적 레이더, 회사마다 실적 기록을 쌓는 기업 TOP100, 주가가 오름세인지 내림세인지 차트로 보는 기술적 분석, 비밀번호로 잠근 소재함, 비밀번호로 잠근 내 자산 장부 자산관리사, 비밀번호로 잠근 금융 앱 노선도.",
+      "note": "아침마다 읽는 깊은 기사 Seoks Daily, 이번 분기 실적과 어닝콜을 분석하는 실적 레이더, 회사마다 실적 기록을 쌓는 기업 TOP150, 지금 살지 기다릴지 차트로 보는 「Seoks Call」, 비밀번호로 잠근 소재함, 비밀번호로 잠근 내 자산 장부 자산관리사, 비밀번호로 잠근 금융 앱 노선도.",
       "order": [
         "daily",
         "radar",
@@ -48,7 +48,7 @@
           "ids": [
             "paldo",
             "mongle",
-            "gugutop",
+            "hunter",
             "omok"
           ]
         },
@@ -59,7 +59,7 @@
             "plane",
             "gugudan",
             "ururung",
-            "hunter",
+            "gugutop",
             "beat"
           ]
         }
@@ -78,9 +78,10 @@
     {
       "id": "library",
       "name": "서재",
-      "note": "서아가 기획한 과학 교양지, 나만의 단골 책방, 읽은 책을 쌓는 독서기록장, AI 동료들이 함께 일하는 상황실.",
+      "note": "나만의 단골 책방, 읽은 책을 쌓는 독서기록장, AI 동료들이 함께 일하는 상황실.",
       "order": [
         "nova",
+        "seokslab",
         "reading",
         "dangol",
         "aimanual",
@@ -145,9 +146,9 @@
   "projects": [
     {
       "id": "daily",
-      "name": "Seoks Daily",
+      "name": "Seoks Daily & Weekly",
       "kind": "아침 신문 · 잠김",
-      "desc": "깊은 기사 세 편, 경제 지표, 글로벌 리서치",
+      "desc": "깊은 기사와 경제 지표, 장이 쉰 날은 Weekly",
       "group": "daily",
       "tab": "market",
       "shelf": "read",
@@ -159,7 +160,7 @@
         "type": "static",
         "label": "아침 07:00",
         "title": "비공개 · 잠김",
-        "summary": "깊은 기사 세 편과 경제 지표, 글로벌 리서치를 아침마다 읽는다."
+        "summary": "장이 열린 다음 날은 깊은 기사 세 편과 경제 지표, 쉰 다음 날은 더 깊은 글 두세 편. 지난 호도 본다."
       },
       "cover": {
         "style": "plain"
@@ -547,7 +548,7 @@
     },
     {
       "id": "top100",
-      "name": "기업 TOP100",
+      "name": "기업 TOP150",
       "kind": "회사별 실적 기록",
       "desc": "회사마다 실적 기록을 꾸준히 쌓아 둔 곳",
       "group": "always",
@@ -559,7 +560,7 @@
       "noAI": true,
       "source": {
         "type": "static",
-        "label": "시가총액 상위 100곳",
+        "label": "시가총액 150위까지",
         "title": "회사마다 쌓는 실적 기록"
       },
       "tile": {
@@ -574,9 +575,9 @@
     },
     {
       "id": "tech",
-      "name": "기술적 분석",
-      "kind": "차트 분석 도구",
-      "desc": "회사 주가가 지금 오름세인지 내림세인지 차트 하나로",
+      "name": "Seoks Call",
+      "kind": "주식 판단 도구",
+      "desc": "회사마다 살 때인지 아닌지 차트와 함께",
       "group": "always",
       "tab": "market",
       "shelf": "tool",
@@ -587,16 +588,18 @@
       "source": {
         "type": "static",
         "label": "날마다 종가로 갱신",
-        "title": "오름세인지 내림세인지 보는 차트"
+        "title": "살 때인지 아닌지"
       },
       "tile": {
-        "line": "오름세인지 내림세인지",
-        "draw": "tech",
-        "bg": "#f8ebc4",
-        "tone": "dark",
-        "find": "차트 주가 이동평균선 추세 타점",
+        "line": "살 때와 사지 말 때",
+        "img": "/icons/tile/seokscall.webp",
+        "wide": "/icons/tile/seokscall-w.webp",
+        "bg": "#fe7a76",
+        "tone": "light",
+        "pos": "50% 50%",
+        "find": "지금 사 석스콜 차트 주가 이동평균선 추세 타점 매수 매도 기술적 분석",
         "face": "black",
-        "about": "오름세인지\n내림세인지 보는 차트"
+        "about": "살 때인지\n아닌지"
       }
     },
     {
@@ -739,7 +742,8 @@
         "find": "잡지 과학",
         "face": "play",
         "about": "매주 나오는\n과학 잡지"
-      }
+      },
+      "hidden": true
     },
     {
       "id": "bioinfo",
@@ -1068,6 +1072,43 @@
       }
     },
     {
+      "id": "seokslab",
+      "name": "Seoks Lab",
+      "kind": "일요일 잡지 · 잠김",
+      "desc": "일요일 아침에 읽는 과학과 기술, 바이오 (비밀번호)",
+      "group": "weekly",
+      "tab": "library",
+      "shelf": "read",
+      "url": "/lab/",
+      "accent": "#2457d6",
+      "added": "2027-01-02",
+      "noAI": true,
+      "source": {
+        "type": "static",
+        "label": "일요일 08:00",
+        "title": "비공개 · 잠김",
+        "summary": "일요일 아침마다 기술과 바이오, 생명과학을 그림과 함께 깊이 읽는다. 지난 호도 본다."
+      },
+      "cover": {
+        "style": "plain"
+      },
+      "summaryTone": "한다체",
+      "tile": {
+        "line": "일요일에 깊이 읽는 과학",
+        "img": "/icons/tile/seokslab.webp",
+        "wide": "/icons/tile/seokslab-w.webp",
+        "spine": "/icons/tile/seokslab-s.webp",
+        "bg": "#f7dbc7",
+        "tone": "dark",
+        "pos": "50% 100%",
+        "face": "black",
+        "lock": true,
+        "hush": true,
+        "find": "잡지 과학 기술 바이오 석스랩",
+        "about": "일요일 아침\n깊이 읽는 과학"
+      }
+    },
+    {
       "id": "reading",
       "name": "독서기록장",
       "kind": "아이용 독서 기록",
@@ -1104,7 +1145,7 @@
       "id": "gugutop",
       "name": "구구탑",
       "kind": "가족 게임",
-      "desc": "99층 탑을 함께 오르는 우리 가족 모험 이야기",
+      "desc": "구구단으로 문을 열고 대장과 겨루며 오르는 99층 탑",
       "group": "always",
       "tab": "play",
       "shelf": "play",
@@ -1114,7 +1155,7 @@
         "type": "static",
         "label": "입장 암호 필요",
         "title": "우리 가족 99층 탑 모험",
-        "summary": "봄날 동네와 드래곤 화산 둥지를 지나 기공 무술 하늘섬까지, 가족이 함께 탑을 한 층씩 열어 가며 99층 꼭대기를 향해 올라가요."
+        "summary": "봄날 동네에서 화산 둥지, 바람 마을, 동물 친구 마을을 지나 종소리 마을까지! 구구단으로 문을 열고, 힘센 대장들과 겨루고, 친구가 되며 탑을 올라가요."
       },
       "statusText": "언제든 들어갈 수 있어요",
       "cover": {
@@ -1122,7 +1163,7 @@
         "title": "구구탑",
         "kicker": "우리 가족 모험 이야기",
         "total": 99,
-        "reached": 3,
+        "reached": 5,
         "floors": [
           {
             "n": 1,
@@ -1137,21 +1178,30 @@
           },
           {
             "n": 3,
-            "name": "기공 무술 하늘섬",
-            "short": "하늘섬",
+            "name": "바람 마을",
             "color": "#9ad8ff"
+          },
+          {
+            "n": 4,
+            "name": "동물 친구 마을",
+            "color": "#ff9ec4"
+          },
+          {
+            "n": 5,
+            "name": "종소리 마을",
+            "color": "#f6c65a"
           }
         ]
       },
       "tile": {
         "line": "구구단으로 탑 오르기",
-        "img": "/icons/tile/gugutop.webp",
+        "img": "/icons/tile/gugutop-battle.webp",
         "bg": "#33456b",
         "tone": "light",
-        "pos": "68% 60%",
+        "pos": "72% 18%",
+        "lead": true,
         "find": "구구단 게임",
-        "face": "jua",
-        "lock": true
+        "face": "jua"
       }
     },
     {
@@ -1456,8 +1506,7 @@
         "spine": "/icons/tile/ururung-s.webp",
         "slim": "/icons/tile/ururung-ft.webp",
         "slimRatio": 0.62,
-        "ratio": 1.27,
-        "lead": 1
+        "ratio": 1.27
       }
     },
     {
@@ -1491,8 +1540,7 @@
         "tone": "light",
         "pos": "62% 66%",
         "find": "구구단 곱셈 풍선 퐁당 레이저 팝콘 물수제비 한칼 막차 배고픈 구멍 구슬 항아리 땅따먹기 번개 계단",
-        "face": "black",
-        "lead": true
+        "face": "black"
       }
     },
     {

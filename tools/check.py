@@ -15,7 +15,7 @@
 화면은 /tmp/hub_check/<기기>_<탭>.png 로 남는다(Read로 열어 눈으로 본다).
 필요한 것: pip install playwright && playwright install chromium
 """
-import asyncio, functools, http.server, json, os, socketserver, subprocess, sys, threading
+import asyncio, datetime, functools, http.server, json, os, socketserver, subprocess, sys, threading
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = '/tmp/hub_check'
@@ -65,7 +65,7 @@ async def main(only, verbose=False):
             b = await p.chromium.launch(args=['--no-sandbox'])
         problems = subprocess.call([sys.executable, os.path.join(ROOT, 'tools', 'copy_tabs.py'), '--check'])
         ok = 0
-        want = len([p for p in json.load(open(os.path.join(ROOT, 'projects.json'), encoding='utf-8'))['projects'] if not p.get('hidden')])
+        want = len([p for p in json.load(open(os.path.join(ROOT, 'projects.json'), encoding='utf-8'))['projects'] if not p.get('hidden') and not (p.get('from') and datetime.datetime.now(datetime.timezone.utc) < datetime.datetime.fromisoformat(p['from']))])
         gate = asyncio.Semaphore(4)   # 기기 넷씩 함께
 
         async def one(name, w, h, mobile):

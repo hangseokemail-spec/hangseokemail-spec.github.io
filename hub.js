@@ -380,7 +380,7 @@
       const line = (L, col) => `<path d="${lineOf(L.map((v, i) => [st * (i + 0.5), y(v)]))}" fill="none" stroke="${col}" stroke-width="${R1(lw)}" stroke-linejoin="round" stroke-linecap="round"/>`;
       return s + `<g class="wipe">${line(B, '#17181c')}${line(A, '#e08a00')}</g>`;
     },
-    top100(w, h, t) { // 회사 100곳을 큰 순서로 채운 네모 100칸. 회사 이름과 값은 싣지 않는다
+    top100(w, h, t) { // 큰 회사 100곳을 큰 순서로 채운 네모 100칸. 회사 이름과 값은 싣지 않는다
       const n = w * (h - t) < 16000 ? 30 : 100, V = Array.from({ length: n }, (_, i) => (i + 2) ** -0.85), sum = V.reduce((a, b) => a + b, 0), C = ['#2c1a78', '#4630a8', '#6a54cc', '#9384e0', '#b8adee'], gap = Math.max(1.2, Math.min(3, w / 170));
       let x = 0, y = t, W = w, H = h - t, i = 0, s = ''; const A = V.map((v) => v / sum * W * H);
       const worst = (a, side) => { const q = a.reduce((p, c) => p + c, 0), d = q / side; return Math.max(...a.map((v) => Math.max(d * d / v, v / (d * d)))); };
@@ -417,7 +417,8 @@
   };
 
   /* ---------- 앱 ---------- */
-  const visible = () => state.cfg.projects.filter((p) => !p.hidden);
+  const shown = (p) => p && !p.hidden && !(p.from && Date.now() < Date.parse(p.from)); // from: 이 시각부터 저절로 나온다(projects.json)
+  const visible = () => state.cfg.projects.filter(shown);
   const pastOf = (t) => visible().filter((p) => p.past && p.tab === t.id); // 새 호가 끝난 읽을거리(projects.json past: true): 전체 목록과 찾기에만 나온다
   const byId = (id) => state.cfg.projects.find((p) => p.id === id);
   const itemOf = (p) => state.items[p.id] || {};
@@ -692,7 +693,7 @@
     let h = '';
     if (tab === 'all') h = index(G.map((x) => ({ ...x, ps: [...x.ps, ...pastOf(x)] })), hit, W + (ph ? 24 : 56), fh, ph);
     else if (tab === 'new') { // 안 본 새 호 + 자주 쓰는 앱
-      const T = (p) => pubTime(p, itemOf(p)) || 0, iss = visible().filter((p) => p.schedule && isRead(p) && state.un.has(p.id)).sort((a, b) => T(b) - T(a)), dock = (state.cfg.dock || []).map(byId).filter((p) => p && !p.hidden).slice(0, 8), n = iss.length, g = gapOf();
+      const T = (p) => pubTime(p, itemOf(p)) || 0, iss = visible().filter((p) => p.schedule && isRead(p) && state.un.has(p.id)).sort((a, b) => T(b) - T(a)), dock = (state.cfg.dock || []).map(byId).filter(shown).slice(0, 8), n = iss.length, g = gapOf();
       if (!n) h = `<p class="done">새 호를 다 읽으셨어요</p>` + bays(dock, 0, 56, W, H - 56, ph || tall ? 2 : 4, {});
       else if (ph) { const top = Math.min(156, H * 0.25), bh = Math.min(H * 0.56, top + (n - 1) * (54 + g)); h = books(iss, W, bh, { lie: 1, lead: n > 1 ? top : 0, most: top }) + bays(dock, 0, bh + g, W, H - bh - g, 2, { small: 1 }); }
       else if (n < 3 && !tall) { const bw = Math.min(n > 1 ? W * PHI : W * 0.5, H * 0.8 * n); h = books(iss, bw, H, { fronts: 1 }) + bays(dock, bw + g * 1.5, 0, W - bw - g * 1.5, H, 2, { small: 1 }); }

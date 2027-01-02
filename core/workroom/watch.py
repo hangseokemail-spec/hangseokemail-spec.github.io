@@ -6,7 +6,7 @@ AI나 앱이 "시작했다"고 적어 주기를 기다리지 않는다. codex, a
 
   python3 core/workroom/watch.py once              지금 도는 것을 찍는다
   python3 watch.py loop --cloud --alone            클라우드 스레드용(환경 설정 스크립트가 ~/.bashrc에 걸어 두어 셸이 처음 열릴 때 뜬다)
-  python3 core/workroom/watch.py loop [--hub 폴더]   15초마다 보고, 달라지면 바로 그대로면 1분마다 상황실로 보낸다(집 컴퓨터, 노트북)
+  python3 core/workroom/watch.py loop [--hub 폴더]   5초마다 보고, 달라지면 바로 그대로면 1분마다 상황실로 보낸다(집 컴퓨터, 노트북)
   python watch.py loop --alone                      허브 사본이 없는 컴퓨터용(노트북, watch_setup.ps1이 5분마다 살아 있는지 봄)
                                                    30분마다 AI마다 남은 사용량도 함께 보낸다. 새 코드를 스스로 받는 것은 --update를 줄 때만(클라우드는 늘)
   시험: python3 core/workroom/test_watch.py
@@ -15,14 +15,15 @@ AI나 앱이 "시작했다"고 적어 주기를 기다리지 않는다. codex, a
 일하는 중으로 보는 것
   codex exec·review, agy -p, claude -p   떠 있는 동안
   앱이나 터미널에 열어 둔 codex, claude    그 대화 기록 파일이 5분 안에 자란 때(시각과 크기만 보고 속은 읽지 않음)
-클라우드 스레드(--cloud)는 일하는 동안만 컨테이너가 깨어 있고 도구를 쓸 때마다 CPU를 쓴다. 5분 안에 쓴 자국이 있으면 일하는 중이다.
+클라우드 스레드(--cloud)는 일하는 동안만 컨테이너가 깨어 있고 도구를 쓸 때마다 CPU를 쓴다. 3분 안에 쓴 자국이 있으면 일하는 중이다.
+스레드의 이름은 컨테이너 안에서 알 수 없어 todo.py on이 적어 둔 것(~/.seoks-thread.json)을 함께 보낸다.
 보내는 것은 AI 이름, 일 이름(부른 코드의 이름이나 일감 번호), 시작 시각, 모델뿐이다. 명령 전체, 지시문, 폴더 자리는 보내지 않는다.
 """
 import argparse, datetime as dt, glob, hashlib, json, os, re, socket, subprocess, sys, time, urllib.request
 
 KST = dt.timezone(dt.timedelta(hours=9))
 URL = os.environ.get('WORKROOM_SCAN_URL', 'https://seoks.app/api/workroom/scan')
-STEP_S, BEAT_S, OPEN_S = 15, 60, 300
+STEP_S, BEAT_S, OPEN_S, CLOUD_S = 5, 60, 300, 180
 CLOUD = False
 RAW = 'https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/'
 AI = {'codex': 'astra', 'agy': 'gem', 'claude': 'ca'}
@@ -280,9 +281,10 @@ def cloud_id():
 
 
 class Cloud:
-    """도구를 쓴 자국: 이 컨테이너의 claude 프로그램이 쓴 CPU 시간. 가만히 있으면 15초에 1~4칸, 도구를 한 번 부르면 10칸 넘게 는다."""
+    """도구를 쓴 자국: 이 컨테이너의 claude 프로그램이 쓴 CPU 시간. 가만히 있으면 15초에 1~4칸, 도구를 한 번 부르면 10칸 넘게 는다. 5초마다 보므로 셋을 이어 본다.
+    시킨 명령이 도는 동안에는 claude가 CPU를 거의 안 쓰므로(1/1: 도는 스레드 열 가운데 셋이 조용한 것으로 나옴) 명령이 떠 있는지도 본다. 켜 두고 잊은 서버는 30분이 지나면 세지 않는다."""
     def __init__(self):
-        self.last, self.t0, self.hit = None, 0.0, 0.0
+        self.last, self.t0, self.hit, self.t = None, 0.0, 0.0, 0.0
 
     def ticks(self):
         n = 0
@@ -295,14 +297,19 @@ class Cloud:
                     pass
         return n
 
-    def run(self, now=None, ticks=None):
+    def busy(self, ps=None, now=None):
+        ps, now = procs_linux() if ps is None else ps, now or time.time()
+        return any('shell-snapshots/' in ' '.join(p['args']) and base(ps[p['ppid']]['args'][0]) == 'claude' and now - p['start'] < 1800 for p in ps.values() if p['ppid'] in ps)
+
+    def run(self, now=None, ticks=None, busy=None):
         now, n = now or time.time(), self.ticks() if ticks is None else ticks
-        if self.last is None or n - self.last > 6:
-            if now - self.hit > 300:
+        if (self.busy() if busy is None else busy) or self.last is None or n < self.last or n - self.last > 6:
+            if now - self.hit > CLOUD_S:
                 self.t0 = now
-            self.hit = now
-        self.last = n
-        if now - self.hit > 300:
+            self.hit, self.last, self.t = now, n, now
+        elif now - self.t >= 15:
+            self.last, self.t = n, now
+        if now - self.hit > CLOUD_S:
             return []
         return [{'who': 'ca', 'task': '스레드에서 일하는 중', 'since': iso(self.t0), 'model': spoke(max(glob.glob(os.path.expanduser('~/.claude/projects/*/*.jsonl')), key=os.path.getmtime, default='')), 'key': cloud_id()[-8:]}]
 
@@ -315,8 +322,64 @@ def device():
     return 'home-' + (n if re.fullmatch(r'[a-z0-9-]{1,48}', n) else 'pc-' + hashlib.sha1(n.encode()).hexdigest()[:10])
 
 
+THREAD = os.path.expanduser('~/.seoks-thread.json')
+
+
+def thread():
+    """todo.py가 남긴 이 스레드의 이름과 상태. 다른 스레드의 것이 남아 있으면 쓰지 않는다."""
+    try:
+        d = json.load(open(THREAD, encoding='utf-8'))
+        return {k: d.get(k) for k in ('t', 'st', 'at')} if d.get('sid') == cloud_id() else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def last_commit(roots=None, since=None):
+    """이 컨테이너에서 마지막으로 올린 것의 제목. 이름을 알리지 않은 스레드도 무슨 일인지 코드가 스스로 알게 한다. 받기만 한 남의 커밋은 reflog에 commit으로 남지 않는다."""
+    best = (0, '')
+    for p in roots if roots is not None else glob.glob('/home/user/*/.git/logs/HEAD'):
+        try:
+            with open(p, 'rb') as f:
+                f.seek(max(0, os.path.getsize(p) - 20000))
+                for ln in f.read().decode('utf-8', 'ignore').splitlines():
+                    m = re.search(r'> (\d+) [+-]\d{4}\tcommit(?: \(\w+\))?: (.+)$', ln)
+                    if m and int(m[1]) >= best[0]:
+                        best = (int(m[1]), m[2].strip()[:60])
+        except OSError:
+            pass
+    return best[1]
+
+
+def open_prs(roots=None, sid=None, ask=None):
+    """이 스레드가 올려 두고 아직 합치지 않은 것의 수. 남아 있으면 끝나지 않은 일이 확실하다. 물어보지 못했으면 None."""
+    sid, n, ok = sid or cloud_id(), 0, False
+    ask = ask or (lambda repo: json.loads(subprocess.run(['gh', 'api', f'repos/{repo}/pulls?state=open&per_page=100'], capture_output=True, timeout=15, check=True).stdout))
+    for d in roots if roots is not None else glob.glob('/home/user/*/.git'):
+        try:
+            repo = re.search(r'url = \S*?([\w.-]+/[\w.-]+?)(?:\.git)?\s*$', open(d + '/config', encoding='utf-8').read(), re.M)[1]
+            mine = open(d + '/HEAD', encoding='utf-8').read().strip().removeprefix('ref: refs/heads/')
+            n += sum('session_' + sid in (p.get('body') or '') or mine.startswith('claude/') and p['head']['ref'] == mine for p in ask(repo) if not p['head']['ref'].startswith('claude/todo-'))
+            ok = True
+        except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
+            pass
+    return n if ok else None
+
+
+_prs = {'at': 0.0, 'n': None}
+
+
+def prs_now():
+    """5분마다 한 번만 묻는다."""
+    if time.time() - _prs['at'] > 300:
+        _prs.update(at=time.time(), n=open_prs())
+    return _prs['n']
+
+
 def send(run, kind='', more=None):
-    body = {'device': device(), 'sid': cloud_id() if CLOUD else '', 'kind': kind, 'run': [{k: v for k, v in r.items() if k != 'chain'} for r in run], **(more or {})}
+    th = dict(thread() or {}, prs=prs_now()) if CLOUD else None
+    if CLOUD and not (th or {}).get('t'):
+        th = dict(th or {}, did=last_commit())
+    body = {'device': device(), 'sid': cloud_id() if CLOUD else '', **({'thread': th} if th else {}), 'kind': kind, 'run': [{k: v for k, v in r.items() if k != 'chain'} for r in run], **(more or {})}
     req = urllib.request.Request(URL, json.dumps(body, ensure_ascii=False).encode(), {'content-type': 'application/json', 'User-Agent': 'Mozilla/5.0 (seoks-watch/1)'})
     return json.loads(urllib.request.urlopen(req, timeout=10).read() or b'{}').get('ok') is True
 
@@ -326,11 +389,37 @@ def stamp():
     return os.path.join(tempfile.gettempdir(), 'seoks-watch.stamp')
 
 
+def rise(rc=None, me=None):
+    """컨테이너가 쉬었다 다시 켜지면 파일은 남고 감시기만 꺼진다(1/1 두 스레드가 그랬음). 셸이 처음 열릴 때 다시 뜨도록 한 줄을 걸어 둔다."""
+    rc, me = rc or os.path.expanduser('~/.bashrc'), me or os.path.abspath(__file__)
+    try:
+        old = open(rc, encoding='utf-8', errors='surrogateescape').read() if os.path.exists(rc) else ''
+        if 'loop --cloud' not in old:
+            with open(rc + '.seoks', 'w', encoding='utf-8', errors='surrogateescape') as f:   # 대화형이 아니면 일찍 끝나는 줄이 있으므로 맨 위에 둔다
+                f.write(f"[ -f '{me}' ] && (setsid nohup python3 '{me}' loop --cloud --alone >/dev/null 2>&1 &)\n" + old)
+            os.replace(rc + '.seoks', rc)
+    except OSError:
+        pass
+
+
 def alive():
     try:
         return time.time() - os.path.getmtime(stamp()) < 90
     except OSError:
         return False
+
+
+def only():
+    """셸이 한꺼번에 여럿 열리면 감시기도 여럿 뜬다(1/1 다시 켜진 컨테이너에서 다섯). 먼저 잡은 하나만 남는다. 프로그램이 끝나면 자물쇠도 저절로 풀린다."""
+    try:
+        import fcntl
+        f = open(stamp() + '.lock', 'w')
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return f
+    except ImportError:
+        return True
+    except OSError:
+        return None
 
 
 def fresh_code(d):
@@ -370,7 +459,12 @@ def loop(hub, kind, alone=False, update=False):
     """새 코드가 오면 스스로 끝나고, 일꾼(worker.py)이 다음 바퀴에 새 코드로 다시 띄운다. 도장이 90초 묵어도 다시 띄운다."""
     if alive():
         return
+    lock = only() if CLOUD else True
+    if not lock:
+        return
     me = os.path.getmtime(os.path.abspath(__file__))
+    if CLOUD and alone:
+        rise()
     last, sent, cloud = None, 0.0, Cloud() if CLOUD else None
     here, got, used = os.path.dirname(os.path.abspath(__file__)), 0.0, 0.0
     while True:
@@ -380,6 +474,8 @@ def loop(hub, kind, alone=False, update=False):
                     got = time.time()
                     if fresh_code(here):
                         os.remove(stamp())
+                        if hasattr(lock, 'close'):
+                            lock.close()
                         subprocess.Popen([sys.executable] + sys.argv, cwd=here, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                          **({'creationflags': 0x08000000 | 0x200} if os.name == 'nt' else {'start_new_session': True}))
                         return
@@ -397,7 +493,7 @@ def loop(hub, kind, alone=False, update=False):
             pass
         try:
             run = cloud.run() if cloud else scan(hub=hub)
-            sig = [(r['who'], r['key']) for r in run]
+            sig = [(r['who'], r['key']) for r in run] + ([thread()] if cloud else [])
             if sig != last or time.time() - sent >= BEAT_S:
                 if send(run, kind, usage_of(here) if alone and not cloud else None):
                     last, sent = sig, time.time()
