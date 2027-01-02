@@ -33,5 +33,6 @@
 - `python3 core/daily/day.py <나오는 날> --ledger <장부>`: 전날 미국 장이 쉬었는지(채움, 평소)와 엮을 만한 최근 리포트 카드. 쓰는 법은 장부 `daily/리서치-분석.md`.
 - `python3 core/daily/preview.py <판.json> <허브 바깥 폴더>` 뒤 `node core/ui/gate/gate.js dailyfull --dir <폴더>`: 올리기 전 검사. "통과"여야 한다.
 - 같은 명령에 `--one`을 붙이면 석스님께만 보낼 한 장짜리 `<폴더>/one/index.html`이 나온다. 비공개 아티팩트로 올린다(답 칸은 없음).
+- `python3 core/daily/soje_apps.py <장부>`: 소재함의 소재를 레이더, TOP100, Seoks Call의 회사별로 나눈다(쓰는 법 `core/data/apps/README.md`).
 - `python3 core/daily/settle.py <장부> check|todo|show`: 글에서 세운 방향을 확인할 날이 지나면 서버 `daily-ask`가 아스트라에게 묻고 장부 `daily/견줌.jsonl`에 맞음, 늦음, 끊어짐을 적는다. `todo`는 글 쓴 쪽이 새 날짜나 고친 방향을 적을 것. 적는 모양은 장부 `daily/매일.md`.
 - `node core/daily/edges.js <폴더>`: 줄 끝 글자가 단 밖으로 잘리는지 잰다. 화면 검사가 못 잡아서 따로 둔다. 실제 글을 넣은 판으로 돌려 "줄 끝 넘침 0"이어야 한다.

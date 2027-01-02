@@ -19,7 +19,8 @@
    "reads": {
     "daily": "core/radar/v3/company.html",
     "top100": "core/radar/v3/company.html",
-    "tech": "core/radar/v3/company.html"
+    "tech": "core/radar/v3/company.html",
+    "soje": "core/radar/v3/company.html"
    },
    "direct": [
     "top100"
@@ -32,7 +33,8 @@
    "reads": {
     "daily": "core/radar/v3/company.html",
     "radar": "core/radar/v3/company.html",
-    "tech": "core/radar/v3/company.html"
+    "tech": "core/radar/v3/company.html",
+    "soje": "core/radar/v3/company.html"
    },
    "direct": [
     "radar"
@@ -45,7 +47,8 @@
    "reads": {
     "daily": "tech/index.html",
     "radar": "tech/index.html",
-    "top100": "tech/index.html"
+    "top100": "tech/index.html",
+    "soje": "tech/index.html"
    },
    "direct": [
     "radar",

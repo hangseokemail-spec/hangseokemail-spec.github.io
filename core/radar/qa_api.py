@@ -92,6 +92,15 @@ try:
 except Exception as _e:  # 없으면 답 칸만 503, 신문은 그대로 열린다
     print(f'[qa_api] Daily 답 모듈 못 읽음: {type(_e).__name__} {_e}', file=sys.stderr)
     SAY = None
+
+# 소재함 소재를 회사 화면에(1/2 06:17 "소재가 저기로 가는 길"): GET /api/radar/soje, 같은 쿠키
+try:
+    _sp7 = _ilu.spec_from_file_location('soje_apps', os.path.join(HUB, 'core', 'daily', 'soje_apps.py'))
+    SOJE = _ilu.module_from_spec(_sp7)
+    _sp7.loader.exec_module(SOJE)
+except Exception as _e:  # 없으면 그 칸만 안 나오고 나머지는 그대로
+    print(f'[qa_api] 소재 모듈 못 읽음: {type(_e).__name__} {_e}', file=sys.stderr)
+    SOJE = None
 # Seoks Daily와 Weekly의 지난 호(1/2 06:50 석스님): GET /api/radar/daily/past, /api/radar/daily/past/<날짜>. 공개한 호만
 try:
     _sp7 = _ilu.spec_from_file_location('daily_past', os.path.join(HUB, 'core', 'daily', 'past.py'))
@@ -1821,6 +1830,15 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 except OSError:
                     pass
                 return self._send(503, {'ok': False, 'error': '고르기 표가 아직 없음'})
+            if path.endswith('/radar/soje'):   # 모은 소재 가운데 이 앱, 이 회사의 것(?app=radar|top100|tech&t=NVDA). 비공개라(core/data/POOL.md) 연 기기에만. 서버 작업 soje-digest가 놓는다
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                try:
+                    return self._send(200, {'ok': True, 'items': SOJE.get(os.path.join(store.L, 'daily', 'soje.json'), (q.get('app') or [''])[0], (q.get('t') or [''])[0])})
+                except FileNotFoundError:   # 아직 한 번도 놓이지 않음
+                    return self._send(200, {'ok': True, 'items': []})
+                except (OSError, ValueError, KeyError, AttributeError):
+                    return self._send(503, {'ok': False, 'error': '소재를 읽지 못함'})
             if path.endswith('/radar/plan'):   # 「지금 사?」(/tech/)의 회사별 계획. 잠금 없음(12/31 22:56 석스님), 내보낼 칸은 plan_pub.py가 고른다. ?t=가 없으면 목록
                 try:
                     return self._raw(200, plan_pub.get(os.path.join(store.L, 'tech'), (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get('t') or [''])[0]), 'application/json; charset=utf-8')
@@ -2001,6 +2019,7 @@ def main():
             os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', 'ask_api.py'),
             os.path.join(os.path.dirname(os.path.dirname(me)), 'desk', 'desk.py'),
             os.path.join(os.path.dirname(os.path.dirname(me)), 'daily', 'say.py'),   # 12/31 Seoks Daily 답
+            os.path.join(os.path.dirname(os.path.dirname(me)), 'daily', 'soje_apps.py'),   # 1/2 회사 화면의 모은 소재
             os.path.join(os.path.dirname(os.path.dirname(me)), 'daily', 'past.py'),   # 1/2 지난 호
             *(os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', f) for f in ('book.py', 'diary.py')),   # 12/22 장부 길과 매매 일기도
             os.path.join(os.path.dirname(os.path.dirname(me)), 'workroom', 'order_api.py'),   # 12/18 AI 작업실 길도

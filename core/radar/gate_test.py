@@ -43,6 +43,9 @@ def get(p, ck=''):
 
 os.makedirs(os.path.join(D, 'tech')); json.dump({'rows': [[1]], 'mark': 7}, open(os.path.join(D, 'tech', 'screen.json'), 'w')); json.dump({'sets': [1]}, open(os.path.join(D, 'tech', 'screen_sets.json'), 'w'))
 st, b = get('/api/radar/screen', ck2); ok('고르기 표는 연 기기에만(1/1 17:01)', get('/api/radar/screen')[0] == 401 and get('/api/radar/screen', ck)[0] == 401 and st == 200 and json.loads(b)['d']['mark'] == 7 and json.loads(b)['s']['sets'])
+none = get('/api/radar/soje?app=tech&t=NVDA', ck2); os.makedirs(os.path.join(D, 'daily')); json.dump({'by': {'tech': {'BRK-B': [{'h': '가'}], 'NVDA': [{'h': '나'}]}}, 'cut': ['비밀']}, open(os.path.join(D, 'daily', 'soje.json'), 'w'))
+Q = lambda s, c=ck2: get('/api/radar/soje' + s, c); I = lambda s: json.loads(Q(s)[1])['items']
+ok('모은 소재는 연 기기에만, 물은 앱과 회사 것만', Q('?app=tech&t=NVDA', '')[0] == Q('?app=tech&t=NVDA', ck)[0] == 401 and none[0] == 200 and json.loads(none[1])['items'] == [] and I('?app=tech&t=brk.b') == [{'h': '가'}] and I('?app=radar&t=NVDA') == I('?app=cut&t=NVDA') == I('') == [] and '비밀' not in Q('?app=tech&t=NVDA')[1].decode())
 os.makedirs(os.path.join(D, 'lab')); lab = lambda *o: json.dump({'issues': [{'no': n, 'label': f'{n}호', 'date': d[:10], 'open': d, 'h': ['제목']} for n, d in o]}, open(os.path.join(D, 'lab', 'issues.json'), 'w'))
 [json.dump(f'<b>{n}호</b>', open(os.path.join(D, 'lab', f'{n}.json'), 'w')) for n in (1, 2, 3)]; L = '/api/radar/lab'; J = lambda p: (lambda r: (r[0], json.loads(r[1])))(get(p, ck2))
 lab((1, '2099-01-03T08:00:00+09:00')); soon = J(L); shut = J(L + '/1'); lab((1, '2026-01-03T08:00:00+09:00'), (2, '2026-01-10T08:00:00+09:00'), (3, '2099-01-17T08:00:00+09:00'), (4, '2026-01-24T8:00')); a = J(L); b = J(L + '/1'); z = J(L + '/3')
