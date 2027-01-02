@@ -1,0 +1,181 @@
+diff --git a/bio/index.html b/bio/index.html
+index 8741f287c6..f6b18df8bd 100644
+--- a/bio/index.html
++++ b/bio/index.html
+@@ -117,6 +117,6 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple
+ <div id="stand"></div>
+ <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게): 공용 core/ui/textfit.js, 지우지 마세요. 가판대 판은 이름과 그림뿐이라 건너뛴다 -->
+ <script src="/core/ui/textfit.js?v=4" data-all data-skip="#stand" defer></script>
+-<script src="hub.js?v=eddf4f1f" defer></script>
++<script src="hub.js?v=bfd6dcf6" defer></script>
+ </body>
+ </html>
+diff --git a/hub.js b/hub.js
+index 0b10d0f673..55a06be0c8 100644
+--- a/hub.js
++++ b/hub.js
+@@ -313,11 +313,12 @@
+       }
+       return s + `<rect x="${R1(xj - 1)}" y="${R1(ym - bw / 2)}" width="${R1(w - xj + 1)}" height="${R1(bw)}" fill="#17181c"/>`;
+     },
+-    org(w, h, t) { // 한 자리 아래 넷이 달린 조직 그림. 자리 이름은 쓰지 않는다
+-      const H = h - t, pad = w * 0.08, W = w - pad * 2, g = W * 0.05, bw = (W - g * 3) / 4, bh = Math.min(H * 0.24, bw * 0.78), gapY = Math.min(H * 0.26, bw * 0.9), top = t + (H - bh * 2 - gapY) / 2, y2 = top + bh + gapY, ym = (top + bh + y2) / 2, lw = R1(Math.max(2, Math.min(5, H / 50))), cx = (i) => pad + bw / 2 + i * (bw + g);
+-      let s = `<path d="M${R1(w / 2)} ${R1(top + bh)}V${R1(ym)}M${R1(cx(0))} ${R1(y2)}V${R1(ym)}H${R1(cx(3))}V${R1(y2)}M${R1(cx(1))} ${R1(ym)}V${R1(y2)}M${R1(cx(2))} ${R1(ym)}V${R1(y2)}" fill="none" stroke="#1f6f6a" stroke-width="${lw}"/><rect class="pop" x="${R1(w / 2 - bw * 0.85)}" y="${R1(top)}" width="${R1(bw * 1.7)}" height="${R1(bh)}" fill="#1f6f6a"/>`;
+-      for (let i = 0; i < 4; i++) s += `<rect class="pop" style="--i:${i * 2 + 3}" x="${R1(cx(i) - bw / 2)}" y="${R1(y2)}" width="${R1(bw)}" height="${R1(bh)}" fill="#fff" stroke="#1f6f6a" stroke-width="${lw}"/>`;
+-      return s;
++    org(w, h, t) { // 천장에 매단 모빌. 위에서 아래로 갈라져 균형을 잡는 모양이고, 개수와 색은 실제 조직과 상관없다
++      const H = h - t, k = Math.min(w / 390, H / 300), ox = w / 2, oy = t + (H - 300 * k) / 2, X = (v) => R1(ox + v * k), Y = (v) => R1(oy + v * k), lw = R1(Math.max(1.6, 3.2 * k)), ink = '#23303a';
++      const bar = (a, b, y, bend) => `M${X(a)} ${Y(y + bend)}Q${X((a + b) / 2)} ${Y(y - bend)} ${X(b)} ${Y(y + bend)}`, str = (x, a, b) => `M${X(x)} ${Y(a)}V${Y(b)}`;
++      const hang = [str(0, -400, 62), bar(-92, 104, 62, 9), str(-92, 71, 132), bar(-142, -36, 132, 7), str(-142, 139, 176), str(-36, 139, 200), str(104, 71, 112), bar(52, 146, 160, 7), str(52, 167, 214), str(146, 167, 186)].join('');
++      const S = [[`<circle cx="${X(-142)}" cy="${Y(200)}" r="${R1(25 * k)}"/>`, '#e2553d'], [`<path d="M${X(-36)} ${Y(198)}L${X(-2)} ${Y(258)}H${X(-70)}Z"/>`, '#f2b632'], [`<rect x="${X(74)}" y="${Y(110)}" width="${R1(60 * k)}" height="${R1(46 * k)}"/>`, '#1f6f6a'], [`<path d="M${X(22)} ${Y(212)}H${X(82)}A${R1(30 * k)} ${R1(30 * k)} 0 0 1 ${X(22)} ${Y(212)}Z"/>`, '#2f5fb3'], [`<rect x="${X(128)}" y="${Y(184)}" width="${R1(36 * k)}" height="${R1(62 * k)}"/>`, '#e2553d']];
++      return `<path class="ln" d="${hang}" fill="none" stroke="${ink}" stroke-width="${lw}" stroke-linecap="round"/>` + S.map(([q, c], i) => `<g class="pop" style="--i:${i * 2 + 2}" fill="${c}">${q}</g>`).join('');
+     },
+     fund(w, h, t, it, D) { // 싼 회사와 비싼 회사를 저울 두 접시에 올린다
+       const neg = D.fund.filter((v) => v < 0).length, pos = D.fund.length - neg, H = h - t, big = H > 120 && w > 200, cx = w / 2, arm = w * 0.29, tilt = Math.min(H * 0.08, 24);
+diff --git a/index.html b/index.html
+index bc8edde73d..d5174735a5 100644
+--- a/index.html
++++ b/index.html
+@@ -116,6 +116,6 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple
+ <div id="stand"></div>
+ <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게): 공용 core/ui/textfit.js, 지우지 마세요. 가판대 판은 이름과 그림뿐이라 건너뛴다 -->
+ <script src="/core/ui/textfit.js?v=4" data-all data-skip="#stand" defer></script>
+-<script src="hub.js?v=eddf4f1f" defer></script>
++<script src="hub.js?v=bfd6dcf6" defer></script>
+ </body>
+ </html>
+diff --git a/library/index.html b/library/index.html
+index e1fbfc1642..6aafc9fa6f 100644
+--- a/library/index.html
++++ b/library/index.html
+@@ -117,6 +117,6 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple
+ <div id="stand"></div>
+ <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게): 공용 core/ui/textfit.js, 지우지 마세요. 가판대 판은 이름과 그림뿐이라 건너뛴다 -->
+ <script src="/core/ui/textfit.js?v=4" data-all data-skip="#stand" defer></script>
+-<script src="hub.js?v=eddf4f1f" defer></script>
++<script src="hub.js?v=bfd6dcf6" defer></script>
+ </body>
+ </html>
+diff --git a/market/index.html b/market/index.html
+index 07a5eb6221..73ea4a8545 100644
+--- a/market/index.html
++++ b/market/index.html
+@@ -117,6 +117,6 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple
+ <div id="stand"></div>
+ <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게): 공용 core/ui/textfit.js, 지우지 마세요. 가판대 판은 이름과 그림뿐이라 건너뛴다 -->
+ <script src="/core/ui/textfit.js?v=4" data-all data-skip="#stand" defer></script>
+-<script src="hub.js?v=eddf4f1f" defer></script>
++<script src="hub.js?v=bfd6dcf6" defer></script>
+ </body>
+ </html>
+diff --git a/org/index.html b/org/index.html
+index 6f6eccc123..1c6d005dd7 100644
+--- a/org/index.html
++++ b/org/index.html
+@@ -11,7 +11,7 @@
+ body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+ form{width:100%;max-width:400px;display:grid;gap:16px}
+ form[hidden]{display:none}
+-svg{width:100%;height:auto;display:block;margin-bottom:8px}
++svg{width:min(240px,60%);height:auto;display:block;margin-bottom:8px}
+ h1{font-size:30px;line-height:1.22;margin:0}
+ p{margin:0;color:var(--mute)}
+ input,button{width:100%;height:48px;font:inherit;border-radius:8px}
+@@ -19,13 +19,15 @@ input{border:1px solid var(--line);background:var(--sf);color:var(--ink);padding
+ button{border:0;background:var(--pri);color:#fff;font-weight:700;cursor:pointer}
+ button:disabled{opacity:.6}
+ input:focus-visible,button:focus-visible{outline:3px solid light-dark(#1f6f6a,#7fcac3);outline-offset:2px}
+-#msg{color:var(--err);min-height:1.6em}
++#msg{color:var(--err)}
++#msg:empty{display:none}
++input::placeholder{color:var(--mute);opacity:1}
+ a{color:inherit;justify-self:start;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-weight:600}
+ </style></head><body>
+ <form id="gate" hidden>
+-  <svg viewBox="0 0 400 132" aria-hidden="true"><g fill="none" stroke="#1f6f6a" stroke-width="3"><path d="M200 44V76M43 88V76H357V88M148 76V88M252 76V88"/></g><rect x="134" y="0" width="132" height="44" fill="#1f6f6a"/><g fill="var(--sf)" stroke="#1f6f6a" stroke-width="3"><path d="M1.500 88h83v42h-83zM106.500 88h83v42h-83zM210.500 88h83v42h-83zM315.500 88h83v42h-83z"/></g></svg>
++  <svg viewBox="0 0 340 262" aria-hidden="true"><path d="M170 0V62M78 71Q176 53 274 71M78 71V132M28 139Q81 125 134 139M28 139V176M134 139V200M274 71V112M222 167Q269 153 316 167M222 167V214M316 167V186" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><g fill="#e2553d"><circle cx="28" cy="200" r="25"/><path d="M298 184h36v62h-36z"/></g><path d="M134 198l34 60h-68z" fill="#f2b632"/><path d="M244 110h60v46h-60z" fill="#1f6f6a"/><path d="M192 212h60a30 30 0 0 1-60 0z" fill="#2f5fb3"/></svg>
+   <h1>조직도</h1>
+-  <p>실적 레이더, 자산관리사와 같은 비밀번호입니다. 이 기기에서는 1년 동안 다시 묻지 않습니다.</p>
++  <p>실적 레이더, 자산관리사와 같은 비밀번호입니다.<br>한 번 열면 이 기기는 1년 동안 묻지 않습니다.</p>
+   <input id="pw" type="password" autocomplete="current-password" aria-label="비밀번호" placeholder="비밀번호" required>
+   <button>열기</button>
+   <p id="msg" role="alert"></p>
+@@ -44,7 +46,7 @@ $('#gate').addEventListener('submit', async (e) => {
+   e.preventDefault(); const b = $('#gate button'); b.disabled = true;
+   try {
+     const r = await fetch('/api/radar/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pw: $('#pw').value }) }), j = await r.json().catch(() => ({}));
+-    if (r.ok) await load(); else $('#msg').textContent = j.error || '비밀번호가 달라요.';
++    if (r.ok) await load(); else $('#msg').textContent = r.status === 401 || r.status === 403 ? '비밀번호가 다릅니다.' : j.error || '열지 못했습니다. 잠시 뒤 다시 눌러 주세요.';
+   } catch { $('#msg').textContent = '인터넷 연결을 확인하고 다시 눌러 주세요.'; }
+   b.disabled = false;
+ });
+diff --git a/people/index.html b/people/index.html
+index 5dabacf8ad..5a02a261f1 100644
+--- a/people/index.html
++++ b/people/index.html
+@@ -117,6 +117,6 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple
+ <div id="stand"></div>
+ <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게): 공용 core/ui/textfit.js, 지우지 마세요. 가판대 판은 이름과 그림뿐이라 건너뛴다 -->
+ <script src="/core/ui/textfit.js?v=4" data-all data-skip="#stand" defer></script>
+-<script src="hub.js?v=eddf4f1f" defer></script>
++<script src="hub.js?v=bfd6dcf6" defer></script>
+ </body>
+ </html>
+diff --git a/play/index.html b/play/index.html
+index bee62699f2..6154c372e1 100644
+--- a/play/index.html
++++ b/play/index.html
+@@ -117,6 +117,6 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple
+ <div id="stand"></div>
+ <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게): 공용 core/ui/textfit.js, 지우지 마세요. 가판대 판은 이름과 그림뿐이라 건너뛴다 -->
+ <script src="/core/ui/textfit.js?v=4" data-all data-skip="#stand" defer></script>
+-<script src="hub.js?v=eddf4f1f" defer></script>
++<script src="hub.js?v=bfd6dcf6" defer></script>
+ </body>
+ </html>
+diff --git a/projects.json b/projects.json
+index 2b09ada84d..4a9cfd568c 100644
+--- a/projects.json
++++ b/projects.json
+@@ -83,8 +83,8 @@
+         "reading",
+         "dangol",
+         "aimanual",
+-        "workroom",
+-        "orgchart"
++        "orgchart",
++        "workroom"
+       ]
+     }
+   ],
+@@ -780,7 +780,7 @@
+         "pos": "50% 52%",
+         "find": "작업실 작업",
+         "face": "jua",
+-        "top": "50% 5%",
++        "top": "50% 20%",
+         "about": "AI들이 일하는\n모습 보기"
+       }
+     },
+@@ -809,7 +809,7 @@
+       "tile": {
+         "line": "누가 무엇을 맡나",
+         "draw": "org",
+-        "bg": "#e3eceb",
++        "bg": "#f1e9d8",
+         "tone": "dark",
+         "lock": true,
+         "find": "조직 회사 본부 팀 역할",
+diff --git a/tools/GUIDE.md b/tools/GUIDE.md
+index 60d76d6bcd..2dee825783 100644
+--- a/tools/GUIDE.md
++++ b/tools/GUIDE.md
+@@ -90,7 +90,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을
+ | (내림) | aimanual | AI 잘 쓰는 법(12/25 16:31 석스님 "가판대에서 빼" — `hidden: true`, 지우면 다시 나옴. 앱은 그대로) | /ai-manual/ | 언제든(카드 49장·원칙·프롬프트 350개·매뉴얼) | ai-manual 저장소(2026-12-24 옛 `ai-guide/`와 합침. `/ai-guide/`는 새 앱으로 이어 주기만 함) |
+ | 서재 | reading | 독서기록장 | https://book.seoks.app/ (AWS 서버) | 언제든(누구나 아이디를 만들어 들어감) — `static`. 그림은 `icons/tile/reading.webp`와 길게 서는 책등 `reading-long.webp`(12/25 14:56 석스님 "길게") | 아이 앱 개발팀. 서버 book.service(18430), 코드는 비공개 |
+ | 서재 | workroom | 상황실(옛 AI 작업실, 12/29 07:16 석스님) | /workroom/ | 언제든(잠김 — 실적 레이더·자산관리사와 같은 비밀번호 `/api/radar/login`, 기기 1년. 아이패드 가로 한 장, 상태는 서버 `workroom-state`가 `core/workroom/build_state.py`로 2분마다 — 공개 허브 기록만) — `static`, `noAI`, 표지 `icons/workroom-cover.webp`(Higgsfield, lock) | 프로젝트 「워크 스페이스 구축」(이 저장소 `workroom/`·`core/workroom/`). 12/18 등록. 머리에 '‹ 가판대' 링크가 있어 떠 있는 단추 없음 |
+-| 서재 | orgchart | 조직도(12/30 10:58 석스님 "조직도는 나만보는 걸로", "그래도 어디 가판대에 올려는 두고.. 비번 걸자") | /org/ | 언제든(잠김, 상황실과 같은 비밀번호 `/api/radar/login`) — `static`, 그림은 `hub.js`의 `DRAW.org` | 통합 전략팀 스레드 「석스 컴퍼니 조직과 경제팀 짜기」. **본문은 비공개 장부 `org/index.html`에만 둔다.** 바꾸면 서버 작업 `org-put`이 자료 폴더에 놓고 `/api/radar/org`가 잠금 풀린 기기에만 준다. 카드와 잠금 화면에 본문 내용을 쓰지 않는다 |
++| 서재 | orgchart | 조직도(12/30 10:58 석스님 "조직도는 나만보는 걸로", "그래도 어디 가판대에 올려는 두고.. 비번 걸자") | /org/ | 언제든(잠김, 상황실과 같은 비밀번호 `/api/radar/login`) — `static`, 그림은 `hub.js`의 `DRAW.org`(모빌, 개수와 색은 실제 조직과 상관없음) | 통합 전략팀. **본문은 비공개 장부 `org/index.html`에만 둔다.** 바꾸면 서버 작업 `org-put`이 자료 폴더에 놓고 `/api/radar/org`가 잠금 풀린 기기에만 준다. 카드와 잠금 화면에 본문 내용을 쓰지 않는다 |
+ | (폐간) | question | Seok's Question | (없음 — /question/·/curious/는 홈으로 302) | — | **2026-11-29 선생님 결정으로 폐간**(토큰이 많이 든다고 하심, 12:51 "호기심 탭 없애주고.. 가판대에서 질문 다 지워줘. 이거 폐간") — projects.json에서 호기심 탭·카드를 뺌(summaries.json 줄은 기록으로 둠), `curious/` 지움, 배포 묶음 `CLOSED`(core/tools/deploy_cf.py)로 주소 닫음. 허브 `question/` 폴더는 지우지 않음(선생님 몫) — 주문 O-hq-질문폐간 |
+ | 사람 | gyeol | 결 | /gyeol/ | 언제든(성향 검사 도구 — 3.11: 내 결·관계·'미래 엿보기'(오늘·주·달·2027 총평), 해석 먼저·근거는 접기) | gyeol 저장소(계정 B 프로젝트 '결', 12/4 등록 편지). AI 풀이는 앱 서버 결 AI 중계(gyeol-ai, 127.0.0.1:8820, 서버는 앱 몫) |
+ | 사람 | modum | 모둠결 | /gyeol/modum/#/ | 언제든(결의 학교판, 조 짜기) | gyeol 저장소 `modum/` |

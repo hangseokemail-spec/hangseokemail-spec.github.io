@@ -1,0 +1,31 @@
+--- a/brief/front4.js
++++ b/brief/front4.js
+@@ -91,8 +91,8 @@
+   // 기사와 총평은 스크롤 없이 한 화면(12/29 석스님 15:28 "총평은 사설 처럼", 15:29 "한페이지에 잘 맞춰.. 다른 것도 비슷하네").
+   // 본문은 두 단, 옆 칸은 그림과 회사, 아래 띠는 왜와 볼 것. 높이는 화면에 고정하고 page()가 글자 크기, 줄 간격, 문단 사이 차례로 맞춰 두 단과 옆 칸이 같은 선에서 끝나게 한다
+   // 본문 문단이 <p>가 아니라 <tx-p>인 까닭: textfit.js는 글꼴이 다 뜨면 꺼 둔 <p>의 줄 맞춤까지 되돌린다. 이 문단들의 줄은 page()만 맞춘다
+-  const NUMS = /\d[\d,.]*(?:조|억|만)?(?:[\d,]+만)?\s?(?:%|달러)/g;
+-  const lead = t => { const s = esc(t).replace(NUMS, '<b class="n">$&</b>'), m = s.match(/^.*?[다까요]\.(?=\s|$)/); return m ? `<strong>${m[0]}</strong>${s.slice(m[0].length)}` : s; };
++  const NUMS = /\d[\d,.]*(?:조|억|만)?(?:[\d,]+만)?\s?(?:%|달러(?!대))/g, brk = t => t.replace(/(?<=\S)\((?=\d{4}\.)/g, '<span class="z4"> </span>(');
++  const lead = t => { const s = esc(t).replace(NUMS, '<b class="n">$&</b>'), m = s.match(/^.*?[다까요]\.(?=\s|$)/); return brk(m ? `<strong>${m[0]}</strong>${s.slice(m[0].length)}` : s); };
+   const srcs = h => { const L = h.src || [], one = s => `${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : `<b>${esc(s.name)}</b>`}${s.at ? ` <small>${ymd(s.at)}</small>` : ''}`; return L.length > 1 ? `<details class="src4"><summary>출처 ${L.length}곳</summary><ul>${L.map(s => `<li>${one(s)}</li>`).join('')}</ul></details>` : L.length ? `<div class="src4"><div class="o1"><small>출처</small> ${one(L[0])}</div></div>` : '<span></span>'; };
+   const foot4 = (l, h, r) => `<nav class="ft4" aria-label="앞뒤 글" data-textfit="off">${l}${srcs(h)}${r}</nav>`, to = (href, small, t) => `<a href="${href}"><small>${small}</small><span>${esc(t)}</span></a>`;
+   function article(e, i, test) {
+@@ -104,7 +104,7 @@
+       <p class="s3-back" data-textfit="off"><a href="#front/${d}">‹ ${S ? '표지' : '첫 장'}</a><span>${test}${day(d)}, ${S ? `${H.length}장 중 ${i + 1}장` : `${i + 1}위`}</span></p>
+       ${S ? `<div class="pgb" aria-hidden="true">${H.map((_, k) => `<i${k <= i ? ' class="on"' : ''}></i>`).join('')}</div>` : ''}
+       <header class="ah4" data-textfit="off"><h1>${esc(h.title)}</h1><p>${esc(h.what || h.line)}</p>${by(S ? {reporter: S.reporter, beat: S.beat} : h)}</header>
+-      <div class="mn4"><div class="tx4">${(h.text || []).map(p => `<tx-p role="paragraph">${esc(p)}</tx-p>`).join('')}</div>${side ? `<div class="sd" style="--f:${((h.fig || {}).rows || []).length}">${side}</div>` : ''}</div>
++      <div class="mn4"><div class="tx4">${(h.text || []).map(p => `<tx-p role="paragraph">${brk(esc(p))}</tx-p>`).join('')}</div>${side ? `<div class="sd" style="--f:${((h.fig || {}).rows || []).length}">${side}</div>` : ''}</div>
+       ${end ? '' : `<div class="bn4" data-textfit="off">${band.map(([t, p, q]) => `<section><h2>${t}</h2><p>${esc(p)}</p>${q ? `<small>${esc(q)}</small>` : ''}</section>`).join('')}</div>`}
+       ${foot4(go(i - 1, H[i - 1] ? `‹ 앞 ${W}` : '‹ 처음'), h, go(i + 1, H[i + 1] ? `다음 ${W} ›` : '모두 읽음'))}
+     </article>`;
+--- a/brief/css/front4.css
++++ b/brief/css/front4.css
+@@ -163,3 +163,6 @@
+   .bn4{display:block}.bn4 section,.bn4 section+section{padding:12px 0;border-left:0}.bn4 section+section{border-top:1px solid var(--rule)}
+   .ft4{grid-template-columns:1fr 1fr}.ft4 .src4{grid-column:1/-1;grid-row:1;border-bottom:1px solid var(--rule)}.src4 ul{position:static;transform:none;width:auto;max-width:none;border:0;padding:0 0 8px}.ft4 a span{white-space:normal}.ft4>span{display:none}
+ }
++.pg4 .z4{font-size:0;letter-spacing:0!important;word-spacing:0!important}
++@media (min-width:1100px) and (min-height:821px){.pg4 .ah4>p{margin-top:4px}}
++@media (min-width:800px) and (max-height:720px){.pg4 .s3-back{padding-block:0;margin-block:0}.pg4 .ah4 h1{font-size:26px}.pg4 .ah4{padding-bottom:4px}.pg4 .bn4 section{padding-block:3px}}
