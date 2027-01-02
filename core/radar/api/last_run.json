@@ -1,9 +1,26 @@
 {
- "at": "2027-01-01T22:21:49+09:00",
+ "at": "2027-01-02T11:56:04+09:00",
  "mode": "auto",
  "cards": [
   {
-   "key": "2026-01-12-JPM",
+   "key": "2026-10-21-SCCO",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 1,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "calls": 3,
+   "in": 17422,
+   "cache_read": 0,
+   "out": 2386,
+   "astra_tokens": 19808,
+   "opus_tokens": 0,
+   "usd": 0.0,
+   "sec": 35.4
+  },
+  {
+   "key": "2026-10-22-SPOT",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
@@ -11,58 +28,39 @@
    "check_ok": true,
    "errors": [],
    "calls": 2,
-   "in": 16662,
+   "in": 13459,
    "cache_read": 0,
-   "out": 2479,
-   "astra_tokens": 19141,
+   "out": 2452,
+   "astra_tokens": 15911,
    "opus_tokens": 0,
    "usd": 0.0,
-   "sec": 34.3
+   "sec": 30.4
   },
   {
-   "key": "2026-01-13-BAC",
+   "key": "2026-10-27-BA",
    "facts": 12,
    "quotes_ok": 12,
-   "retried": 0,
+   "retried": 1,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "calls": 2,
-   "in": 14174,
+   "calls": 3,
+   "in": 17924,
    "cache_read": 0,
-   "out": 2569,
-   "astra_tokens": 16743,
+   "out": 2822,
+   "astra_tokens": 20746,
    "opus_tokens": 0,
    "usd": 0.0,
-   "sec": 32.6
-  },
-  {
-   "key": "2026-01-13-WFC",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": false,
-   "errors": [
-    "같은 숫자 10% 3회"
-   ],
-   "calls": 2,
-   "in": 12280,
-   "cache_read": 0,
-   "out": 1976,
-   "astra_tokens": 14256,
-   "opus_tokens": 0,
-   "usd": 0.0,
-   "sec": 25.9
+   "sec": 35.9
   }
  ],
  "stop": "",
- "day_usd": 0.041,
+ "day_usd": 0.0,
  "month_usd": 0.041,
  "summary": {
   "cards": 3,
   "quote_pass": 1.0,
   "usd_per_card": 0.0,
-  "sec_per_card": 30.9
+  "sec_per_card": 33.9
  }
 }

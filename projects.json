@@ -48,7 +48,7 @@
           "ids": [
             "paldo",
             "mongle",
-            "gugutop",
+            "hunter",
             "omok"
           ]
         },
@@ -59,7 +59,7 @@
             "plane",
             "gugudan",
             "ururung",
-            "hunter",
+            "gugutop",
             "beat"
           ]
         }
@@ -81,6 +81,7 @@
       "note": "나만의 단골 책방, 읽은 책을 쌓는 독서기록장, AI 동료들이 함께 일하는 상황실.",
       "order": [
         "nova",
+        "seokslab",
         "reading",
         "dangol",
         "aimanual",
@@ -591,11 +592,11 @@
       },
       "tile": {
         "line": "살 때와 사지 말 때",
-        "img": "/icons/tile/jigeumsa.webp",
-        "wide": "/icons/tile/jigeumsa-w.webp",
-        "bg": "#2a1a1a",
+        "img": "/icons/tile/seokscall.webp",
+        "wide": "/icons/tile/seokscall-w.webp",
+        "bg": "#fe7a76",
         "tone": "light",
-        "pos": "50% 60%",
+        "pos": "50% 50%",
         "find": "지금 사 석스콜 차트 주가 이동평균선 추세 타점 매수 매도 기술적 분석",
         "face": "black",
         "about": "살 때인지\n아닌지"
@@ -1071,6 +1072,43 @@
       }
     },
     {
+      "id": "seokslab",
+      "name": "Seoks Lab",
+      "kind": "일요일 잡지 · 잠김",
+      "desc": "일요일 아침에 읽는 과학과 기술, 바이오 (비밀번호)",
+      "group": "weekly",
+      "tab": "library",
+      "shelf": "read",
+      "url": "/lab/",
+      "accent": "#2457d6",
+      "added": "2027-01-02",
+      "noAI": true,
+      "source": {
+        "type": "static",
+        "label": "일요일 08:00",
+        "title": "비공개 · 잠김",
+        "summary": "일요일 아침마다 기술과 바이오, 생명과학을 그림과 함께 깊이 읽는다. 지난 호도 본다."
+      },
+      "cover": {
+        "style": "plain"
+      },
+      "summaryTone": "한다체",
+      "tile": {
+        "line": "일요일에 깊이 읽는 과학",
+        "img": "/icons/tile/seokslab.webp",
+        "wide": "/icons/tile/seokslab-w.webp",
+        "spine": "/icons/tile/seokslab-s.webp",
+        "bg": "#f7dbc7",
+        "tone": "dark",
+        "pos": "50% 100%",
+        "face": "black",
+        "lock": true,
+        "hush": true,
+        "find": "잡지 과학 기술 바이오 석스랩",
+        "about": "일요일 아침\n깊이 읽는 과학"
+      }
+    },
+    {
       "id": "reading",
       "name": "독서기록장",
       "kind": "아이용 독서 기록",
@@ -1160,7 +1198,8 @@
         "img": "/icons/tile/gugutop-battle.webp",
         "bg": "#33456b",
         "tone": "light",
-        "pos": "42% 60%",
+        "pos": "72% 18%",
+        "lead": true,
         "find": "구구단 게임",
         "face": "jua"
       }
@@ -1467,8 +1506,7 @@
         "spine": "/icons/tile/ururung-s.webp",
         "slim": "/icons/tile/ururung-ft.webp",
         "slimRatio": 0.62,
-        "ratio": 1.27,
-        "lead": 1
+        "ratio": 1.27
       }
     },
     {
@@ -1502,8 +1540,7 @@
         "tone": "light",
         "pos": "62% 66%",
         "find": "구구단 곱셈 풍선 퐁당 레이저 팝콘 물수제비 한칼 막차 배고픈 구멍 구슬 항아리 땅따먹기 번개 계단",
-        "face": "black",
-        "lead": true
+        "face": "black"
       }
     },
     {

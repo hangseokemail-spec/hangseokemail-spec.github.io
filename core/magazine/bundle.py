@@ -49,6 +49,8 @@ def pack(d):
 def main():
     p = argparse.ArgumentParser(); p.add_argument('dir'); p.add_argument('ledger'); p.add_argument('--no', type=int, required=True); p.add_argument('--label', required=True)
     p.add_argument('--date', required=True); p.add_argument('--at', default='08:00'); p.add_argument('--h', action='append', required=True); a = p.parse_args()
+    if not 1 <= a.no <= 999:
+        raise SystemExit('호 번호는 1부터 999까지')
     when = dt.datetime.strptime(f'{a.date} {a.at}', '%Y-%m-%d %H:%M').strftime('%Y-%m-%dT%H:%M:00+09:00')   # 틀린 때면 아무것도 쓰기 전에 멈춘다
     lab = os.path.join(a.ledger, 'lab'); ls = os.path.join(lab, 'issues.json'); os.makedirs(lab, exist_ok=True)
     old = []

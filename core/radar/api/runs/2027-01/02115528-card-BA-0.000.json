@@ -1,0 +1,49 @@
+{
+ "at": "2027-01-02T11:55:28+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-10-27-BA",
+ "usd": 0.0,
+ "sec": 35.9,
+ "tokens_in": 17924,
+ "tokens_out": 2822,
+ "tokens": {
+  "in": 17924,
+  "out": 2822,
+  "cache_write": 0,
+  "cache_read": 0
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "BA 추출",
+   "model": "gpt-6.3-astra",
+   "in": 12081,
+   "out": 2532,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  },
+  {
+   "label": "BA 인용 다시",
+   "model": "gpt-6.3-astra",
+   "in": 4377,
+   "out": 82,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  },
+  {
+   "label": "BA 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 1466,
+   "out": 208,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  }
+ ]
+}

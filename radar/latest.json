@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2027-01-02T09:23+09:00",
+ "built": "2027-01-02T12:07+09:00",
  "days": 400,
  "n": 146,
  "about": "실적 레이더 어닝콜 묶음(core/radar/events.py, 레이더가 새로 그릴 때마다). 인용 원문 없음 — 요지·숫자만. 브리프 Front earn·cal_look, TOP100, 석코노미가 녹취를 다시 열지 않고 이것을 읽는다.",
@@ -13,7 +13,7 @@
    "period": "FY2027 1분기",
    "chain": "ai_infra",
    "node": "memory",
-   "rank": 17,
+   "rank": 20,
    "verdict": {
     "tag": null,
     "label": null,
@@ -871,7 +871,7 @@
    "period": "FY2026 4분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 86,
+   "rank": 85,
    "verdict": {
     "tag": null,
     "label": null,
@@ -1820,7 +1820,7 @@
    "period": "FY2026 4분기",
    "chain": "economy",
    "node": "machine",
-   "rank": 91,
+   "rank": 92,
    "verdict": {
     "tag": null,
     "label": null,
@@ -1905,7 +1905,7 @@
    "period": "FY2027 3분기",
    "chain": "ai_infra",
    "node": "server",
-   "rank": 66,
+   "rank": 64,
    "verdict": {
     "tag": null,
     "label": null,
@@ -2054,7 +2054,7 @@
    "period": "FY2026 4분기",
    "chain": "economy",
    "node": "parts",
-   "rank": 89,
+   "rank": 90,
    "verdict": {
     "tag": null,
     "label": null,
@@ -2237,7 +2237,7 @@
    "period": "FY2027 3분기",
    "chain": "ai_use",
    "node": "data",
-   "rank": 51,
+   "rank": 45,
    "verdict": {
     "tag": null,
     "label": null,
@@ -2880,7 +2880,7 @@
    "period": "FY2027 3분기",
    "chain": "consumer",
    "node": "retail",
-   "rank": 98,
+   "rank": 100,
    "verdict": {
     "tag": null,
     "label": null,
@@ -3247,7 +3247,7 @@
    "period": "FY2027 3분기",
    "chain": "consumer",
    "node": "retail",
-   "rank": 37,
+   "rank": 38,
    "verdict": {
     "tag": null,
     "label": null,
@@ -3345,7 +3345,7 @@
    "period": "FY2026 4분기",
    "chain": "consumer",
    "node": "leisure",
-   "rank": 64,
+   "rank": 62,
    "verdict": {
     "tag": null,
     "label": null,
@@ -3452,7 +3452,7 @@
    "period": "FY2027 1분기",
    "chain": "ai_infra",
    "node": "network",
-   "rank": 26,
+   "rank": 25,
    "verdict": {
     "tag": null,
     "label": null,
@@ -3588,7 +3588,7 @@
    "period": "FY2026 4분기",
    "chain": "ai_infra",
    "node": "equip",
-   "rank": 58,
+   "rank": 63,
    "verdict": {
     "tag": null,
     "label": null,
@@ -4705,7 +4705,7 @@
    "period": "FY2027 2분기",
    "chain": "consumer",
    "node": "gadget",
-   "rank": 55,
+   "rank": 51,
    "verdict": {
     "tag": null,
     "label": null,
@@ -4798,7 +4798,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "energy",
-   "rank": 97,
+   "rank": 93,
    "verdict": {
     "tag": null,
     "label": null,
@@ -5251,7 +5251,7 @@
    "period": "FY2026 3분기",
    "chain": "consumer",
    "node": "leisure",
-   "rank": 73,
+   "rank": 71,
    "verdict": {
     "tag": null,
     "label": null,
@@ -5335,7 +5335,7 @@
    "period": "FY2027 2분기",
    "chain": "ai_infra",
    "node": "chip",
-   "rank": 74,
+   "rank": 80,
    "verdict": {
     "tag": null,
     "label": null,
@@ -5466,7 +5466,7 @@
    "period": "FY2026 4분기",
    "chain": "ai_use",
    "node": "device",
-   "rank": 88,
+   "rank": 89,
    "verdict": {
     "tag": null,
     "label": null,
@@ -6691,7 +6691,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "pharma",
-   "rank": 100,
+   "rank": 101,
    "verdict": {
     "tag": null,
     "label": null,
@@ -7848,7 +7848,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "pharma",
-   "rank": 45,
+   "rank": 47,
    "verdict": {
     "tag": null,
     "label": null,
@@ -8533,7 +8533,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "energy",
-   "rank": 46,
+   "rank": 44,
    "verdict": {
     "tag": null,
     "label": null,
@@ -8606,7 +8606,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "machine",
-   "rank": 49,
+   "rank": 52,
    "verdict": {
     "tag": null,
     "label": null,
@@ -9467,7 +9467,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_infra",
    "node": "power",
-   "rank": 67,
+   "rank": 69,
    "verdict": {
     "tag": null,
     "label": null,
@@ -9558,7 +9558,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_infra",
    "node": "network",
-   "rank": 75,
+   "rank": 78,
    "verdict": {
     "tag": null,
     "label": null,
@@ -9627,93 +9627,6 @@
    "url": "https://seoks.app/radar/v3/c/APH.html"
   },
   {
-   "t": "KLAC",
-   "ko": "KLA",
-   "call_date": "2026-10-28",
-   "fq": "FY2027Q1",
-   "period": "FY2027 1분기",
-   "chain": "ai_infra",
-   "node": "equip",
-   "rank": 83,
-   "verdict": {
-    "tag": null,
-    "label": null,
-    "line": "전망 상향, 매출 성장 +15%→+29%로 빨라짐, 이익률 0.5%p 상승",
-    "why": [
-     "전망 올림",
-     "성장 빨라짐(+15%→+29%)",
-     "이익률 오름(+0.5%p)"
-    ]
-   },
-   "left": [
-    "장비 리드타임이 약 12개월까지 늘어나 칩·메모리 공장 증설에 필요한 장비가 1년 가까이 밀려 있고, 병목은 더 조여지고 있다.",
-    "올해 내내 수요가 공급을 앞서 더 출하할 수 있었다는 말은 장비 마디의 출하량이 수요가 아니라 공급 능력에 묶여 있다는 뜻이다.",
-    "분기 매출이 41억 4천만 달러로 다시 사상 최대를 기록해, 공장 장비로 들어오는 AI발 수요가 아직 꺾이지 않았음을 보여준다."
-   ],
-   "changed": [
-    {
-     "kind": "up",
-     "text": "영업이익률이 회사 역사상 처음으로 46%를 넘어섰다."
-    }
-   ],
-   "guide": [
-    {
-     "item": "FY2027 2분기(12월 분기) 매출",
-     "value": "약 47억 달러",
-     "vs_prev": null
-    },
-    {
-     "item": "FY2027 2분기(12월 분기) 매출총이익률",
-     "value": "62.5%, 플러스마이너스 1%포인트",
-     "vs_prev": null
-    },
-    {
-     "item": "FY2027 2분기(12월 분기) 비GAAP 주당순이익",
-     "value": "1.44달러, 플러스마이너스 11센트",
-     "vs_prev": null
-    },
-    {
-     "item": "2026년 웨이퍼 장비 시장",
-     "value": "약 1,500억 달러 중반대",
-     "vs_prev": "올림"
-    },
-    {
-     "item": "2027년 웨이퍼 장비 시장",
-     "value": "2,000억 달러 초과",
-     "vs_prev": null
-    }
-   ],
-   "said_vs_done": [],
-   "bneck": {
-    "sold_out": "장비 리드타임이 평균 약 12개월이며 조금씩 더 길어지고 있어, 주문이 약 1년치 밀려 있다.",
-    "capex": "회사는 고객사의 장비 투자 규모인 2027년 웨이퍼 장비 시장이 2,000억 달러를 넘을 것으로 본다."
-   },
-   "warnings": [],
-   "numbers": {
-    "revenue": 4136.0,
-    "rev_yoy": 28.9,
-    "rev_yoy_prev": 15.2,
-    "gm": 61.9,
-    "op_margin": 45.0,
-    "eps": 1.18,
-    "period_end": "2026-09-30"
-   },
-   "reaction": {
-    "d1": 5.5,
-    "d1_excess": 5.8,
-    "d5": -5.7,
-    "base_date": "2026-10-28",
-    "d1_date": "2026-10-29",
-    "session": "amc"
-   },
-   "links": [],
-   "tenq": null,
-   "next_date": null,
-   "api": true,
-   "made_at": "2026-12-09T09:59:33+09:00",
-   "url": "https://seoks.app/radar/v3/c/KLAC.html"
-  },
-  {
    "t": "TMUS",
    "ko": "T모바일",
    "call_date": "2026-10-28",
@@ -9721,7 +9634,7 @@
    "period": "FY2026 3분기",
    "chain": null,
    "node": null,
-   "rank": 85,
+   "rank": 84,
    "verdict": {
     "tag": null,
     "label": null,
@@ -9816,6 +9729,93 @@
    "api": true,
    "made_at": "2026-12-15T09:52:38+09:00",
    "url": "https://seoks.app/radar/v3/c/TMUS.html"
+  },
+  {
+   "t": "KLAC",
+   "ko": "KLA",
+   "call_date": "2026-10-28",
+   "fq": "FY2027Q1",
+   "period": "FY2027 1분기",
+   "chain": "ai_infra",
+   "node": "equip",
+   "rank": 86,
+   "verdict": {
+    "tag": null,
+    "label": null,
+    "line": "전망 상향, 매출 성장 +15%→+29%로 빨라짐, 이익률 0.5%p 상승",
+    "why": [
+     "전망 올림",
+     "성장 빨라짐(+15%→+29%)",
+     "이익률 오름(+0.5%p)"
+    ]
+   },
+   "left": [
+    "장비 리드타임이 약 12개월까지 늘어나 칩·메모리 공장 증설에 필요한 장비가 1년 가까이 밀려 있고, 병목은 더 조여지고 있다.",
+    "올해 내내 수요가 공급을 앞서 더 출하할 수 있었다는 말은 장비 마디의 출하량이 수요가 아니라 공급 능력에 묶여 있다는 뜻이다.",
+    "분기 매출이 41억 4천만 달러로 다시 사상 최대를 기록해, 공장 장비로 들어오는 AI발 수요가 아직 꺾이지 않았음을 보여준다."
+   ],
+   "changed": [
+    {
+     "kind": "up",
+     "text": "영업이익률이 회사 역사상 처음으로 46%를 넘어섰다."
+    }
+   ],
+   "guide": [
+    {
+     "item": "FY2027 2분기(12월 분기) 매출",
+     "value": "약 47억 달러",
+     "vs_prev": null
+    },
+    {
+     "item": "FY2027 2분기(12월 분기) 매출총이익률",
+     "value": "62.5%, 플러스마이너스 1%포인트",
+     "vs_prev": null
+    },
+    {
+     "item": "FY2027 2분기(12월 분기) 비GAAP 주당순이익",
+     "value": "1.44달러, 플러스마이너스 11센트",
+     "vs_prev": null
+    },
+    {
+     "item": "2026년 웨이퍼 장비 시장",
+     "value": "약 1,500억 달러 중반대",
+     "vs_prev": "올림"
+    },
+    {
+     "item": "2027년 웨이퍼 장비 시장",
+     "value": "2,000억 달러 초과",
+     "vs_prev": null
+    }
+   ],
+   "said_vs_done": [],
+   "bneck": {
+    "sold_out": "장비 리드타임이 평균 약 12개월이며 조금씩 더 길어지고 있어, 주문이 약 1년치 밀려 있다.",
+    "capex": "회사는 고객사의 장비 투자 규모인 2027년 웨이퍼 장비 시장이 2,000억 달러를 넘을 것으로 본다."
+   },
+   "warnings": [],
+   "numbers": {
+    "revenue": 4136.0,
+    "rev_yoy": 28.9,
+    "rev_yoy_prev": 15.2,
+    "gm": 61.9,
+    "op_margin": 45.0,
+    "eps": 1.18,
+    "period_end": "2026-09-30"
+   },
+   "reaction": {
+    "d1": 5.5,
+    "d1_excess": 5.8,
+    "d5": -5.7,
+    "base_date": "2026-10-28",
+    "d1_date": "2026-10-29",
+    "session": "amc"
+   },
+   "links": [],
+   "tenq": null,
+   "next_date": null,
+   "api": true,
+   "made_at": "2026-12-09T09:59:33+09:00",
+   "url": "https://seoks.app/radar/v3/c/KLAC.html"
   },
   {
    "t": "SAN",
@@ -10455,87 +10455,6 @@
    "url": "https://seoks.app/radar/v3/c/AUR.html"
   },
   {
-   "t": "SKHY",
-   "ko": "SK하이닉스",
-   "call_date": "2026-10-27",
-   "fq": "FY2026Q3",
-   "period": "FY2026 3분기",
-   "chain": "ai_infra",
-   "node": "memory",
-   "rank": 18,
-   "verdict": {
-    "tag": null,
-    "label": null,
-    "line": "매출 +328% · 전망 상향에 가까운 발언(숫자로는 미확인)",
-    "why": [
-     "전망 올림"
-    ]
-   },
-   "left": [
-    "HBM은 고객이 요구하는 물량이 지금 공급 가능량의 두 배를 넘어, 메모리 마디의 병목이 수요 쪽에서 더 조여지고 있다.",
-    "경영진은 공급 부족이 2030년까지 이어진다고 봐, 이 병목을 단기 사이클이 아닌 여러 해 짜리로 읽고 있다.",
-    "2027~2028년 생산능력의 절반 넘게 장기계약으로 묶여, 실의 아래쪽 고객이 물량을 미리 잠그는 구조가 새로 굳어졌다."
-   ],
-   "changed": [
-    {
-     "kind": "up",
-     "text": "영업이익률이 전 분기보다 3%포인트 올라 80%에 이르렀다."
-    },
-    {
-     "kind": "new",
-     "text": "내년 HBM 물량과 가격에 대한 주요 고객 협상이 마무리되었다."
-    },
-    {
-     "kind": "up",
-     "text": "매출이 전 분기보다 32% 늘어 처음으로 분기 100조원을 넘었다."
-    }
-   ],
-   "guide": [
-    {
-     "item": "FY2026 4분기 D램 출하량 증가율(전 분기 대비)",
-     "value": "20%대 중반",
-     "vs_prev": "처음"
-    },
-    {
-     "item": "FY2026 4분기 낸드 비트 출하량 증가율(전 분기 대비)",
-     "value": "한 자릿수 중반",
-     "vs_prev": "처음"
-    },
-    {
-     "item": "2027년 D램 수요 성장률",
-     "value": "20%대 중반",
-     "vs_prev": "처음"
-    },
-    {
-     "item": "2027년 설비투자",
-     "value": "2026년보다 크게 증가",
-     "vs_prev": "처음"
-    }
-   ],
-   "said_vs_done": [],
-   "bneck": {
-    "sold_out": "내년(2027년) HBM 물량과 가격은 주요 고객과 협상을 이미 마쳐, 그해 물량이 사실상 정해졌다.",
-    "volume": "3분기 D램 비트 출하는 계획대로 전 분기보다 약 10% 늘었다.",
-    "capex": "2027년 설비투자는 2026년보다 크게 늘어날 전망이다.",
-    "lta": "장기공급계약 물량이 2027~2028년 전체 생산능력의 절반을 넘는다."
-   },
-   "warnings": [],
-   "numbers": {
-    "rev_yoy": 327.9,
-    "gm": 85.7,
-    "op_margin": 79.7
-   },
-   "reaction": {
-    "base_date": "2026-10-27"
-   },
-   "links": [],
-   "tenq": null,
-   "next_date": null,
-   "api": true,
-   "made_at": "2026-12-09T02:44:41+09:00",
-   "url": "https://seoks.app/radar/v3/c/SKHY.html"
-  },
-  {
    "t": "V",
    "ko": "비자",
    "call_date": "2026-10-27",
@@ -10543,7 +10462,7 @@
    "period": "FY2026 4분기",
    "chain": "consumer",
    "node": "pay",
-   "rank": 19,
+   "rank": 18,
    "verdict": {
     "tag": null,
     "label": null,
@@ -10653,6 +10572,87 @@
    "url": "https://seoks.app/radar/v3/c/V.html"
   },
   {
+   "t": "SKHY",
+   "ko": "SK하이닉스",
+   "call_date": "2026-10-27",
+   "fq": "FY2026Q3",
+   "period": "FY2026 3분기",
+   "chain": "ai_infra",
+   "node": "memory",
+   "rank": 19,
+   "verdict": {
+    "tag": null,
+    "label": null,
+    "line": "매출 +328% · 전망 상향에 가까운 발언(숫자로는 미확인)",
+    "why": [
+     "전망 올림"
+    ]
+   },
+   "left": [
+    "HBM은 고객이 요구하는 물량이 지금 공급 가능량의 두 배를 넘어, 메모리 마디의 병목이 수요 쪽에서 더 조여지고 있다.",
+    "경영진은 공급 부족이 2030년까지 이어진다고 봐, 이 병목을 단기 사이클이 아닌 여러 해 짜리로 읽고 있다.",
+    "2027~2028년 생산능력의 절반 넘게 장기계약으로 묶여, 실의 아래쪽 고객이 물량을 미리 잠그는 구조가 새로 굳어졌다."
+   ],
+   "changed": [
+    {
+     "kind": "up",
+     "text": "영업이익률이 전 분기보다 3%포인트 올라 80%에 이르렀다."
+    },
+    {
+     "kind": "new",
+     "text": "내년 HBM 물량과 가격에 대한 주요 고객 협상이 마무리되었다."
+    },
+    {
+     "kind": "up",
+     "text": "매출이 전 분기보다 32% 늘어 처음으로 분기 100조원을 넘었다."
+    }
+   ],
+   "guide": [
+    {
+     "item": "FY2026 4분기 D램 출하량 증가율(전 분기 대비)",
+     "value": "20%대 중반",
+     "vs_prev": "처음"
+    },
+    {
+     "item": "FY2026 4분기 낸드 비트 출하량 증가율(전 분기 대비)",
+     "value": "한 자릿수 중반",
+     "vs_prev": "처음"
+    },
+    {
+     "item": "2027년 D램 수요 성장률",
+     "value": "20%대 중반",
+     "vs_prev": "처음"
+    },
+    {
+     "item": "2027년 설비투자",
+     "value": "2026년보다 크게 증가",
+     "vs_prev": "처음"
+    }
+   ],
+   "said_vs_done": [],
+   "bneck": {
+    "sold_out": "내년(2027년) HBM 물량과 가격은 주요 고객과 협상을 이미 마쳐, 그해 물량이 사실상 정해졌다.",
+    "volume": "3분기 D램 비트 출하는 계획대로 전 분기보다 약 10% 늘었다.",
+    "capex": "2027년 설비투자는 2026년보다 크게 늘어날 전망이다.",
+    "lta": "장기공급계약 물량이 2027~2028년 전체 생산능력의 절반을 넘는다."
+   },
+   "warnings": [],
+   "numbers": {
+    "rev_yoy": 327.9,
+    "gm": 85.7,
+    "op_margin": 79.7
+   },
+   "reaction": {
+    "base_date": "2026-10-27"
+   },
+   "links": [],
+   "tenq": null,
+   "next_date": null,
+   "api": true,
+   "made_at": "2026-12-09T02:44:41+09:00",
+   "url": "https://seoks.app/radar/v3/c/SKHY.html"
+  },
+  {
    "t": "KO",
    "ko": "코카콜라",
    "call_date": "2026-10-27",
@@ -10756,7 +10756,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "pharma",
-   "rank": 44,
+   "rank": 46,
    "verdict": {
     "tag": null,
     "label": null,
@@ -10994,7 +10994,7 @@
    "period": "FY2026 3분기",
    "chain": null,
    "node": null,
-   "rank": 69,
+   "rank": 67,
    "verdict": {
     "tag": null,
     "label": null,
@@ -11114,7 +11114,7 @@
    "period": "FY2026 3분기",
    "chain": null,
    "node": null,
-   "rank": 76,
+   "rank": 77,
    "verdict": {
     "tag": null,
     "label": null,
@@ -11296,7 +11296,7 @@
    "period": "FY2026 3분기",
    "chain": "consumer",
    "node": "pay",
-   "rank": 71,
+   "rank": 73,
    "verdict": {
     "tag": null,
     "label": null,
@@ -11497,7 +11497,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "freight",
-   "rank": 90,
+   "rank": 88,
    "verdict": {
     "tag": null,
     "label": null,
@@ -11581,7 +11581,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "market",
-   "rank": 105,
+   "rank": 111,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12124,107 +12124,6 @@
    "url": "https://seoks.app/radar/v3/c/PM.html"
   },
   {
-   "t": "TXN",
-   "ko": "텍사스인스트루먼트",
-   "call_date": "2026-10-21",
-   "fq": "FY2026Q3",
-   "period": "FY2026 3분기",
-   "chain": "economy",
-   "node": "parts",
-   "rank": 47,
-   "verdict": {
-    "tag": null,
-    "label": null,
-    "line": "매출 성장 +23%→+28%로 빨라짐, 이익률 2.8%p 상승 · 지난 전망을 넘김(3분기 주당순이익(EPS))",
-    "why": [
-     "성장 빨라짐(+23%→+28%)",
-     "이익률 오름(+2.8%p)",
-     "약속보다 잘함 1"
-    ]
-   },
-   "left": [
-    "아날로그 칩의 수급 불일치가 더 크다는 말은 산업용 부품 마디의 공급이 수요를 따라가지 못하고 있음을 뜻한다.",
-    "제품 리드타임이 길어지기 시작해 고객이 주문을 앞당기는 병목 신호가 켜졌다.",
-    "가격이 두 분기 연속 오르는 방향을 유지해 공급자 우위가 굳어지고 있지만, 폭은 아직 작다."
-   ],
-   "changed": [
-    {
-     "kind": "up",
-     "text": "산업용 부문 매출 증가율이 2분기 전년 대비 약 30%에서 3분기 40% 이상으로 확대됐다."
-    },
-    {
-     "kind": "up",
-     "text": "2분기 말 전분기 대비 9,000만 달러 줄었던 재고가 3분기 말에는 6,700만 달러 늘어난 47억 달러로 전환했다."
-    },
-    {
-     "kind": "risk",
-     "text": "설비 확충 과정에서 특히 후공정 장비의 리드타임이 길어지는 공급 제약 요인이 나타났다."
-    }
-   ],
-   "guide": [
-    {
-     "item": "FY2026 4분기 매출",
-     "value": "58억~63억 달러",
-     "vs_prev": "처음"
-    },
-    {
-     "item": "FY2026 4분기 주당순이익(EPS)",
-     "value": "2.45~2.79달러",
-     "vs_prev": "처음"
-    },
-    {
-     "item": "2026년 FY2026 연간 설비투자(CapEx)",
-     "value": "20억~30억 달러",
-     "vs_prev": "유지"
-    }
-   ],
-   "said_vs_done": [
-    {
-     "item": "3분기 매출",
-     "guided": "5.65~6.15",
-     "actual": 6.1,
-     "unit": "USD_B",
-     "verdict": "in"
-    },
-    {
-     "item": "3분기 주당순이익(EPS)",
-     "guided": "2.23~2.57",
-     "actual": 2.62,
-     "unit": "USD",
-     "verdict": "beat"
-    }
-   ],
-   "bneck": {
-    "volume": "3분기 매출이 61억 달러로 전분기보다 11% 늘었다. 지난 분기 13%보다 증가 폭은 줄었고, 출하 물량이 아닌 매출 기준 수치다.",
-    "capex": "2026년 연간 설비투자 전망을 20억~30억 달러로 그대로 유지했다.",
-    "price": "가격이 소폭 오르고 있다고 밝혔지만 크지 않다고 했고, 인상 폭은 밝히지 않았다."
-   },
-   "warnings": [],
-   "numbers": {
-    "revenue": 6055.0,
-    "rev_yoy": 27.7,
-    "rev_yoy_prev": 22.8,
-    "gm": 64.2,
-    "op_margin": 47.5,
-    "eps": 2.62,
-    "period_end": "2026-09-30"
-   },
-   "reaction": {
-    "d1": -1.8,
-    "d1_excess": -0.6,
-    "d5": 8.8,
-    "base_date": "2026-10-21",
-    "d1_date": "2026-10-22",
-    "session": "amc"
-   },
-   "links": [],
-   "tenq": null,
-   "next_date": null,
-   "api": true,
-   "made_at": "2026-12-19T22:57:16+09:00",
-   "url": "https://seoks.app/radar/v3/c/TXN.html"
-  },
-  {
    "t": "TMO",
    "ko": "써모피셔",
    "call_date": "2026-10-21",
@@ -12319,7 +12218,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_use",
    "node": "apps",
-   "rank": 52,
+   "rank": 49,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12444,79 +12343,95 @@
    "url": "https://seoks.app/radar/v3/c/IBM.html"
   },
   {
-   "t": "LRCX",
-   "ko": "램리서치",
+   "t": "TXN",
+   "ko": "텍사스인스트루먼트",
    "call_date": "2026-10-21",
-   "fq": "FY2027Q1",
-   "period": "FY2027 1분기",
-   "chain": "ai_infra",
-   "node": "equip",
-   "rank": 62,
+   "fq": "FY2026Q3",
+   "period": "FY2026 3분기",
+   "chain": "economy",
+   "node": "parts",
+   "rank": 53,
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "전망 상향에 가까운 발언(숫자로는 미확인), 매출 성장 +30%→+54%로 빨라짐, 이익률 0.6%p 상승",
+    "line": "매출 성장 +23%→+28%로 빨라짐, 이익률 2.8%p 상승 · 지난 전망을 넘김(3분기 주당순이익(EPS))",
     "why": [
-     "전망 올림",
-     "성장 빨라짐(+30%→+54%)",
-     "이익률 오름(+0.6%p)"
+     "성장 빨라짐(+23%→+28%)",
+     "이익률 오름(+2.8%p)",
+     "약속보다 잘함 1"
     ]
    },
    "left": [
-    "2027년에도 클린룸 공간과 일부 부품 부족이 장비 출하를 막는다고 봤다. 장비 마디의 병목은 수요가 아니라 공간과 부품에 있다.",
-    "고객지원 매출이 4분기 연속 최고치를 냈다. 이미 깔린 장비가 쉬지 않고 돌아가고 있다는 신호다.",
-    "매출총이익률이 52.4%로 사상 최고를 찍었다. 장비를 사려는 쪽이 줄을 서 있어 공급자가 협상력을 쥐고 있음을 보여준다."
+    "아날로그 칩의 수급 불일치가 더 크다는 말은 산업용 부품 마디의 공급이 수요를 따라가지 못하고 있음을 뜻한다.",
+    "제품 리드타임이 길어지기 시작해 고객이 주문을 앞당기는 병목 신호가 켜졌다.",
+    "가격이 두 분기 연속 오르는 방향을 유지해 공급자 우위가 굳어지고 있지만, 폭은 아직 작다."
    ],
    "changed": [
     {
      "kind": "up",
-     "text": "에테르 건식 레지스트의 누적 매출 전망이 기존보다 약 10억 달러 높아졌다."
+     "text": "산업용 부문 매출 증가율이 2분기 전년 대비 약 30%에서 3분기 40% 이상으로 확대됐다."
     },
     {
      "kind": "up",
-     "text": "영업이익률이 사상 처음으로 40%를 넘어섰다."
+     "text": "2분기 말 전분기 대비 9,000만 달러 줄었던 재고가 3분기 말에는 6,700만 달러 늘어난 47억 달러로 전환했다."
     },
     {
      "kind": "risk",
-     "text": "공급망 제약 때문에 12월 분기 출하 일부가 3월 분기로 넘어간다."
+     "text": "설비 확충 과정에서 특히 후공정 장비의 리드타임이 길어지는 공급 제약 요인이 나타났다."
     }
    ],
    "guide": [
     {
-     "item": "FY2027 2분기(12월 분기) 매출",
-     "value": "86억 달러 ±4억 달러",
-     "vs_prev": null
-    },
-    {
-     "item": "FY2027 2분기(12월 분기) 매출총이익률",
-     "value": "52.5% ±1%포인트",
-     "vs_prev": null
-    },
-    {
-     "item": "2027년 WFE 투자 규모",
-     "value": "2,000억 달러 초과(예비)",
+     "item": "FY2026 4분기 매출",
+     "value": "58억~63억 달러",
      "vs_prev": "처음"
+    },
+    {
+     "item": "FY2026 4분기 주당순이익(EPS)",
+     "value": "2.45~2.79달러",
+     "vs_prev": "처음"
+    },
+    {
+     "item": "2026년 FY2026 연간 설비투자(CapEx)",
+     "value": "20억~30억 달러",
+     "vs_prev": "유지"
     }
    ],
-   "said_vs_done": [],
+   "said_vs_done": [
+    {
+     "item": "3분기 매출",
+     "guided": "5.65~6.15",
+     "actual": 6.1,
+     "unit": "USD_B",
+     "verdict": "in"
+    },
+    {
+     "item": "3분기 주당순이익(EPS)",
+     "guided": "2.23~2.57",
+     "actual": 2.62,
+     "unit": "USD",
+     "verdict": "beat"
+    }
+   ],
    "bneck": {
-    "volume": "12월 분기 매출을 86억 달러로 내다봐 9월 분기 82억 2천만 달러보다 약 5% 늘어난다.",
-    "capex": "고객사의 2027년 웨이퍼 장비 투자는 2,000억 달러를 넘을 것으로 보았다."
+    "volume": "3분기 매출이 61억 달러로 전분기보다 11% 늘었다. 지난 분기 13%보다 증가 폭은 줄었고, 출하 물량이 아닌 매출 기준 수치다.",
+    "capex": "2026년 연간 설비투자 전망을 20억~30억 달러로 그대로 유지했다.",
+    "price": "가격이 소폭 오르고 있다고 밝혔지만 크지 않다고 했고, 인상 폭은 밝히지 않았다."
    },
    "warnings": [],
    "numbers": {
-    "revenue": 8219.4,
-    "rev_yoy": 54.4,
-    "rev_yoy_prev": 30.0,
-    "gm": 52.3,
-    "op_margin": 40.0,
-    "eps": 2.19,
-    "period_end": "2026-09-27"
+    "revenue": 6055.0,
+    "rev_yoy": 27.7,
+    "rev_yoy_prev": 22.8,
+    "gm": 64.2,
+    "op_margin": 47.5,
+    "eps": 2.62,
+    "period_end": "2026-09-30"
    },
    "reaction": {
-    "d1": -11.8,
-    "d1_excess": -10.6,
-    "d5": -2.7,
+    "d1": -1.8,
+    "d1_excess": -0.6,
+    "d5": 8.8,
     "base_date": "2026-10-21",
     "d1_date": "2026-10-22",
     "session": "amc"
@@ -12525,8 +12440,8 @@
    "tenq": null,
    "next_date": null,
    "api": true,
-   "made_at": "2026-12-09T02:43:05+09:00",
-   "url": "https://seoks.app/radar/v3/c/LRCX.html"
+   "made_at": "2026-12-19T22:57:16+09:00",
+   "url": "https://seoks.app/radar/v3/c/TXN.html"
   },
   {
    "t": "SAP",
@@ -12536,7 +12451,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_use",
    "node": "apps",
-   "rank": 63,
+   "rank": 59,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12621,6 +12536,91 @@
    "url": "https://seoks.app/radar/v3/c/SAP.html"
   },
   {
+   "t": "LRCX",
+   "ko": "램리서치",
+   "call_date": "2026-10-21",
+   "fq": "FY2027Q1",
+   "period": "FY2027 1분기",
+   "chain": "ai_infra",
+   "node": "equip",
+   "rank": 66,
+   "verdict": {
+    "tag": null,
+    "label": null,
+    "line": "전망 상향에 가까운 발언(숫자로는 미확인), 매출 성장 +30%→+54%로 빨라짐, 이익률 0.6%p 상승",
+    "why": [
+     "전망 올림",
+     "성장 빨라짐(+30%→+54%)",
+     "이익률 오름(+0.6%p)"
+    ]
+   },
+   "left": [
+    "2027년에도 클린룸 공간과 일부 부품 부족이 장비 출하를 막는다고 봤다. 장비 마디의 병목은 수요가 아니라 공간과 부품에 있다.",
+    "고객지원 매출이 4분기 연속 최고치를 냈다. 이미 깔린 장비가 쉬지 않고 돌아가고 있다는 신호다.",
+    "매출총이익률이 52.4%로 사상 최고를 찍었다. 장비를 사려는 쪽이 줄을 서 있어 공급자가 협상력을 쥐고 있음을 보여준다."
+   ],
+   "changed": [
+    {
+     "kind": "up",
+     "text": "에테르 건식 레지스트의 누적 매출 전망이 기존보다 약 10억 달러 높아졌다."
+    },
+    {
+     "kind": "up",
+     "text": "영업이익률이 사상 처음으로 40%를 넘어섰다."
+    },
+    {
+     "kind": "risk",
+     "text": "공급망 제약 때문에 12월 분기 출하 일부가 3월 분기로 넘어간다."
+    }
+   ],
+   "guide": [
+    {
+     "item": "FY2027 2분기(12월 분기) 매출",
+     "value": "86억 달러 ±4억 달러",
+     "vs_prev": null
+    },
+    {
+     "item": "FY2027 2분기(12월 분기) 매출총이익률",
+     "value": "52.5% ±1%포인트",
+     "vs_prev": null
+    },
+    {
+     "item": "2027년 WFE 투자 규모",
+     "value": "2,000억 달러 초과(예비)",
+     "vs_prev": "처음"
+    }
+   ],
+   "said_vs_done": [],
+   "bneck": {
+    "volume": "12월 분기 매출을 86억 달러로 내다봐 9월 분기 82억 2천만 달러보다 약 5% 늘어난다.",
+    "capex": "고객사의 2027년 웨이퍼 장비 투자는 2,000억 달러를 넘을 것으로 보았다."
+   },
+   "warnings": [],
+   "numbers": {
+    "revenue": 8219.4,
+    "rev_yoy": 54.4,
+    "rev_yoy_prev": 30.0,
+    "gm": 52.3,
+    "op_margin": 40.0,
+    "eps": 2.19,
+    "period_end": "2026-09-27"
+   },
+   "reaction": {
+    "d1": -11.8,
+    "d1_excess": -10.6,
+    "d5": -2.7,
+    "base_date": "2026-10-21",
+    "d1_date": "2026-10-22",
+    "session": "amc"
+   },
+   "links": [],
+   "tenq": null,
+   "next_date": null,
+   "api": true,
+   "made_at": "2026-12-09T02:43:05+09:00",
+   "url": "https://seoks.app/radar/v3/c/LRCX.html"
+  },
+  {
    "t": "ABT",
    "ko": "애보트",
    "call_date": "2026-10-21",
@@ -12628,7 +12628,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "device",
-   "rank": 80,
+   "rank": 75,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12789,7 +12789,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "tools",
-   "rank": 92,
+   "rank": 91,
    "verdict": {
     "tag": null,
     "label": null,
@@ -13429,7 +13429,7 @@
    "period": "FY2026 3분기",
    "chain": "consumer",
    "node": "leisure",
-   "rank": 53,
+   "rank": 54,
    "verdict": {
     "tag": null,
     "label": null,
@@ -13536,7 +13536,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "device",
-   "rank": 101,
+   "rank": 102,
    "verdict": {
     "tag": null,
     "label": null,
@@ -13629,7 +13629,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "insure",
-   "rank": 111,
+   "rank": 106,
    "verdict": {
     "tag": null,
     "label": null,
@@ -13814,7 +13814,7 @@
     }
    ],
    "tenq": null,
-   "next_date": null,
+   "next_date": "2027-01-14",
    "api": true,
    "made_at": "2026-12-09T01:13:48+09:00",
    "url": "https://seoks.app/radar/v3/c/TSM.html"
@@ -13827,7 +13827,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "market",
-   "rank": 95,
+   "rank": 97,
    "verdict": {
     "tag": null,
     "label": null,
@@ -13918,7 +13918,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_infra",
    "node": "equip",
-   "rank": 25,
+   "rank": 26,
    "verdict": {
     "tag": null,
     "label": null,
@@ -14039,7 +14039,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 38,
+   "rank": 37,
    "verdict": {
     "tag": null,
     "label": null,
@@ -14126,7 +14126,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "market",
-   "rank": 54,
+   "rank": 55,
    "verdict": {
     "tag": null,
     "label": null,
@@ -14216,7 +14216,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 59,
+   "rank": 58,
    "verdict": {
     "tag": null,
     "label": null,
@@ -14316,7 +14316,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "market",
-   "rank": 82,
+   "rank": 83,
    "verdict": {
     "tag": null,
     "label": null,
@@ -14503,7 +14503,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 20,
+   "rank": 17,
    "verdict": {
     "tag": null,
     "label": null,
@@ -14943,7 +14943,7 @@
    "period": "FY2026 3분기",
    "chain": "consumer",
    "node": "brand",
-   "rank": 78,
+   "rank": 76,
    "verdict": {
     "tag": null,
     "label": null,
@@ -15021,7 +15021,7 @@
    "period": "FY2026 4분기",
    "chain": "economy",
    "node": "materials",
-   "rank": 77,
+   "rank": 74,
    "verdict": {
     "tag": null,
     "label": null,
