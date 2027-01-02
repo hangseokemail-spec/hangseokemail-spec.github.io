@@ -87,7 +87,7 @@ def top100():
         with urllib.request.urlopen(urllib.request.Request(TOP100_URL, headers={'User-Agent': 'seoks-pool/1'}),
                                     timeout=20) as r:
             t = json.loads(r.read().decode('utf-8')).get('top') or []
-        return [s for s in t if isinstance(s, str)][:100]
+        return [s for s in t if isinstance(s, str)]  # 전부(1/2 TOP150)
     except Exception as e:
         print('TOP100 목록 못 받음:', type(e).__name__)
         return []

@@ -6902,7 +6902,7 @@
    "cmd": [
     "python3 core/data/finnhub.py weekly --hub ."
    ],
-   "timeout_min": 10,
+   "timeout_min": 15,
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리, 요청 200번·1초 간격 약 3.5분)",
    "commit": {
@@ -10726,7 +10726,7 @@
    "name": "disk-watch",
    "watch": [{"repo": "hangseokemail-spec.github.io", "paths": ["core/runner/kick/disk-watch.txt"]}],
    "cron": [
-    "13 1,4,10,13,16,18 * * *"
+    "13 1,4,13,16,18,23 * * *"
    ],
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
@@ -16350,9 +16350,9 @@
    ],
    "late_ok_min": 240,
    "cmd": [
-    "python3 core/data/yf_est.py run --hub . --max 140 --gap 3"
+    "python3 core/data/yf_est.py run --hub . --gap 3"
    ],
-   "timeout_min": 20,
+   "timeout_min": 30,
    "nice": 10,
    "commit": {
     "paths": [

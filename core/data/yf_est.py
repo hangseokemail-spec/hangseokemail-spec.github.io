@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """야후(yfinance) 애널리스트 추정치 → 공동 풀 그림자 — 수치 자동화 5(12/9 B 실행기, 제미나이 조사 core/agents/tasks/out/20261208-gem-revisions-source.gemini.json).
 
-  python3 core/data/yf_est.py run   --hub . [--max 140] [--gap 3]   # TOP100 + 레이더 명부 → core/data/yf_est.json
+  python3 core/data/yf_est.py run   --hub . [--max N] [--gap 3]   # 기업 TOP 목록 전부 + 레이더 명부 → core/data/yf_est.json
   python3 core/data/yf_est.py run   --hub . --set sp500 [--gap 3]   # S&P 500 나머지(위 명부 뺀 것) → core/data/yf_est_sp500.json (12/13 석코노미 v2.1 판정 1)
   python3 core/data/yf_est.py probe --hub . --out core/ops/probe_yf_est.json   # 서버 시험(3종목, 필드 이름·건수만)
   python3 core/data/yf_est.py selftest
@@ -53,7 +53,7 @@ def top100():
     try:
         with urllib.request.urlopen(urllib.request.Request(TOP100_URL, headers={'User-Agent': 'seoks-pool/1'}), timeout=20) as r:
             m = json.loads(r.read().decode())
-        return [t for t in (m.get('top') or []) if isinstance(t, str) and t][:100]  # finnhub.py top100()과 같은 칸
+        return [t for t in (m.get('top') or []) if isinstance(t, str) and t]  # 전부(1/2 TOP150). finnhub.py top100()과 같은 칸
     except Exception:  # noqa: BLE001
         return []
 
@@ -313,7 +313,7 @@ def safe_fail(e):
     return type(e).__name__ + (f' {m.group(1)}' if m else '')
 
 
-def run(hub, mx=140, gap=3.0, tickers=None, which='main', max_sec=None):
+def run(hub, mx=None, gap=3.0, tickers=None, which='main', max_sec=None):
     try:
         import yfinance as yf
     except ImportError:
@@ -321,9 +321,9 @@ def run(hub, mx=140, gap=3.0, tickers=None, which='main', max_sec=None):
         return 0
     base = list(dict.fromkeys(top100() + radar(hub)))
     if which == 'sp500':   # 기본 명부는 다 빼고, --max는 이번 수집 상한(12/13 두 번째 시각)
-        syms = tickers or [t for t in sp500(hub) if t not in set(base[:140])][:mx or None]
+        syms = tickers or [t for t in sp500(hub) if t not in set(base)][:mx or None]
     else:
-        syms = tickers or base[:mx or 140]
+        syms = tickers or base[:mx or None]   # --max가 없으면 명부 전부
     t0 = time.time()
     if not syms:
         print('종목 목록 없음 — 건너뜀')

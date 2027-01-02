@@ -37,6 +37,7 @@ EXT150 = ('https://raw.githubusercontent.com/hangseokemail-spec/top100/data/ext1
 BATCH = 45          # 한 번에 넣는 종목 수(12/12 40개 성공 — 조금만 늘림)
 RESERVE = 10        # 키마다 이번 회차 뒤에도 남겨 둘 횟수(이벤트·석스님 질문 몫)
 MAX_CALLS = 6       # 한 회차 상한
+ASSET_CALLS = 4     # assets 한 회차 묶음 수(무료 월 50회 안). 넘치는 몫은 명부 맨 뒤(레이더에만 있는 회사)부터 뺀다
 EV_TOP = 30         # event: 시총 상위 몇 위까지
 EV_PER_DAY = 2      # event: 하루 최대 종목(=호출)
 EV_KEEP = 2         # event: 이번 달 끝까지 남겨 둘 횟수
@@ -98,7 +99,7 @@ def universe(hub):
             src[t] = where
 
     m = fetch_json(TOP100_META) or {}
-    for t in (m.get('top') or [])[:100]:
+    for t in m.get('top') or []:
         if isinstance(t, str):
             add(t, 'top100')
     for u in EXT150:
@@ -220,6 +221,9 @@ def ask_of(b):
 
 def do_assets(hub, ks, dry=False):
     names, src = universe(hub)
+    if len(names) > BATCH * ASSET_CALLS:
+        print(f'명부 {len(names)}종목 중 뒤 {len(names) - BATCH * ASSET_CALLS}종목은 이번에 빼고 부름')
+        names = names[:BATCH * ASSET_CALLS]
     batches = [names[i:i + BATCH] for i in range(0, len(names), BATCH)]
     print(f'명부 {len(names)}종목 → {len(batches)}번에 나눠 부름(한 번 {BATCH}종목)')
     if dry or not names:
