@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T19:30+09:00",
+ "at": "2027-01-02T19:40+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
@@ -9,13 +9,19 @@
    "job": "hq-letter-api",
    "why": "watch",
    "since": "2027-01-02T18:04+09:00",
-   "min": 85
+   "min": 95
   },
   {
    "job": "finance-map-daily",
    "why": "watch",
    "since": "2027-01-02T18:55+09:00",
-   "min": 34
+   "min": 44
+  },
+  {
+   "job": "radar-ko",
+   "why": "after",
+   "since": "2027-01-02T19:10+09:00",
+   "min": 30
   }
  ],
  "queue": [
@@ -28,16 +34,16 @@
   {
    "job": "plan-500",
    "since": "2027-01-02T19:26+09:00",
-   "min": 3
+   "min": 13
   },
   {
-   "job": "pair-review",
-   "since": "2027-01-02T19:30+09:00",
+   "job": "macro-tga-daily",
+   "since": "2027-01-02T19:40+09:00",
    "min": 0
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-02T19:30+09:00",
+   "since": "2027-01-02T19:40+09:00",
    "min": 0
   }
  ],
@@ -45,9 +51,9 @@
   "light",
   "light2",
   "repo-hangseokemail-spec.github.io@main+watch",
+  "repo-hangseokemail-spec.github.io@main+yf",
   "repo-seoks-ledger@main+long",
-  "repo-seoks-ledger@main+spair",
   "server"
  ],
- "letter_at": "2027-01-02T17:40+09:00"
+ "letter_at": "2027-01-02T19:40+09:00"
 }
